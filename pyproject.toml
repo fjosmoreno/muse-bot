@@ -48,6 +48,7 @@ office = [
 
 [project.scripts]
 jhow = "jhow.cli:main"
+jhow-saas = "saas.app:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["jhow", "companion"]
+packages = ["jhow", "companion", "saas"]
