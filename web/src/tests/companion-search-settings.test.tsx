@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeCapabilities, SettingsScreen } from "@/companion/Settings";
 import { IdeasView } from "@/companion/TabViews";
 import type { ChatSearchHit, CompanionState, FeedPayload, Goal, HelpersPayload, MemoryChange } from "@/companion/companion-api";
-import { buildSearchSnippet, MuseDrawer, RECENT_SEARCHES_KEY, tokenizeSearchQuery } from "@/companion/muse/Drawer";
-import { FeedScreen } from "@/companion/muse/Feed";
-import { GoalsScreen } from "@/companion/muse/GoalsScreen";
-import { HelpersScreen } from "@/companion/muse/Helpers";
-import { classifyMemoryItem, SoulMemoryPane } from "@/companion/muse/Identity";
+import { buildSearchSnippet, JhowDrawer, RECENT_SEARCHES_KEY, tokenizeSearchQuery } from "@/companion/jhow/Drawer";
+import { FeedScreen } from "@/companion/jhow/Feed";
+import { GoalsScreen } from "@/companion/jhow/GoalsScreen";
+import { HelpersScreen } from "@/companion/jhow/Helpers";
+import { classifyMemoryItem, SoulMemoryPane } from "@/companion/jhow/Identity";
 import type { ChatSummary } from "@/lib/types";
 
 const {
@@ -121,7 +121,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("MuseDrawer multi-keyword search, centered snippets, and recent searches", () => {
+describe("JhowDrawer multi-keyword search, centered snippets, and recent searches", () => {
   it("tokenizes queries and centers long snippets around the earliest match with ellipses", () => {
     expect(tokenizeSearchQuery("  咖啡   手冲  咖啡 ")).toEqual(["咖啡", "手冲"]);
 
@@ -149,7 +149,7 @@ describe("MuseDrawer multi-keyword search, centered snippets, and recent searche
     const onClose = vi.fn();
 
     const { rerender } = render(
-      <MuseDrawer
+      <JhowDrawer
         open
         onClose={onClose}
         name="小糯"
@@ -169,7 +169,7 @@ describe("MuseDrawer multi-keyword search, centered snippets, and recent searche
       />,
     );
 
-    const input = screen.getByRole("textbox", { name: "搜索旁聊和聊天记录" });
+    const input = screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" });
     // Multi-keyword filtering on side chats
     fireEvent.change(input, { target: { value: "周末 露营" } });
     expect(screen.getByRole("button", { name: "周末计划" })).toBeInTheDocument();
@@ -193,7 +193,7 @@ describe("MuseDrawer multi-keyword search, centered snippets, and recent searche
 
     // Reopening drawer shows persisted recent search chip; tapping it populates query, clearing wipes storage
     rerender(
-      <MuseDrawer
+      <JhowDrawer
         open={false}
         onClose={onClose}
         name="小糯"
@@ -213,7 +213,7 @@ describe("MuseDrawer multi-keyword search, centered snippets, and recent searche
       />,
     );
     rerender(
-      <MuseDrawer
+      <JhowDrawer
         open
         onClose={onClose}
         name="小糯"
@@ -233,15 +233,15 @@ describe("MuseDrawer multi-keyword search, centered snippets, and recent searche
       />,
     );
 
-    expect(screen.getByText("最近搜索")).toBeInTheDocument();
+    expect(screen.getByText("Pesquisas recentes")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "杭州 雨伞" }));
-    expect(screen.getByRole("textbox", { name: "搜索旁聊和聊天记录" })).toHaveValue("杭州 雨伞");
+    expect(screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" })).toHaveValue("杭州 雨伞");
 
-    fireEvent.click(screen.getByRole("button", { name: "清空搜索" }));
-    expect(screen.getByRole("textbox", { name: "搜索旁聊和聊天记录" })).toHaveValue("");
+    fireEvent.click(screen.getByRole("button", { name: "Limpar pesquisa" }));
+    expect(screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" })).toHaveValue("");
 
-    fireEvent.click(screen.getByRole("button", { name: "清空最近搜索" }));
-    expect(screen.queryByText("最近搜索")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Limpar pesquisas recentes" }));
+    expect(screen.queryByText("Pesquisas recentes")).not.toBeInTheDocument();
     expect(localStorage.getItem(RECENT_SEARCHES_KEY)).toBeNull();
   });
 });
@@ -250,16 +250,16 @@ describe("SettingsScreen runtime capabilities & diagnostics", () => {
   it("describes ready vs missing capabilities with actionable setup guidance", () => {
     const ready = describeCapabilities(baseCompanion({ stt: true, push: true, browser: true }), { kind: "on" });
     expect(ready.map((d) => [d.key, d.status])).toEqual([
-      ["stt", "已就绪"],
-      ["push", "已开启"],
-      ["browser", "已就绪"],
+      ["stt", "Pronto"],
+      ["push", "Ativado"],
+      ["browser", "Pronto"],
     ]);
 
     const missing = describeCapabilities(baseCompanion({ stt: false, push: false, browser: false }), { kind: "off" });
     expect(missing.map((d) => [d.key, d.status])).toEqual([
-      ["stt", "未就绪"],
-      ["push", "服务端未启用"],
-      ["browser", "未就绪"],
+      ["stt", "Não pronto"],
+      ["push", "Servidor não ativado"],
+      ["browser", "Não pronto"],
     ]);
     expect(missing[0].guidance).toMatch(/ffmpeg|SenseVoice/);
     expect(missing[1].guidance).toMatch(/Web Push|VAPID/);
@@ -279,9 +279,9 @@ describe("SettingsScreen runtime capabilities & diagnostics", () => {
       />,
     );
 
-    expect(await screen.findByText("能力与诊断")).toBeInTheDocument();
+    expect(await screen.findByText("Equipe")).toBeInTheDocument();
     expect(await screen.findByText(/SenseVoice/)).toBeInTheDocument();
-    expect(screen.getByText("服务端未启用")).toBeInTheDocument();
+    expect(screen.getByText("Servidor não ativado")).toBeInTheDocument();
     expect(screen.getByText(/遇到登录或验证码时可随时交给你接手/)).toBeInTheDocument();
   });
 });
@@ -297,14 +297,14 @@ describe("Secondary tabs cohesive empty states, error-retry cards, and active pr
     render(<IdeasView active onDo={vi.fn()} />);
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("点子没加载出来");
+    expect(alert).toHaveTextContent("As ideias não carregaram");
     expect(alert).toHaveTextContent("模型网关超时");
-    expect(screen.queryByText("暂时还没有新点子")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ainda não há novas ideias")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
-    expect(await screen.findByText("暂时还没有新点子")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("Ainda não há novas ideias")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "现在想几个" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pensar agora em algumas" }));
     expect(requestMutation).toHaveBeenCalledWith("companion.ideas.refresh", {}, 90_000);
     expect(await screen.findByText("整理本周收据")).toBeInTheDocument();
   });
@@ -321,12 +321,12 @@ describe("Secondary tabs cohesive empty states, error-retry cards, and active pr
     const onChange = vi.fn();
 
     render(<FeedScreen data={feed} writing onEditInstructions={vi.fn()} onWriteNow={vi.fn()} onDiscuss={vi.fn()} onChange={onChange} />);
-    expect(screen.getByText("正在写新一期动态…")).toBeInTheDocument();
+    expect(screen.getByText("Escrevendo uma nova publicação…")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "喜欢" }));
+    fireEvent.click(screen.getByRole("button", { name: "Curtir" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("网络波动");
 
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ liked: ["p1"] })));
   });
 
@@ -358,21 +358,21 @@ describe("Secondary tabs cohesive empty states, error-retry cards, and active pr
       />,
     );
 
-    expect(await screen.findByText("目标列表没加载出来")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    expect(await screen.findByText("Não foi possível carregar a lista de objetivos")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByText("学会游泳")).toBeInTheDocument();
-    expect(screen.getByText("推进中")).toBeInTheDocument();
+    expect(screen.getByText("Em andamento")).toBeInTheDocument();
     cleanup();
 
     const emptyHelpers: HelpersPayload = { helpers: [], templates: [], max: 12, groups: [], max_group: 6 };
     fetchHelpersMock.mockRejectedValueOnce(new Error("读取失败")).mockResolvedValueOnce(emptyHelpers);
     render(<HelpersScreen active onOpenChat={vi.fn()} />);
 
-    expect(await screen.findByText("帮手列表没加载出来")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
-    expect(await screen.findByText("还没有帮手")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "创建第一个帮手" }));
-    expect(screen.getByRole("textbox", { name: "新帮手负责什么" })).toBeInTheDocument();
+    expect(await screen.findByText("A lista de ajudantes não carregou")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("Ainda não há ajudantes")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Criar o primeiro ajudante" }));
+    expect(screen.getByRole("textbox", { name: "Do que o novo assistente é responsável" })).toBeInTheDocument();
   });
 });
 
@@ -440,11 +440,11 @@ describe("SoulMemoryPane memory provenance and fade explanation", () => {
     fireEvent.click(screen.getByRole("button", { name: /MEMORY\.md/ }));
 
     expect(await screen.findByText(/记忆来源与自然淡化/)).toBeInTheDocument();
-    expect(await screen.findByText(/1 条你写的 · 2 条自动提炼/)).toBeInTheDocument();
-    expect(screen.getAllByText("你写的").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("聊天中学到")).toBeInTheDocument();
-    expect(screen.getByText("已淡化")).toBeInTheDocument();
-    expect(screen.getByText("很久没提，记个大概")).toBeInTheDocument();
+    expect(await screen.findByText(/1 itens escritos por você · 2 条自动提炼/)).toBeInTheDocument();
+    expect(screen.getAllByText("Escrito por você").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Aprendido no chat")).toBeInTheDocument();
+    expect(screen.getByText("Já desvanecido")).toBeInTheDocument();
+    expect(screen.getByText("Faz tempo que não menciona, guardar uma ideia geral")).toBeInTheDocument();
     expect(screen.getByText("超过一个月没再提起，保留大概")).toBeInTheDocument();
   });
 });

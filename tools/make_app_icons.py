@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SOURCE = ROOT / "tools/icon-runs/chosen/muse-bot-icon.png"
+DEFAULT_SOURCE = ROOT / "tools/icon-runs/chosen/jhow-bot-icon.png"
 IOS = ROOT / "ios/Companion/Resources/Assets.xcassets/AppIcon.appiconset"
 ANDROID = ROOT / "android/app/src/main/res"
 WEB = ROOT / "web/public/brand"

@@ -43,7 +43,7 @@ struct ConnectionView: View {
                                 .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                                 .focused($focused).submitLabel(.go).onSubmit(connect)
                                 .fieldStyle().accessibilityLabel("服务器地址或连接链接")
-                            primaryButton("连接", enabled: !server.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, action: connect)
+                            primaryButton("Conectar", enabled: !server.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, action: connect)
                         }
                     }.padding(16).modifier(GlassCard(radius: 30))
 

@@ -23,11 +23,11 @@ import { exportThread } from "@/companion/exportThread";
 import { downloadTextFile } from "@/companion/fileKinds";
 import { KnowledgeCitationSheet } from "@/companion/KnowledgeCitationSheet";
 import { KnowledgeVault } from "@/companion/KnowledgeVault";
-import { ArtifactProvider, useArtifact } from "@/companion/muse/ArtifactContext";
-import { ArtifactPane } from "@/companion/muse/ArtifactPane";
-import { MuseDrawer } from "@/companion/muse/Drawer";
-import { MuseSheet } from "@/companion/muse/Sheet";
-import { SideChatSheet } from "@/companion/muse/SideChatSheet";
+import { ArtifactProvider, useArtifact } from "@/companion/jhow/ArtifactContext";
+import { ArtifactPane } from "@/companion/jhow/ArtifactPane";
+import { JhowDrawer } from "@/companion/jhow/Drawer";
+import { JhowSheet } from "@/companion/jhow/Sheet";
+import { SideChatSheet } from "@/companion/jhow/SideChatSheet";
 import { chatItems } from "@/companion/presentation";
 import { SourcesBar } from "@/companion/SourcesBar";
 import { formatSpeechRate, SPEECH_RATE_STORAGE_KEY, SPEECH_RATES, useSpeechPlayer } from "@/companion/useSpeechPlayer";
@@ -183,7 +183,7 @@ describe("Wave 8 Bug 1: ChatInstructionsSheet preserves draft across polling re-
       <ChatInstructionsSheet
         open
         chatId="chat-main"
-        chatTitle="主对话"
+        chatTitle="Conversa principal"
         initialInstructions="原始指令"
         initialPinnedIds={["doc-1"]}
         onSave={onSave}
@@ -191,7 +191,7 @@ describe("Wave 8 Bug 1: ChatInstructionsSheet preserves draft across polling re-
       />,
     );
 
-    const textarea = screen.getByLabelText("本会话专属系统指令") as HTMLTextAreaElement;
+    const textarea = screen.getByLabelText("Instruções de sistema exclusivas desta sessão") as HTMLTextAreaElement;
     expect(textarea.value).toBe("原始指令");
     fireEvent.change(textarea, { target: { value: "用户正在编辑的草稿内容" } });
 
@@ -206,7 +206,7 @@ describe("Wave 8 Bug 1: ChatInstructionsSheet preserves draft across polling re-
         <ChatInstructionsSheet
           open
           chatId="chat-main"
-          chatTitle="主对话"
+          chatTitle="Conversa principal"
           initialInstructions="原始指令"
           initialPinnedIds={["doc-1"]}
           onSave={onSave}
@@ -215,7 +215,7 @@ describe("Wave 8 Bug 1: ChatInstructionsSheet preserves draft across polling re-
       </ClientProvider>,
     );
 
-    expect((screen.getByLabelText("本会话专属系统指令") as HTMLTextAreaElement).value).toBe("用户正在编辑的草稿内容");
+    expect((screen.getByLabelText("Instruções de sistema exclusivas desta sessão") as HTMLTextAreaElement).value).toBe("用户正在编辑的草稿内容");
     expect(screen.getByRole("checkbox", { name: /需求文档/ })).toHaveAttribute("aria-checked", "false");
 
     // Switching to another chat re-hydrates cleanly.
@@ -224,7 +224,7 @@ describe("Wave 8 Bug 1: ChatInstructionsSheet preserves draft across polling re-
         <ChatInstructionsSheet
           open
           chatId="chat-side-2"
-          chatTitle="旁聊 2"
+          chatTitle="Conversa paralela 2"
           initialInstructions="旁聊专属指令"
           initialPinnedIds={["doc-1"]}
           onSave={onSave}
@@ -232,7 +232,7 @@ describe("Wave 8 Bug 1: ChatInstructionsSheet preserves draft across polling re-
         />
       </ClientProvider>,
     );
-    expect((screen.getByLabelText("本会话专属系统指令") as HTMLTextAreaElement).value).toBe("旁聊专属指令");
+    expect((screen.getByLabelText("Instruções de sistema exclusivas desta sessão") as HTMLTextAreaElement).value).toBe("旁聊专属指令");
     expect(screen.getByRole("checkbox", { name: /需求文档/ })).toHaveAttribute("aria-checked", "true");
   });
 });
@@ -476,12 +476,12 @@ describe("Wave 8 Bug 4 & Feature 3: #knowledge:<docId> WebLink, SourcesBar & Kno
 
     await screen.findByText("模块边界保持零耦合。");
     expect(requestMutation).toHaveBeenCalledWith("companion.knowledge.change", { action: "read", id: "doc-42" });
-    fireEvent.click(screen.getByRole("button", { name: "引用去提问" }));
+    fireEvent.click(screen.getByRole("button", { name: "Citar para perguntar" }));
     expect(onQuoteToAsk).toHaveBeenCalledWith(expect.stringContaining("模块边界保持零耦合。"), expect.stringContaining("架构规范"));
   });
 });
 
-describe("Wave 8 Bug 5: ChatModelBar Escape isolation, MuseSheet screenId & LiveCodeEditor wrap", () => {
+describe("Wave 8 Bug 5: ChatModelBar Escape isolation, JhowSheet screenId & LiveCodeEditor wrap", () => {
   it("keeps ArtifactPane open when pressing Escape on ChatModelBar, and hides misaligned line numbers when wrapped", async () => {
     function ModelBarWithCanvas() {
       const artifact = useArtifact();
@@ -505,7 +505,7 @@ describe("Wave 8 Bug 5: ChatModelBar Escape isolation, MuseSheet screenId & Live
             session={{
               key: "websocket:chat-1",
               chatId: "chat-1",
-              title: "主对话",
+              title: "Conversa principal",
               preview: "",
               updatedAt: null,
               modelPreset: "gpt-fast",
@@ -550,14 +550,14 @@ describe("Wave 8 Bug 5: ChatModelBar Escape isolation, MuseSheet screenId & Live
 
     // LiveCodeEditor starts unwrapped (aligned line numbers visible); enabling wrap hides line numbers.
     expect(within(pane).getByTestId("artifact-line-numbers")).toBeInTheDocument();
-    const wrapToggle = within(pane).getByRole("button", { name: /自动换行/ });
+    const wrapToggle = within(pane).getByRole("button", { name: /Quebra automática de linha/ });
     expect(wrapToggle).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(wrapToggle);
     expect(wrapToggle).toHaveAttribute("aria-pressed", "true");
     expect(within(pane).queryByTestId("artifact-line-numbers")).toBeNull();
   });
 
-  it("forwards nested MuseSheet screenId cleanly and returns focus on close", async () => {
+  it("forwards nested JhowSheet screenId cleanly and returns focus on close", async () => {
     function NestedSheetsHarness() {
       const [outerOpen, setOuterOpen] = useState(true);
       const [innerOpen, setInnerOpen] = useState(false);
@@ -566,14 +566,14 @@ describe("Wave 8 Bug 5: ChatModelBar Escape isolation, MuseSheet screenId & Live
           <button type="button" onClick={() => setOuterOpen(true)}>
             outer-trigger
           </button>
-          <MuseSheet open={outerOpen} onClose={() => setOuterOpen(false)} title="外层弹窗">
+          <JhowSheet open={outerOpen} onClose={() => setOuterOpen(false)} title="外层弹窗">
             <button type="button" onClick={() => setInnerOpen(true)}>
               open-inner
             </button>
-          </MuseSheet>
-          <MuseSheet open={innerOpen} onClose={() => setInnerOpen(false)} title="内层弹窗">
+          </JhowSheet>
+          <JhowSheet open={innerOpen} onClose={() => setInnerOpen(false)} title="内层弹窗">
             <p>内层内容</p>
-          </MuseSheet>
+          </JhowSheet>
         </div>
       );
     }
@@ -629,7 +629,7 @@ describe("Wave 8 Bug 6 & Feature 6: KnowledgeVault race guard, delete-closes-rea
 
     // Start slow read for binaryDoc, close, then open editableDoc -> stale slow response must NOT overwrite.
     fireEvent.click(screen.getByRole("button", { name: /阅读「只读PDF」/ }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "只读PDF" })).getByRole("button", { name: "关闭" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "只读PDF" })).getByRole("button", { name: "Desativado" }));
     fireEvent.click(screen.getByRole("button", { name: /阅读「可编辑笔记」/ }));
 
     await screen.findByText("旧内容正文");
@@ -674,8 +674,8 @@ describe("Wave 8 Bug 6 & Feature 6: KnowledgeVault race guard, delete-closes-rea
     );
     expect(screen.getByText("新增核心词 Wave8Token")).toBeInTheDocument();
 
-    // Non-editable binary PDF hides 编辑正文 button (reads document.editable === false).
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "关闭" }));
+    // Non-editable binary PDF hides Editar conteúdo button (reads document.editable === false).
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Desativado" }));
     requestMutation.mockResolvedValueOnce({
       document: { ...binaryDoc, editable: false },
       chunks: [{ chunk_index: 0, heading: "第1页", content: "PDF 抽取文本" }],
@@ -686,7 +686,7 @@ describe("Wave 8 Bug 6 & Feature 6: KnowledgeVault race guard, delete-closes-rea
 
     // Deleting the currently open document automatically closes the reader sheet.
     fireEvent.click(screen.getByRole("button", { name: /删除「只读PDF」/ }));
-    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() => expect(screen.queryByTestId("knowledge-reader-sheet")).toBeNull());
 
     // Direct RPC wrapper sends expected update_content fields.
@@ -708,26 +708,17 @@ describe("Wave 8 Bug 6 & Feature 6: KnowledgeVault race guard, delete-closes-rea
 });
 
 describe("Wave 8 Feature 1: ReasoningBlock streaming & persisted thread projection", () => {
-  it("renders streaming pulse + live preview, defaults collapsed when finished, and projects persisted reasoning events", () => {
-    const { rerender, unmount } = render(
+  it("never renders raw model reasoning, and still projects persisted reasoning events", () => {
+    const { unmount } = render(
       <ReasoningBlock reasoning={"第一步：分析依赖边界\n第二步：校验性能预算"} streaming />,
     );
-    expect(screen.getByTestId("reasoning-pulse")).toBeInTheDocument();
-    expect(screen.getByTestId("reasoning-live-preview")).toHaveTextContent("第二步：校验性能预算");
-    expect(screen.getByTestId("reasoning-toggle")).toHaveTextContent("正在深度思考…");
-
-    rerender(<ReasoningBlock reasoning={"第一步：分析依赖边界\n第二步：校验性能预算"} streaming={false} />);
-    const toggle = screen.getByTestId("reasoning-toggle");
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(toggle).toHaveTextContent("已深度思考 · 点击展开");
-    expect(screen.queryByTestId("reasoning-content")).toBeNull();
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByTestId("reasoning-content")).toHaveTextContent("第一步：分析依赖边界");
+    expect(screen.queryByTestId("reasoning-block")).toBeNull();
+    expect(screen.queryByTestId("reasoning-pulse")).toBeNull();
+    expect(screen.queryByTestId("reasoning-live-preview")).toBeNull();
     unmount();
 
-    // Replay persisted reasoning_delta + reasoning_end + assistant message into ChatThread.
+    // Replay persisted reasoning_delta + reasoning_end + assistant message into ChatThread:
+    // the event log keeps the reasoning for the model, the UI shows only the answer.
     const events: ThreadProjectionEvent[] = [
       { event: "user_message", text: "你好", turn_id: "t1", created_at_ms: 1000 },
       { event: "reasoning_delta", text: "持久化的推理步骤", turn_id: "t1", created_at_ms: 1010 },
@@ -748,9 +739,8 @@ describe("Wave 8 Feature 1: ReasoningBlock streaming & persisted thread projecti
         onDecide={vi.fn(async () => undefined)}
       />,
     );
-    expect(screen.getByTestId("reasoning-block")).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId("reasoning-toggle"));
-    expect(screen.getByTestId("reasoning-content")).toHaveTextContent("持久化的推理步骤");
+    expect(screen.queryByTestId("reasoning-block")).toBeNull();
+    expect(screen.getByText("最终回答内容")).toBeInTheDocument();
   });
 });
 
@@ -806,16 +796,16 @@ describe("Wave 8 Feature 2: BookmarksSheet #tags filtering & multi-tag editing",
     await waitFor(() => expect(screen.queryByText("零耦合设计建议")).toBeNull());
     expect(screen.getByText("周五发版清单")).toBeInTheDocument();
 
-    // Back to 全部, edit bm1 tags: remove 重点, add 性能
-    fireEvent.click(within(tagFilter).getByRole("tab", { name: "全部" }));
+    // Back to Todos os modelos de prompt, edit bm1 tags: remove 重点, add 性能
+    fireEvent.click(within(tagFilter).getByRole("tab", { name: "Todos os modelos de prompt" }));
     await screen.findByText("零耦合设计建议");
-    fireEvent.click(screen.getByRole("button", { name: "编辑备注" }));
+    fireEvent.click(screen.getByRole("button", { name: "Editar nota" }));
     const tagsEditor = screen.getByTestId("bookmark-tags-editor");
-    fireEvent.click(within(tagsEditor).getByRole("button", { name: "删除标签 重点" }));
-    const tagInput = screen.getByLabelText("添加收藏标签");
+    fireEvent.click(within(tagsEditor).getByRole("button", { name: "Excluir tag 重点" }));
+    const tagInput = screen.getByLabelText("Adicionar tag ao favorito");
     fireEvent.change(tagInput, { target: { value: "#性能" } });
-    fireEvent.click(screen.getByRole("button", { name: "添加标签" }));
-    fireEvent.click(screen.getByRole("button", { name: "保存备注" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar nota" }));
 
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.bookmarks.change", {
@@ -891,7 +881,7 @@ describe("Wave 8 Feature 5: Side-chat folders, bulk multi-select & 3-format expo
     });
   });
 
-  it("supports creating/collapsing folders, bulk operations, and 3-format export in MuseDrawer & SideChatSheet", async () => {
+  it("supports creating/collapsing folders, bulk operations, and 3-format export in JhowDrawer & SideChatSheet", async () => {
     const folders: ChatFolder[] = [{ id: "f-work", name: "工作", color: "blue", order: 0 }];
     const sideChats: ChatSummary[] = [
       {
@@ -917,7 +907,7 @@ describe("Wave 8 Feature 5: Side-chat folders, bulk multi-select & 3-format expo
     const onExportCurrentChat = vi.fn();
 
     render(
-      <MuseDrawer
+      <JhowDrawer
         open
         onClose={vi.fn()}
         name="小缪"
@@ -950,16 +940,16 @@ describe("Wave 8 Feature 5: Side-chat folders, bulk multi-select & 3-format expo
     // Create new folder with color picker.
     fireEvent.click(screen.getByTestId("drawer-new-folder-btn"));
     const form = screen.getByTestId("drawer-folder-form");
-    fireEvent.change(within(form).getByLabelText("文件夹名称"), { target: { value: "学习笔记" } });
-    fireEvent.click(within(form).getByRole("radio", { name: "森系绿" }));
-    fireEvent.click(within(form).getByRole("button", { name: "创建" }));
+    fireEvent.change(within(form).getByLabelText("Nome da pasta"), { target: { value: "学习笔记" } });
+    fireEvent.click(within(form).getByRole("radio", { name: "Verde floresta" }));
+    fireEvent.click(within(form).getByRole("button", { name: "Criar" }));
     await waitFor(() => expect(onCreateFolder).toHaveBeenCalledWith("学习笔记", "green"));
 
     // Bulk multi-select -> move + archive.
     fireEvent.click(screen.getByTestId("drawer-bulk-toggle"));
     fireEvent.click(screen.getByRole("checkbox", { name: /随手记/ }));
     const bulkBar = screen.getByTestId("drawer-bulk-bar");
-    fireEvent.click(within(bulkBar).getByRole("button", { name: "移动" }));
+    fireEvent.click(within(bulkBar).getByRole("button", { name: "Mover" }));
     fireEvent.click(within(screen.getByTestId("drawer-bulk-move-picker")).getByRole("button", { name: "工作" }));
     await waitFor(() => expect(onMoveChats).toHaveBeenCalledWith(["s2"], "f-work"));
 

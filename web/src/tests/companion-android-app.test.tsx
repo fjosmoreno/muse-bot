@@ -24,7 +24,7 @@ describe("＋ in the Android app", () => {
     const fetcher = vi.fn(async () => new Response(new Blob(["%PDF-1.4"], { type: "application/pdf" })));
     vi.stubGlobal("fetch", fetcher);
     composer();
-    fireEvent.click(screen.getByRole("button", { name: "添加文件" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar arquivo" }));
     expect(attach).toHaveBeenCalled();
 
     act(() => {
@@ -40,12 +40,12 @@ describe("＋ in the Android app", () => {
     composer();
     const input = document.querySelector<HTMLInputElement>("input[type=file]");
     const click = vi.spyOn(input as HTMLInputElement, "click");
-    fireEvent.click(screen.getByRole("button", { name: "添加文件" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar arquivo" }));
     expect(click).toHaveBeenCalled();
   });
 });
 
-describe("语音输入后朗读回复", () => {
+describe("Ler a resposta em voz alta após a entrada de voz", () => {
   it("is on unless turned off, and a typed message is not one said aloud", () => {
     expect(readsAfterVoice()).toBe(true);
     setReadsAfterVoice(false);
@@ -53,7 +53,7 @@ describe("语音输入后朗读回复", () => {
     setReadsAfterVoice(true);
     const onSend = vi.fn();
     render(<Composer value="明天下雨吗" onChange={vi.fn()} onSend={onSend} onStop={vi.fn()} streaming={false} connected transcribeAudio={vi.fn()} onFocusChange={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /发送/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Enviar/ }));
     expect(onSend).toHaveBeenCalledWith("明天下雨吗", [], false);
   });
 });

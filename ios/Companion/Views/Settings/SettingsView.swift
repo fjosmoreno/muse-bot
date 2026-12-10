@@ -27,9 +27,9 @@ struct SettingsView: View {
                     }.buttonStyle(.plain)  // a row like the others, not an accent-coloured link
                     Toggle(isOn: $readAfterVoice) { Label("语音输入后朗读回复", systemImage: "speaker.wave.2") }
                 }
-                Section("模型") {
+                Section("Modelos") {
                     NavigationLink { ModelsSettingsPage() } label: {
-                        row("模型", "cpu", summary(models, models.value["settings"]["enabled"].boolValue ? "自动" : models.value["settings"]["fixed"].stringValue))
+                        row("Modelos", "cpu", summary(models, models.value["settings"]["enabled"].boolValue ? "自动" : models.value["settings"]["fixed"].stringValue))
                     }
                     NavigationLink { UsageSettingsPage() } label: {
                         row("用量", "chart.bar", summary(usage, "今天 \(SettingsDecoding.tokens(todayTokens)) token"))
@@ -37,19 +37,19 @@ struct SettingsView: View {
                 }
                 Section("能力") {
                     NavigationLink { SkillsSettingsPage() } label: { row("技能", "graduationcap", summary(skills, "学会了 \(skills.value["learned"].array.count) 个")) }
-                    NavigationLink { QuickPromptsSettingsPage() } label: { row("常用提示词", "text.badge.star", snippetsSummary) }
+                    NavigationLink { QuickPromptsSettingsPage() } label: { row("Prompts frequentes", "text.badge.star", snippetsSummary) }
                 }
-                Section("连接") {
+                Section("Conectar") {
                     NavigationLink { ConnectionsSettingsPage() } label: { row("已连接的服务", "powerplug", summary(services, "\(connectedCount) 个")) }
                 }
                 Section("安全") {
-                    NavigationLink { PermissionsSettingsPage() } label: { Label("权限", systemImage: "checkmark.shield") }
+                    NavigationLink { PermissionsSettingsPage() } label: { Label("Permissões", systemImage: "checkmark.shield") }
                     NavigationLink { VaultSettingsPage() } label: { Label("安全凭证", systemImage: "key") }
                     NavigationLink { DevicesSettingsPage() } label: { Label("设备", systemImage: "iphone") }
                 }
                 Section("数据") {
                     NavigationLink { ProfileBackupSettingsPage() } label: {
-                        row("档案备份与恢复", "externaldrive.badge.checkmark", "零密钥")
+                        row("Backup e restauração do perfil", "externaldrive.badge.checkmark", "零密钥")
                     }
                 }
                 if models.error != nil || usage.error != nil || skills.error != nil || services.error != nil {
@@ -74,7 +74,7 @@ struct SettingsView: View {
                     LabeledContent("版本", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
                 }
             }
-            .settingsStyle("设置")
+            .settingsStyle("Ajustes")
         }
         .environment(\.settingsClose, { dismiss() })
         .inAppLinks()
@@ -97,9 +97,9 @@ struct SettingsView: View {
             let count = snippets.value["snippets"].array.count
             return "\(count) 个"
         }
-        return store.promptSnippets.isEmpty ? (snippets.error == nil ? "正在读取…" : "") : "\(store.promptSnippets.count) 个"
+        return store.promptSnippets.isEmpty ? (snippets.error == nil ? "Lendo…" : "") : "\(store.promptSnippets.count) 个"
     }
-    private func summary(_ resource: SettingsResource, _ value: String) -> String { resource.value == .null ? (resource.error == nil ? "正在读取…" : "读取失败") : value }
+    private func summary(_ resource: SettingsResource, _ value: String) -> String { resource.value == .null ? (resource.error == nil ? "Lendo…" : "读取失败") : value }
     private func loadSummaries() async {
         await models.load(store)
         await usage.load(store)
@@ -138,7 +138,7 @@ struct NotificationsSettingsPage: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("早报与主动关心").foregroundStyle(.primary)
+                            Text("Resumo diário e acompanhamento").foregroundStyle(.primary)
                             Text(RoutineSettings(json: routines.payload).summaryText)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)

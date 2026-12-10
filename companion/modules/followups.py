@@ -154,25 +154,25 @@ def heuristic_followups(
     has_summary = bool(_SUMMARY_SIGNAL_RE.search(combined))
 
     if has_code and has_error:
-        return ["解释报错背后的根本原因", "给出可直接运行的修复代码", "如何写测试防止同类问题复发"]
+        return ["Explique a causa raiz do erro", "Mostre a correção pronta para rodar", "Como escrever testes para evitar que o erro volte"]
     if has_code:
-        return ["帮我补上关键边界的单元测试", "这段实现还有哪些性能或坑？", "能再精简一下核心代码吗？"]
+        return ["Complete os testes de unidade das bordas críticas", "Quais problemas de desempenho ou armadilhas este código tem?", "Dá para simplificar ainda mais o código principal?"]
     if has_sources:
-        return ["对比不同来源里的关键分歧", "挑出最值得深入核实的细节", "整理成一页可直接分享的摘要"]
+        return ["Compare as divergências entre as fontes", "Destaque os detalhes que mais merecem verificação", "Resuma em uma página pronta para compartilhar"]
     if has_compare:
-        return ["按我的场景直接给个首选方案", "列出各方案容易忽略的隐性成本", "选定之后第一步怎么落地？"]
+        return ["Dê uma recomendação direta para o meu caso", "Liste os custos ocultos de cada opção", "Depois de escolher, qual é o primeiro passo?"]
     if has_steps:
-        return ["把第一步拆成更具体的操作", "执行过程中最容易踩什么坑？", "帮我整理成一份待办检查清单"]
+        return ["Detalhe o primeiro passo em ações concretas", "Onde mais é fácil errar na execução?", "Monte uma checklist de tarefas para mim"]
     if has_summary:
-        return ["再提炼成三条最核心的结论", "换成更简洁自然的口语表达", "针对最关键的一点展开细说"]
-    return ["举个具体的实际例子说明一下", "这里还有哪些容易忽略的细节？", "接下来我最适合先做哪一步？"]
+        return ["Resuma em três conclusões principais", "Reescreva em linguagem mais simples e natural", "Aprofunde o ponto mais importante"]
+    return ["Dê um exemplo concreto e prático", "Que outros detalhes fáceis de passar despercebidos existem?", "Qual é o melhor próximo passo para mim?"]
 
 
 def _resolve_quick_model_target() -> Optional[dict[str, Any]]:
     """Return `{"provider", "model"}` if a usable configured model with credentials exists, else None."""
     try:
         from companion.modules import models as models_mod
-        from muse.llm.providers import resolve_runtime_provider
+        from jhow.llm.providers import resolve_runtime_provider
     except Exception:
         return None
 
@@ -253,23 +253,23 @@ async def _generate_via_llm(
     *,
     sources: Sequence[dict[str, Any]] = (),
 ) -> list[str]:
-    from muse.llm.auxiliary import async_call_llm
-    from muse.llm.types import RetryPolicy
+    from jhow.llm.auxiliary import async_call_llm
+    from jhow.llm.types import RetryPolicy
 
-    source_hint = f"\n（本轮引用了 {len(sources)} 个外部信源）" if sources else ""
+    source_hint = f"\n(nesta resposta foram citadas {len(sources)} fontes externas)" if sources else ""
     messages = [
         {
             "role": "system",
             "content": (
-                "根据刚才的对话，站在用户的角度生成 3 条简短自然的后续追问建议。"
-                "每条 6~18 个字，具体实用、不套话、不重复。只输出一个 JSON 字符串数组，不要解释。"
+                "Com base na conversa, gere 3 sugestões curtas e naturais de próximas perguntas, do ponto de vista do usuário."
+                "Cada sugestão deve ser bem curta (até 60 caracteres), específica, útil, sem clichês e sem repetição. Responda somente com um array JSON de strings, sem explicações."
             ),
         },
         {
             "role": "user",
             "content": (
-                f"用户：{user_text[:400] or '（无）'}\n"
-                f"回答：{_strip_cards(assistant_text)[:1200] or '（无）'}{source_hint}"
+                f"Usuário: {user_text[:400] or '(nenhuma)'}\n"
+                f"Resposta: {_strip_cards(assistant_text)[:1200] or '(nenhuma)'}{source_hint}"
             ),
         },
     ]

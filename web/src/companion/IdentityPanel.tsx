@@ -2,10 +2,10 @@ import type { CompanionChanges, CompanionState, CompanionTone } from "./companio
 
 /** Same keys as ``TONES`` on the server; the sample shows how a reply would sound. */
 export const TONE_OPTIONS: { key: CompanionTone; label: string; sample: string }[] = [
-  { key: "warm", label: "温暖贴心", sample: "今天辛苦啦，晚饭吃了吗？" },
-  { key: "concise", label: "简洁干脆", sample: "已订好：周六 10:00。" },
-  { key: "playful", label: "活泼有趣", sample: "搞定！周六爬山，记得带水哦 🎒" },
-  { key: "steady", label: "沉稳靠谱", sample: "已为你预约周六 10:00，详情如下。" },
+  { key: "warm", label: "Caloroso e atencioso", sample: "Você trabalhou duro hoje, já jantou?" },
+  { key: "concise", label: "Conciso e direto", sample: "Já reservado: sábado 10:00." },
+  { key: "playful", label: "Divertido e animado", sample: "Pronto! Trilha no sábado, não esqueça a água 🎒" },
+  { key: "steady", label: "Estável e confiável", sample: "Reservei para você sábado às 10:00, detalhes abaixo." },
 ];
 
 const INPUT =
@@ -48,7 +48,7 @@ export function NameAndLookFields({ draft, onChange }: DraftProps) {
   return (
     <>
       <label className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-medium">名字</span>
+        <span className="text-[14px] font-medium">Nome</span>
         <input
           value={draft.name}
           onChange={(event) => onChange({ ...draft, name: event.target.value })}
@@ -64,7 +64,7 @@ export function PersonalityFields({ draft, onChange, showNote = true }: DraftPro
   return (
     <>
       <fieldset>
-        <legend className="mb-2 text-[14px] font-medium">说话方式</legend>
+        <legend className="mb-2 text-[14px] font-medium">Jeito de falar</legend>
         <div className="grid grid-cols-2 gap-2" role="radiogroup">
           {TONE_OPTIONS.map((option) => (
             <button
@@ -87,27 +87,27 @@ export function PersonalityFields({ draft, onChange, showNote = true }: DraftPro
       </fieldset>
       <label className="flex flex-col gap-1.5">
         <span className="text-[14px] font-medium">
-          它怎么称呼你<span className="c-muted font-normal">（可选）</span>
+          Como ele deve te chamar<span className="c-muted font-normal">(Opcional)</span>
         </span>
         <input
           value={draft.userName}
           onChange={(event) => onChange({ ...draft, userName: event.target.value })}
           maxLength={20}
-          placeholder="比如：东东"
+          placeholder={"Ex.: Dongdong"}
           className={INPUT}
         />
       </label>
       {showNote && (
         <label className="flex flex-col gap-1.5">
           <span className="text-[14px] font-medium">
-            还想让它注意什么<span className="c-muted font-normal">（可选）</span>
+            O que mais ele deve observar<span className="c-muted font-normal">(Opcional)</span>
           </span>
           <textarea
             value={draft.styleNote}
             onChange={(event) => onChange({ ...draft, styleNote: event.target.value })}
             maxLength={300}
             rows={3}
-            placeholder="比如：回复短一点；别用英文缩写"
+            placeholder={"Ex.: respostas mais curtas; não use abreviações em inglês"}
             className="c-card rounded-2xl px-4 py-3 text-[16px] leading-relaxed outline-none focus-visible:outline-2 focus-visible:outline-[color:var(--c-primary)]"
           />
         </label>

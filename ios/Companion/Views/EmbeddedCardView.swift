@@ -172,7 +172,7 @@ struct EmbeddedCardView: View {
                     }
                     .contentShape(Rectangle())
                     .onTapGesture { live = true; Haptics.selection() }
-                    .accessibilityLabel((card.title ?? "互动内容") + "，点一下开始互动").accessibilityAddTraits(.isButton)
+                    .accessibilityLabel((card.title ?? "Conteúdo interativo") + "，点一下开始互动").accessibilityAddTraits(.isButton)
             } else if let document {
                 EmbeddedWebSurface(document: document, fixedHeight: card.data["height"].doubleValue != nil, height: $height, error: $error, send: send,
                                    onSnapshot: { picture in
@@ -180,7 +180,7 @@ struct EmbeddedCardView: View {
                                        LocalStore.keep(picture, to: pictureFile)
                                    })
                     .frame(height: height).clipShape(RoundedRectangle(cornerRadius: 14))
-                    .accessibilityLabel(card.title ?? "互动内容")
+                    .accessibilityLabel(card.title ?? "Conteúdo interativo")
                     .onAppear { live = true }
             } else { ProgressView("正在加载互动内容…").frame(maxWidth: .infinity, minHeight: height) }
         }
@@ -210,7 +210,7 @@ struct EmbeddedCardView: View {
                 .sheet(isPresented: $expanded) {
                     if let document {
                         EmbeddedCardFullScreenSheet(
-                            title: card.title ?? "互动内容",
+                            title: card.title ?? "Conteúdo interativo",
                             document: document,
                             send: send.map { action in
                                 { text in
@@ -323,7 +323,7 @@ private struct EmbeddedCardFullScreenSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button("Fechar") { dismiss() }
                 }
             }
         }

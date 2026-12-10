@@ -20,12 +20,12 @@ from unittest import mock
 from starlette.testclient import TestClient
 
 from _loader import chat_store, load, temp_dir
-from muse.app import NativeCompanionAdapter
-from muse.db import MuseDB, close_all
-from muse.engine import ChatTurnEngine
-from muse.llm.types import StreamDone, TextDelta
-from muse.paths import bind_muse_home, muse_home_override, reset_muse_home
-from muse.runtime import close_all_shared_dbs
+from jhow.app import NativeCompanionAdapter
+from jhow.db import JhowDB, close_all
+from jhow.engine import ChatTurnEngine
+from jhow.llm.types import StreamDone, TextDelta
+from jhow.paths import bind_jhow_home, jhow_home_override, reset_jhow_home
+from jhow.runtime import close_all_shared_dbs
 from test_auth_devices import _companion_pkg
 
 
@@ -67,7 +67,7 @@ class FollowupsAndTtsFixesTest(unittest.TestCase):
 
         with (
             mock.patch.object(followups, "_resolve_quick_model_target", return_value={"provider": "m-fast", "model": "fast"}),
-            mock.patch("muse.llm.auxiliary.async_call_llm", side_effect=fake_llm),
+            mock.patch("jhow.llm.auxiliary.async_call_llm", side_effect=fake_llm),
         ):
             r1 = asyncio.run(followups.get_followups(store, chat_a, turn_id="t1"))
             self.assertEqual(r1["suggestions"][0], "为什么返回1")
@@ -106,7 +106,7 @@ class FollowupsAndTtsFixesTest(unittest.TestCase):
         server_mod = importlib.import_module(f"{pkg}.server")
         tts_mod = importlib.import_module(f"{pkg}.modules.tts_api")
 
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             folder = Path(tmp) / "companion"
             folder.mkdir(parents=True, exist_ok=True)
             web_dist = folder / "no-dist"
@@ -137,7 +137,7 @@ class FollowupsAndTtsFixesTest(unittest.TestCase):
                 Path(output_path).write_bytes(b"ID3-SINGLEFLIGHT-MP3")
                 return {"success": True, "file_path": output_path, "provider": "edge"}
 
-            with mock.patch("muse.media.tts.text_to_speech", side_effect=slow_tts):
+            with mock.patch("jhow.media.tts.text_to_speech", side_effect=slow_tts):
                 with ThreadPoolExecutor(max_workers=4) as pool:
                     futs = [
                         pool.submit(
@@ -191,7 +191,7 @@ class FollowupsAndTtsFixesTest(unittest.TestCase):
                     Path(output_path).write_bytes(text.encode("utf-8"))
                     return {"success": True, "file_path": output_path, "provider": "edge"}
 
-                with mock.patch("muse.media.tts.text_to_speech", side_effect=quick_tts):
+                with mock.patch("jhow.media.tts.text_to_speech", side_effect=quick_tts):
                     for idx in range(5):
                         tts_mod.synthesize(adapter, {"text": f"音频文件编号 {idx}", "provider": "edge"})
                         time.sleep(0.01)
@@ -251,7 +251,7 @@ class ChatStorePerfAndSearchTest(unittest.TestCase):
             fh.write(json.dumps({"event": "turn_end", "chat_id": chat_id, "turn_id": "t2", "created_at_ms": 999999}) + "\n")
         self.assertEqual(len(store.events(chat_id)), 10)
 
-    def test_chat_search_skips_jsonl_scan_for_musedb_synced_chats_but_scans_fallback(self) -> None:
+    def test_chat_search_skips_jsonl_scan_for_jhowdb_synced_chats_but_scans_fallback(self) -> None:
         _, (search_mod,) = load("chat_search")
         home = temp_dir("w3-search-home-")
         store = chat_store(home / "companion")
@@ -260,8 +260,8 @@ class ChatStorePerfAndSearchTest(unittest.TestCase):
         store.set_title(synced_cid, "已同步会话")
         store.set_title(fallback_cid, "纯本地转录")
 
-        with muse_home_override(home):
-            db = MuseDB(home / "muse.db")
+        with jhow_home_override(home):
+            db = JhowDB(home / "jhow.db")
             try:
                 sid = db.get_or_create_active_session(synced_cid, source="companion")["id"]
                 db.append_message(sid, synced_cid, "user", "聊聊 SQLiteWAL 性能优化", turn_id="t1")
@@ -269,7 +269,7 @@ class ChatStorePerfAndSearchTest(unittest.TestCase):
                 store.append(synced_cid, {"event": "user_message", "chat_id": synced_cid, "turn_id": "t1", "text": "聊聊 SQLiteWAL 性能优化", "created_at_ms": 1000})
                 store.append(synced_cid, {"event": "message", "chat_id": synced_cid, "turn_id": "t1", "text": "SQLiteWAL 并发读写性能很好", "created_at_ms": 2000})
 
-                # fallback_cid is ONLY in ChatStore (never in MuseDB)
+                # fallback_cid is ONLY in ChatStore (never in JhowDB)
                 store.append(fallback_cid, {"event": "user_message", "chat_id": fallback_cid, "turn_id": "f1", "text": "纯本地的 SQLiteWAL 笔记", "created_at_ms": 3000})
 
                 seen_event_reads: list[str] = []
@@ -295,8 +295,8 @@ class ChatStorePerfAndSearchTest(unittest.TestCase):
 class BranchDeleteAndPerChatModelTest(unittest.TestCase):
     def setUp(self) -> None:
         self.home = temp_dir("w3-branch-model-")
-        self._home_token = bind_muse_home(self.home)
-        self.db = MuseDB(self.home / "muse.db")
+        self._home_token = bind_jhow_home(self.home)
+        self.db = JhowDB(self.home / "jhow.db")
         self.adapter = NativeCompanionAdapter(home=self.home, start_background_services=False)
         self.seen_calls: list[dict] = []
 
@@ -322,7 +322,7 @@ class BranchDeleteAndPerChatModelTest(unittest.TestCase):
         self.db.close()
         close_all_shared_dbs()
         close_all()
-        reset_muse_home(self._home_token)
+        reset_jhow_home(self._home_token)
 
     def _seed_presets(self) -> None:
         data = self.models_mod.read_models()
@@ -422,7 +422,7 @@ class BranchDeleteAndPerChatModelTest(unittest.TestCase):
             ("old1", "assistant", "旧回答1"),
         ])
 
-        # Pure ChatStore chat without MuseDB rows -> fork backfills user/assistant messages from sliced_events!
+        # Pure ChatStore chat without JhowDB rows -> fork backfills user/assistant messages from sliced_events!
         legacy_chat = self.adapter.store.create()
         self.adapter.store.append(legacy_chat, {"event": "user_message", "chat_id": legacy_chat, "turn_id": "lg1", "text": "历史问题", "created_at_ms": 1000})
         self.adapter.store.append(legacy_chat, {"event": "message", "chat_id": legacy_chat, "turn_id": "lg1", "text": "历史回答", "created_at_ms": 2000})
@@ -435,7 +435,7 @@ class BranchDeleteAndPerChatModelTest(unittest.TestCase):
     def test_per_chat_model_override_persistence_fork_inheritance_and_context_window_sync(self) -> None:
         self._seed_presets()
         main_chat = self.adapter.store.create()
-        self.state_mod.update_companion_state({"chat_id": main_chat, "name": "伙伴"})
+        self.state_mod.update_companion_state({"chat_id": main_chat, "name": "Parceiro"})
         side_chat = self.adapter.store.create()
 
         # resolve_session_override validation & output shape
@@ -538,7 +538,7 @@ class BranchDeleteAndPerChatModelTest(unittest.TestCase):
 class PinArchiveCreationsKnowledgeUsageContextTest(unittest.TestCase):
     def setUp(self) -> None:
         self.home = temp_dir("w3-full-api-")
-        self._home_token = bind_muse_home(self.home)
+        self._home_token = bind_jhow_home(self.home)
         pkg = _companion_pkg()
         auth_mod = importlib.import_module(f"{pkg}.auth")
         devices_mod = importlib.import_module(f"{pkg}.devices")
@@ -572,11 +572,11 @@ class PinArchiveCreationsKnowledgeUsageContextTest(unittest.TestCase):
     def _cleanup(self) -> None:
         close_all_shared_dbs()
         close_all()
-        reset_muse_home(self._home_token)
+        reset_jhow_home(self._home_token)
 
     def test_pin_archive_filter_and_prune_empty(self) -> None:
         main_id = self.adapter.store.create()
-        self.state_mod.update_companion_state({"chat_id": main_id, "name": "伙伴"})
+        self.state_mod.update_companion_state({"chat_id": main_id, "name": "Parceiro"})
 
         c_nonempty = self.adapter.store.create()
         self.adapter.store.set_title(c_nonempty, "Python Async 笔记")
@@ -732,7 +732,7 @@ class PinArchiveCreationsKnowledgeUsageContextTest(unittest.TestCase):
                 # 5) Mermaid (.mmd/.mermaid) creations and uploads can be imported & read cleanly in knowledge vault
                 mmd_save = _ws_mutation(
                     ws, "companion.creations.save",
-                    {"title": "调用链流程图", "content": "flowchart TD\n  GatewayNode-->MuseEngineNode", "format": "mermaid"},
+                    {"title": "调用链流程图", "content": "flowchart TD\n  GatewayNode-->JhowEngineNode", "format": "mermaid"},
                     "cr-mmd",
                 )
                 self.assertTrue(mmd_save["ok"], mmd_save)
@@ -747,7 +747,7 @@ class PinArchiveCreationsKnowledgeUsageContextTest(unittest.TestCase):
                 mmd_doc_id = mmd_imp["result"]["added"]["id"]
                 mmd_read = _ws_mutation(ws, "companion.knowledge.change", {"action": "read", "id": mmd_doc_id}, "kb-read-mmd")
                 self.assertTrue(mmd_read["ok"], mmd_read)
-                self.assertIn("MuseEngineNode", mmd_read["result"]["chunks"][0]["content"])
+                self.assertIn("JhowEngineNode", mmd_read["result"]["chunks"][0]["content"])
                 direct_mermaid = self.knowledge_mod.ingest_bytes(
                     "pipeline.mermaid", b"sequenceDiagram\n  User->>Agent: PingMermaid", collection="架构",
                 )
@@ -786,8 +786,8 @@ class PinArchiveCreationsKnowledgeUsageContextTest(unittest.TestCase):
         mdata["media"]["image"]["active"] = "Flux"
         self.models_mod._write_json(self.models_mod._models_path(), mdata)
 
-        # Create MuseDB usage across today and 3 days ago (plus edge case cached > input to verify fresh >= 0)
-        db = MuseDB(self.home / "muse.db")
+        # Create JhowDB usage across today and 3 days ago (plus edge case cached > input to verify fresh >= 0)
+        db = JhowDB(self.home / "jhow.db")
         try:
             chat_id = self.adapter.store.create()
             self.adapter.store.set_model_override(chat_id, model_preset="Qwen32K", reasoning_effort="medium")
@@ -849,7 +849,7 @@ class PinArchiveCreationsKnowledgeUsageContextTest(unittest.TestCase):
             self.assertGreater(ctx["usage_ratio"], 0.0)
 
     def test_creations_short_path_and_unresolved_root_regression(self) -> None:
-        """Verify creations save/update/list/hide/kb-import work when MUSE_HOME uses 8.3 short paths or symlinks."""
+        """Verify creations save/update/list/hide/kb-import work when JHOW_HOME uses 8.3 short paths or symlinks."""
         import ctypes
         import sys
 
@@ -874,7 +874,7 @@ class PinArchiveCreationsKnowledgeUsageContextTest(unittest.TestCase):
         if alias_dir is None:
             self.skipTest("Neither Windows 8.3 short paths nor symlinks available on this volume")
 
-        with muse_home_override(alias_dir):
+        with jhow_home_override(alias_dir):
             try:
                 rel = self.creations_mod.save_artifact(title="短路径测试", content="# V1", fmt="md")
                 rel_updated = self.creations_mod.save_artifact(
@@ -883,7 +883,7 @@ class PinArchiveCreationsKnowledgeUsageContextTest(unittest.TestCase):
                 self.assertEqual(rel_updated, rel)
                 listed = self.creations_mod.list_creations(lambda r: f"/s/{r}")
                 self.assertTrue(any(it["id"] == rel for it in listed["items"]))
-                doc = self.knowledge_mod.import_from_creation(rel, collection="默认")
+                doc = self.knowledge_mod.import_from_creation(rel, collection="Padrão")
                 self.assertEqual(doc["source_ref"], f"creation:{rel}")
                 self.creations_mod.hide_creation(rel)
                 listed_after = self.creations_mod.list_creations(lambda r: f"/s/{r}")

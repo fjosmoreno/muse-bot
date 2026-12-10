@@ -1,10 +1,10 @@
 name: Release
 
 # Push a version tag (git tag v2.0.0 && git push origin v2.0.0) and this runs the server/web/deploy
-# test suites, builds the pure v2.0 server bundle (Muse native runtime + companion + built web app
+# test suites, builds the pure v2.0 server bundle (Jhow native runtime + companion + built web app
 # + install.sh + LICENSE/NOTICE, zero hermes/, < 6 MB), verifies no secrets are inside, generates
 # its SHA-256 checksum, and publishes both to GitHub Releases. Servers pick it up with:
-# sudo npx -y musebot-server update
+# sudo npx -y jhow-server update
 on:
   push:
     tags: ["v*"]
@@ -57,32 +57,32 @@ jobs:
         run: |
           set -euo pipefail
           uv sync --frozen --no-dev --python 3.14
-          "$GITHUB_WORKSPACE/.venv/bin/python" -B -W error -m unittest discover -s muse/tests -t . -p "test_*.py"
+          "$GITHUB_WORKSPACE/.venv/bin/python" -B -W error -m unittest discover -s jhow/tests -t . -p "test_*.py"
           (cd companion/tests && "$GITHUB_WORKSPACE/.venv/bin/python" -B -W error -m unittest discover -s . -p "test_*.py")
-          MUSEBOT_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python" node --test deploy/tests/*.test.js
+          JHOWBOT_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python" node --test deploy/tests/*.test.js
       - name: Lint, test, and build the web app
         working-directory: web
         run: npm ci && npm run lint && npm test && npm run build
       - name: Pack and verify bundle (no data, no keys)
         env:
-          MUSEBOT_VERSION: ${{ github.ref_name }}
+          JHOWBOT_VERSION: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           bash deploy/vps/pack.sh
-          mv "deploy/dist/musebot-server-$MUSEBOT_VERSION.tar.gz" musebot-server.tar.gz
-          node deploy/npm/bin/musebot.js check-bundle musebot-server.tar.gz
-          if tar -tzf musebot-server.tar.gz | grep -q '^[^/]*/hermes/'; then
+          mv "deploy/dist/jhow-server-$JHOWBOT_VERSION.tar.gz" jhow-server.tar.gz
+          node deploy/npm/bin/jhow.js check-bundle jhow-server.tar.gz
+          if tar -tzf jhow-server.tar.gz | grep -q '^[^/]*/hermes/'; then
             echo "ERROR: v2.0 release bundle must not include hermes/" >&2
             exit 1
           fi
-          SIZE_BYTES=$(stat -c%s musebot-server.tar.gz)
+          SIZE_BYTES=$(stat -c%s jhow-server.tar.gz)
           echo "Release bundle size: $SIZE_BYTES bytes"
           if [ "$SIZE_BYTES" -ge $((6 * 1024 * 1024)) ]; then
             echo "ERROR: release bundle exceeds 6 MB budget ($SIZE_BYTES bytes)" >&2
             exit 1
           fi
-          sha256sum musebot-server.tar.gz > musebot-server.tar.gz.sha256
-          sha256sum -c musebot-server.tar.gz.sha256
+          sha256sum jhow-server.tar.gz > jhow-server.tar.gz.sha256
+          sha256sum -c jhow-server.tar.gz.sha256
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,8 +94,8 @@ jobs:
             PRERELEASE_ARGS+=(--prerelease)
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" musebot-server.tar.gz musebot-server.tar.gz.sha256 --clobber
+            gh release upload "$TAG" jhow-server.tar.gz jhow-server.tar.gz.sha256 --clobber
           else
-            gh release create "$TAG" musebot-server.tar.gz musebot-server.tar.gz.sha256 \
-              --title "Muse Bot $TAG" --generate-notes "${PRERELEASE_ARGS[@]}"
+            gh release create "$TAG" jhow-server.tar.gz jhow-server.tar.gz.sha256 \
+              --title "JHOW BOT $TAG" --generate-notes "${PRERELEASE_ARGS[@]}"
           fi

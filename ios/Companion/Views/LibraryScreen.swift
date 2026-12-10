@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 struct LibraryScreen: View {
     enum Segment: Int, CaseIterable {
         case creations, knowledge
-        var label: String { self == .creations ? "作品归档" : "知识库" }
+        var label: String { self == .creations ? "作品归档" : "Base de conhecimento" }
     }
 
     @EnvironmentObject private var store: CompanionStore
@@ -35,7 +35,7 @@ struct LibraryScreen: View {
     @State private var readingDoc: KnowledgeDocument?
     @State private var deletingDoc: KnowledgeDocument?
 
-    private let filters = [("all", "全部"), ("image", "图片"), ("video", "视频"), ("document", "文档"), ("audio", "音频")]
+    private let filters = [("all", "Tudo"), ("image", "Imagem"), ("video", "Vídeo"), ("document", "文档"), ("audio", "Áudio")]
     private var items: [TabRecord] { TabRecords.items(resource.payload, key: "items").filter { $0["url"].nonemptyString != nil } }
     private var shown: [TabRecord] { items.filter { filter == "all" || $0["kind"].stringValue == filter } }
 
@@ -61,7 +61,7 @@ struct LibraryScreen: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
                 ScreenHeading(
-                    title: "资源库",
+                    title: "Acervo",
                     action: segment == .knowledge ? { kbImportChooser = true; Haptics.selection() } : nil,
                     icon: "plus"
                 )
@@ -160,7 +160,7 @@ struct LibraryScreen: View {
                         .accessibilityHidden(true)
                         .sheet(isPresented: $kbURLImporting) {
                             KnowledgeURLImportSheet(
-                                initialCollection: kbCollection.isEmpty ? "默认" : kbCollection,
+                                initialCollection: kbCollection.isEmpty ? "Padrão" : kbCollection,
                                 collections: knowledge.collections,
                                 listCollection: kbCollection.isEmpty ? nil : kbCollection
                             ) { updatedPayload, addedTitle, deduplicated in
@@ -193,15 +193,15 @@ struct LibraryScreen: View {
             }
             .confirmationDialog("导入到知识库", isPresented: $kbImportChooser, titleVisibility: .visible) {
                 Button("选择本地文件") { kbImporting = true }
-                Button("粘贴网页链接入库") { kbURLImporting = true }
-                Button("取消", role: .cancel) { }
+                Button("Colar link da web na base") { kbURLImporting = true }
+                Button("Cancelar", role: .cancel) { }
             }
             .confirmationDialog(
                 "从知识库删除「\(deletingDoc?.title ?? "")」？",
                 isPresented: Binding(get: { deletingDoc != nil }, set: { if !$0 { deletingDoc = nil } }),
                 titleVisibility: .visible
             ) {
-                Button("删除", role: .destructive) {
+                Button("Excluir", role: .destructive) {
                     if let doc = deletingDoc {
                         deletingDoc = nil
                         Task { await deleteKnowledge(doc) }
@@ -231,7 +231,7 @@ struct LibraryScreen: View {
             }.padding(.horizontal, 16)
         }
         if let error = resource.error { ResourceErrorView(message: error, retry: { Task { await loadCreations() } }) }
-        if resource.busy && !resource.hasLoaded { ProgressView("正在读取…").frame(maxWidth: .infinity).padding(20) }
+        if resource.busy && !resource.hasLoaded { ProgressView("Lendo…").frame(maxWidth: .infinity).padding(20) }
         if resource.hasLoaded && days.isEmpty {
             VStack(spacing: 10) {
                 Image(systemName: "square.grid.2x2").font(.system(size: 44)).foregroundStyle(.secondary)
@@ -322,7 +322,7 @@ struct LibraryScreen: View {
                         kbImporting = true
                         Haptics.selection()
                     }
-                    Button("粘贴网页链接入库", systemImage: "globe") {
+                    Button("Colar link da web na base", systemImage: "globe") {
                         kbURLImporting = true
                         Haptics.selection()
                     }
@@ -369,7 +369,7 @@ struct LibraryScreen: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         let totalAll = knowledge.collectionCounts.values.reduce(0, +)
-                        collectionChip(title: "全部", value: "", count: totalAll > 0 ? totalAll : knowledge.stats.docCount)
+                        collectionChip(title: "Tudo", value: "", count: totalAll > 0 ? totalAll : knowledge.stats.docCount)
                         ForEach(knowledge.collections, id: \.self) { col in
                             collectionChip(title: col, value: col, count: knowledge.collectionCounts[col] ?? 0)
                         }
@@ -470,7 +470,7 @@ struct LibraryScreen: View {
                                 store.composeDraft(prompt, quote: quote)
                                 Haptics.selection()
                             } label: {
-                                Label("引用去提问", systemImage: "quote.bubble")
+                                Label("Citar e perguntar", systemImage: "quote.bubble")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(CompanionPalette.primary)
                                     .padding(.horizontal, 10)
@@ -522,7 +522,7 @@ struct LibraryScreen: View {
                                             .padding(.horizontal, 7).padding(.vertical, 2)
                                             .background(CompanionPalette.elevated, in: Capsule())
                                         if doc.isWebOrigin {
-                                            Label("网页抓取", systemImage: "globe")
+                                            Label("Captura de página", systemImage: "globe")
                                                 .font(.caption2.weight(.semibold))
                                                 .foregroundStyle(CompanionPalette.primary)
                                                 .padding(.horizontal, 7).padding(.vertical, 2)
@@ -563,7 +563,7 @@ struct LibraryScreen: View {
                                     Task { await refreshKnowledgeURL(doc) }
                                 }
                             }
-                            Button("引用去提问", systemImage: "quote.bubble") {
+                            Button("Citar e perguntar", systemImage: "quote.bubble") {
                                 store.composeDraft("请结合知识库里的《\(doc.title)》帮我总结核心要点", quote: "知识库文档：《\(doc.title)》（\(doc.collection)）")
                                 Haptics.selection()
                             }
@@ -593,7 +593,7 @@ struct LibraryScreen: View {
                                 Task { await refreshKnowledgeURL(doc) }
                             }
                         }
-                        Button("引用去提问", systemImage: "quote.bubble") {
+                        Button("Citar e perguntar", systemImage: "quote.bubble") {
                             store.composeDraft("请结合知识库里的《\(doc.title)》帮我总结核心要点", quote: "知识库文档：《\(doc.title)》（\(doc.collection)）")
                         }
                         Button("删除文档", systemImage: "trash", role: .destructive) {
@@ -681,7 +681,7 @@ struct LibraryScreen: View {
         do {
             let urls = try result.get()
             guard !urls.isEmpty else { return }
-            let targetCol = kbCollection.isEmpty ? "默认" : kbCollection
+            let targetCol = kbCollection.isEmpty ? "Padrão" : kbCollection
             let activeFilter = kbCollection.isEmpty ? nil : kbCollection
             var importedCount = 0
             var dedupCount = 0
@@ -773,7 +773,7 @@ struct LibraryScreen: View {
     private func formatDocDate(_ seconds: Double) -> String {
         guard seconds > 0 else { return "" }
         let date = Date(timeIntervalSince1970: seconds)
-        if Calendar.current.isDateInToday(date) { return "今天 " + date.formatted(date: .omitted, time: .shortened) }
+        if Calendar.current.isDateInToday(date) { return "Hoje " + date.formatted(date: .omitted, time: .shortened) }
         return date.formatted(.dateTime.month().day())
     }
 
@@ -825,7 +825,7 @@ private struct KnowledgeHitDetailSheet: View {
             .navigationTitle("知识片段")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } }
                 ToolbarItemGroup(placement: .primaryAction) {
                     Button {
                         UIPasteboard.general.string = hit.content.isEmpty ? hit.snippet : hit.content
@@ -836,7 +836,7 @@ private struct KnowledgeHitDetailSheet: View {
                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
                     }
                     .accessibilityLabel("复制片段")
-                    Button("引用去提问") {
+                    Button("Citar e perguntar") {
                         let bodyText = hit.content.isEmpty ? hit.snippet : hit.content
                         let quote = LibraryScreen.formatKnowledgeQuote(title: hit.title, heading: hit.heading, content: bodyText)
                         let base = query.isEmpty ? "请结合《\(hit.title)》的这段内容帮我解读" : "关于「\(query)」，请结合知识库《\(hit.title)》详细说明"
@@ -912,10 +912,10 @@ struct KnowledgeDocumentReaderSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button("Fechar") { dismiss() }
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("编辑") {
+                    Button("Editar") {
                         Haptics.selection()
                         editing = true
                     }
@@ -923,7 +923,7 @@ struct KnowledgeDocumentReaderSheet: View {
                     .accessibilityLabel("编辑文档标题、分组与正文")
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("引用去提问") {
+                    Button("Citar e perguntar") {
                         let firstText = chunks.first?.content ?? ""
                         let quote = LibraryScreen.formatKnowledgeQuote(title: activeDoc.title, heading: chunks.first?.heading ?? "", content: firstText)
                         onQuoteAsk("请结合知识库《\(activeDoc.title)》帮我梳理重点", quote)
@@ -972,7 +972,7 @@ struct KnowledgeDocumentReaderSheet: View {
                     .padding(.horizontal, 9).padding(.vertical, 4)
                     .background(CompanionPalette.primary.opacity(0.12), in: Capsule())
                 if activeDoc.isWebOrigin {
-                    Label("网页抓取", systemImage: "globe")
+                    Label("Captura de página", systemImage: "globe")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(CompanionPalette.primary)
                         .padding(.horizontal, 9).padding(.vertical, 4)
@@ -1076,7 +1076,7 @@ struct KnowledgeDocumentReaderSheet: View {
                         if copiedChunkIndex == current { copiedChunkIndex = nil }
                     }
                 } label: {
-                    Label(copied ? "已复制" : "复制片段", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    Label(copied ? "Copiado" : "复制片段", systemImage: copied ? "checkmark" : "doc.on.doc")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 10)
@@ -1093,7 +1093,7 @@ struct KnowledgeDocumentReaderSheet: View {
                     Haptics.selection()
                     dismiss()
                 } label: {
-                    Label("引用去提问", systemImage: "quote.bubble")
+                    Label("Citar e perguntar", systemImage: "quote.bubble")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(CompanionPalette.primaryText)
                         .padding(.horizontal, 12)
@@ -1134,7 +1134,7 @@ private struct KnowledgeURLImportSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var urlText = ""
     @State private var titleText = ""
-    @State private var collectionText = "默认"
+    @State private var collectionText = "Padrão"
     @State private var busy = false
     @State private var error: String?
 
@@ -1223,11 +1223,11 @@ private struct KnowledgeURLImportSheet: View {
                     .disabled(!isValidURL || busy || !store.connected)
                 }
             }
-            .navigationTitle("粘贴网页链接入库")
+            .navigationTitle("Colar link da web na base")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }.disabled(busy)
+                    Button("Cancelar") { dismiss() }.disabled(busy)
                 }
             }
         }
@@ -1235,7 +1235,7 @@ private struct KnowledgeURLImportSheet: View {
         .presentationDragIndicator(.visible)
         .tint(CompanionPalette.primary)
         .onAppear {
-            collectionText = initialCollection.isEmpty ? "默认" : initialCollection
+            collectionText = initialCollection.isEmpty ? "Padrão" : initialCollection
         }
     }
 

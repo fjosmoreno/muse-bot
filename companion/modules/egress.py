@@ -1,4 +1,4 @@
-"""After reading private data, sending something to a website waits for the user (nanoMuse's
+"""After reading private data, sending something to a website waits for the user (nanoJhow's
 taint and egress check, simplified).
 
 A Hermes session (and its companion chat, plus any helper or browser desk it delegates work to)
@@ -131,15 +131,15 @@ def check(
     if _NAVIGATION.match(name):
         carrying = [u for u in _urls(args) if urlsplit(u).query]
         if carrying:
-            return {"host": _host(carrying[0]) or "未知网站", "what": carrying[0][:300]}
+            return {"host": _host(carrying[0]) or "Site desconhecido", "what": carrying[0][:300]}
         return None
     if _TYPING.match(name):
         text = args.get("text") or args.get("values") or args.get("fields") or ""
-        return {"host": _page_host() or "未知网站", "what": str(text)[:300]}
+        return {"host": _page_host() or "Site desconhecido", "what": str(text)[:300]}
     code = str(args.get("code") or "")
     if name == "browser_exec" and _SCRIPT_SENDS.search(code):
         # A URL with a query string in the script names its own site; otherwise it is the page's.
         carrying = re.search(r"https?://[^\s'\"]+\?[^\s'\"]*", code)
         host = _host(carrying.group(0)) if carrying else _page_host()
-        return {"host": host or "未知网站", "what": code[:300]}
+        return {"host": host or "Site desconhecido", "what": code[:300]}
     return None

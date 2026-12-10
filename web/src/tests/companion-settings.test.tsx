@@ -9,7 +9,7 @@ vi.mock("@/providers/ClientProvider", () => ({ useClient: () => ({ client: { req
 vi.mock("@/companion/companion-api", async (original) => ({
   ...(await original<typeof import("@/companion/companion-api")>()),
   fetchCompanionState: vi.fn(async () => ({
-    name: "伙伴",
+    name: "Parceiro",
     avatar: "mochi:cream",
     chat_id: "c1",
     tone: "warm" as const,
@@ -51,28 +51,28 @@ const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 afterEach(cleanup);
 
 describe("SettingsScreen", () => {
-  it("opens pages with a back button that returns to 设置, then to the chat", async () => {
+  it("opens pages with a back button that returns to um dispositivo já conectado abra Configurações, then to the chat", async () => {
     const onClose = open();
-    expect(title()).toBe("设置");
+    expect(title()).toBe("um dispositivo já conectado abra Configurações");
     await act(async () => {});
 
-    fireEvent.click(await screen.findByRole("button", { name: /设备/ }));
-    expect(title()).toBe("设备");
+    fireEvent.click(await screen.findByRole("button", { name: /Dispositivos/ }));
+    expect(title()).toBe("Dispositivos");
     await act(async () => {});
     fireEvent.click(screen.getByRole("button", { name: "返回设置" }));
-    expect(title()).toBe("设置");
+    expect(title()).toBe("um dispositivo já conectado abra Configurações");
     await act(async () => {});
 
-    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desativado" }));
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("opened on a page directly, back leads to 设置; Escape steps back too", async () => {
+  it("opened on a page directly, back leads to um dispositivo já conectado abra Configurações; Escape steps back too", async () => {
     const onClose = open("devices");
-    expect(title()).toBe("设备");
+    expect(title()).toBe("Dispositivos");
     await act(async () => {});
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(title()).toBe("设置");
+    expect(title()).toBe("um dispositivo já conectado abra Configurações");
     await act(async () => {});
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalled();
@@ -92,10 +92,10 @@ describe("row values", () => {
   });
 
   it("say the state in a word or two", () => {
-    expect(routinesShort({ brief_time: null, checkins: false })).toBe("关闭");
-    expect(routinesShort({ brief_time: null, checkins: true })).toBe("关心");
+    expect(routinesShort({ brief_time: null, checkins: false })).toBe("Desativado");
+    expect(routinesShort({ brief_time: null, checkins: true })).toBe("Cuidado");
     expect([modelsShort(models({ enabled: true })), modelsShort(models({ fixed: "pro" })), modelsShort(models({}))]).toEqual([
-      "自动",
+      "Automático",
       "pro",
       "flash",
     ]);

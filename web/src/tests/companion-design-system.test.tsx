@@ -101,9 +101,9 @@ describe("Async skeleton states and cohesive empty states across PR-A panels", (
       </div>,
     );
 
-    expect(screen.getByRole("status", { name: "正在读取模型" })).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByRole("status", { name: "正在读取用量" })).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByRole("status", { name: "正在读取主动提醒" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status", { name: "Lendo modelos" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status", { name: "Lendo o uso" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status", { name: "Lendo lembretes proativos" })).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByText("正在读取…")).not.toBeInTheDocument();
 
     const emptyPeriod: companionApi.UsagePeriod = {
@@ -133,9 +133,9 @@ describe("Async skeleton states and cohesive empty states across PR-A panels", (
       routinesReq.resolve({ brief_time: "08:00", checkins: true });
     });
 
-    expect(await screen.findByText("还没有对话模型")).toBeInTheDocument();
-    expect(screen.getByText("这段时间还没有用量。")).toBeInTheDocument();
-    expect(screen.getByText("每日早报")).toBeInTheDocument();
+    expect(await screen.findByText("Ainda não há modelo de conversa")).toBeInTheDocument();
+    expect(screen.getByText("Ainda não há uso neste período.")).toBeInTheDocument();
+    expect(screen.getByText("Resumo diário")).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
@@ -156,10 +156,10 @@ describe("Async skeleton states and cohesive empty states across PR-A panels", (
       </div>,
     );
 
-    expect(screen.getByRole("status", { name: "正在读取网站登录" })).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "正在读取密钥" })).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "正在读取技能" })).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "正在读取作品" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Lendo login do site" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Lendo chave" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Lendo habilidade" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Lendo obra" })).toBeInTheDocument();
 
     await act(async () => {
       vaultReq.resolve({ logins: [], keys: [] });
@@ -173,9 +173,9 @@ describe("Async skeleton states and cohesive empty states across PR-A panels", (
       });
     });
 
-    expect(await screen.findByText("还没有。模型的密钥在「模型」里管理。")).toBeInTheDocument();
+    expect(await screen.findByText("Ainda não. As chaves dos modelos são gerenciadas em «Modelos».")).toBeInTheDocument();
     expect(screen.getByText(/还没有。它把一件事做成后会自己记成技能/)).toBeInTheDocument();
-    expect(screen.getByText("还没有作品")).toBeInTheDocument();
+    expect(screen.getByText("Ainda não há obras")).toBeInTheDocument();
   });
 });
 
@@ -211,7 +211,7 @@ describe("Mobile touch targets (>= 44px) and focus-visible rings", () => {
           label="思考模式"
           value="auto"
           options={[
-            { value: "auto", label: "自动" },
+            { value: "auto", label: "Automático" },
             { value: "high", label: "深度" },
           ]}
           onChange={vi.fn()}
@@ -226,7 +226,7 @@ describe("Mobile touch targets (>= 44px) and focus-visible rings", () => {
     const selectEl = screen.getByRole("combobox", { name: "思考模式" });
     expect(selectEl.closest("label")?.className).toContain("has-[:focus-visible]:outline-2");
 
-    expect(screen.getByRole("button", { name: "连接 Notion" }).className).toContain("min-h-11");
+    expect(screen.getByRole("button", { name: "Conectar Notion" }).className).toContain("min-h-11");
 
     cleanup();
 
@@ -239,7 +239,7 @@ describe("Mobile touch targets (>= 44px) and focus-visible rings", () => {
         onChanged={vi.fn()}
       />,
     );
-    expect(screen.getByRole("button", { name: "连接 Linear" }).className).toContain("min-h-11");
+    expect(screen.getByRole("button", { name: "Conectar Linear" }).className).toContain("min-h-11");
   });
 });
 

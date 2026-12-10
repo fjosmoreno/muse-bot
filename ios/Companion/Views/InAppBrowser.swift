@@ -19,7 +19,7 @@ struct InAppBrowser: View {
                         ProgressView(value: page.progress).tint(CompanionPalette.primary).accessibilityLabel("正在打开")
                     }
                 }
-                .navigationTitle(page.title.isEmpty ? (url.host ?? "网页") : page.title)
+                .navigationTitle(page.title.isEmpty ? (url.host ?? "Página web") : page.title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
@@ -31,7 +31,7 @@ struct InAppBrowser: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button { dismiss() } label: {
                             Image(systemName: "xmark").font(.body.weight(.semibold)).frame(width: 44, height: 44)
-                        }.accessibilityLabel("关闭")
+                        }.accessibilityLabel("Fechar")
                     }
                 }
         }

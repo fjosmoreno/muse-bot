@@ -21,7 +21,7 @@ export interface Price {
   rows: PriceRow[];
 }
 
-const EACH: Record<Exclude<PriceUnit, "mtok">, string> = { second: "秒", video: "条", image: "张" };
+const EACH: Record<Exclude<PriceUnit, "mtok">, string> = { second: "segundos", video: "itens", image: "itens" };
 
 /** 2.1, 0.26, 0.025, 14 */
 export function yuan(n: number): string {
@@ -36,15 +36,15 @@ export function priceSummary(price: Price | null | undefined): { main: string; r
     const first = price.rows[0];
     const main = `¥${yuan(first.input ?? 0)} / ¥${yuan(first.output ?? 0)}`;
     const rows = price.rows.length > 1
-      ? price.rows.map((r) => `${r.spec || "其他"} ¥${yuan(r.input ?? 0)} / ¥${yuan(r.output ?? 0)}${r.cached != null ? `，缓存 ¥${yuan(r.cached)}` : ""}`)
-      : first.cached != null ? [`缓存命中 ¥${yuan(first.cached)}`] : [];
+      ? price.rows.map((r) => `${r.spec || "outros"} ¥${yuan(r.input ?? 0)} / ¥${yuan(r.output ?? 0)}${r.cached != null ? `，cache ¥${yuan(r.cached)}` : ""}`)
+      : first.cached != null ? [`Acerto de cache ¥${yuan(first.cached)}`] : [];
     return { main, rows };
   }
   const each = EACH[price.unit];
   const prices = price.rows.map((r) => r.price ?? 0);
   const lowest = Math.min(...prices);
-  const main = price.rows.length > 1 && prices.some((p) => p !== lowest) ? `¥${yuan(lowest)}/${each}起` : `¥${yuan(prices[0])}/${each}`;
-  const rows = price.rows.length > 1 ? price.rows.map((r) => `${r.spec || "标准"} ¥${yuan(r.price ?? 0)}/${each}`) : [];
+  const main = price.rows.length > 1 && prices.some((p) => p !== lowest) ? `¥${yuan(lowest)}/${each}a partir de` : `¥${yuan(prices[0])}/${each}`;
+  const rows = price.rows.length > 1 ? price.rows.map((r) => `${r.spec || "padrão"} ¥${yuan(r.price ?? 0)}/${each}`) : [];
   return { main, rows };
 }
 
@@ -52,7 +52,7 @@ export function priceSummary(price: Price | null | undefined): { main: string; r
 export function priceLine(price: Price | null | undefined): string | null {
   const summary = priceSummary(price);
   if (!summary) return null;
-  if (price!.unit === "mtok") return `${summary.main} 每百万 token`;
+  if (price!.unit === "mtok") return `${summary.main} por milhão de tokens`;
   return summary.rows.length ? summary.rows.join(" · ") : summary.main;
 }
 
@@ -60,6 +60,6 @@ export function priceLine(price: Price | null | undefined): string | null {
 export function priceUnitHint(prices: Array<Price | null | undefined>): string | null {
   const units = new Set(prices.filter(Boolean).map((p) => p!.unit));
   if (units.size === 0) return null;
-  if (units.size === 1 && units.has("mtok")) return "输入 / 输出 每百万 token";
-  return "价格按官网，单位见每一行";
+  if (units.size === 1 && units.has("mtok")) return "Entrada / Saída por milhão de tokens";
+  return "Preço conforme o site oficial, unidade em cada linha";
 }

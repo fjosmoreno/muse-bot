@@ -14,7 +14,7 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         snap("00-launch")
         connect()
-        XCTAssertTrue(app.buttons["动态"].waitForExistence(timeout: 40), "the tab bar never appeared")
+        XCTAssertTrue(app.buttons["Feed"].waitForExistence(timeout: 40), "the tab bar never appeared")
         pause(4)
         snap("01-chat")
         XCTAssertTrue(app.buttons["打开PDF「Weekend Hike」"].waitForExistence(timeout: 8), "the PDF card never appeared")
@@ -22,7 +22,7 @@ final class ScreenshotTests: XCTestCase {
         if tap(app.buttons["打开PDF「Weekend Hike」"]) {
             pause(2.5)
             snap("01-chat-file-open")
-            tap(app.buttons["关闭"])
+            tap(app.buttons["Fechar"])
             pause(1)
         }
 
@@ -50,7 +50,7 @@ final class ScreenshotTests: XCTestCase {
             if !tap(app.buttons["关闭状态"]) { dismissSheet() }
         }
 
-        if tap(app.buttons["打开菜单"]) {
+        if tap(app.buttons["Abrir menu"]) {
             pause(1.5)
             snap("05-menu")
             // 搜索 finds side chats and, below them, messages in any chat.
@@ -63,15 +63,15 @@ final class ScreenshotTests: XCTestCase {
             closeMenu()
         }
 
-        if tap(app.buttons["打开菜单"]) {
+        if tap(app.buttons["Abrir menu"]) {
             pause(1.5)
-            let bookmarksBtn = app.buttons["我的收藏夹"]
+            let bookmarksBtn = app.buttons["Meus favoritos"]
             XCTAssertTrue(bookmarksBtn.waitForExistence(timeout: 8), "我的收藏夹入口未出现")
             if tap(bookmarksBtn) {
                 pause(2)
-                XCTAssertTrue(app.navigationBars["我的收藏夹"].waitForExistence(timeout: 8), "我的收藏夹页面未打开")
+                XCTAssertTrue(app.navigationBars["Meus favoritos"].waitForExistence(timeout: 8), "我的收藏夹页面未打开")
                 snap("05-bookmarks")
-                if !tap(app.buttons["关闭"].firstMatch) { dismissSheet() }
+                if !tap(app.buttons["Fechar"].firstMatch) { dismissSheet() }
                 pause(1)
             } else {
                 closeMenu()
@@ -79,29 +79,29 @@ final class ScreenshotTests: XCTestCase {
         }
 
         // A link in a post opens the app's own web page (× closes it), not Safari.
-        if tap(app.buttons["动态"]) {
+        if tap(app.buttons["Feed"]) {
             pause(3)
             if tap(app.links["阅读原文"].firstMatch) || tap(app.buttons["阅读原文"].firstMatch) {
                 pause(4)
                 snap("06-feed-link")
-                tap(app.buttons["关闭"].firstMatch)
+                tap(app.buttons["Fechar"].firstMatch)
                 pause(1)
             }
         }
 
-        for (name, tab) in [("06-feed", "动态"), ("07-ideas", "点子"), ("08-goals", "目标"),
-                            ("09-helpers", "帮手"), ("10-library", "资源库")] {
+        for (name, tab) in [("06-feed", "Feed"), ("07-ideas", "Ideias"), ("08-goals", "Objetivos"),
+                            ("09-helpers", "Ajudantes"), ("10-library", "Acervo")] {
             if tap(app.buttons[tab]) {
                 pause(3)
                 snap(name)
-                if tab == "点子" {
+                if tab == "Ideias" {
                     let goalBtn = button(containing: "定为目标")
                     XCTAssertTrue(goalBtn.waitForExistence(timeout: 8), "点子页「定为目标」按钮未出现")
                     XCTAssertLessThanOrEqual(goalBtn.frame.maxX, app.frame.maxX + 1, "点子页「定为目标」按钮被右侧截断")
-                } else if tab == "帮手" {
+                } else if tab == "Ajudantes" {
                     walkHelpers()
-                } else if tab == "资源库" {
-                    let knowledgeTab = app.buttons["知识库"]
+                } else if tab == "Acervo" {
+                    let knowledgeTab = app.buttons["Base de conhecimento"]
                     if tap(knowledgeTab) {
                         pause(2)
                         XCTAssertTrue(app.textFields["搜索知识库"].waitForExistence(timeout: 8), "知识库搜索栏未出现")
@@ -110,7 +110,7 @@ final class ScreenshotTests: XCTestCase {
                 }
             }
         }
-        tap(app.buttons["主要聊天"])
+        tap(app.buttons["Conversa principal"])
 
         // 外观 closes settings and opens its dock over the chat.
         if openSettings() {
@@ -121,29 +121,29 @@ final class ScreenshotTests: XCTestCase {
                 if tap(app.buttons["中"]) { pause(1.5); snap("12-appearance-medium") }
                 tap(app.buttons["大"])
                 pause(1)
-                tap(app.buttons["完成"])
+                tap(app.buttons["Concluir"])
                 pause(1)
             }
         }
 
         if openSettings() {
-            for (name, row) in [("13-models", "模型"), ("14-usage", "用量"),
-                                ("15-skills", "技能"), ("15b-prompts", "常用提示词"),
-                                ("16-services", "已连接的服务"), ("17-permissions", "权限"),
+            for (name, row) in [("13-models", "Modelos"), ("14-usage", "用量"),
+                                ("15-skills", "技能"), ("15b-prompts", "Prompts frequentes"),
+                                ("16-services", "已连接的服务"), ("17-permissions", "Permissões"),
                                 ("18-vault", "安全凭证"), ("19-devices", "设备"),
-                                ("19b-backup", "档案备份与恢复")] {
+                                ("19b-backup", "Backup e restauração do perfil")] {
                 let link = button(beginningWith: row)
                 scrollToReveal(link)
-                if row == "常用提示词" || row == "档案备份与恢复" {
+                if row == "Prompts frequentes" || row == "Backup e restauração do perfil" {
                     XCTAssertTrue(link.waitForExistence(timeout: 8), "设置入口「\(row)」未出现")
                 }
                 if tap(link) {
                     pause(2.5)
-                    if row == "常用提示词" || row == "档案备份与恢复" {
+                    if row == "Prompts frequentes" || row == "Backup e restauração do perfil" {
                         XCTAssertTrue(app.navigationBars[row].waitForExistence(timeout: 8), "设置子页面「\(row)」未打开")
                     }
                     snap(name)
-                    if row == "模型" { walkModels() }
+                    if row == "Modelos" { walkModels() }
                     app.swipeUp()  // the rest of a long page
                     pause(1)
                     snap(name + "-more")
@@ -153,17 +153,17 @@ final class ScreenshotTests: XCTestCase {
             if !tap(app.buttons["关闭设置"].firstMatch) { dismissSheet() }
         }
 
-        if tap(app.buttons["打开菜单"]), tap(app.buttons["新开旁聊"]) {
+        if tap(app.buttons["Abrir menu"]), tap(app.buttons["新开旁聊"]) {
             pause(3)
             snap("20-side-chat-new")
             XCTAssertFalse(app.staticTexts["这台设备没有可用的相机。"].exists, "相机错误条不应在切换新旁聊后继续残留")
         }
 
-        let mainChatBtn = app.buttons["主要聊天"]
+        let mainChatBtn = app.buttons["Conversa principal"]
         XCTAssertTrue(mainChatBtn.waitForExistence(timeout: 8), "底部「主要聊天」按钮未出现")
         if tap(mainChatBtn) {
             pause(2.5)
-            let field = app.textViews["消息内容"].exists ? app.textViews["消息内容"] : app.textFields["消息内容"]
+            let field = app.textViews["Conteúdo da mensagem"].exists ? app.textViews["Conteúdo da mensagem"] : app.textFields["Conteúdo da mensagem"]
             XCTAssertTrue(field.waitForExistence(timeout: 8), "切回主要聊天后消息输入框未就绪")
             if tap(field) {
                 field.typeText("/")
@@ -172,7 +172,7 @@ final class ScreenshotTests: XCTestCase {
                 snap("21-composer-slash")
                 field.typeText("\u{8}")
                 pause(0.5)
-                field.typeText("你好")
+                field.typeText("Olá")
                 pause(1)
                 snap("21-composer-typing")
                 // A tap on the chat above puts the keyboard away.
@@ -189,8 +189,8 @@ final class ScreenshotTests: XCTestCase {
     /// 浏览器: the preview card, full screen watching, 接管控制 (tools appear), 复制, 交还控制.
     /// The companion's page: each pane, and a sheet from each (a task, an approval, a schedule, SOUL.md).
     private func walkCompanionPage() {
-        let panes = [("04-page-activity", "做过的事", ["下午", "上午"]), ("04-page-approvals", "审核记录", ["已被拒", "已允许"]),
-                     ("04-page-schedules", "定时任务", ["下次", "已暂停"]), ("04-page-identity", "身份与记忆", ["打开 SOUL.md"])]
+        let panes = [("04-page-activity", "做过的事", ["下午", "上午"]), ("04-page-approvals", "Histórico de aprovações", ["Recusado", "已允许"]),
+                     ("04-page-schedules", "定时任务", ["下次", "Pausado"]), ("04-page-identity", "身份与记忆", ["打开 SOUL.md"])]
         for (name, pane, rows) in panes {
             guard tap(app.buttons[pane]) else { continue }
             pause(2)
@@ -199,7 +199,7 @@ final class ScreenshotTests: XCTestCase {
                 if tap(button(containing: row)) {
                     pause(2.5)
                     snap(name + "-sheet")
-                    if !tap(app.buttons["关闭"].firstMatch) { dismissSheet() }
+                    if !tap(app.buttons["Fechar"].firstMatch) { dismissSheet() }
                     pause(1.2)
                 }
                 break
@@ -208,24 +208,24 @@ final class ScreenshotTests: XCTestCase {
         if tap(app.buttons["更换形象或名称"]) {
             pause(1)
             snap("04-page-avatar-menu")
-            if tap(app.buttons["更换虚拟形象"]) { pause(2); snap("04-page-looks"); tap(app.buttons["完成"].firstMatch); pause(1) }
+            if tap(app.buttons["Trocar o visual"]) { pause(2); snap("04-page-looks"); tap(app.buttons["Concluir"].firstMatch); pause(1) }
         }
     }
 
     private func walkBrowser() {
-        guard tap(app.buttons["浏览器"]) else { return }
+        guard tap(app.buttons["Navegador"]) else { return }
         pause(3)
         snap("04-browser-card")
-        guard tap(app.buttons["打开浏览器"]) else { return }
+        guard tap(app.buttons["Abrir o navegador"]) else { return }
         pause(3)
         snap("04-browser-watching")
         if tap(app.buttons["接管控制"]) {
             pause(2)
             snap("04-browser-controlling")
             if tap(app.buttons["复制选中文字"]) { pause(1.2); snap("04-browser-copied") }
-            if tap(app.buttons["交还控制"]) { pause(2); snap("04-browser-handed-back") }
+            if tap(app.buttons["Devolver o controle"]) { pause(2); snap("04-browser-handed-back") }
         }
-        tap(app.buttons["完成"])
+        tap(app.buttons["Concluir"])
         pause(1.5)
     }
 
@@ -238,7 +238,7 @@ final class ScreenshotTests: XCTestCase {
             if tap(app.buttons["资料与设置"]) {
                 pause(2)
                 snap("09-helper-profile")
-                tap(app.buttons["关闭"].firstMatch)
+                tap(app.buttons["Fechar"].firstMatch)
                 pause(1)
             }
             tap(app.buttons["返回帮手列表"])
@@ -247,10 +247,10 @@ final class ScreenshotTests: XCTestCase {
         if tap(app.buttons["新建"]) {
             pause(1)
             snap("09-helpers-menu")
-            if tap(app.buttons["新建帮手"]) {
+            if tap(app.buttons["Novo ajudante"]) {
                 pause(2)
                 snap("09-new-helper")
-                tap(app.buttons["关闭"].firstMatch)
+                tap(app.buttons["Fechar"].firstMatch)
                 pause(1)
             }
         }
@@ -270,13 +270,13 @@ final class ScreenshotTests: XCTestCase {
                 pause(3)
                 snap("13-add-model-vendor")
             }
-            tap(app.buttons["关闭"].firstMatch)
+            tap(app.buttons["Fechar"].firstMatch)
             pause(1.5)
         }
         if tap(button(beginningWith: "图像")) {
             pause(1.5)
             snap("13-models-image")
-            tap(button(beginningWith: "对话"))
+            tap(button(beginningWith: "Conversa"))
             pause(1)
         }
     }
@@ -287,13 +287,13 @@ final class ScreenshotTests: XCTestCase {
         field.tap()
         field.typeText(server)
         snap("00-connect")
-        tap(app.buttons["连接"])
+        tap(app.buttons["Conectar"])
     }
 
     private func openSettings() -> Bool {
-        guard tap(app.buttons["打开菜单"]) else { return false }
+        guard tap(app.buttons["Abrir menu"]) else { return false }
         pause(1)
-        guard tap(app.buttons["设置"].firstMatch) else { return false }
+        guard tap(app.buttons["Ajustes"].firstMatch) else { return false }
         pause(2.5)
         return true
     }
@@ -333,7 +333,7 @@ final class ScreenshotTests: XCTestCase {
 
     private func dismissSheet() {
         // A sheet's own close button first; otherwise drag it down by its top edge.
-        for label in ["关闭", "完成", "取消"] {
+        for label in ["Fechar", "Concluir", "Cancelar"] {
             let button = app.buttons[label].firstMatch
             if button.exists, !button.frame.isEmpty {
                 button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()

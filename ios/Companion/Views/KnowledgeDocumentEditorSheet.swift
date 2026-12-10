@@ -32,10 +32,10 @@ struct KnowledgeDocumentEditorSheet: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("取消") { cancel() }.disabled(saving)
+                        Button("Cancelar") { cancel() }.disabled(saving)
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(saving ? "保存中…" : "保存") { Task { await save() } }
+                        Button(saving ? "Salvando…" : "Salvar") { Task { await save() } }
                             .disabled(!draft.canSave || saving || !store.connected)
                     }
                 }
@@ -45,7 +45,7 @@ struct KnowledgeDocumentEditorSheet: View {
         .interactiveDismissDisabled(draft.isDirty || saving)
         .tint(CompanionPalette.primary)
         .confirmationDialog("放弃未保存的修改？", isPresented: $confirmDiscard, titleVisibility: .visible) {
-            Button("放弃修改", role: .destructive) { dismiss() }
+            Button("Descartar alterações", role: .destructive) { dismiss() }
             Button("继续编辑", role: .cancel) { }
         }
     }
@@ -84,12 +84,12 @@ struct KnowledgeDocumentEditorSheet: View {
                     .frame(minHeight: 280)
                     .accessibilityLabel("文档正文")
             } header: {
-                Text("正文")
+                Text("Corpo")
             } footer: {
                 Text("保存后会重新切分并更新检索索引。")
             }
         } else {
-            Section("正文") {
+            Section("Corpo") {
                 Text("该文档不是纯文本 / Markdown，暂不支持在线编辑正文，仍可修改标题与所属分组。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

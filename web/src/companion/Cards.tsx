@@ -171,7 +171,7 @@ function ChoicesCard({ card, send, stateKey }: { card: Extract<Card, { type: "ch
         {card.options.map((option) => (
           <Chip
             key={option.label}
-            label={option.primary ? `${option.label} · 推荐` : option.label}
+            label={option.primary ? `${option.label} · Recomendado` : option.label}
             selected={shown.includes(option.label)}
             disabled={!send || (done && !shown.includes(option.label))}
             onClick={() => pick(option)}
@@ -190,7 +190,7 @@ function ChoicesCard({ card, send, stateKey }: { card: Extract<Card, { type: "ch
           }}
           className="c-primary mt-3 min-h-10 w-full rounded-full text-[14px] font-semibold disabled:opacity-50"
         >
-          {card.submit ?? "就这些"}
+          {card.submit ?? "É isso"}
         </button>
       )}
     </Frame>
@@ -232,9 +232,9 @@ function WeatherCard({ card }: { card: Extract<Card, { type: "weather" }> }) {
       </div>
       {(card.high || card.low) && (
         <p className="c-muted mt-1 text-[13px]">
-          {card.high && `最高 ${card.high}`}
+          {card.high && `Máximo ${card.high}`}
           {card.high && card.low && " · "}
-          {card.low && `最低 ${card.low}`}
+          {card.low && `Mínimo ${card.low}`}
         </p>
       )}
       {card.hours && card.hours.length > 0 && (
@@ -345,7 +345,7 @@ function TrainsCard({ card, send, stateKey }: { card: Extract<Card, { type: "tra
                 onClick={() => {
                   if (!send || picked) return;
                   setPicked(train.code);
-                  send(train.send ?? `就选 ${train.code}`);
+                  send(train.send ?? `Escolha ${train.code}`);
                 }}
                 className="c-pressable w-full rounded-2xl px-3 py-2.5 text-left disabled:opacity-60"
                 style={{ background: chosen ? "var(--c-accent-soft)" : "var(--c-fill)" }}
@@ -395,7 +395,7 @@ function CompareCard({ card }: { card: Extract<Card, { type: "compare" }> }) {
                   className={`rounded-t-xl px-2 pb-2 pt-1 text-left align-bottom text-[14px] font-semibold ${index === card.best ? "c-accent" : ""}`}
                   style={index === card.best ? { background: "var(--c-accent-soft)" } : undefined}
                 >
-                  {index === card.best && <span className="block text-[11px] font-medium">推荐</span>}
+                  {index === card.best && <span className="block text-[11px] font-medium">Recomendado</span>}
                   {option}
                 </th>
               ))}
@@ -544,7 +544,7 @@ function FieldInput({
     case "select":
       return (
         <select value={text} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={INPUT}>
-          <option value="">请选择</option>
+          <option value="">Selecione</option>
           {field.options?.map((option) => (
             <option key={option} value={option}>
               {option}
@@ -603,7 +603,7 @@ function FormCard({ card, send, stateKey }: { card: Extract<Card, { type: "form"
     if (locked || !send) return;
     const missing = card.fields.find((f) => f.required && (Array.isArray(values[f.name]) ? !values[f.name].length : !values[f.name]));
     if (missing) {
-      setError(`还没填「${missing.label}」`);
+      setError(`Ainda não preenchido「${missing.label}」`);
       return;
     }
     setSubmitted(values);
@@ -652,12 +652,12 @@ function FormCard({ card, send, stateKey }: { card: Extract<Card, { type: "form"
         {submitted ? (
           <p className="c-muted flex items-center gap-1.5 text-[13px]">
             <Check className="h-4 w-4" aria-hidden="true" />
-            已提交
+            Enviado
           </p>
         ) : (
           send && (
             <button type="submit" className="c-primary min-h-11 rounded-full text-[15px] font-semibold">
-              {card.submit ?? "提交"}
+              {card.submit ?? "Enviar"}
             </button>
           )
         )}
@@ -845,7 +845,7 @@ function SandboxFrame({
 
   if (html !== undefined && !srcDoc) {
     return failed ? (
-      <p className="c-muted c-card w-full max-w-[94%] rounded-[20px] p-3.5 text-[13px]">这个界面没加载出来，刷新一下再看。</p>
+      <p className="c-muted c-card w-full max-w-[94%] rounded-[20px] p-3.5 text-[13px]">Esta interface não carregou, atualize e tente novamente.</p>
     ) : (
       <CardPlaceholder kind="ui" />
     );
@@ -878,7 +878,7 @@ function SandboxFrame({
             onClick={() => setExpanded(false)}
             className="c-pressable grid h-10 w-10 place-items-center rounded-full"
             style={{ background: "var(--c-fill)" }}
-            aria-label="收起"
+            aria-label={"Recolher"}
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -898,7 +898,7 @@ function SandboxFrame({
             onClick={() => setExpanded(true)}
             className="c-float c-pressable pointer-events-auto rounded-full px-3.5 py-1.5 text-[13px] font-medium"
           >
-            查看全部
+            Ver tudo
           </button>
         </div>
       )}
@@ -907,7 +907,7 @@ function SandboxFrame({
         onClick={() => setExpanded(true)}
         className="c-pressable absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full"
         style={{ background: "var(--c-glass)", boxShadow: "inset 0 0 0 0.5px var(--c-border)" }}
-        aria-label={`放大 ${title}`}
+        aria-label={`Ampliar ${title}`}
       >
         <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -921,7 +921,7 @@ export function uiTitle(html: string): string {
     /<title>([^<]{1,40})<\/title>/i.exec(html) ??
     /<(?:h1|h2|h3)[^>]*>([^<]{1,40})</i.exec(html) ??
     /class="title"[^>]*>([^<]{1,40})</i.exec(html);
-  return match?.[1].trim() || "互动结果";
+  return match?.[1].trim() || "Resultado da interação";
 }
 
 function UiCard({ card, send }: { card: Extract<Card, { type: "ui" }>; send: Send }) {
@@ -972,10 +972,10 @@ export function CardView({ card, send, stateKey }: { card: Card; send: Send; sta
 export function CardPlaceholder({ kind }: { kind?: "ui" }) {
   if (kind === "ui") {
     return (
-      <div className="c-card w-full max-w-[94%] rounded-[20px] p-3.5" aria-label="正在生成界面">
+      <div className="c-card w-full max-w-[94%] rounded-[20px] p-3.5" aria-label={"Gerando interface"}>
         <p className="c-muted flex items-center gap-2 text-[13px]">
           <span className="c-dot h-1.5 w-1.5 rounded-full motion-reduce:animate-none" style={{ background: "var(--c-accent)" }} aria-hidden="true" />
-          正在做一个可以直接操作的界面…
+          Criando uma interface pronta para usar…
         </p>
         <div className="mt-3 h-24 animate-pulse rounded-2xl motion-reduce:animate-none" style={{ background: "var(--c-fill)" }} />
         <div className="mt-2 grid grid-cols-3 gap-2">
@@ -987,7 +987,7 @@ export function CardPlaceholder({ kind }: { kind?: "ui" }) {
     );
   }
   return (
-    <div className="c-card w-full max-w-[85%] animate-pulse rounded-[20px] p-3.5 motion-reduce:animate-none" aria-label="正在准备卡片">
+    <div className="c-card w-full max-w-[85%] animate-pulse rounded-[20px] p-3.5 motion-reduce:animate-none" aria-label={"Preparando cartões"}>
       <div className="h-3 w-1/3 rounded-full" style={{ background: "var(--c-fill)" }} />
       <div className="mt-3 h-3 w-2/3 rounded-full" style={{ background: "var(--c-fill)" }} />
       <div className="mt-2 h-3 w-1/2 rounded-full" style={{ background: "var(--c-fill)" }} />

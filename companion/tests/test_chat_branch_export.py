@@ -13,13 +13,13 @@ from unittest import mock
 from starlette.testclient import TestClient
 
 from _loader import chat_store, load, temp_dir
-from muse.app import NativeCompanionAdapter
-from muse.db import MuseDB, close_all
-from muse.engine import ChatTurnEngine
-from muse.llm.types import StreamDone, TextDelta
-from muse.paths import bind_muse_home, reset_muse_home
-from muse.runtime import close_all_shared_dbs
-from muse.turn_actor import PendingClarify, PendingSlashConfirm
+from jhow.app import NativeCompanionAdapter
+from jhow.db import JhowDB, close_all
+from jhow.engine import ChatTurnEngine
+from jhow.llm.types import StreamDone, TextDelta
+from jhow.paths import bind_jhow_home, reset_jhow_home
+from jhow.runtime import close_all_shared_dbs
+from jhow.turn_actor import PendingClarify, PendingSlashConfirm
 from test_auth_devices import _companion_pkg
 
 
@@ -75,11 +75,11 @@ def _ws_mutation(ws, action: str, payload: dict, req_id: str = "r1") -> dict:
             return frame
 
 
-class ChatBranchAndMuseDBSyncTest(unittest.TestCase):
+class ChatBranchAndJhowDBSyncTest(unittest.TestCase):
     def setUp(self):
         self.home = temp_dir("companion-branch-")
-        self._home_token = bind_muse_home(self.home)
-        self.db = MuseDB(self.home / "muse.db")
+        self._home_token = bind_jhow_home(self.home)
+        self.db = JhowDB(self.home / "jhow.db")
         self.adapter = NativeCompanionAdapter(home=self.home, start_background_services=False)
         self.prompted_messages: list[list[dict]] = []
 
@@ -106,7 +106,7 @@ class ChatBranchAndMuseDBSyncTest(unittest.TestCase):
         self.db.close()
         close_all_shared_dbs()
         close_all()
-        reset_muse_home(self._home_token)
+        reset_jhow_home(self._home_token)
 
     def _seed_turn(self, chat_id: str, turn_id: str, question: str, answer: str, *, extra: dict | None = None):
         self.adapter.store.append(
@@ -152,7 +152,7 @@ class ChatBranchAndMuseDBSyncTest(unittest.TestCase):
         self.db.append_message(sid, chat_id, "assistant", answer, turn_id=turn_id)
         return sid
 
-    def test_fork_chat_truncates_at_turn_clones_musedb_and_clears_checkpoint_when_truncated(self):
+    def test_fork_chat_truncates_at_turn_clones_jhowdb_and_clears_checkpoint_when_truncated(self):
         chat_id = self.adapter.store.create()
         self.adapter.store.set_title(chat_id, "周末西湖骑行路线规划与装备")
         sid = self._seed_turn(
@@ -269,7 +269,7 @@ class ChatBranchAndMuseDBSyncTest(unittest.TestCase):
         answers = [(e["turn_id"], e["text"]) for e in events if e.get("event") == "message" and e.get("turn_phase") == "answer"]
         self.assertEqual(answers, [("t1", "旧回答一"), (new_tid, "新回答：改写后的问题二")])
 
-        # MuseDB: t1 active, old t2/t3 deactivated, new_tid active, LLM never saw t2/t3!
+        # JhowDB: t1 active, old t2/t3 deactivated, new_tid active, LLM never saw t2/t3!
         active_msgs = self.db.get_messages(sid, active_only=True)
         self.assertEqual([(m["turn_id"], m["role"], m["content"]) for m in active_msgs], [
             ("t1", "user", "旧问题一"),
@@ -396,7 +396,7 @@ class ChatBranchAndMuseDBSyncTest(unittest.TestCase):
 class StubAdapterExportMemoryAndCreationsTest(unittest.TestCase):
     def setUp(self):
         self.home = temp_dir("companion-export-pin-")
-        self._home_token = bind_muse_home(self.home)
+        self._home_token = bind_jhow_home(self.home)
         pkg = _companion_pkg()
         auth_mod = importlib.import_module(f"{pkg}.auth")
         devices_mod = importlib.import_module(f"{pkg}.devices")
@@ -428,7 +428,7 @@ class StubAdapterExportMemoryAndCreationsTest(unittest.TestCase):
 
         self.adapter = StubAdapter()
         self.app = self.server_mod.build_app(self.adapter)
-        self.addCleanup(reset_muse_home, self._home_token)
+        self.addCleanup(reset_jhow_home, self._home_token)
 
     def test_stub_adapter_edit_and_export_md_and_json_with_status_codes(self):
         self.state_mod.update_companion_state({"name": "阿缪"})
@@ -546,14 +546,14 @@ class StubAdapterExportMemoryAndCreationsTest(unittest.TestCase):
             self.assertEqual(len(payload["turns"][0]["sources"]), 1)
 
     def test_save_artifact_and_ws_creations_save_mutation(self):
-        # SVG goes to 图片, code/markdown/mermaid go to 文档, URL secrets are scrubbed
+        # SVG goes to Imagem, code/markdown/mermaid go to 文档, URL secrets are scrubbed
         svg_rel = self.creations_mod.save_artifact(
             title="架构矢量图",
             content='<svg xmlns="http://www.w3.org/2000/svg"><text>https://api.example.com/x?token=sec123</text></svg>',
             fmt="svg",
             prompt="画一个架构图",
         )
-        self.assertTrue(svg_rel.startswith("图片/"))
+        self.assertTrue(svg_rel.startswith("imagens/"))
         svg_file = self.creations_mod.creations_root() / svg_rel
         self.assertIn("[REDACTED]", svg_file.read_text(encoding="utf-8"))
 
@@ -574,7 +574,7 @@ class StubAdapterExportMemoryAndCreationsTest(unittest.TestCase):
             ("yaml", ".yaml"),
         ):
             rel = self.creations_mod.save_artifact(title=f"产物-{fmt}", content=f"content-{fmt}", fmt=fmt)
-            self.assertTrue(rel.startswith("文档/"), f"{fmt} should file under 文档/, got {rel}")
+            self.assertTrue(rel.startswith("documentos/"), f"{fmt} deveria ir para documentos/, veio {rel}")
             self.assertTrue(rel.endswith(expected_ext), f"{fmt} should end with {expected_ext}, got {rel}")
 
         # Validation: unsupported format, empty content, > 2MB
@@ -597,7 +597,7 @@ class StubAdapterExportMemoryAndCreationsTest(unittest.TestCase):
                 )
                 self.assertTrue(saved["ok"])
                 saved_id = saved["result"]["saved_id"]
-                self.assertTrue(saved_id.startswith("文档/"))
+                self.assertTrue(saved_id.startswith("documentos/"))
                 matched = next(it for it in saved["result"]["items"] if it["id"] == saved_id)
                 self.assertEqual(matched["origin"], "canvas")
                 self.assertEqual(matched["title"], "交互看板")
@@ -661,7 +661,7 @@ class MemoryPinProtectionTest(unittest.TestCase):
         self.mem_dir = self.folder / "memories"
         self.disk_store = _FakeDiskMemoryStore(self.mem_dir)
 
-        import muse.tools.memory_store as mem_store
+        import jhow.tools.memory_store as mem_store
 
         self.enterContext(mock.patch.object(mem_store, "load_on_disk_store", side_effect=lambda *a, **kw: self.disk_store))
         self.enterContext(mock.patch.object(mem_store, "get_memory_dir", side_effect=lambda *a, **kw: self.mem_dir))

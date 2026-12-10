@@ -17,12 +17,12 @@ from starlette.testclient import TestClient
 
 from _loader import ROOT, chat_store, temp_dir
 from test_auth_devices import _companion_pkg
-from muse.db import MuseDB
-from muse.interceptors import TurnExecutionContext
-from muse.llm.types import ReasoningDelta, StreamDone, TextDelta, ToolCallComplete
-from muse.paths import muse_home_override
-from muse.streaming import MAX_PERSISTED_REASONING_CHARS, ChatSink, DraftSegmentStreamer
-from muse.turn_actor import ChatTurnActor
+from jhow.db import JhowDB
+from jhow.interceptors import TurnExecutionContext
+from jhow.llm.types import ReasoningDelta, StreamDone, TextDelta, ToolCallComplete
+from jhow.paths import jhow_home_override
+from jhow.streaming import MAX_PERSISTED_REASONING_CHARS, ChatSink, DraftSegmentStreamer
+from jhow.turn_actor import ChatTurnActor
 
 
 def _sloc(path: Path) -> int:
@@ -45,7 +45,7 @@ def _make_stub_adapter(folder: Path):
     server_mod = importlib.import_module(f"{pkg}.server")
     web_dist = folder / "web-dist"
     web_dist.mkdir(parents=True, exist_ok=True)
-    (web_dist / "companion.html").write_text("<!doctype html><title>Muse Bot</title>\n", encoding="utf-8")
+    (web_dist / "companion.html").write_text("<!doctype html><title>JHOW BOT</title>\n", encoding="utf-8")
 
     class StubAdapter:
         def __init__(self):
@@ -96,21 +96,21 @@ class _Sink(ChatSink):
 
 class KernelSlimmingSeamTest(unittest.TestCase):
     def test_kernel_sloc_budget_and_subpackage_reexports(self) -> None:
-        muse_root = ROOT.parent / "muse"
-        kernel = sorted(muse_root.glob("*.py"))
+        jhow_root = ROOT.parent / "jhow"
+        kernel = sorted(jhow_root.glob("*.py"))
         self.assertLess(sum(_sloc(p) for p in kernel), 7750)
-        self.assertLess(_sloc(muse_root / "turn_actor.py"), 920)
+        self.assertLess(_sloc(jhow_root / "turn_actor.py"), 920)
         for p in kernel:
             self.assertLess(_sloc(p), 980, p.name)
-        self.assertEqual((muse_root / "security" / "__init__.py").read_text(encoding="utf-8"), "")
-        self.assertEqual((muse_root / "turn" / "__init__.py").read_text(encoding="utf-8"), "")
+        self.assertEqual((jhow_root / "security" / "__init__.py").read_text(encoding="utf-8"), "")
+        self.assertEqual((jhow_root / "turn" / "__init__.py").read_text(encoding="utf-8"), "")
 
-        interceptors = importlib.import_module("muse.interceptors")
-        log_privacy = importlib.import_module("muse.security.log_privacy")
+        interceptors = importlib.import_module("jhow.interceptors")
+        log_privacy = importlib.import_module("jhow.security.log_privacy")
         for name in ("_URL_QUERY_SECRET", "scrub_url_secrets", "LogPrivacyFilter", "install_privacy_hardening"):
             self.assertIs(getattr(interceptors, name), getattr(log_privacy, name))
-        turn_actor = importlib.import_module("muse.turn_actor")
-        helpers = importlib.import_module("muse.turn.helpers")
+        turn_actor = importlib.import_module("jhow.turn_actor")
+        helpers = importlib.import_module("jhow.turn.helpers")
         for name in ("InboundMessage", "PendingClarify", "PendingSlashConfirm", "CANCELLED_TOOL_RESULT"):
             self.assertIs(getattr(turn_actor, name), getattr(helpers, name))
         fake_key = "sk-proj-" + "Q" * 24
@@ -170,7 +170,7 @@ class SteerBindingTest(unittest.TestCase):
         self.store = chat_store(self.root)
         self.chat_id = self.store.create()
         self.sink = _Sink(self.store)
-        self.db = MuseDB(self.root / "muse.db")
+        self.db = JhowDB(self.root / "jhow.db")
         self.addCleanup(self.db.close)
 
     def _actor(self, *, fail_tool: bool = False):
@@ -286,11 +286,11 @@ class SteerBindingTest(unittest.TestCase):
 
 class BoundedCronSchedulerTest(unittest.TestCase):
     def test_semaphore_bound_timeout_delivery_isolation_and_stop(self) -> None:
-        from muse.cron import jobs as cron_jobs
-        from muse.cron.scheduler import CronScheduler
+        from jhow.cron import jobs as cron_jobs
+        from jhow.cron.scheduler import CronScheduler
 
         async def run(tmp: Path) -> None:
-            with muse_home_override(tmp):
+            with jhow_home_override(tmp):
                 live, peak, delivered = {"n": 0}, {"n": 0}, []
                 gate = asyncio.Event()
 
@@ -327,7 +327,7 @@ class BoundedCronSchedulerTest(unittest.TestCase):
                 self.assertLessEqual(peak["n"], 3)
                 self.assertEqual(sorted(delivered), ["done-a", "done-b", "done-c"])
                 by_name = {j["name"]: j for j in cron_jobs.list_jobs(include_disabled=True)}
-                self.assertIn("超时", str(by_name["slow"].get("last_error") or ""))
+                self.assertIn("Tempo esgotado", str(by_name["slow"].get("last_error") or ""))
 
                 # stop() cancels in-flight work instead of hanging on it.
                 hang = cron_jobs.create_job(prompt="hang", schedule="0 4 * * 1", name="hang")

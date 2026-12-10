@@ -19,7 +19,7 @@ import {
   type PromptSnippet,
 } from "./companion-api";
 import { Switch } from "./Menu";
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 import { SkeletonRows } from "./Skeleton";
 
 export { SNIPPETS_CHANGED_EVENT };
@@ -82,13 +82,13 @@ function SnippetEditorSheet({
   const commandIssue = useMemo(() => {
     if (!command.trim()) return null;
     if (!SNIPPET_COMMAND_RE.test(normalizedCommand)) {
-      return "指令需以小写字母或数字开头，仅支持 a-z、0-9、- 和 _（最多 32 位）";
+      return "O comando deve começar com letra minúscula ou número, suportando apenas a-z, 0-9, - e _ (máximo 32 caracteres)";
     }
     if (reserved.has(normalizedCommand)) {
-      return `/${normalizedCommand} 是系统保留指令，请换一个名称`;
+      return `/${normalizedCommand} é um comando reservado do sistema, escolha outro nome`;
     }
     if (existingCommands.has(normalizedCommand) && normalizedCommand !== editing?.command) {
-      return `已有同名指令 /${normalizedCommand}`;
+      return `Já existe um comando com esse nome /${normalizedCommand}`;
     }
     return null;
   }, [command, editing?.command, existingCommands, normalizedCommand, reserved]);
@@ -143,24 +143,24 @@ function SnippetEditorSheet({
   };
 
   return (
-    <MuseSheet open={open} onClose={onClose} title={editing ? "编辑快捷提示词" : "新建快捷提示词"}>
+    <JhowSheet open={open} onClose={onClose} title={editing ? "Editar prompt rápido" : "Novo prompt rápido"}>
       <div className="flex flex-col gap-3.5 pb-2" data-testid="snippet-editor-sheet">
         <label className="flex flex-col gap-1">
-          <span className="text-[13.5px] font-medium">名称</span>
+          <span className="text-[13.5px] font-medium">Nome</span>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={80}
-            placeholder="例如：润色邮件"
-            aria-label="提示词名称"
+            placeholder={"Exemplo: polir e-mail"}
+            aria-label={"Nome do prompt"}
             className="c-card c-focus-ring min-h-11 rounded-2xl px-3.5 text-[15px] outline-none"
           />
         </label>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
-            <span className="text-[13.5px] font-medium">触发指令</span>
+            <span className="text-[13.5px] font-medium">Comando de ativação</span>
             <div className="c-card flex min-h-11 items-center rounded-2xl px-3.5">
               <span className="c-muted font-mono text-[15px]" aria-hidden="true">/</span>
               <input
@@ -171,7 +171,7 @@ function SnippetEditorSheet({
                 spellCheck={false}
                 autoCapitalize="off"
                 placeholder="polish"
-                aria-label="触发指令"
+                aria-label={"Comando de ativação"}
                 className="min-w-0 flex-1 bg-transparent pl-1 font-mono text-[14.5px] outline-none"
               />
             </div>
@@ -179,15 +179,15 @@ function SnippetEditorSheet({
 
           <label className="flex flex-col gap-1">
             <span className="text-[13.5px] font-medium">
-              分类<span className="c-muted font-normal">（可选）</span>
+              Categoria<span className="c-muted font-normal">(Opcional)</span>
             </span>
             <input
               type="text"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               maxLength={32}
-              placeholder="写作 / 翻译 / 编程"
-              aria-label="提示词分类"
+              placeholder={"Escrita / Tradução / Programação"}
+              aria-label={"Categoria do prompt"}
               className="c-card c-focus-ring min-h-11 rounded-2xl px-3.5 text-[14.5px] outline-none"
             />
           </label>
@@ -201,17 +201,17 @@ function SnippetEditorSheet({
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[13.5px] font-medium">提示词模板</span>
+            <span className="text-[13.5px] font-medium">Modelo de prompt</span>
             <button
               type="button"
               onClick={() => insertPlaceholder("{{input}}")}
               className="c-pressable rounded-full px-2.5 py-1 font-mono text-[12px] font-medium"
               style={{ background: "var(--c-fill)", color: "var(--c-primary)" }}
             >
-              + 插入 {"{{input}}"}
+              + Inserir {"{{input}}"}
             </button>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="动态变量快捷插入" data-testid="snippet-var-bar">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={"Inserção rápida de variáveis dinâmicas"} data-testid="snippet-var-bar">
             {SNIPPET_VARIABLES.filter((v) => v.token !== "{{input}}").map((item) => (
               <button
                 key={item.token}
@@ -232,18 +232,18 @@ function SnippetEditorSheet({
             onChange={(e) => setBody(e.target.value)}
             rows={5}
             maxLength={4000}
-            placeholder="请帮我润色以下内容，使其更自然清晰：\n{{input}}"
-            aria-label="提示词模板内容"
+            placeholder={"Por favor, me ajude a polir o conteúdo a seguir para torná-lo mais natural e claro:\\n{{input}}"}
+            aria-label={"Conteúdo do modelo de prompt"}
             className="c-card c-focus-ring w-full resize-y rounded-2xl px-3.5 py-3 text-[14.5px] leading-relaxed outline-none"
           />
           <p className="c-muted text-[12px] leading-snug">
-            支持 <code className="font-mono">{"{{input}}"}</code> 输入定位，以及 <code className="font-mono">{"{{date}}"}</code>、<code className="font-mono">{"{{time}}"}</code>、<code className="font-mono">{"{{weekday}}"}</code>、<code className="font-mono">{"{{datetime}}"}</code>、<code className="font-mono">{"{{clipboard}}"}</code> 动态变量自动展开。
+            Suporta <code className="font-mono">{"{{input}}"}</code> Posição de entrada, e <code className="font-mono">{"{{date}}"}</code>、<code className="font-mono">{"{{time}}"}</code>、<code className="font-mono">{"{{weekday}}"}</code>、<code className="font-mono">{"{{datetime}}"}</code>、<code className="font-mono">{"{{clipboard}}"}</code> Variáveis dinâmicas expandidas automaticamente.
           </p>
         </div>
 
         <label className="c-card flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3.5">
-          <span className="text-[14.5px] font-medium">置顶到 / 菜单前排</span>
-          <Switch checked={pinned} label="置顶到 / 菜单前排" onChange={setPinned} disabled={busy} />
+          <span className="text-[14.5px] font-medium">Fixar no topo do menu /</span>
+          <Switch checked={pinned} label={"Fixar no topo do menu /"} onChange={setPinned} disabled={busy} />
         </label>
 
         {error && (
@@ -259,7 +259,7 @@ function SnippetEditorSheet({
             className="c-pressable min-h-11 flex-1 rounded-full text-[15px]"
             style={{ background: "var(--c-fill)" }}
           >
-            取消
+            Cancelar
           </button>
           <button
             type="button"
@@ -267,11 +267,11 @@ function SnippetEditorSheet({
             onClick={() => void handleSave()}
             className="c-primary min-h-11 flex-1 rounded-full text-[15px] font-semibold disabled:opacity-40"
           >
-            {busy ? "保存中…" : editing ? "保存修改" : "创建模板"}
+            {busy ? "Salvando…" : editing ? "Salvar alterações" : "Criar modelo"}
           </button>
         </div>
       </div>
-    </MuseSheet>
+    </JhowSheet>
   );
 }
 
@@ -372,7 +372,7 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
   return (
     <div className="flex flex-col gap-4" data-testid="prompts-panel">
       <p className="c-muted px-1 text-[13px] leading-relaxed">
-        在主对话、帮手或群聊输入框输入 <code className="font-mono">/</code> 即可快速调出这些提示词模板；模板中写入 <code className="font-mono">{"{{input}}"}</code> 可在展开后自动定位光标。
+        Digite na caixa de entrada do chat principal, assistente ou chat em grupo <code className="font-mono">/</code> para acessar rapidamente esses modelos de prompt; escreva no modelo <code className="font-mono">{"{{input}}"}</code> para posicionar o cursor automaticamente após a expansão.
       </p>
 
       <div className="flex items-center gap-2">
@@ -382,15 +382,15 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="搜索快捷提示词"
-            placeholder="按名称、/指令或正文搜索…"
+            aria-label={"Pesquisar prompts rápidos"}
+            placeholder={"Pesquisar por nome, /comando ou conteúdo…"}
             className="c-card min-h-11 w-full rounded-full pl-10 pr-9 text-[14px] outline-none placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-[color:var(--c-primary)]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              aria-label="清空提示词搜索"
+              aria-label={"Limpar pesquisa de prompts"}
               className="c-muted absolute right-1.5 grid h-8 w-8 place-items-center rounded-full"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -406,7 +406,7 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
           className="c-primary inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-          新建
+          Novo
         </button>
       </div>
 
@@ -420,17 +420,17 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
             className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px] font-semibold"
             style={{ background: "var(--c-fill)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       )}
 
       {snippets === null && !error ? (
-        <SkeletonRows rows={3} withIcon={false} label="正在读取快捷提示词" />
+        <SkeletonRows rows={3} withIcon={false} label={"Lendo prompts rápidos"} />
       ) : filtered.length === 0 ? (
         <div className="c-card rounded-2xl px-4 py-6 text-center">
           <p className="c-muted text-[14px]">
-            {query.trim() ? `没有找到包含「${query.trim()}」的提示词模板。` : "还没有快捷提示词，点右上角「新建」或恢复默认模板。"}
+            {query.trim() ? `Nenhum resultado contendo「${query.trim()}」modelo de prompt.` : "Ainda não há prompts rápidos. Clique em «Novo» no canto superior direito ou restaure os modelos padrão."}
           </p>
         </div>
       ) : (
@@ -460,7 +460,7 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
                           style={{ background: "var(--c-fill)", color: "var(--c-primary)" }}
                         >
                           <Pin className="h-3 w-3" aria-hidden="true" />
-                          置顶
+                          Fixar no topo
                         </span>
                       )}
                       {snippet.category && (
@@ -477,14 +477,14 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
 
                 {deleting ? (
                   <div className="flex items-center justify-end gap-2 pt-1">
-                    <span className="c-muted mr-auto text-[12.5px]">确定删除 /{snippet.command}？</span>
+                    <span className="c-muted mr-auto text-[12.5px]">Confirmar exclusão /{snippet.command}？</span>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(null)}
                       className="c-pressable min-h-8 rounded-full px-3 text-[12.5px]"
                       style={{ background: "var(--c-fill)" }}
                     >
-                      取消
+                      Cancelar
                     </button>
                     <button
                       type="button"
@@ -493,7 +493,7 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
                       className="min-h-8 rounded-full px-3.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
                       style={{ background: "var(--c-danger-fill)" }}
                     >
-                      {busy ? "删除中…" : "确认删除"}
+                      {busy ? "Excluindo…" : "Confirmar exclusão"}
                     </button>
                   </div>
                 ) : (
@@ -512,19 +512,19 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
                         style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
                       >
                         <Play className="h-3 w-3" aria-hidden="true" />
-                        填入对话框
+                        Inserir na caixa de diálogo
                       </button>
                     )}
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => void togglePin(snippet)}
-                      aria-label={snippet.pinned ? `取消置顶 ${snippet.title}` : `置顶 ${snippet.title}`}
+                      aria-label={snippet.pinned ? `Cancelar fixação de ${snippet.title}` : `Fixar ${snippet.title}`}
                       className="c-pressable inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-[12.5px]"
                       style={{ background: "var(--c-fill)" }}
                     >
                       <Pin className="h-3 w-3" aria-hidden="true" />
-                      {snippet.pinned ? "取消置顶" : "置顶"}
+                      {snippet.pinned ? "Desafixar" : "Fixar no topo"}
                     </button>
                     <button
                       type="button"
@@ -532,21 +532,21 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
                         setEditing(snippet);
                         setEditorOpen(true);
                       }}
-                      aria-label={`编辑 ${snippet.title}`}
+                      aria-label={`Editar ${snippet.title}`}
                       className="c-pressable inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-[12.5px]"
                       style={{ background: "var(--c-fill)" }}
                     >
                       <Pencil className="h-3 w-3" aria-hidden="true" />
-                      编辑
+                      Editar
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(snippet.id)}
-                      aria-label={`删除 ${snippet.title}`}
+                      aria-label={`Excluir ${snippet.title}`}
                       className="c-danger c-pressable ml-auto inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      删除
+                      Excluir
                     </button>
                   </div>
                 )}
@@ -558,8 +558,8 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
 
       <div className="c-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-medium">恢复默认模板</p>
-          <p className="c-muted text-[12px]">补齐润色、中英互译、结构化总结与代码审查 4 条内置模板，不会删除你的自建模板</p>
+          <p className="text-[14px] font-medium">Restaurar modelos padrão</p>
+          <p className="c-muted text-[12px]">Adiciona 4 modelos integrados — polimento, tradução chinês-inglês, resumo estruturado e revisão de código — sem excluir seus modelos personalizados</p>
         </div>
         {confirmReset ? (
           <div className="flex items-center gap-1.5">
@@ -569,7 +569,7 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
               className="c-pressable min-h-8 rounded-full px-3 text-[12.5px]"
               style={{ background: "var(--c-fill)" }}
             >
-              取消
+              Cancelar
             </button>
             <button
               type="button"
@@ -577,7 +577,7 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
               onClick={() => void resetDefaults()}
               className="c-primary min-h-8 rounded-full px-3.5 text-[12.5px] font-semibold disabled:opacity-50"
             >
-              {busyId === "__reset__" ? "恢复中…" : "确认恢复"}
+              {busyId === "__reset__" ? "Restaurando…" : "Confirmar restauração"}
             </button>
           </div>
         ) : (
@@ -588,7 +588,7 @@ export function PromptsPanel({ onDraft }: { onDraft?: (text: string) => void }) 
             style={{ background: "var(--c-fill)" }}
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            一键恢复默认
+            Restaurar padrão com um clique
           </button>
         )}
       </div>

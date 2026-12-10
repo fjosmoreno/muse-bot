@@ -3,7 +3,7 @@
 #
 #   bash tools/setup.sh
 #
-# Safe to run again (keeps your existing data in $MUSE_HOME / $HERMES_HOME).
+# Safe to run again (keeps your existing data in $JHOW_HOME / $HERMES_HOME).
 set -euo pipefail
 
 usage() {
@@ -16,11 +16,11 @@ and `uv.lock` (no Hermes checkout or Git Bash required on Windows).
 Options:
   --skip-web          Skip building web/dist
   --python <version>  Python version passed to uv sync (default: 3.14)
-  --home <path>       Override data directory (default: $MUSE_HOME or ./muse-home)
+  --home <path>       Override data directory (default: $JHOW_HOME or ./jhow-home)
   -h, --help          Show this help message
 
 Environment:
-  MUSE_HOME     Data directory for keys, chats, and memory (default: ./muse-home)
+  JHOW_HOME     Data directory for keys, chats, and memory (default: ./jhow-home)
   HERMES_HOME   Legacy fallback data directory (honored in-place if present)
 EOF
 }

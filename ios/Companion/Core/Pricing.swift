@@ -34,7 +34,7 @@ enum Pricing {
             if rows.count > 1 {
                 lines = rows.map { row in
                     let cached = row["cached"].doubleValue.map { "，缓存 ¥\(yuan($0))" } ?? ""
-                    return "\(row["spec"].nonemptyString ?? "其他") ¥\(yuan(row["input"].doubleValue ?? 0)) / ¥\(yuan(row["output"].doubleValue ?? 0))\(cached)"
+                    return "\(row["spec"].nonemptyString ?? "Outros") ¥\(yuan(row["input"].doubleValue ?? 0)) / ¥\(yuan(row["output"].doubleValue ?? 0))\(cached)"
                 }
             } else if let cached = first["cached"].doubleValue {
                 lines = ["缓存命中 ¥\(yuan(cached))"]

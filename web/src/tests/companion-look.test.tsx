@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CompanionState, CustomAvatar } from "@/companion/companion-api";
 import { EmojiIcon } from "@/companion/EmojiIcon";
 import { iconFor } from "@/companion/icons";
-import { NameLookRow } from "@/companion/muse/Identity";
+import { NameLookRow } from "@/companion/jhow/Identity";
 import { PetSourceView, resolvePet } from "@/companion/Pet";
 
 vi.mock("@/providers/ClientProvider", () => ({ useClient: () => ({ client: {}, token: "t" }) }));
@@ -102,11 +102,11 @@ describe("a look in motion", () => {
   });
 });
 
-describe("换形象", () => {
+describe("Trocar aparência", () => {
   it("hands over to the chat instead of opening a picker", () => {
     const onChangeLook = vi.fn();
     render(<NameLookRow companion={{ name: "Adam" } as CompanionState} onUpdate={vi.fn()} onChangeLook={onChangeLook} />);
-    fireEvent.click(screen.getByRole("button", { name: "换形象" }));
+    fireEvent.click(screen.getByRole("button", { name: "Trocar aparência" }));
     expect(onChangeLook).toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

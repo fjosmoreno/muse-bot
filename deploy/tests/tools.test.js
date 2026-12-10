@@ -45,8 +45,8 @@ function findGitBash() {
 }
 
 function findPython() {
-  if (process.env.MUSEBOT_PYTHON && fs.existsSync(process.env.MUSEBOT_PYTHON)) {
-    return process.env.MUSEBOT_PYTHON;
+  if (process.env.JHOWBOT_PYTHON && fs.existsSync(process.env.JHOWBOT_PYTHON)) {
+    return process.env.JHOWBOT_PYTHON;
   }
   const candidates = [
     path.join(REPO_ROOT, ".venv", "bin", "python"),
@@ -164,7 +164,7 @@ test("companion-pair.py distinguishes HTTP 401 auth rejection from offline servi
   }
 });
 
-test("tools/*.sh pass bash -n, --help, delegate to native musebot/setup.py, and remove legacy Hermes files", (t) => {
+test("tools/*.sh pass bash -n, --help, delegate to native jhow/setup.py, and remove legacy Hermes files", (t) => {
   const bash = findGitBash();
   if (!bash) {
     t.skip("Git Bash not found on this Windows machine");
@@ -180,14 +180,14 @@ test("tools/*.sh pass bash -n, --help, delegate to native musebot/setup.py, and 
     assert.match(help.stdout, /Usage:/);
   }
 
-  // Verify setup.sh & run-hermes-gateway.sh delegate cleanly to cross-platform tools/setup.py & musebot serve
+  // Verify setup.sh & run-hermes-gateway.sh delegate cleanly to cross-platform tools/setup.py & jhow serve
   const setupSh = fs.readFileSync(path.join(REPO_ROOT, "tools", "setup.sh"), "utf8");
   assert.match(setupSh, /tools\/setup\.py/);
   assert.match(setupSh, /pyproject\.toml/);
   const runGatewaySh = fs.readFileSync(path.join(REPO_ROOT, "tools", "run-hermes-gateway.sh"), "utf8");
-  assert.match(runGatewaySh, /musebot.*serve/);
+  assert.match(runGatewaySh, /jhow.*serve/);
   const pyproject = fs.readFileSync(path.join(REPO_ROOT, "pyproject.toml"), "utf8");
-  assert.match(pyproject, /musebot\s*=\s*"muse\.cli:main"/);
+  assert.match(pyproject, /jhow\s*=\s*"jhow\.cli:main"/);
 
   // Legacy Hermes fetch/plugin files must be removed in v2.0
   assert.equal(fs.existsSync(path.join(REPO_ROOT, "tools", "fetch-hermes.sh")), false);

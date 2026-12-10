@@ -41,15 +41,15 @@ _PRINCIPLES = """## 做事原则
 
 
 def soul_path() -> Path:
-    from muse.paths import get_muse_home
+    from jhow.paths import get_jhow_home
 
-    return get_muse_home() / "SOUL.md"
+    return get_jhow_home() / "SOUL.md"
 
 
 def soul_text() -> str:
     from .creations import KIND_DIRS, creations_root
 
-    identity = companion_identity_prompt() or "## 你是谁\n\n你是用户的私人伙伴。"
+    identity = companion_identity_prompt() or "## Quem é você\n\nVocê é o JHOW, o parceiro pessoal de IA do usuário."
     documents = creations_root() / KIND_DIRS["document"]
     files = (
         "## 你做的东西\n\n"
@@ -159,76 +159,76 @@ def _rebrand(text: str, name: str) -> str:
 
 # Notices that read like a system log rather than the companion talking.
 _COMPANION_ZH = {
-    "gateway.stop.stopped": "好，先停下了。需要的话随时接着说。",
-    "gateway.stop.stopped_pending": "好，先停下了。需要的话随时接着说。",
-    "gateway.goal.set": "好，这件事我会一直做到办完：{goal}\n中途需要你的时候我会说，也可以随时点上面的「停下」。",
-    "gateway.goal.paused": "⏸ 先停下了：{goal}",
-    "gateway.goal.resumed": "▶ 接着做：{goal}",
-    "gateway.goal.no_goal_set": "现在没有在办的事。",
+    "gateway.stop.stopped": "Beleza, parei por aqui. Quando quiser, é só continuar.",
+    "gateway.stop.stopped_pending": "Beleza, parei por aqui. Quando quiser, é só continuar.",
+    "gateway.goal.set": "Beleza, vou tocar isso até terminar: {goal}\nSe eu precisar de você no meio do caminho, aviso — e você pode tocar em «Parar» a qualquer momento.",
+    "gateway.goal.paused": "⏸ Pausado: {goal}",
+    "gateway.goal.resumed": "▶ Retomando: {goal}",
+    "gateway.goal.no_goal_set": "Não tem nada em andamento agora.",
     # A message while it works: a short line in its own voice (the app shows it as a grey line), not
     # "↪ 已重定向当前运行（已用时 1 分钟，第 11/100 轮迭代）" — the run's details are not the user's business.
     "gateway.busy.ack_detail_wrap": "",
-    "gateway.busy.steered_head": "收到，我边做边按你说的来",
-    "gateway.busy.steered_tail": "。",
-    "gateway.busy.steered_subagents_head": "收到，我和帮手们边做边按你说的来",
-    "gateway.busy.steered_subagents_tail": "。",
-    "gateway.busy.redirected_head": "好，按你刚说的调整",
-    "gateway.busy.redirected_tail": "。",
-    "gateway.busy.queued_head": "收到，手上这件做完就回你",
-    "gateway.busy.queued_tail": "。",
-    "gateway.busy.interrupting_head": "好，先放下手上的事回你",
-    "gateway.busy.interrupting_tail": "。",
-    "gateway.busy.subagent_working_head": "帮手们还在忙",
-    "gateway.busy.compressing_head": "我在整理前面聊过的内容",
-    "gateway.busy.demoted_tail": "，你这条我记下了，忙完就处理。",
-    "gateway.busy.action_restarting": "重启",
-    "gateway.busy.action_shutting_down": "关一下",
-    "gateway.busy.drain_queued": "我正在{action}，你这条记下了，回来就处理。",
-    "gateway.busy.drain_rejected": "我正在{action}，稍等一下再发给我。",
-    "gateway.busy.drain_rejected_new_work": "我正在{action}，稍等一下再交给我。",
-    "gateway.busy.another_turn_running": "我还在回上一条，等我说完再发一次吧。",
-    "gateway.busy.draining_maintenance": "我在做一点维护，过一会儿再发给我。",
+    "gateway.busy.steered_head": "Entendido, vou seguir o que você disse conforme for fazendo",
+    "gateway.busy.steered_tail": ".",
+    "gateway.busy.steered_subagents_head": "Entendido, vou seguir o que você disse junto com os assistentes",
+    "gateway.busy.steered_subagents_tail": ".",
+    "gateway.busy.redirected_head": "Certo, ajustando conforme você falou",
+    "gateway.busy.redirected_tail": ".",
+    "gateway.busy.queued_head": "Entendido, te respondo assim que terminar esta",
+    "gateway.busy.queued_tail": ".",
+    "gateway.busy.interrupting_head": "Certo, deixo o que estou fazendo para te responder",
+    "gateway.busy.interrupting_tail": ".",
+    "gateway.busy.subagent_working_head": "Os assistentes ainda estão trabalhando",
+    "gateway.busy.compressing_head": "Estou organizando o que já conversamos",
+    "gateway.busy.demoted_tail": ", anotei a sua mensagem e trato assim que terminar.",
+    "gateway.busy.action_restarting": "reiniciando",
+    "gateway.busy.action_shutting_down": "encerrando",
+    "gateway.busy.drain_queued": "Estou {action}, anotei a sua mensagem e trato quando voltar.",
+    "gateway.busy.drain_rejected": "Estou {action}, me manda de novo em instantes.",
+    "gateway.busy.drain_rejected_new_work": "Estou {action}, me passa isso daqui a pouco.",
+    "gateway.busy.another_turn_running": "Ainda estou respondendo a anterior; me manda de novo quando eu terminar.",
+    "gateway.busy.draining_maintenance": "Estou fazendo uma manutenção rápida; me manda daqui a pouco.",
     # Restarts and dropped connections, said as the companion would.
-    "gateway.shutdown.notice_shutdown": "我要先关一下，手上的事会停下。回来后跟我说一声，我接着做。",
-    "gateway.shutdown.notice_restart": "我重启一下，手上的事会先停下。好了之后跟我说一声，我接着做。",
+    "gateway.shutdown.notice_shutdown": "Vou encerrar por um instante; o que estou fazendo vai parar. Quando eu voltar, me avisa que eu continuo.",
+    "gateway.shutdown.notice_restart": "Vou reiniciar; o que estou fazendo vai parar. Depois me avisa que eu continuo.",
     # A new conversation: no model, provider or context size, and no tip about Hermes's commands.
-    "gateway.reset.header_default": "好，开始新的对话。我记得的关于你的事都还在。",
-    "gateway.reset.header_new": "好，开始新的对话。我记得的关于你的事都还在。",
+    "gateway.reset.header_default": "Certo, começando uma conversa nova. O que eu lembro sobre você continua aqui.",
+    "gateway.reset.header_new": "Certo, começando uma conversa nova. O que eu lembro sobre você continua aqui.",
     "gateway.reset.tip": "",
     "gateway.session.info_model": "",
     "gateway.session.info_provider": "",
     "gateway.session.info_context": "",
     "gateway.session.info_acting_model": "",
     "gateway.session.info_endpoint": "",
-    "gateway.startup.restarted": "我回来了。",
-    "gateway.startup.online": "我回来了。",
-    "gateway.restart.restarting": "我重启一下，马上回来。",
-    "gateway.restart.in_progress": "正在重启，马上回来。",
-    "gateway.errors.connection_interrupted": "刚才和模型那边的连接断了一下，再试一次就好（可以点「重新生成」）。",
-    "gateway.errors.interrupted_before_start": "这条还没来得及处理就被打断了，再发一次吧。",
+    "gateway.startup.restarted": "Estou de volta.",
+    "gateway.startup.online": "Estou de volta.",
+    "gateway.restart.restarting": "Vou reiniciar, já volto.",
+    "gateway.restart.in_progress": "Reiniciando, já volto.",
+    "gateway.errors.connection_interrupted": "A conexão com o modelo caiu por um instante; é só tentar de novo (pode tocar em «Gerar de novo»).",
+    "gateway.errors.interrupted_before_start": "Esta mensagem foi interrompida antes de eu começar; manda de novo.",
     # When a reply fails: what to do in the app (重新生成, 设置 → 模型), not /retry, /model or
     # `hermes doctor`, which mean nothing on a phone.
-    "gateway.errors.rate_limited": "模型那边现在请求太多，等一会儿再试（可以点「重新生成」）。",
-    "gateway.errors.auth_failed": "登录模型服务失败了。去「设置 → 模型」重新登录，或换一个模型。",
-    "gateway.errors.bad_request": "模型这次拒绝了这个请求。换个说法试试，或去「设置 → 模型」换一个。",
-    "gateway.errors.unreachable": "现在连不上模型服务，可能是网络或服务暂时出了问题。等一会儿再试；一直不行就去「设置 → 模型」换一个。",
-    "gateway.errors.connection_unknown": "现在连不上模型服务。等一会儿再试；一直不行就去「设置 → 模型」换一个。",
-    "gateway.errors.context_overflow": "这段对话太长了，我一次读不完。开一个新的旁聊接着聊吧。",
-    "gateway.errors.usage_limit_resets": "模型的用量到上限了，{window} 后恢复。着急的话去「设置 → 模型」换一个。",
-    "gateway.errors.provider_kept_failing": "模型服务一直出错。等一会儿再试，或去「设置 → 模型」换一个。",
-    "gateway.errors.generic_failed": "这次没能回完，出了点问题。再试一次吧（可以点「重新生成」）。",
-    "gateway.errors.generic_failed_with_hint": "这次没能回完。{hint}\n再试一次吧（可以点「重新生成」）。",
-    "gateway.errors.stopped_before_finishing": "我没做完就停下了{reason}。再试一次吧；聊得很久的话，开个新的旁聊会更顺。",
-    "gateway.errors.no_response": "这次没有生成回复，可能是临时出错，再发一次试试。",
-    "gateway.errors.unexpected_silence": "这次模型没给出回复。换个说法，或再试一次。",
-    "gateway.errors.no_credentials": "我连不上模型服务，这条没有处理。去「设置 → 模型」登录或换一个模型。",
-    "gateway.errors.hint_auth": " 模型服务的登录过期了，或者密钥不对。",
-    "gateway.errors.hint_quota": " 模型服务的余额或额度用完了：去那家服务的网站充值，或在「设置 → 模型」换一个。",
-    "gateway.errors.hint_overloaded": " 模型服务现在太忙了。",
+    "gateway.errors.rate_limited": "O modelo está com muitas solicitações agora; tente daqui a pouco (pode tocar em «Gerar de novo»).",
+    "gateway.errors.auth_failed": "Não consegui entrar no serviço do modelo. Vá em «Ajustes → Modelos» para entrar de novo ou trocar de modelo.",
+    "gateway.errors.bad_request": "O modelo recusou este pedido. Tente reformular ou troque de modelo em «Ajustes → Modelos».",
+    "gateway.errors.unreachable": "Não estou conseguindo conectar ao serviço do modelo; pode ser a rede ou o serviço fora do ar. Tente daqui a pouco; se continuar, troque de modelo em «Ajustes → Modelos».",
+    "gateway.errors.connection_unknown": "Não estou conseguindo conectar ao serviço do modelo. Tente daqui a pouco; se continuar, troque de modelo em «Ajustes → Modelos».",
+    "gateway.errors.context_overflow": "Esta conversa ficou longa demais e não consigo ler tudo de uma vez. Abra uma conversa paralela para continuar.",
+    "gateway.errors.usage_limit_resets": "O limite de uso do modelo foi atingido; volta em {window}. Se estiver com pressa, troque de modelo em «Ajustes → Modelos».",
+    "gateway.errors.provider_kept_failing": "O serviço do modelo continua falhando. Tente daqui a pouco ou troque de modelo em «Ajustes → Modelos».",
+    "gateway.errors.generic_failed": "Não consegui terminar a resposta; deu um problema. Tente de novo (pode tocar em «Gerar de novo»).",
+    "gateway.errors.generic_failed_with_hint": "Não consegui terminar a resposta. {hint}\nTente de novo (pode tocar em «Gerar de novo»).",
+    "gateway.errors.stopped_before_finishing": "Parei antes de terminar{reason}. Tente de novo; se a conversa estiver longa, uma conversa paralela nova flui melhor.",
+    "gateway.errors.no_response": "Desta vez não gerei resposta; pode ter sido um erro temporário. Tente enviar de novo.",
+    "gateway.errors.unexpected_silence": "O modelo não respondeu desta vez. Reformule ou tente de novo.",
+    "gateway.errors.no_credentials": "Não consigo conectar ao serviço do modelo, então esta mensagem não foi processada. Entre ou troque de modelo em «Ajustes → Modelos».",
+    "gateway.errors.hint_auth": " O login do serviço do modelo expirou ou a chave está incorreta.",
+    "gateway.errors.hint_quota": " O saldo ou a cota do serviço do modelo acabou: recarregue no site do serviço ou troque de modelo em «Ajustes → Modelos».",
+    "gateway.errors.hint_overloaded": " O serviço do modelo está sobrecarregado agora.",
 }
 
 
 def write_locale_overlay(lang: str = "zh") -> bool:
-    """Compatibility no-op: ``muse.notices`` and ``_COMPANION_ZH`` own Chinese notices natively."""
+    """Compatibility no-op: ``jhow.notices`` and ``_COMPANION_ZH`` own Chinese notices natively."""
     del lang
     return False

@@ -107,7 +107,7 @@ def check_fixtures_and_screens() -> None:
 def check_resources() -> None:
     with (ROOT / "Companion/Info.plist").open("rb") as stream:
         info = plistlib.load(stream)
-    assert info["CFBundleDisplayName"] == "Muse Bot"
+    assert info["CFBundleDisplayName"] == "JHOW BOT"
     assert info["NSAppTransportSecurity"]["NSAllowsArbitraryLoads"]
     for key in ["NSLocalNetworkUsageDescription", "NSCameraUsageDescription", "NSPhotoLibraryUsageDescription",
                 "NSPhotoLibraryAddUsageDescription", "NSMicrophoneUsageDescription"]:
@@ -121,7 +121,7 @@ def check_resources() -> None:
         for entry in info.get("CFBundleURLTypes", [])
         for scheme in entry.get("CFBundleURLSchemes", [])
     ]
-    assert "musebot" in schemes, "Info.plist must register musebot:// custom URL scheme"
+    assert "jhow" in schemes, "Info.plist must register jhow:// custom URL scheme"
     ET.parse(ROOT / "Companion/Resources/LaunchScreen.storyboard")
     count = 0
     for file in (ROOT / "Companion/Resources/Assets.xcassets").rglob("Contents.json"):

@@ -8,7 +8,7 @@ import {
   isPreviewableArtifactLanguage,
   useArtifact,
   type OpenArtifactInput,
-} from "@/companion/muse/ArtifactContext";
+} from "@/companion/jhow/ArtifactContext";
 import { useThemeValue } from "@/hooks/useTheme";
 import { hasAnsi, parseAnsiSegments, stripAnsi } from "@/lib/ansi";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -362,7 +362,7 @@ export const CodeBlock = memo(function CodeBlock({
         <div
           className="code-header flex flex-wrap items-center justify-between gap-1.5 border-b border-border/50 px-3 py-1.5"
           role="toolbar"
-          aria-label="代码块工具栏"
+          aria-label={"Barra de ferramentas do bloco de código"}
         >
           <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-medium uppercase tracking-wide text-muted-foreground">
             <span
@@ -379,20 +379,20 @@ export const CodeBlock = memo(function CodeBlock({
                 type="button"
                 onClick={() => setInlineMermaidOpen((open) => !open)}
                 aria-expanded={inlineMermaidOpen}
-                aria-label={inlineMermaidOpen ? "收起内联图表" : "展开内联图表"}
-                title={inlineMermaidOpen ? "收起图表" : "消息内预览图表"}
+                aria-label={inlineMermaidOpen ? "Recolher gráfico embutido" : "Expandir gráfico embutido"}
+                title={inlineMermaidOpen ? "Recolher gráfico" : "Visualizar gráfico na mensagem"}
                 className={cn(toolbarBtnClass, inlineMermaidOpen && "bg-muted text-foreground")}
               >
                 <GitBranch className="h-3.5 w-3.5" aria-hidden />
-                <span>{inlineMermaidOpen ? "收起图表" : "图表"}</span>
+                <span>{inlineMermaidOpen ? "Recolher gráfico" : "Gráfico"}</span>
               </button>
             )}
             {previewable && (
               <button
                 type="button"
                 onClick={onOpenPreview}
-                aria-label="在画布中预览"
-                title="预览"
+                aria-label={"Visualizar no canvas"}
+                title={"Pré-visualizar"}
                 className={cn(
                   "c-code-preview-btn inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold transition-colors",
                   "bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:bg-amber-400/15 dark:text-amber-300 dark:hover:bg-amber-400/25",
@@ -400,29 +400,29 @@ export const CodeBlock = memo(function CodeBlock({
                 )}
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden />
-                <span>预览</span>
+                <span>Pré-visualizar</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => setWrapped((v) => !v)}
               aria-pressed={wrapped}
-              aria-label={wrapped ? "关闭自动换行" : "开启自动换行"}
-              title="自动换行"
+              aria-label={wrapped ? "Desativar quebra automática de linha" : "Ativar quebra automática de linha"}
+              title={"Quebra automática de linha"}
               className={cn(toolbarBtnClass, wrapped && "bg-muted/80 text-foreground")}
             >
               <WrapText className="h-3.5 w-3.5" aria-hidden />
-              <span className="hidden sm:inline">自动换行</span>
+              <span className="hidden sm:inline">Quebra automática de linha</span>
             </button>
             <button
               type="button"
               onClick={onDownload}
-              aria-label="下载文件"
-              title={`下载 ${downloadFilenameForCode(language)}`}
+              aria-label={"Baixar arquivo"}
+              title={`Baixar ${downloadFilenameForCode(language)}`}
               className={toolbarBtnClass}
             >
               <Download className="h-3.5 w-3.5" aria-hidden />
-              <span className="hidden sm:inline">下载</span>
+              <span className="hidden sm:inline">Baixar</span>
             </button>
             <button
               type="button"
@@ -436,7 +436,7 @@ export const CodeBlock = memo(function CodeBlock({
               ) : (
                 <Copy className="h-3.5 w-3.5" aria-hidden />
               )}
-              <span className="hidden sm:inline">{copied ? "已复制" : "复制"}</span>
+              <span className="hidden sm:inline">{copied ? "Copiado" : "Copiar"}</span>
             </button>
           </div>
         </div>
@@ -448,7 +448,7 @@ export const CodeBlock = memo(function CodeBlock({
             fallback={
               <div className="flex min-h-[120px] items-center justify-center gap-2 text-xs text-muted-foreground" role="status">
                 <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
-                正在加载 Mermaid 图表…
+                Carregando gráfico Mermaid…
               </div>
             }
           >

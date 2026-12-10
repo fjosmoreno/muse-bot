@@ -4,7 +4,7 @@ import AVFoundation
 import UIKit
 import UniformTypeIdentifiers
 
-/// ＋ in the composer, as Muse has it: a strip with the camera and the phone's latest photos and
+/// ＋ in the composer, as Jhow has it: a strip with the camera and the phone's latest photos and
 /// videos (a tap attaches one), 查看全部 for the full picker, then 添加文件 and 添加视频.
 @MainActor
 struct AttachSheet: View {
@@ -18,7 +18,7 @@ struct AttachSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                Text("资源库").font(.headline).foregroundStyle(.secondary)
+                Text("Acervo").font(.headline).foregroundStyle(.secondary)
                 Spacer()
                 Button("查看全部") { onChoice(.allPhotos) }.foregroundStyle(CompanionPalette.primary)
             }.padding(.horizontal, 24)

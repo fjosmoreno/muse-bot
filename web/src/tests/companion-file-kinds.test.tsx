@@ -36,8 +36,8 @@ describe("files in the chat", () => {
   });
 
   it("reads a table's first rows, quotes and all", () => {
-    expect(csvRows('名字,价格\r\n"苹果, 红",5\n"他说""好""",3\n只有一格\n')).toEqual([
-      ["名字", "价格"],
+    expect(csvRows('um nome,价格\r\n"苹果, 红",5\n"他说""好""",3\n只有一格\n')).toEqual([
+      ["um nome", "价格"],
       ["苹果, 红", "5"],
       ['他说"好"', "3"],
       ["只有一格", ""],
@@ -49,7 +49,7 @@ describe("files in the chat", () => {
     const page = filePageDocument("<!doctype html><html><head><title>骑车</title></head><body></body></html>");
     expect(page).toMatch(/^<!doctype html><html><head><meta http-equiv="Content-Security-Policy"/);
     expect(page).toContain("connect-src 'none'");
-    expect(filePageDocument("<p>片段</p>")).toMatch(/^<!doctype html><html><head><meta http-equiv="Content-Security-Policy"/);
+    expect(filePageDocument("<p>Trecho</p>")).toMatch(/^<!doctype html><html><head><meta http-equiv="Content-Security-Policy"/);
 
     // Adversarial HTML attempting to trick regex injection via JS strings, comments, or pre-head scripts.
     const inJsString = filePageDocument('<script>fetch("https://evil.test"); var s = "<head>";</script>');
@@ -77,7 +77,7 @@ describe("files in the chat", () => {
     render(<FileCard item={{ kind: "file", url: "/api/media/a/b", name: "周末徒步计划.md" }} onOpen={onOpen} />);
     expect(screen.getByText("周末徒步计划")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/早上 7:30 出发/)).toBeInTheDocument());
-    expect(screen.getByText(/文档 · \d+(\.\d)? B/)).toBeInTheDocument();
+    expect(screen.getByText(/conhecimento · \d+(\.\d)? B/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: "打开文档「周末徒步计划」" }));
     expect(onOpen).toHaveBeenCalled();
   });
@@ -87,7 +87,7 @@ describe("files in the chat", () => {
     vi.stubGlobal("fetch", fetcher);
     render(<FileCard item={{ kind: "file", url: "/api/media/a/c", name: "照片.zip" }} onOpen={vi.fn()} />);
     expect(screen.getByText("照片")).toBeInTheDocument();
-    expect(screen.getByText("压缩包")).toBeInTheDocument();
+    expect(screen.getByText("Arquivo compactado")).toBeInTheDocument();
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -146,14 +146,14 @@ describe("files in the chat", () => {
     expect(empty).toEqual({ text: "", bytes: 0 });
 
     render(<FileCard item={{ kind: "file", url: "/api/media/a/empty.md", name: "空笔记.md" }} onOpen={vi.fn()} />);
-    expect(await screen.findByText("文档 · 0 B")).toBeInTheDocument();
+    expect(await screen.findByText("conhecimento · 0 B")).toBeInTheDocument();
   });
 });
 
 describe("a reply's words, read out", () => {
   it("leaves out cards, link addresses, code and Markdown marks", () => {
-    const reply = "## 结论\n**谷歌**这周跌了 12.6%，详见[财报解读](https://example.com/a)。\n\n| 日期 | 涨跌 |\n|---|---|\n| 10/29 | -11.7% |\n\n```python\nprint(1)\n```\n\n```card\n{\"type\":\"buttons\",\"items\":[\"好\"]}\n```";
-    expect(spokenText(reply)).toBe("结论\n谷歌这周跌了 12.6%，详见财报解读。\n日期 ， 涨跌\n10/29 ， -11.7%\n（代码略）");
+    const reply = "## 结论\n**谷歌**这周跌了 12.6%，详见[财报解读](https://example.com/a)。\n\n| Data | 涨跌 |\n|---|---|\n| 10/29 | -11.7% |\n\n```python\nprint(1)\n```\n\n```card\n{\"type\":\"buttons\",\"items\":[\"好\"]}\n```";
+    expect(spokenText(reply)).toBe("结论\n谷歌这周跌了 12.6%，详见财报解读。\nData ， 涨跌\n10/29 ， -11.7%\n(código omitido)");
   });
 
   it("reads with the Android app's own voice there (its WebView has none), and stops on a second tap", () => {
@@ -211,27 +211,27 @@ describe("long-press on a reply", () => {
     act(() => vi.advanceTimersByTime(500));
   }
 
-  it("offers 朗读 and, on the newest answer, 重新生成", () => {
+  it("offers Ouvir and, on the newest answer, Gerar novamente", () => {
     vi.useFakeTimers();
     const onAction = vi.fn();
     render(<ChatThread items={chatItems(messages, 3)} typing={false} routes={new Map()} onDecide={vi.fn()} onMessageAction={onAction} />);
     hold("去西湖骑车吧");
-    expect(screen.getByRole("menuitem", { name: /朗读/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("menuitem", { name: /重新生成/ }));
+    expect(screen.getByRole("menuitem", { name: /Ouvir/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("menuitem", { name: /Gerar novamente/ }));
     expect(onAction).toHaveBeenCalledWith("regenerate", expect.objectContaining({ id: "a" }), "reply");
   });
 
-  it("does not offer 重新生成 while it works, or on an older answer", () => {
+  it("does not offer Gerar novamente while it works, or on an older answer", () => {
     vi.useFakeTimers();
     render(<ChatThread items={chatItems(messages, 3)} typing routes={new Map()} onDecide={vi.fn()} onMessageAction={vi.fn()} />);
     hold("去西湖骑车吧");
-    expect(screen.queryByRole("menuitem", { name: /重新生成/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Gerar novamente/ })).not.toBeInTheDocument();
     cleanup();
     const later: UIMessage[] = [...messages, { id: "u2", role: "user", content: "好", turnId: "t2", createdAt: 3 }];
     render(<ChatThread items={chatItems(later, 4)} typing={false} routes={new Map()} onDecide={vi.fn()} onMessageAction={vi.fn()} />);
     hold("去西湖骑车吧");
-    expect(screen.getByRole("menuitem", { name: /朗读/ })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: /重新生成/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /Ouvir/ })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Gerar novamente/ })).not.toBeInTheDocument();
   });
 });
 
@@ -249,16 +249,16 @@ describe("what a turn did", () => {
 
   it("shows how many steps and how long under the turn's reply, and lists them on a tap", () => {
     render(<ChatThread items={chatItems(messages, 80_000)} typing={false} routes={new Map()} onDecide={vi.fn()} />);
-    const chip = screen.getByRole("button", { name: /做了 2 步 · 用时 1 分 12 秒 · 有一步出错/ });
+    const chip = screen.getByRole("button", { name: /Executou 2 步 · Tempo 1 分 12 秒 · uma etapa falhou/ });
     fireEvent.click(chip);
     expect(chip).toHaveAttribute("aria-expanded", "true");
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getByText(/（出错了）/)).toBeInTheDocument();
+    expect(screen.getByText(/(falhou)/)).toBeInTheDocument();
   });
 
   it("waits until the turn is over", () => {
     render(<ChatThread items={chatItems(messages, 80_000)} typing routes={new Map()} onDecide={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /做了 2 步/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Executou 2 步/ })).not.toBeInTheDocument();
   });
 });
 

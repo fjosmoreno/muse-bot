@@ -39,7 +39,7 @@ struct UsageSettingsPage: View {
             Text("每次对话都会把说明、工具和之前的聊天一起发给模型；相同的开头会命中缓存。费用按「模型」里的价格估算，图片和视频按张、按秒算。")
                 .font(.subheadline).foregroundStyle(.secondary)
             Picker("时间范围", selection: $range) {
-                Text("今天").tag("today")
+                Text("Hoje").tag("today")
                 Text("近 7 天").tag("week")
             }
             .pickerStyle(.segmented)

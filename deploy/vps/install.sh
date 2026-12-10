@@ -5,7 +5,7 @@
 #   bash install.sh                     # 没有域名：自动用 <服务器IP>.sslip.io
 #   bash install.sh --yes bot.example.com
 #
-# 装好后，所有功能都在服务器上：伙伴（Muse 原生运行时，在 Docker 里）、它的浏览器（Chromium，无界面）、
+# 装好后，所有功能都在服务器上：伙伴（Jhow 原生运行时，在 Docker 里）、它的浏览器（Chromium，无界面）、
 # 浏览器自动化（Node + Playwright）、语音转码（ffmpeg）、HTTPS（Caddy 自动申请证书）、开机自启。
 #
 # 这台服务器上会改动的：
@@ -17,13 +17,13 @@
 # 跳过确认：--yes / -y 或 ASSUME_YES=1
 set -euo pipefail
 
-APP="${MUSEBOT_APP_DIR:-/opt/companion}"
+APP="${JHOWBOT_APP_DIR:-/opt/companion}"
 DATA="$APP/data"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PORT="${COMPANION_PORT:-8766}"
-OS_RELEASE_FILE="${MUSEBOT_OS_RELEASE:-/etc/os-release}"
-HEALTH_ATTEMPTS="${MUSEBOT_HEALTH_ATTEMPTS:-90}"
-HTTPS_ATTEMPTS="${MUSEBOT_HTTPS_ATTEMPTS:-30}"
+OS_RELEASE_FILE="${JHOWBOT_OS_RELEASE:-/etc/os-release}"
+HEALTH_ATTEMPTS="${JHOWBOT_HEALTH_ATTEMPTS:-90}"
+HTTPS_ATTEMPTS="${JHOWBOT_HTTPS_ATTEMPTS:-30}"
 [[ "$HEALTH_ATTEMPTS" =~ ^[1-9][0-9]*$ ]] || HEALTH_ATTEMPTS=90
 [[ "$HTTPS_ATTEMPTS" =~ ^[1-9][0-9]*$ ]] || HTTPS_ATTEMPTS=30
 CLI_DOMAIN=""
@@ -101,7 +101,7 @@ read_os_field() {
 
 # ---------- 检查（都通过才开始改动） ----------
 [ "$(id -u)" -eq 0 ] || die "请用 root 运行：sudo bash install.sh"
-[ -d "$HERE/muse" ] && [ -d "$HERE/companion" ] && [ -f "$HERE/pyproject.toml" ] && [ -f "$HERE/uv.lock" ] && [ -f "$HERE/web/companion.html" ] && [ -f "$HERE/Dockerfile" ] && [ -f "$HERE/tools/companion-pair.py" ] \
+[ -d "$HERE/jhow" ] && [ -d "$HERE/companion" ] && [ -f "$HERE/pyproject.toml" ] && [ -f "$HERE/uv.lock" ] && [ -f "$HERE/web/companion.html" ] && [ -f "$HERE/Dockerfile" ] && [ -f "$HERE/tools/companion-pair.py" ] \
   || die "安装包不完整：请在解压出来的目录里运行 install.sh"
 [ -r "$OS_RELEASE_FILE" ] || die "找不到系统版本文件：$OS_RELEASE_FILE"
 ID="$(read_os_field ID)"
@@ -192,7 +192,7 @@ docker build -t companion-hermes:next -f "$HERE/Dockerfile" "$HERE"
 cleanup_backups() {
   rm -rf \
     "$APP/hermes.prev" \
-    "$APP/muse.prev" \
+    "$APP/jhow.prev" \
     "$APP/companion.prev" \
     "$APP/pyproject.toml.prev" \
     "$APP/uv.lock.prev" \
@@ -214,10 +214,10 @@ rollback_upgrade() {
   if [ -d "$APP/hermes.prev" ]; then
     rm -rf "$APP/hermes" && mv "$APP/hermes.prev" "$APP/hermes"
   fi
-  if [ -d "$APP/muse.prev" ]; then
-    rm -rf "$APP/muse" && mv "$APP/muse.prev" "$APP/muse"
+  if [ -d "$APP/jhow.prev" ]; then
+    rm -rf "$APP/jhow" && mv "$APP/jhow.prev" "$APP/jhow"
   else
-    rm -rf "$APP/muse"
+    rm -rf "$APP/jhow"
   fi
   if [ -d "$APP/companion.prev" ]; then
     rm -rf "$APP/companion" && mv "$APP/companion.prev" "$APP/companion"
@@ -275,7 +275,7 @@ if [ "$UPGRADE" -eq 1 ]; then
     docker tag companion-hermes:latest companion-hermes:prev || true
   fi
   if [ -d "$APP/hermes" ]; then mv "$APP/hermes" "$APP/hermes.prev"; fi
-  if [ -d "$APP/muse" ]; then cp -a "$APP/muse" "$APP/muse.prev"; fi
+  if [ -d "$APP/jhow" ]; then cp -a "$APP/jhow" "$APP/jhow.prev"; fi
   if [ -d "$APP/companion" ]; then cp -a "$APP/companion" "$APP/companion.prev"; fi
   if [ -f "$APP/pyproject.toml" ]; then cp -a "$APP/pyproject.toml" "$APP/pyproject.toml.prev"; fi
   if [ -f "$APP/uv.lock" ]; then cp -a "$APP/uv.lock" "$APP/uv.lock.prev"; fi
@@ -292,7 +292,7 @@ fi
 docker tag companion-hermes:next companion-hermes:latest
 docker rmi companion-hermes:next >/dev/null 2>&1 || true
 
-rm -rf "$APP/muse.new" && cp -r "$HERE/muse" "$APP/muse.new" && rm -rf "$APP/muse" && mv "$APP/muse.new" "$APP/muse"
+rm -rf "$APP/jhow.new" && cp -r "$HERE/jhow" "$APP/jhow.new" && rm -rf "$APP/jhow" && mv "$APP/jhow.new" "$APP/jhow"
 rm -rf "$APP/companion.new" && cp -r "$HERE/companion" "$APP/companion.new" && rm -rf "$APP/companion" && mv "$APP/companion.new" "$APP/companion"
 cp "$HERE/pyproject.toml" "$APP/pyproject.toml.new" && mv -f "$APP/pyproject.toml.new" "$APP/pyproject.toml"
 cp "$HERE/uv.lock" "$APP/uv.lock.new" && mv -f "$APP/uv.lock.new" "$APP/uv.lock"
@@ -339,7 +339,7 @@ if [ -d "$DATA/vault" ]; then chmod 700 "$DATA/vault"; fi
 for secret_file in \
   "$DATA/.env" \
   "$DATA/auth.json" \
-  "$DATA/muse.db" \
+  "$DATA/jhow.db" \
   "$DATA/state.db" \
   "$DATA/knowledge.db" \
   "$DATA/bookmarks.db" \
@@ -390,7 +390,7 @@ services:
       - COMPANION_WEB_DIST=/opt/data/companion-web
       - COMPANION_PUBLIC_URL=https://$DOMAIN
       - NO_PROXY=127.0.0.1,localhost
-    command: ["musebot", "serve"]
+    command: ["jhow", "serve"]
   caddy:
     image: caddy:2
     container_name: companion-caddy
@@ -435,9 +435,9 @@ if [ "$STARTED" -ne 1 ]; then
 fi
 cleanup_backups
 rm -rf "$DATA/companion-lib"
-if [ -f "$DATA/muse.db" ]; then chmod 600 "$DATA/muse.db"; fi
+if [ -f "$DATA/jhow.db" ]; then chmod 600 "$DATA/jhow.db"; fi
 for wal_file in \
-  "$DATA/muse.db-wal" "$DATA/muse.db-shm" \
+  "$DATA/jhow.db-wal" "$DATA/jhow.db-shm" \
   "$DATA/state.db" "$DATA/state.db-wal" "$DATA/state.db-shm" \
   "$DATA/knowledge.db" "$DATA/knowledge.db-wal" "$DATA/knowledge.db-shm" \
   "$DATA/bookmarks.db" "$DATA/bookmarks.db-wal" "$DATA/bookmarks.db-shm"; do
@@ -459,7 +459,7 @@ echo
 if [ "$UPGRADE" -eq 1 ]; then
   CURRENT_VER="$(tr -d '\r\n' < "$APP/VERSION" 2>/dev/null || echo "未知")"
   say "升级好了：https://$DOMAIN（版本：$CURRENT_VER，原有数据和已配对设备均保留）"
-  printf '如需配对新设备：sudo npx musebot-server pair（或 python3 %s/tools/companion-pair.py https://%s %s）\n' "$APP" "$DOMAIN" "$PORT"
+  printf '如需配对新设备：sudo npx jhow-server pair（或 python3 %s/tools/companion-pair.py https://%s %s）\n' "$APP" "$DOMAIN" "$PORT"
 else
   say "装好了：https://$DOMAIN"
   python3 "$APP/tools/companion-pair.py" "https://$DOMAIN" "$PORT" || true
@@ -469,5 +469,5 @@ else
   printf '再配对一台设备：python3 %s/tools/companion-pair.py https://%s %s\n' "$APP" "$DOMAIN" "$PORT"
   printf '（或在已连上的设备里：设置 → 设备 → 生成配对码）\n'
   printf '常用：docker logs -f companion（看日志） · cd %s && docker compose restart（重启）\n' "$APP"
-  printf '升级：sudo npx -y musebot-server update（或用新安装包再运行 install.sh，数据都会保留）\n'
+  printf '升级：sudo npx -y jhow-server update（或用新安装包再运行 install.sh，数据都会保留）\n'
 fi

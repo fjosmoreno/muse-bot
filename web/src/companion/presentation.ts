@@ -126,73 +126,73 @@ export interface Activity {
 }
 
 const TOOL_ACTIVITY: Record<string, Activity> = {
-  web_search: { kind: "search", label: "正在搜索网页" },
-  web_fetch: { kind: "read", label: "正在阅读网页" },
-  read_file: { kind: "files", label: "正在翻看文件" },
-  list_dir: { kind: "files", label: "正在翻看文件" },
-  find_files: { kind: "files", label: "正在翻看文件" },
-  grep: { kind: "files", label: "正在翻看文件" },
-  write_file: { kind: "files", label: "正在整理文件" },
-  edit_file: { kind: "files", label: "正在整理文件" },
-  apply_patch: { kind: "files", label: "正在整理文件" },
-  exec: { kind: "run", label: "正在运行命令" },
-  exec_session: { kind: "run", label: "正在运行命令" },
-  generate_image: { kind: "image", label: "正在画图" },
-  cron: { kind: "schedule", label: "正在安排提醒" },
-  message: { kind: "send", label: "正在发送消息" },
-  search_sessions: { kind: "recall", label: "正在回忆之前的对话" },
-  read_session: { kind: "recall", label: "正在回忆之前的对话" },
-  list_sessions: { kind: "recall", label: "正在回忆之前的对话" },
-  spawn: { kind: "delegate", label: "正在安排人手" },
-  subagent: { kind: "delegate", label: "正在安排人手" },
-  create_goal: { kind: "delegate", label: "正在制定计划" },
-  update_goal: { kind: "delegate", label: "正在更新计划" },
-  rg: { kind: "files", label: "正在翻看文件" },
-  list_exec_sessions: { kind: "run", label: "正在查看运行中的命令" },
-  run_cli_app: { kind: "run", label: "正在使用命令行应用" },
-  send_session_message: { kind: "send", label: "正在给另一个对话发消息" },
-  my: { kind: "working", label: "正在查看自己的设置" },
+  web_search: { kind: "search", label: "Pesquisando na web" },
+  web_fetch: { kind: "read", label: "Lendo uma página web" },
+  read_file: { kind: "files", label: "Folheando arquivos" },
+  list_dir: { kind: "files", label: "Folheando arquivos" },
+  find_files: { kind: "files", label: "Folheando arquivos" },
+  grep: { kind: "files", label: "Folheando arquivos" },
+  write_file: { kind: "files", label: "Organizando arquivos" },
+  edit_file: { kind: "files", label: "Organizando arquivos" },
+  apply_patch: { kind: "files", label: "Organizando arquivos" },
+  exec: { kind: "run", label: "Executando um comando" },
+  exec_session: { kind: "run", label: "Executando um comando" },
+  generate_image: { kind: "image", label: "Desenhando um gráfico" },
+  cron: { kind: "schedule", label: "Agendando um lembrete" },
+  message: { kind: "send", label: "Enviando uma mensagem" },
+  search_sessions: { kind: "recall", label: "Relembrando a conversa anterior" },
+  read_session: { kind: "recall", label: "Relembrando a conversa anterior" },
+  list_sessions: { kind: "recall", label: "Relembrando a conversa anterior" },
+  spawn: { kind: "delegate", label: "Organizando a equipe" },
+  subagent: { kind: "delegate", label: "Organizando a equipe" },
+  create_goal: { kind: "delegate", label: "Elaborando um plano" },
+  update_goal: { kind: "delegate", label: "Atualizando o plano" },
+  rg: { kind: "files", label: "Folheando arquivos" },
+  list_exec_sessions: { kind: "run", label: "Verificando comandos em execução" },
+  run_cli_app: { kind: "run", label: "Usando um aplicativo de linha de comando" },
+  send_session_message: { kind: "send", label: "Enviando mensagem para outra conversa" },
+  my: { kind: "working", label: "Verificando as próprias configurações" },
   // Hermes Agent's tools (the agent behind the companion plugin).
-  web_extract: { kind: "read", label: "正在阅读网页" },
-  terminal: { kind: "run", label: "正在运行命令" },
-  execute_code: { kind: "run", label: "正在运行代码" },
-  process_manage: { kind: "run", label: "正在查看运行中的命令" },
-  search_files: { kind: "files", label: "正在翻看文件" },
-  patch: { kind: "files", label: "正在整理文件" },
-  image_generate: { kind: "image", label: "正在画图" },
-  vision_analyze: { kind: "read", label: "正在看图" },
-  cronjob_manage: { kind: "schedule", label: "正在安排提醒" },
-  delegate_task: { kind: "delegate", label: "正在安排人手" },
-  session_search: { kind: "recall", label: "正在回忆之前的对话" },
-  memory: { kind: "recall", label: "正在记下来" },
-  todo_list: { kind: "working", label: "正在列计划" },
-  skill_view: { kind: "working", label: "正在翻自己的笔记" },
-  skills_list: { kind: "working", label: "正在翻自己的笔记" },
-  skill_manage: { kind: "working", label: "正在整理经验" },
-  text_to_speech: { kind: "app", label: "正在录语音" },
-  clarify: { kind: "thinking", label: "正在想要问你什么" },
-  tool_search: { kind: "working", label: "正在找合适的办法" },
-  tool_describe: { kind: "working", label: "正在找合适的办法" },
+  web_extract: { kind: "read", label: "Lendo uma página web" },
+  terminal: { kind: "run", label: "Executando um comando" },
+  execute_code: { kind: "run", label: "Executando código" },
+  process_manage: { kind: "run", label: "Verificando comandos em execução" },
+  search_files: { kind: "files", label: "Folheando arquivos" },
+  patch: { kind: "files", label: "Organizando arquivos" },
+  image_generate: { kind: "image", label: "Desenhando um gráfico" },
+  vision_analyze: { kind: "read", label: "Analisando uma imagem" },
+  cronjob_manage: { kind: "schedule", label: "Agendando um lembrete" },
+  delegate_task: { kind: "delegate", label: "Organizando a equipe" },
+  session_search: { kind: "recall", label: "Relembrando a conversa anterior" },
+  memory: { kind: "recall", label: "Anotando" },
+  todo_list: { kind: "working", label: "Montando uma lista de planos" },
+  skill_view: { kind: "working", label: "Consultando as próprias notas" },
+  skills_list: { kind: "working", label: "Consultando as próprias notas" },
+  skill_manage: { kind: "working", label: "Organizando experiências" },
+  text_to_speech: { kind: "app", label: "Gravando um áudio" },
+  clarify: { kind: "thinking", label: "Pensando no que perguntar a você" },
+  tool_search: { kind: "working", label: "Procurando a abordagem certa" },
+  tool_describe: { kind: "working", label: "Procurando a abordagem certa" },
   // The companion plugin's own tools.
-  trigger_add: { kind: "schedule", label: "正在设置自动触发" },
-  trigger_list: { kind: "schedule", label: "正在查看自动触发" },
-  trigger_remove: { kind: "schedule", label: "正在删除自动触发" },
-  goal_list: { kind: "working", label: "正在查看目标" },
-  goal_add: { kind: "delegate", label: "正在记下目标" },
-  goal_update: { kind: "delegate", label: "正在更新目标进度" },
-  goal_propose_plan: { kind: "delegate", label: "正在调整计划" },
-  browser_hand_over: { kind: "app", label: "正在请你接手浏览器" },
-  helper_ask: { kind: "delegate", label: "正在交给帮手" },
-  browser_request: { kind: "delegate", label: "正在请主助理用浏览器" },
-  credential_request: { kind: "app", label: "正在请你填写凭证" },
-  avatar_create: { kind: "image", label: "正在画新形象" },
-  avatar_pick: { kind: "image", label: "正在换上选好的形象" },
-  avatar_reset: { kind: "image", label: "正在换回默认形象" },
-  avatar_animate: { kind: "image", label: "正在让形象动起来" },
-  connect_request: { kind: "app", label: "正在请你连接服务" },
-  helper_create: { kind: "delegate", label: "正在新建帮手" },
-  helper_note: { kind: "working", label: "正在记工作笔记" },
-  feed_post: { kind: "working", label: "正在写动态" },
+  trigger_add: { kind: "schedule", label: "Configurando um gatilho automático" },
+  trigger_list: { kind: "schedule", label: "Verificando um gatilho automático" },
+  trigger_remove: { kind: "schedule", label: "Excluindo um gatilho automático" },
+  goal_list: { kind: "working", label: "Visualizando objetivo" },
+  goal_add: { kind: "delegate", label: "Anotando objetivo" },
+  goal_update: { kind: "delegate", label: "Atualizando progresso do objetivo" },
+  goal_propose_plan: { kind: "delegate", label: "Ajustando plano" },
+  browser_hand_over: { kind: "app", label: "Pedindo que você assuma o navegador" },
+  helper_ask: { kind: "delegate", label: "Passando para o assistente" },
+  browser_request: { kind: "delegate", label: "Pedindo ao assistente principal para usar o navegador" },
+  credential_request: { kind: "app", label: "Pedindo que você preencha as credenciais" },
+  avatar_create: { kind: "image", label: "Criando novo visual" },
+  avatar_pick: { kind: "image", label: "Aplicando o visual escolhido" },
+  avatar_reset: { kind: "image", label: "Restaurando o visual padrão" },
+  avatar_animate: { kind: "image", label: "Animando o visual" },
+  connect_request: { kind: "app", label: "Pedindo que você conecte o serviço" },
+  helper_create: { kind: "delegate", label: "Criando novo assistente" },
+  helper_note: { kind: "working", label: "Fazendo anotações de trabalho" },
+  feed_post: { kind: "working", label: "Escrevendo publicação" },
 };
 
 /**
@@ -223,43 +223,43 @@ export function parseMcpToolName(name: string): { server: string; tool: string }
 const BROWSER_TOOL = /^(?:mcp__?.+?__?)?(browser_[a-z_]+)$/;
 
 const BROWSER_ACTIVITY: Record<string, string> = {
-  browser_navigate: "正在打开网页",
-  browser_navigate_back: "正在返回上一页",
-  browser_snapshot: "正在看网页",
-  browser_take_screenshot: "正在截图",
-  browser_click: "正在点网页",
-  browser_type: "正在填写网页",
-  browser_fill_form: "正在填写网页",
-  browser_select_option: "正在填写网页",
-  browser_press_key: "正在操作网页",
-  browser_wait_for: "正在等网页加载",
-  browser_tabs: "正在切换网页",
-  browser_back: "正在返回上一页",
-  browser_press: "正在操作网页",
-  browser_scroll: "正在翻网页",
-  browser_vision: "正在看网页",
-  browser_get_images: "正在看网页上的图",
+  browser_navigate: "Abrindo página da web",
+  browser_navigate_back: "Voltando à página anterior",
+  browser_snapshot: "Visualizando página da web",
+  browser_take_screenshot: "Capturando tela",
+  browser_click: "Clicando na página da web",
+  browser_type: "Preenchendo página da web",
+  browser_fill_form: "Preenchendo página da web",
+  browser_select_option: "Preenchendo página da web",
+  browser_press_key: "Operando página da web",
+  browser_wait_for: "Aguardando carregamento da página",
+  browser_tabs: "Alternando página da web",
+  browser_back: "Voltando à página anterior",
+  browser_press: "Operando página da web",
+  browser_scroll: "Rolando página da web",
+  browser_vision: "Visualizando página da web",
+  browser_get_images: "Visualizando imagens na página da web",
 };
 
-export const THINKING: Activity = { kind: "thinking", label: "正在思考" };
-const TYPING: Activity = { kind: "typing", label: "正在输入" };
+export const THINKING: Activity = { kind: "thinking", label: "Pensando" };
+const TYPING: Activity = { kind: "typing", label: "Digitando" };
 
 export function toolActivity(name: string): Activity {
   const known = TOOL_ACTIVITY[name];
   if (known) return known;
   const mcp = parseMcpToolName(name);
   const browserTool = (mcp ? BROWSER_TOOL.exec(mcp.tool) : BROWSER_TOOL.exec(name))?.[1];
-  if (browserTool) return { kind: "read", label: BROWSER_ACTIVITY[browserTool] ?? "正在操作浏览器" };
+  if (browserTool) return { kind: "read", label: BROWSER_ACTIVITY[browserTool] ?? "Operando navegador" };
   const gated = approvalAction(name);
-  if (gated) return { kind: "send", label: gated === "delete_event" ? "正在准备删除日程" : "正在准备邮件" };
+  if (gated) return { kind: "send", label: gated === "delete_event" ? "Preparando para excluir agenda" : "Preparando e-mail" };
   if (mcp) {
-    if (mcp.server === "email") return { kind: "read", label: "正在查看邮箱" };
-    return { kind: "app", label: mcp.server ? `正在使用 ${mcp.server}` : "正在使用应用" };
+    if (mcp.server === "email") return { kind: "read", label: "Verificando caixa de entrada" };
+    return { kind: "app", label: mcp.server ? `Em uso ${mcp.server}` : "Usando aplicativo" };
   }
   if (name.startsWith("mcp_")) {
-    return { kind: "app", label: "正在使用应用" };
+    return { kind: "app", label: "Usando aplicativo" };
   }
-  return { kind: "working", label: "正在处理" };
+  return { kind: "working", label: "Processando" };
 }
 
 /** Status for the header while a turn runs; ``null`` when idle. */
@@ -295,7 +295,7 @@ const GATED_MCP_ACTIONS: Record<string, ApprovalAction> = {
 };
 const APPROVAL_TOOL = /^mcp__?.+?__?(send_email|send_mail|reply_email|send_message|forward_email|delete_emails|delete_email|trash_email|email_command|delete_event|remove_event)$/;
 /** Local trigger that reports approval outcomes back into the chat. */
-export const APPROVAL_TRIGGER_NAME = "审批回执";
+export const APPROVAL_TRIGGER_NAME = "Recibo de aprovação";
 
 export type ApprovalAction =
   | "send_email"
@@ -332,7 +332,7 @@ export function approvalKind(approval: ApprovalRecord): ApprovalAction {
 }
 
 /** The tool result the gateway returns for a call it held for approval. */
-const DEFERRED_RESULT = "[等待用户确认]";
+const DEFERRED_RESULT = "[Aguardando confirmação do usuário]";
 
 function wasDeferred(event: { name?: string; result?: unknown }): boolean {
   return (
@@ -387,10 +387,16 @@ export interface TurnTask {
 /** "8 秒", "1 分 12 秒", "1 小时 3 分". */
 export function elapsedWords(ms: number): string {
   const seconds = Math.max(1, Math.floor(ms / 1000));
-  if (seconds < 60) return `${seconds} 秒`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} 分${seconds % 60 ? ` ${seconds % 60} 秒` : ""}`;
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  if (seconds < 60) return plural(seconds, "segundo", "segundos");
+  if (seconds < 3600) {
+    const minutes = Math.floor(seconds / 60);
+    const rest = seconds % 60;
+    return `${plural(minutes, "minuto", "minutos")}${rest ? ` ${plural(rest, "segundo", "segundos")}` : ""}`;
+  }
+  const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
-  return `${Math.floor(seconds / 3600)} 小时${minutes ? ` ${minutes} 分` : ""}`;
+  return `${plural(hours, "hora", "horas")}${minutes ? ` ${plural(minutes, "minuto", "minutos")}` : ""}`;
 }
 
 /** Bookkeeping (recall, notes, tool lookups) stays out of 做过的事; the header still says it. */
@@ -470,11 +476,11 @@ export function dayLabel(timestamp: number, now = Date.now()): string {
   startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
   const startOfDayAfter = new Date(startOfTomorrow);
   startOfDayAfter.setDate(startOfDayAfter.getDate() + 1);
-  if (timestamp >= startOfDayAfter.getTime()) return `${date.getMonth() + 1}月${date.getDate()}日 ${time}`;
-  if (timestamp >= startOfTomorrow.getTime()) return `明天 ${time}`;
-  if (timestamp >= startOfToday.getTime()) return `今天 ${time}`;
-  if (timestamp >= startOfToday.getTime() - dayMs) return `昨天 ${time}`;
-  return `${date.getMonth() + 1}月${date.getDate()}日 ${time}`;
+  if (timestamp >= startOfDayAfter.getTime()) return `${date.getDate()}/${date.getMonth() + 1} ${time}`;
+  if (timestamp >= startOfTomorrow.getTime()) return `Amanhã ${time}`;
+  if (timestamp >= startOfToday.getTime()) return `Hoje ${time}`;
+  if (timestamp >= startOfToday.getTime() - dayMs) return `Ontem ${time}`;
+  return `${date.getDate()}/${date.getMonth() + 1} ${time}`;
 }
 
 /** Messages as a texting thread: user turns, chunked replies, approval cards, time separators. */
@@ -545,7 +551,7 @@ export function chatItems(messages: UIMessage[], now = Date.now(), approvals: Ap
         type: "notice" as const,
         kind: "memory" as const,
         id: `remembered-${turn}-${n}`,
-        text: `✓ 已记住：${note}`,
+        text: `✓ Lembrado: ${note}`,
         note,
       })),
     );
@@ -592,28 +598,28 @@ export interface ActivityEntry {
 }
 
 const APPROVAL_VERBS: Record<ApprovalAction, string> = {
-  send_email: "发邮件",
-  forward_email: "转发邮件",
-  delete_emails: "删除邮件",
-  email_command: "邮件操作",
-  delete_event: "删除日程",
-  browser_submit: "在网页上点按钮",
-  browser_upload: "上传文件到网页",
-  run_command: "运行命令",
-  goal_plan: "修改目标计划",
-  send_private: "把信息发到网站",
-  browse: "打开网页",
-  payment: "付款或下单",
-  connector_read: "读取连接的服务",
-  connector_write: "在连接的服务里修改",
-  schedule: "设定时任务",
+  send_email: "Enviar e-mail",
+  forward_email: "Encaminhar e-mail",
+  delete_emails: "Excluir e-mail",
+  email_command: "Ações de e-mail",
+  delete_event: "Excluir evento",
+  browser_submit: "Clicar no botão na página",
+  browser_upload: "Enviar arquivo para a página web",
+  run_command: "Executar comando",
+  goal_plan: "Modificar plano do objetivo",
+  send_private: "Enviar informações para o site",
+  browse: "Abrir página web",
+  payment: "Pagar ou fazer pedido",
+  connector_read: "Ler serviços conectados",
+  connector_write: "Modificar nos serviços conectados",
+  schedule: "Definir tarefa agendada",
 };
 
 const APPROVAL_STATUS: Record<ApprovalRecord["status"], [string, ActivityEntry["tone"]]> = {
-  pending: ["等你确认", "pending"],
-  executed: ["已完成", "ok"],
-  failed: ["没成功", "bad"],
-  rejected: ["你取消了", "muted"],
+  pending: ["Aguardando sua confirmação", "pending"],
+  executed: ["Concluído", "ok"],
+  failed: ["Não deu certo", "bad"],
+  rejected: ["Você cancelou", "muted"],
 };
 
 /** Normalize string[], comma/semicolon-separated strings, or scalars into clean string items. */
@@ -670,7 +676,7 @@ function approvalTitle(approval: ApprovalRecord): string {
   const subject = typeof approval.arguments.subject === "string" ? approval.arguments.subject : "";
   const element = typeof approval.arguments.element === "string" ? approval.arguments.element : "";
   const site = approval.context?.egress?.host ?? "";
-  return [verb, to && `给 ${to}`, subject && `「${subject}」`, element && `「${element}」`, site && `（${site}）`]
+  return [verb, to && `Para ${to}`, subject && `「${subject}」`, element && `「${element}」`, site && `（${site}）`]
     .filter(Boolean)
     .join(" ");
 }
@@ -694,48 +700,48 @@ export function isReadOnlyTool(raw: string): boolean {
 }
 
 const TOOL_LABELS: Record<string, string> = {
-  list_calendars: "查看日历",
-  list_events: "查看日程",
-  create_event: "添加日程",
-  update_event: "修改日程",
-  delete_event: "删除日程",
-  debug_calendar_connection: "检查日历连接",
-  send_email: "发邮件",
-  forward_email: "转发邮件",
-  delete_emails: "删除邮件",
-  email_command: "执行邮件协议命令",
-  generate_video: "生成视频",
-  query_video_generation: "查看视频进度",
-  text_to_image: "生成图片",
-  text_to_audio: "生成语音",
-  voice_clone: "克隆声音",
-  voice_design: "设计声音",
-  list_voices: "查看可用声音",
-  play_audio: "播放音频",
-  browser_navigate: "打开网页",
-  browser_navigate_back: "返回上一页",
-  browser_snapshot: "看网页",
-  browser_take_screenshot: "截图",
-  browser_click: "点击",
-  browser_type: "输入",
-  browser_fill_form: "填表",
-  browser_select_option: "选择选项",
-  browser_press_key: "按键",
-  browser_hover: "悬停",
-  browser_drag: "拖动",
-  browser_drop: "拖入文件",
-  browser_file_upload: "上传文件",
-  browser_find: "在网页里查找",
-  browser_wait_for: "等网页加载",
-  browser_tabs: "切换标签页",
-  browser_handle_dialog: "处理弹窗",
-  browser_evaluate: "运行网页脚本",
-  browser_resize: "调整窗口大小",
-  browser_emulate_media: "切换显示模式",
-  browser_console_messages: "看网页控制台",
-  browser_network_requests: "看网络请求",
-  browser_network_request: "看网络请求详情",
-  browser_close: "关闭浏览器",
+  list_calendars: "Ver calendário",
+  list_events: "Ver agenda",
+  create_event: "Adicionar evento",
+  update_event: "Editar evento",
+  delete_event: "Excluir evento",
+  debug_calendar_connection: "Verificar conexão do calendário",
+  send_email: "Enviar e-mail",
+  forward_email: "Encaminhar e-mail",
+  delete_emails: "Excluir e-mail",
+  email_command: "Executar comando de protocolo de e-mail",
+  generate_video: "Gerar vídeo",
+  query_video_generation: "Ver progresso do vídeo",
+  text_to_image: "Gerar imagem",
+  text_to_audio: "Gerar voz",
+  voice_clone: "Clonar voz",
+  voice_design: "Projetar voz",
+  list_voices: "Ver vozes disponíveis",
+  play_audio: "Reproduzir áudio",
+  browser_navigate: "Abrir página web",
+  browser_navigate_back: "Voltar à página anterior",
+  browser_snapshot: "Ver página web",
+  browser_take_screenshot: "Captura de tela",
+  browser_click: "Clique",
+  browser_type: "Entrada",
+  browser_fill_form: "Preencher formulário",
+  browser_select_option: "Selecionar opção",
+  browser_press_key: "Pressionar tecla",
+  browser_hover: "Passar o mouse",
+  browser_drag: "Arrastar",
+  browser_drop: "Arrastar arquivo para dentro",
+  browser_file_upload: "Enviar arquivo",
+  browser_find: "Pesquisar na página web",
+  browser_wait_for: "Aguardar carregamento da página",
+  browser_tabs: "Alternar abas",
+  browser_handle_dialog: "Tratar pop-up",
+  browser_evaluate: "Executar script da página web",
+  browser_resize: "Redimensionar janela",
+  browser_emulate_media: "Alternar modo de exibição",
+  browser_console_messages: "Ver console da página web",
+  browser_network_requests: "Ver requisições de rede",
+  browser_network_request: "Ver detalhes da requisição de rede",
+  browser_close: "Fechar navegador",
 };
 
 /** A connector tool in plain words; unknown ones keep their own name, made readable. */
@@ -773,88 +779,88 @@ function fileOf(path: string): string {
 
 /** Connector tools by their last word (``mcp_<server>_<tool>``). */
 const APP_ACTIONS: Record<string, (args: unknown) => string> = {
-  list_events: () => "查看了日程",
+  list_events: () => "Visualizou a agenda",
   create_event: (args) => {
     const title = argText((args as Record<string, unknown>)?.create_event_request ?? args, "title", "summary");
-    return title ? `添加了日程「${shorten(title)}」` : "添加了日程";
+    return title ? `Adicionou o agendamento «${shorten(title)}」` : "Adicionou um evento";
   },
-  update_event: () => "修改了日程",
-  list_calendars: () => "查看了日历",
-  generate_video: (args) => `开始生成视频：${shorten(argText(args, "prompt"))}`,
-  query_video_generation: () => "查看了视频生成进度",
-  text_to_image: (args) => `生成了图片：${shorten(argText(args, "prompt"))}`,
-  text_to_audio: () => "生成了一段语音",
-  browser_navigate: (args) => `打开了网页 ${siteOf(argText(args, "url"))}`,
-  browser_navigate_back: () => "在网页上返回了上一页",
-  browser_snapshot: () => "看了网页内容",
-  browser_take_screenshot: () => "截了网页的图",
-  browser_click: (args) => `在网页上点了「${shorten(argText(args, "element"), 24)}」`,
-  browser_type: (args) => `在网页的「${shorten(argText(args, "element"), 20)}」里输入了内容`,
-  browser_fill_form: () => "在网页上填写了表单",
-  browser_select_option: (args) => `在网页上选了「${shorten(argText(args, "element"), 20)}」`,
-  browser_file_upload: () => "往网页上传了文件",
-  browser_press_key: (args) => `在网页上按了 ${argText(args, "key")}`.trim(),
-  browser_tabs: () => "切换了网页标签",
-  browser_close: () => "关闭了浏览器",
+  update_event: () => "Editou um evento",
+  list_calendars: () => "Visualizou o calendário",
+  generate_video: (args) => `Iniciando a geração do vídeo:${shorten(argText(args, "prompt"))}`,
+  query_video_generation: () => "Visualizou o progresso da geração do vídeo",
+  text_to_image: (args) => `Gerou a imagem:${shorten(argText(args, "prompt"))}`,
+  text_to_audio: () => "Gerou um trecho de voz",
+  browser_navigate: (args) => `Abriu a página ${siteOf(argText(args, "url"))}`,
+  browser_navigate_back: () => "Voltou para a página anterior na web",
+  browser_snapshot: () => "Visualizou o conteúdo da página web",
+  browser_take_screenshot: () => "Capturou a tela da página web",
+  browser_click: (args) => `Clicou em « na página${shorten(argText(args, "element"), 24)}」`,
+  browser_type: (args) => `Em « na página${shorten(argText(args, "element"), 20)}» digitou conteúdo`,
+  browser_fill_form: () => "Preencheu um formulário na página web",
+  browser_select_option: (args) => `Selecionou « na página${shorten(argText(args, "element"), 20)}」`,
+  browser_file_upload: () => "Enviou um arquivo para a página web",
+  browser_press_key: (args) => `Pressionou  na página${argText(args, "key")}`.trim(),
+  browser_tabs: () => "Mudou de aba do navegador",
+  browser_close: () => "Fechou o navegador",
 };
 
 /** One finished tool call as a sentence, e.g. "搜索了「东京天气」". */
 export function describeToolCall(name: string, args: unknown): string {
   switch (name) {
     case "helper_ask":
-      return `交给「${shorten(argText(args, "helper"), 12)}」：${shorten(argText(args, "task"), 24)}`;
+      return `Entregue a «${shorten(argText(args, "helper"), 12)}」：${shorten(argText(args, "task"), 24)}`;
     case "connect_request":
-      return `请你连接 ${shorten(argText(args, "service"), 16)}`;
+      return `Por favor, conecte ${shorten(argText(args, "service"), 16)}`;
     case "helper_create":
-      return `新建了帮手「${shorten(argText(args, "name", "title"), 12)}」`;
+      return `Criou o assistente «${shorten(argText(args, "name", "title"), 12)}」`;
     case "web_search":
-      return `搜索了「${shorten(argText(args, "query", "q"))}」`;
+      return `Pesquisou «${shorten(argText(args, "query", "q"))}」`;
     case "web_fetch":
-      return `看了网页 ${siteOf(argText(args, "url"))}`;
+      return `Visualizou a página ${siteOf(argText(args, "url"))}`;
     case "read_file":
     case "list_dir":
     case "find_files":
     case "grep":
     case "rg":
-      return `翻看了 ${fileOf(argText(args, "path", "pattern")) || "文件"}`;
+      return `Folheou ${fileOf(argText(args, "path", "pattern")) || "文件"}`;
     case "list_sessions":
     case "read_session":
     case "search_sessions":
-      return "翻看了之前的对话";
+      return "Reviu conversas anteriores";
     case "write_file":
     case "edit_file":
     case "apply_patch":
-      return `整理了文件 ${fileOf(argText(args, "path"))}`.trim();
+      return `Organizou os arquivos ${fileOf(argText(args, "path"))}`.trim();
     case "exec":
     case "exec_session":
-      return `运行了命令 ${shorten(argText(args, "command", "cmd"), 28)}`.trim();
+      return `Executou o comando ${shorten(argText(args, "command", "cmd"), 28)}`.trim();
     case "generate_image":
-      return `画了一张图：${shorten(argText(args, "prompt"))}`;
+      return `Gerou uma imagem:${shorten(argText(args, "prompt"))}`;
     case "cron": {
       const action = argText(args, "action");
-      if (action === "add") return `安排了定时任务「${shorten(argText(args, "name", "message"))}」`;
-      if (action === "remove") return "取消了一个定时任务";
-      return "查看了定时任务";
+      if (action === "add") return `Agendou a tarefa programada「${shorten(argText(args, "name", "message"))}」`;
+      if (action === "remove") return "Cancelou uma tarefa agendada";
+      return "Verificou tarefas agendadas";
     }
     case "message":
-      return "给你发了消息";
+      return "Enviou uma mensagem para você";
     case "spawn":
     case "subagent":
-      return "安排了一个助手去做事";
+      return "Designou um assistente para fazer algo";
     case "create_goal":
-      return "制定了计划";
+      return "Criou um plano";
     case "update_goal":
-      return "更新了计划进度";
+      return "Atualizou o progresso do plano";
     case "my":
-      return "查看了自己的设置";
+      return "Verificou as próprias configurações";
   }
   const mcp = parseMcpToolName(name);
   if (mcp) {
     const known = APP_ACTIONS[mcp.tool];
     if (known) return known(args);
-    if (mcp.tool.startsWith("browser_")) return "操作了浏览器";
-    if (mcp.server === "email") return "查看了邮箱";
-    return `使用了 ${mcp.server}（${mcp.tool}）`;
+    if (mcp.tool.startsWith("browser_")) return "Operou o navegador";
+    if (mcp.server === "email") return "Verificou o e-mail";
+    return `Usou ${mcp.server}（${mcp.tool}）`;
   }
   return toolActivity(name).label.replace(/^正在/, "");
 }
@@ -874,7 +880,7 @@ export function toolActions(messages: UIMessage[]): ActivityEntry[] {
         kind: "action",
         activity: toolActivity(name).kind,
         title: describeToolCall(name, event.arguments),
-        status: failed ? "出错了" : "",
+        status: failed ? "Ocorreu um erro" : "",
         tone: failed ? "bad" : "muted",
         at: message.createdAt,
       });
@@ -913,7 +919,7 @@ export function activityLog(
           id: `${job.id}-${run.id ?? run.at_ms}`,
           kind: "task",
           title: job.name,
-          status: run.status === "ok" ? "已运行" : run.status === "skipped" ? "跳过了" : "出错了",
+          status: run.status === "ok" ? "Executado" : run.status === "skipped" ? "Ignorado" : "Ocorreu um erro",
           tone: run.status === "ok" ? "ok" : run.status === "skipped" ? "muted" : "bad",
           at: run.at_ms,
         });
@@ -924,7 +930,7 @@ export function activityLog(
           id: `${job.id}-${run.run_at_ms}`,
           kind: "task",
           title: job.name,
-          status: run.status === "ok" ? "已运行" : run.status === "skipped" ? "跳过了" : "出错了",
+          status: run.status === "ok" ? "Executado" : run.status === "skipped" ? "Ignorado" : "Ocorreu um erro",
           tone: run.status === "ok" ? "ok" : run.status === "skipped" ? "muted" : "bad",
           at: run.run_at_ms,
         });

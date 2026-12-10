@@ -65,8 +65,8 @@ struct SettingsStatus: View {
     var retry: () -> Void
     var body: some View {
         Group {
-            if resource.loading { ProgressView("正在读取…").frame(maxWidth: .infinity) }
-            if resource.busy { ProgressView("正在保存…").frame(maxWidth: .infinity) }
+            if resource.loading { ProgressView("Lendo…").frame(maxWidth: .infinity) }
+            if resource.busy { ProgressView("Salvando…").frame(maxWidth: .infinity) }
             if let error = resource.error { ResourceErrorView(message: error, retry: retry) }
         }
     }
@@ -130,7 +130,7 @@ struct SettingsBrowserHandoff: View {
             Text(explanation).font(.subheadline).foregroundStyle(.secondary)
             Text("在服务器上的伙伴网页中完成后，回到这里刷新。网页可能需要单独配对。")
                 .font(.footnote).foregroundStyle(.secondary)
-            Button("打开 Muse Bot 网页版") {
+            Button("打开 JHOW BOT 网页版") {
                 if let url = resolvedURL("/companion.html", baseURL: store.baseURL) { safari = SafariDestination(url: url) }
             }.buttonStyle(.borderedProminent).frame(minHeight: 44)
         }

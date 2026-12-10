@@ -55,7 +55,7 @@ describe("ApprovalCard", () => {
     );
     expect(screen.getByText(/页面上点「立即购买」/)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "付款或下单，等你确认" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "确认付款" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirmar pagamento" })).toBeInTheDocument();
     expect(screen.queryByText("立即购买")).not.toBeInTheDocument();
     expect(screen.queryByText(/goto_url/)).not.toBeInTheDocument();
   });

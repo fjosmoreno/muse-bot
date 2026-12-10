@@ -179,8 +179,8 @@ export function webuiManualChunk(rawId: string): string | undefined {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  // `npm run dev` talks to a Muse Bot server running on this machine (the Hermes gateway).
-  const target = env.MUSE_BOT_API_URL ?? "http://127.0.0.1:8766";
+  // `npm run dev` talks to a JHOW BOT server running on this machine (the Hermes gateway).
+  const target = env.JHOW_BOT_API_URL ?? "http://127.0.0.1:8766";
   const hmrPath = "/__vite_hmr";
 
   return {
@@ -198,7 +198,7 @@ export default defineConfig(({ mode }) => {
       include: ["@radix-ui/react-dialog"],
     },
     build: {
-      // The Muse Bot server serves this folder (companion/server.py, COMPANION_WEB_DIST).
+      // The JHOW BOT server serves this folder (companion/server.py, COMPANION_WEB_DIST).
       outDir: path.resolve(__dirname, "dist"),
       emptyOutDir: true,
       manifest: "asset-manifest.json",

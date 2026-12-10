@@ -1,4 +1,4 @@
-"""The companion's browser, live in the app: watch it work, or take over (Muse's "computer").
+"""The companion's browser, live in the app: watch it work, or take over (Jhow's "computer").
 
 The companion browses with Playwright (the ``browser`` MCP server). Instead of letting
 Playwright start its own Edge, the plugin starts one with a local-only debugging port and
@@ -35,7 +35,7 @@ from .paths import get_webui_dir
 
 logger = logging.getLogger(__name__)
 
-CDP_PORT = 9333
+CDP_PORT = int(os.environ.get("COMPANION_BROWSER_CDP_PORT", "9333"))
 BROWSER_SERVER = "browser"
 _BROWSER_TOOL_PREFIX = f"mcp__{BROWSER_SERVER}__"
 _BROWSER_TOOL_PREFIXES = (_BROWSER_TOOL_PREFIX, f"mcp_{BROWSER_SERVER}_")
@@ -189,7 +189,7 @@ def ensure_browser() -> bool:
             return False
         profile = profile_dir()
         profile.mkdir(parents=True, exist_ok=True)
-        # Headless, like Muse's computer in the cloud: it is seen and used through the app. A window
+        # Headless, like Jhow's computer in the cloud: it is seen and used through the app. A window
         # on the desktop would count as hidden whenever it is minimized or covered, and a hidden page
         # stops painting, which freezes the live view.
         args = [exe, "--headless=new", f"--remote-debugging-port={CDP_PORT}", "--remote-debugging-address=127.0.0.1",

@@ -56,7 +56,7 @@ final class APIClient {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return "" }
         var token = trimmed
-        if let match = trimmed.range(of: #"(?i)(?:https?|musebot)://[^\s<>"]+"#, options: .regularExpression) {
+        if let match = trimmed.range(of: #"(?i)(?:https?|jhow)://[^\s<>"]+"#, options: .regularExpression) {
             token = String(trimmed[match])
         }
         while let last = token.last {
@@ -101,11 +101,11 @@ final class APIClient {
         return nil
     }
 
-    /// Parses `musebot://`, `http(s)://`, or bare server/pairing inputs into `(server, pairingCode)`.
+    /// Parses `jhow://`, `http(s)://`, or bare server/pairing inputs into `(server, pairingCode)`.
     nonisolated static func parseConnectInput(_ raw: String) -> (server: String?, pairingCode: String?) {
         let candidate = extractAddressCandidate(raw)
         guard !candidate.isEmpty else { return (nil, nil) }
-        if candidate.lowercased().hasPrefix("musebot://"), let parts = URLComponents(string: candidate) {
+        if candidate.lowercased().hasPrefix("jhow://"), let parts = URLComponents(string: candidate) {
             let query = parts.queryItems ?? []
             let serverParam = ["server", "url", "base"].lazy
                 .compactMap { key in query.first(where: { $0.name.lowercased() == key })?.value?.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -185,11 +185,11 @@ final class APIClient {
             withScheme = candidate
         } else if candidate.range(of: "^[A-Za-z][A-Za-z0-9+.-]*:(?!\\d)", options: .regularExpression) != nil,
                   !candidate.hasPrefix("[") {
-            throw ServiceError.message("请输入完整的 http:// 或 https:// 服务器地址")
+            throw ServiceError.message("Informe o endereço completo do servidor, começando com http:// ou https://")
         } else {
             guard let probe = URLComponents(string: "http://" + candidate),
                   let host = probe.host, looksLikeValidHost(host) else {
-                throw ServiceError.message("请输入完整的 http:// 或 https:// 服务器地址")
+                throw ServiceError.message("Informe o endereço completo do servidor, começando com http:// ou https://")
             }
             let scheme = isLocalOrPrivateHost(host, port: probe.port) ? "http" : "https"
             withScheme = scheme + "://" + candidate
@@ -199,7 +199,7 @@ final class APIClient {
               ["http", "https"].contains(parts.scheme?.lowercased() ?? ""),
               let host = parts.host, looksLikeValidHost(host),
               parts.user == nil, parts.password == nil else {
-            throw ServiceError.message("请输入完整的 http:// 或 https:// 服务器地址")
+            throw ServiceError.message("Informe o endereço completo do servidor, começando com http:// ou https://")
         }
         let segments = parts.path.split(separator: "/")
         guard !segments.contains("..") else {
@@ -281,7 +281,7 @@ final class APIClient {
         request.setValue("Bearer \(apiToken)", forHTTPHeaderField: "Authorization")
         request.cachePolicy = .reloadIgnoringLocalCacheData
         let (data, response) = try await session.data(for: request)
-        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("服务器没有响应") }
+        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("O servidor não respondeu") }
         guard (200..<300).contains(response.statusCode) else {
             if ![401, 403].contains(response.statusCode),
                let body = try? JSONValue.parse(data),
@@ -303,12 +303,12 @@ final class APIClient {
         }
         request.cachePolicy = .reloadIgnoringLocalCacheData
         let (data, response) = try await session.data(for: request)
-        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("服务器没有响应") }
+        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("O servidor não respondeu") }
         guard (200..<300).contains(response.statusCode) else { throw ServiceError.http(response.statusCode) }
         return data
     }
 
-    func uploadKnowledge(data: Data, filename: String, collection: String = "默认", title: String? = nil, listCollection: String? = nil) async throws -> JSONValue {
+    func uploadKnowledge(data: Data, filename: String, collection: String = "Padrão", title: String? = nil, listCollection: String? = nil) async throws -> JSONValue {
         guard !data.isEmpty, data.count <= 20 * 1024 * 1024 else {
             throw ServiceError.message("单个文档不能超过 20 MB")
         }
@@ -329,7 +329,7 @@ final class APIClient {
         request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
         request.httpBody = data
         let (responseData, response) = try await session.data(for: request)
-        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("服务器没有响应") }
+        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("O servidor não respondeu") }
         guard (200..<300).contains(response.statusCode) else {
             if ![401, 403].contains(response.statusCode),
                let body = try? JSONValue.parse(responseData),
@@ -350,7 +350,7 @@ final class APIClient {
             "code": .string(code), "name": .string("iPhone"),
         ]))
         let (data, response) = try await session.data(for: request)
-        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("服务器没有响应") }
+        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("O servidor não respondeu") }
         guard (200..<300).contains(response.statusCode) else {
             let body = try? JSONValue.parse(data)
             throw ServiceError.message(body?["error"].stringValue == "locked"
@@ -418,7 +418,7 @@ final class APIClient {
             throw ServiceError.message("附件上传连接还没准备好")
         }
         guard !draft.data.isEmpty, draft.data.count <= 20 * 1024 * 1024 else {
-            throw ServiceError.message("单个附件不能超过 20 MB")
+            throw ServiceError.message("Cada anexo pode ter no máximo 20 MB")
         }
         guard var uploadAddress = URLComponents(url: try url(path), resolvingAgainstBaseURL: true) else {
             throw ServiceError.message("附件上传地址无效")
@@ -443,7 +443,7 @@ final class APIClient {
 
     private func perform(_ request: URLRequest) async throws -> JSONValue {
         let (data, response) = try await session.data(for: request)
-        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("服务器没有响应") }
+        guard let response = response as? HTTPURLResponse else { throw ServiceError.message("O servidor não respondeu") }
         guard (200..<300).contains(response.statusCode) else { throw ServiceError.http(response.statusCode) }
         guard response.mimeType?.lowercased().contains("json") == true else {
             throw ServiceError.message("这个地址返回的是网页，请确认填写了伙伴服务器地址")

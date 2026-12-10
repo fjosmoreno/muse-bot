@@ -369,7 +369,7 @@ public class MainActivity extends Activity {
 
     private String connectToServer(String address) {
         ParsedConnect parsed = parseConnectInput(address);
-        if (parsed == null) return "地址要像 https://你的域名，或粘贴服务器给的连接链接";
+        if (parsed == null) return "Use https://jhowbot.com.br ou cole o link de conexão.";
         String previous = server();
         SharedPreferences.Editor edit = prefs().edit().putString(KEY_SERVER, parsed.server);
         boolean serverChanged = !parsed.server.equals(previous);
@@ -755,9 +755,9 @@ public class MainActivity extends Activity {
             Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, FilesProvider.typeOf(file.getName()))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             try {
-                startActivity(Intent.createChooser(view, "打开「" + file.getName() + "」"));
+                startActivity(Intent.createChooser(view, "Abrir «" + file.getName() + "»"));
             } catch (ActivityNotFoundException e) {
-                Toast.makeText(this, "手机上没有能打开这种文件的应用", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Nenhum app para abrir este arquivo.", Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -771,9 +771,9 @@ public class MainActivity extends Activity {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             send.setClipData(ClipData.newRawUri(file.getName(), uri));
             try {
-                startActivity(Intent.createChooser(send, "分享「" + file.getName() + "」"));
+                startActivity(Intent.createChooser(send, "Compartilhar «" + file.getName() + "」"));
             } catch (ActivityNotFoundException e) {
-                Toast.makeText(this, "没有能分享的应用", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Nenhum app para compartilhar.", Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -784,7 +784,7 @@ public class MainActivity extends Activity {
 
     private void fetchThen(Uri url, String name, FileReady then) {
         if (!isFileLink(url) || !isAlive()) return;
-        Toast.makeText(this, "正在准备…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Preparando…", Toast.LENGTH_SHORT).show();
         final Context app = getApplicationContext();
         final String cleanHint = (name != null && !name.trim().isEmpty()) ? name.trim() : null;
         new Thread(() -> {
@@ -796,7 +796,7 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 Log.w(TAG, "file not fetched: " + e.getMessage());
                 runOnUiThread(() -> {
-                    if (isAlive()) Toast.makeText(this, "暂时拿不到这个文件，稍后再试", Toast.LENGTH_LONG).show();
+                    if (isAlive()) Toast.makeText(this, "Não consegui obter o arquivo agora. Tente de novo.", Toast.LENGTH_LONG).show();
                 });
             }
         }, "file").start();
@@ -935,7 +935,7 @@ public class MainActivity extends Activity {
 
     /** The camera app, writing into the app's own cache (no storage permission needed). */
     private void shoot(boolean video) {
-        String name = (video ? "录像-" : "照片-") + System.currentTimeMillis() + (video ? ".mp4" : ".jpg");
+        String name = (video ? "video-" : "foto-") + System.currentTimeMillis() + (video ? ".mp4" : ".jpg");
         File file = FilesProvider.newFile(this, FilesProvider.CAPTURES, name);
         shooting = FilesProvider.uriFor(FilesProvider.CAPTURES, file);
         Intent intent = new Intent(video ? MediaStore.ACTION_VIDEO_CAPTURE : MediaStore.ACTION_IMAGE_CAPTURE)
@@ -952,7 +952,7 @@ public class MainActivity extends Activity {
         try {
             startActivityForResult(intent, request);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, request == REQUEST_SHOOT ? "这台手机没有可用的相机" : "没有能选文件的应用", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, request == REQUEST_SHOOT ? "Nenhuma câmera disponível neste celular." : "Nenhum app para escolher arquivos.", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -982,7 +982,7 @@ public class MainActivity extends Activity {
             picked.put(id, uri);
             batchIds.add(id);
             String type = getContentResolver().getType(uri);
-            String fallback = "附件-" + index + "." + extensionOf(type);
+            String fallback = "anexo-" + index + "." + extensionOf(type);
             String displayName = MediaLibrary.displayName(this, uri, fallback);
             if (type == null || type.isEmpty()) {
                 type = FilesProvider.typeOf(displayName);
@@ -998,9 +998,9 @@ public class MainActivity extends Activity {
         }
         attachFlushInFlight = true;
         String script = "(function(){var hasSet=!!(window.__pbAttachListeners&&window.__pbAttachListeners.size>0);"
-                + "var hasBtn=!!document.querySelector('button[aria-label=\"添加文件\"]');"
+                + "var hasBtn=!!document.querySelector('button[aria-label=\"Adicionar arquivo\"]');"
                 + "if(!hasSet&&!hasBtn){"
-                + "var tab=document.querySelector('nav[aria-label=\"主导航\"] button[aria-label^=\"主要聊天\"]:not([aria-current=\"page\"])');"
+                + "var tab=document.querySelector('nav[aria-label=\"Navegação principal\"] button[aria-label^=\"Chat\"]:not([aria-current=\"page\"])');"
                 + "if(tab)tab.click();return 'wait';}"
                 + "var detail=" + files + ";"
                 + "if(hasSet)window.dispatchEvent(new CustomEvent('companion:attach',{detail:detail}));"
@@ -1083,7 +1083,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
-            Toast.makeText(this, "暂不支持直接下载此链接，请使用页面内的导出或分享功能", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Não dá para baixar este link direto; use exportar ou compartilhar na página.", Toast.LENGTH_SHORT).show();
             return;
         }
         final String name = FilesProvider.safeName(MediaLibrary.resolveFileName(url, disposition, mimeType, null));
@@ -1124,7 +1124,7 @@ public class MainActivity extends Activity {
             openExternal(uri);
             return;
         }
-        Toast.makeText(this, "正在保存到「下载」：" + name, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Salvando em Downloads: " + name, Toast.LENGTH_SHORT).show();
     }
 
     private void saveMediaToGalleryAsync(String url, String name, String type) {
@@ -1142,12 +1142,12 @@ public class MainActivity extends Activity {
             try {
                 MediaLibrary.saveToGallery(app, url, name, type);
                 runOnUiThread(() -> {
-                    if (isAlive()) Toast.makeText(this, "已保存到相册", Toast.LENGTH_SHORT).show();
+                    if (isAlive()) Toast.makeText(this, "Salvo na galeria", Toast.LENGTH_SHORT).show();
                 });
             } catch (Exception e) {
                 Log.w(TAG, "not saved to the gallery: " + e.getMessage());
                 runOnUiThread(() -> {
-                    if (isAlive()) Toast.makeText(this, "保存失败，稍后再试", Toast.LENGTH_LONG).show();
+                    if (isAlive()) Toast.makeText(this, "Falha ao salvar. Tente de novo.", Toast.LENGTH_LONG).show();
                 });
             }
         }, "save").start();
@@ -1156,7 +1156,7 @@ public class MainActivity extends Activity {
     private void saveDataUrl(String url, String disposition, String mimeType) {
         int comma = url.indexOf(',');
         if (comma < 5 || url.length() > MAX_SAVE_TEXT_BYTES * 2) {
-            Toast.makeText(this, "无法解析该数据链接，请使用页面内的导出或分享功能", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Não consegui ler o link; use exportar ou compartilhar na página.", Toast.LENGTH_SHORT).show();
             return;
         }
         String header = url.substring(5, comma).trim();
@@ -1175,7 +1175,7 @@ public class MainActivity extends Activity {
         String effectiveMime = headerMime != null ? headerMime : FilesProvider.cleanMime(mimeType);
         if (effectiveMime == null) effectiveMime = "text/plain";
         String resolvedName = FilesProvider.safeName(
-                MediaLibrary.resolveFileName(null, disposition, effectiveMime, "导出文件"));
+                MediaLibrary.resolveFileName(null, disposition, effectiveMime, "Exportar arquivo"));
         try {
             byte[] bytes;
             if (base64) {
@@ -1185,12 +1185,12 @@ public class MainActivity extends Activity {
                 bytes = decodedText.getBytes(StandardCharsets.UTF_8);
             }
             if (bytes.length == 0 || bytes.length > MAX_SAVE_TEXT_BYTES) {
-                Toast.makeText(this, "导出文件为空或过大，无法保存", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Arquivo vazio ou grande demais para salvar.", Toast.LENGTH_SHORT).show();
                 return;
             }
             saveBytesToShareSheet(bytes, resolvedName, effectiveMime);
         } catch (Exception e) {
-            Toast.makeText(this, "无法解析该数据链接，请稍后再试", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Não consegui ler o link; tente de novo.", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -1209,8 +1209,8 @@ public class MainActivity extends Activity {
         if (imageUrl.startsWith("data:image/")) {
             view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             new AlertDialog.Builder(this)
-                    .setTitle("图片")
-                    .setItems(new CharSequence[] {"保存或分享图片"}, (d, which) -> {
+                    .setTitle("Imagem")
+                    .setItems(new CharSequence[] {"Salvar ou compartilhar imagem"}, (d, which) -> {
                         if (which == 0) saveDataUrl(imageUrl, null, "image/png");
                     })
                     .show();
@@ -1226,7 +1226,7 @@ public class MainActivity extends Activity {
                 MediaLibrary.resolveFileName(imageUrl, null, "image/jpeg", null));
         new AlertDialog.Builder(this)
                 .setTitle(fileName)
-                .setItems(new CharSequence[] {"保存到相册"}, (d, which) -> {
+                .setItems(new CharSequence[] {"Salvar na galeria"}, (d, which) -> {
                     if (which == 0) saveMediaToGalleryAsync(imageUrl, fileName, "image/jpeg");
                 })
                 .show();
@@ -1295,7 +1295,7 @@ public class MainActivity extends Activity {
                     } catch (RuntimeException ignored) {
                         // Best-effort cleanup of failed engine.
                     }
-                    Toast.makeText(MainActivity.this, "语音朗读初始化失败，请检查系统文字转语音设置", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Falha ao iniciar a leitura. Verifique o TTS do sistema.", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 voiceReady = true;
@@ -1561,7 +1561,7 @@ public class MainActivity extends Activity {
         final byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
         if (bytes.length > MAX_SAVE_TEXT_BYTES) {
             runOnUiThread(() -> {
-                if (isAlive()) Toast.makeText(this, "导出文件过大，无法保存", Toast.LENGTH_LONG).show();
+                if (isAlive()) Toast.makeText(this, "Arquivo grande demais para salvar.", Toast.LENGTH_LONG).show();
             });
             return;
         }
@@ -1593,15 +1593,15 @@ public class MainActivity extends Activity {
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     send.setClipData(ClipData.newRawUri(file.getName(), uri));
                     try {
-                        startActivity(Intent.createChooser(send, "保存或分享「" + file.getName() + "」"));
+                        startActivity(Intent.createChooser(send, "Salvar ou compartilhar «" + file.getName() + "」"));
                     } catch (ActivityNotFoundException e) {
-                        Toast.makeText(MainActivity.this, "没有可保存或分享的应用", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, "Nenhum app para salvar ou compartilhar.", Toast.LENGTH_SHORT).show();
                     }
                 });
             } catch (Exception e) {
                 Log.w(TAG, "saveTextFile failed: " + e.getMessage());
                 runOnUiThread(() -> {
-                    if (isAlive()) Toast.makeText(MainActivity.this, "保存文件失败，稍后再试", Toast.LENGTH_LONG).show();
+                    if (isAlive()) Toast.makeText(MainActivity.this, "Falha ao salvar. Tente de novo.", Toast.LENGTH_LONG).show();
                 });
             }
         }, "save-text-file").start();
@@ -1813,7 +1813,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (!isAlive()) return;
                 ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("Muse Bot", text));
+                if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("JHOW", text));
             });
         }
 
@@ -1837,7 +1837,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void shareText(String text, String title) {
             if (!isCompanionOrigin() || text == null || text.trim().isEmpty()) return;
-            final String label = title != null && !title.trim().isEmpty() ? title.trim() : "分享对话";
+            final String label = title != null && !title.trim().isEmpty() ? title.trim() : "Compartilhar conversa";
             runOnUiThread(() -> {
                 if (!isAlive()) return;
                 Intent sendIntent = new Intent(Intent.ACTION_SEND);
@@ -1847,7 +1847,7 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(Intent.createChooser(sendIntent, label));
                 } catch (ActivityNotFoundException e) {
-                    Toast.makeText(MainActivity.this, "没有可分享的应用", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Nenhum app para compartilhar.", Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -1958,8 +1958,8 @@ public class MainActivity extends Activity {
             CharSequence desc = error == null ? null : error.getDescription();
             String saved = MainActivity.this.server();
             String target = saved != null ? saved : failingUrl;
-            lastError = "暂时连不上 " + target + (desc != null && desc.length() > 0 ? "（" + desc + "）" : "")
-                    + "，请检查网络或确认服务器正在运行";
+            lastError = "Não consegui conectar: " + target + (desc != null && desc.length() > 0 ? "（" + desc + "）" : "")
+                    + "，Verifique a rede e se o servidor está rodando.";
             view.loadUrl(SETUP_URL);
         }
 
@@ -1976,7 +1976,7 @@ public class MainActivity extends Activity {
             companionPageLoaded = false;
             String saved = MainActivity.this.server();
             String target = saved != null ? saved : failingUrl;
-            lastError = "暂时连不上 " + target + "（HTTP " + status + "），请检查服务器或网关是否正在运行";
+            lastError = "Não consegui conectar: " + target + "（HTTP " + status + "），Verifique o servidor ou o gateway.";
             view.loadUrl(SETUP_URL);
         }
     }
@@ -2083,7 +2083,7 @@ public class MainActivity extends Activity {
         }
         if (requestCode == REQUEST_NOTIFY) {
             if (results.length > 0 && results[0] != PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "没有通知权限，提醒到点时手机不会响。可以在系统设置里打开", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Sem permissão de notificações; os lembretes não vão tocar. Ative nas configurações.", Toast.LENGTH_LONG).show();
             }
             return;
         }
@@ -2097,7 +2097,7 @@ public class MainActivity extends Activity {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
                 if (url != null) saveMediaToGalleryAsync(url, name, type);
             } else {
-                Toast.makeText(this, "没有存储权限，无法保存到相册。可以在系统设置里打开", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Sem permissão de armazenamento; não consigo salvar na galeria. Ative nas configurações.", Toast.LENGTH_LONG).show();
             }
             return;
         }
@@ -2121,7 +2121,7 @@ public class MainActivity extends Activity {
                     // Request may already have been canceled by WebView.
                 }
             }
-            Toast.makeText(this, "没有麦克风权限，无法使用语音输入。可以在系统设置里打开", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Sem permissão de microfone; não consigo usar voz. Ative nas configurações.", Toast.LENGTH_LONG).show();
         }
     }
 

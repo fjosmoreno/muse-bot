@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from muse.interceptors import scrub_url_secrets
+from jhow.interceptors import scrub_url_secrets
 
 from . import companion_state
 
@@ -100,7 +100,7 @@ def _normalize_media(raw_media: Any) -> list[dict[str, str]]:
     """附件只保留类型与文件名，永远不输出可下载 URL。"""
     if not isinstance(raw_media, list):
         return []
-    kind_labels = {"image": "图片", "video": "视频", "audio": "音频", "file": "文件"}
+    kind_labels = {"image": "imagem", "video": "vídeo", "audio": "áudio", "file": "arquivo"}
     items: list[dict[str, str]] = []
     for entry in raw_media:
         if isinstance(entry, dict):
@@ -235,7 +235,7 @@ def export_chat(store: Any, chat_id: str) -> dict[str, Any]:
     if raw_title:
         title = raw_title
     elif chat_id and chat_id == main_chat_id:
-        title = "主要聊天"
+        title = "Chat principal"
     else:
         title = "对话记录"
 

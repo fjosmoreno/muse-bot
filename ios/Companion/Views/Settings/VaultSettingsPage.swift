@@ -133,7 +133,7 @@ struct VaultCredentialForm: View {
             } label: {
                 HStack(spacing: 8) {
                     if busy { ProgressView().controlSize(.small) }
-                    Text(busy ? "保存中…" : "加密保存").font(.system(size: 15, weight: .semibold))
+                    Text(busy ? "Salvando…" : "加密保存").font(.system(size: 15, weight: .semibold))
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(CompanionPalette.primary, in: Capsule())
@@ -277,7 +277,7 @@ struct VaultSettingsPage: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("关闭") { adding = nil }
+                        Button("Fechar") { adding = nil }
                     }
                 }
             }
@@ -286,7 +286,7 @@ struct VaultSettingsPage: View {
             .tint(CompanionPalette.primary)
         }
         .confirmationDialog("移除这项凭证？", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
-            Button("移除", role: .destructive) {
+            Button("Remover", role: .destructive) {
                 if let item = removing {
                     Task { await resource.change(store, "companion.vault.change", ["action": .string("remove"), "kind": item["kind"], "id": item["id"]]) }
                 }
@@ -302,7 +302,7 @@ struct VaultSettingsPage: View {
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Button("移除", role: .destructive) { removing = .object(["kind": .string(kind), "id": .string(id)]) }
+            Button("Remover", role: .destructive) { removing = .object(["kind": .string(kind), "id": .string(id)]) }
                 .disabled(resource.busy).frame(minHeight: 44)
         }
     }

@@ -38,14 +38,14 @@ import {
   type SkillsPayload,
   type Trigger,
 } from "@/companion/companion-api";
-import { ArtifactProvider, useArtifact } from "@/companion/muse/ArtifactContext";
-import { ArtifactPane } from "@/companion/muse/ArtifactPane";
-import { MuseDrawer } from "@/companion/muse/Drawer";
-import { FeedSettingsSheet } from "@/companion/muse/Feed";
-import { GoalsScreen } from "@/companion/muse/GoalsScreen";
-import { HelpersScreen } from "@/companion/muse/Helpers";
-import { NameLookRow } from "@/companion/muse/Identity";
-import { TriggerList } from "@/companion/muse/Shell";
+import { ArtifactProvider, useArtifact } from "@/companion/jhow/ArtifactContext";
+import { ArtifactPane } from "@/companion/jhow/ArtifactPane";
+import { JhowDrawer } from "@/companion/jhow/Drawer";
+import { FeedSettingsSheet } from "@/companion/jhow/Feed";
+import { GoalsScreen } from "@/companion/jhow/GoalsScreen";
+import { HelpersScreen } from "@/companion/jhow/Helpers";
+import { NameLookRow } from "@/companion/jhow/Identity";
+import { TriggerList } from "@/companion/jhow/Shell";
 import type { NanobotClient } from "@/lib/nanobot-client";
 import type { McpPresetInfo, SessionAutomationJob, UIMessage } from "@/lib/types";
 import { ClientProvider } from "@/providers/ClientProvider";
@@ -191,8 +191,8 @@ describe("Wave 4.1: KnowledgeVault URL ingest, source backlink/refresh, and filt
           collection: "技术",
           chunk_index: 0,
           heading: "索引",
-          snippet: "FTS5 支持 trigram 分词",
-          content: "FTS5 支持 trigram 分词，适合中文检索。",
+          snippet: "FTS5 Suporta trigram 分词",
+          content: "FTS5 Suporta trigram 分词，适合中文检索。",
           score: 9.5,
           matches: [[0, 4]],
         },
@@ -228,14 +228,14 @@ describe("Wave 4.1: KnowledgeVault URL ingest, source backlink/refresh, and filt
     await screen.findByText("SQLite FTS5 手册");
 
     // Web badge & safe external link
-    expect(screen.getByTestId("knowledge-web-badge")).toHaveTextContent("网页抓取");
+    expect(screen.getByTestId("knowledge-web-badge")).toHaveTextContent("Captura de página web");
     const link = screen.getByRole("link", { name: /sqlite\.org\/fts5\.html/ });
     expect(link).toHaveAttribute("href", "https://sqlite.org/fts5.html");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
 
     // Invalid URL blocked client-side
-    const urlInput = screen.getByRole("textbox", { name: "粘贴网页链接入库" });
+    const urlInput = screen.getByRole("textbox", { name: "Cole o link da página para importar" });
     fireEvent.change(urlInput, { target: { value: "javascript:alert(1)" } });
     fireEvent.submit(screen.getByTestId("knowledge-url-form"));
     expect(await screen.findByRole("alert")).toHaveTextContent("http:// 或 https://");
@@ -245,14 +245,14 @@ describe("Wave 4.1: KnowledgeVault URL ingest, source backlink/refresh, and filt
     fireEvent.click(screen.getByRole("tab", { name: /技术/ }));
     await waitFor(() => expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining("collection=%E6%8A%80%E6%9C%AF"), expect.anything()));
 
-    const searchBox = screen.getByRole("searchbox", { name: "检索知识库" });
+    const searchBox = screen.getByRole("searchbox", { name: "Pesquisar na base de conhecimento" });
     fireEvent.change(searchBox, { target: { value: "FTS5" } });
     fireEvent.submit(searchBox.closest("form")!);
-    await screen.findByText(/支持 trigram 分词/);
+    await screen.findByText(/Suporta trigram 分词/);
 
     // Valid URL ingest sends list_collection="技术" and preserves search hits by re-fetching
     fireEvent.change(urlInput, { target: { value: "https://sqlite.org/fts5.html" } });
-    fireEvent.change(screen.getByRole("textbox", { name: "网页自定义标题" }), { target: { value: "SQLite FTS5 手册" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Título personalizado da página" }), { target: { value: "SQLite FTS5 手册" } });
     const fetchesBeforeIngest = fetchSpy.mock.calls.length;
     fireEvent.submit(screen.getByTestId("knowledge-url-form"));
     await waitFor(() =>
@@ -286,7 +286,7 @@ describe("Wave 4.1: KnowledgeVault URL ingest, source backlink/refresh, and filt
     );
 
     // Upload file while collection & query are active passes list_collection and re-fetches instead of leaking other collections
-    const fileInput = screen.getByLabelText("选择要上传的知识库文档") as HTMLInputElement;
+    const fileInput = screen.getByLabelText("Selecione o documento da base de conhecimento para enviar") as HTMLInputElement;
     const file = new File(["# demo"], "demo.md", { type: "text/markdown" });
     const fetchesBeforeUpload = fetchSpy.mock.calls.length;
     fireEvent.change(fileInput, { target: { files: [file] } });
@@ -295,8 +295,8 @@ describe("Wave 4.1: KnowledgeVault URL ingest, source backlink/refresh, and filt
     // Open reader sheet and verify web link & re-fetch button inside reader
     fireEvent.click(screen.getByRole("button", { name: "阅读「SQLite FTS5 手册」全部章节分块" }));
     const reader = await screen.findByTestId("knowledge-reader-sheet");
-    expect(within(reader).getByRole("link", { name: "查看原文" })).toHaveAttribute("href", "https://sqlite.org/fts5.html");
-    expect(within(reader).getByRole("button", { name: "重新抓取" })).toBeInTheDocument();
+    expect(within(reader).getByRole("link", { name: "Ver original" })).toHaveAttribute("href", "https://sqlite.org/fts5.html");
+    expect(within(reader).getByRole("button", { name: "Recapturar" })).toBeInTheDocument();
   });
 });
 
@@ -321,17 +321,17 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
     expect(formatVersionSavedAt(new Date().toISOString())).toMatch(/\d{2}:\d{2}/);
 
     requestMutation
-      .mockResolvedValueOnce({ id: "文档/a.md", title: "A", updated_at: null, current_content: "now", versions: [] })
-      .mockResolvedValueOnce({ id: "文档/a.md", version_id: "v1.md", saved_at: "2026-11-28T10:00:00Z", title: "A", content: "old", current_content: "now" })
-      .mockResolvedValueOnce({ items: [], counts: { image: 0, video: 0, document: 1, audio: 0 }, restored_id: "文档/a.md", content: "old", versions: [] });
+      .mockResolvedValueOnce({ id: "conhecimento/a.md", title: "A", updated_at: null, current_content: "now", versions: [] })
+      .mockResolvedValueOnce({ id: "conhecimento/a.md", version_id: "v1.md", saved_at: "2026-11-28T10:00:00Z", title: "A", content: "old", current_content: "now" })
+      .mockResolvedValueOnce({ items: [], counts: { image: 0, video: 0, document: 1, audio: 0 }, restored_id: "conhecimento/a.md", content: "old", versions: [] });
 
-    await listCreationVersions(mockClient, "文档/a.md");
-    await readCreationVersion(mockClient, "文档/a.md", "v1.md");
-    await restoreCreationVersion(mockClient, "文档/a.md", "v1.md");
+    await listCreationVersions(mockClient, "conhecimento/a.md");
+    await readCreationVersion(mockClient, "conhecimento/a.md", "v1.md");
+    await restoreCreationVersion(mockClient, "conhecimento/a.md", "v1.md");
 
-    expect(requestMutation).toHaveBeenNthCalledWith(1, "companion.creations.versions", { id: "文档/a.md", action: "list" });
-    expect(requestMutation).toHaveBeenNthCalledWith(2, "companion.creations.versions", { id: "文档/a.md", action: "read", version_id: "v1.md" });
-    expect(requestMutation).toHaveBeenNthCalledWith(3, "companion.creations.versions", { id: "文档/a.md", action: "restore", version_id: "v1.md" });
+    expect(requestMutation).toHaveBeenNthCalledWith(1, "companion.creations.versions", { id: "conhecimento/a.md", action: "list" });
+    expect(requestMutation).toHaveBeenNthCalledWith(2, "companion.creations.versions", { id: "conhecimento/a.md", action: "read", version_id: "v1.md" });
+    expect(requestMutation).toHaveBeenNthCalledWith(3, "companion.creations.versions", { id: "conhecimento/a.md", action: "restore", version_id: "v1.md" });
   });
 
   it("renders CreationHistorySheet with dynamic diff lines, full preview toggle, error retry, and restore callback", async () => {
@@ -340,7 +340,7 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
     requestMutation
       .mockRejectedValueOnce(new Error("读取超时"))
       .mockResolvedValueOnce({
-        id: "文档/demo.md",
+        id: "conhecimento/demo.md",
         title: "设计方案",
         updated_at: "2026-11-28T12:00:00Z",
         current_content: "# 标题\n新内容\n结尾\n",
@@ -349,7 +349,7 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
         ],
       })
       .mockResolvedValueOnce({
-        id: "文档/demo.md",
+        id: "conhecimento/demo.md",
         version_id: "bak-2.md",
         saved_at: "2026-11-28T11:30:00Z",
         title: "设计方案 v1",
@@ -359,18 +359,18 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
       .mockResolvedValueOnce({
         items: [],
         counts: { image: 0, video: 0, document: 1, audio: 0 },
-        restored_id: "文档/demo.md",
+        restored_id: "conhecimento/demo.md",
         content: "# 标题\n旧内容\n结尾\n",
         versions: [{ version_id: "bak-3.md", saved_at: "2026-11-28T12:01:00Z", size: 42, title: "设计方案" }],
       });
 
     renderWithClient(
-      <CreationHistorySheet open creationId="文档/demo.md" title="设计方案" onClose={onClose} onRestored={onRestored} />,
+      <CreationHistorySheet open creationId="conhecimento/demo.md" title="设计方案" onClose={onClose} onRestored={onRestored} />,
     );
 
     // Retry after initial error
     expect(await screen.findByText(/读取超时/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
 
     // Diff view appears via dynamic import("diff")
     const diffView = await screen.findByTestId("creation-history-diff-view", {}, { timeout: 4000 });
@@ -380,13 +380,13 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
     expect(screen.getByTestId("creation-diff-summary")).toHaveTextContent("-1");
 
     // Switch to full old snapshot preview and back to diff
-    fireEvent.click(screen.getByRole("tab", { name: "旧版全文" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Texto completo da versão antiga" }));
     expect(screen.getByTestId("creation-history-full-view")).toHaveTextContent("旧内容");
-    fireEvent.click(screen.getByRole("tab", { name: "行级对比" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Comparação por linha" }));
     expect(screen.getByTestId("creation-history-diff-view")).toBeInTheDocument();
 
     // Restore version
-    fireEvent.click(screen.getByRole("button", { name: "恢复此版本" }));
+    fireEvent.click(screen.getByRole("button", { name: "Restaurar esta versão" }));
     await waitFor(() => expect(onRestored).toHaveBeenCalledWith(expect.objectContaining({ content: "# 标题\n旧内容\n结尾\n" })));
     expect(onClose).toHaveBeenCalled();
     cleanup();
@@ -394,42 +394,42 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
     // Edge cases: empty list, read error + retry, identical diff, and restore failure
     requestMutation.mockReset();
     requestMutation.mockResolvedValueOnce({
-      id: "文档/empty.md",
+      id: "conhecimento/empty.md",
       title: "空历史",
       updated_at: "2026-11-28T12:00:00Z",
       current_content: "same",
       versions: [],
     });
-    renderWithClient(<CreationHistorySheet open creationId="文档/empty.md" title="空历史" onClose={vi.fn()} />);
-    expect(await screen.findByText("暂无历史版本")).toBeInTheDocument();
+    renderWithClient(<CreationHistorySheet open creationId="conhecimento/empty.md" title="空历史" onClose={vi.fn()} />);
+    expect(await screen.findByText("Nenhuma versão histórica")).toBeInTheDocument();
     cleanup();
 
     requestMutation
       .mockResolvedValueOnce({
-        id: "文档/same.md",
+        id: "conhecimento/same.md",
         title: "一致文档",
         updated_at: "2026-11-28T12:00:00Z",
         current_content: "一致正文",
         versions: [
-          { version_id: "v-a", saved_at: "2026-11-28T11:00:00Z", size: 12, title: "快照A" },
-          { version_id: "v-b", saved_at: "2026-11-28T10:00:00Z", size: 12, title: "快照B" },
+          { version_id: "v-a", saved_at: "2026-11-28T11:00:00Z", size: 12, title: "restaurável entre dispositivosA" },
+          { version_id: "v-b", saved_at: "2026-11-28T10:00:00Z", size: 12, title: "restaurável entre dispositivosB" },
         ],
       })
       .mockRejectedValueOnce(new Error("快照读取失败"))
       .mockResolvedValueOnce({
-        id: "文档/same.md",
+        id: "conhecimento/same.md",
         version_id: "v-a",
         saved_at: "2026-11-28T11:00:00Z",
-        title: "快照A",
+        title: "restaurável entre dispositivosA",
         content: "一致正文",
         current_content: "一致正文",
       })
       .mockRejectedValueOnce(new Error("回滚冲突"));
-    renderWithClient(<CreationHistorySheet open creationId="文档/same.md" title="一致文档" onClose={vi.fn()} />);
+    renderWithClient(<CreationHistorySheet open creationId="conhecimento/same.md" title="一致文档" onClose={vi.fn()} />);
     expect(await screen.findByText(/快照读取失败/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
-    expect(await screen.findByText("与当前内容一致")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "恢复此版本" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("Igual ao conteúdo atual")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Restaurar esta versão" }));
     expect(await screen.findByText(/回滚冲突/)).toBeInTheDocument();
   });
 
@@ -440,19 +440,19 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
       .mockResolvedValueOnce({
         items: [],
         counts: { image: 0, video: 0, document: 1, audio: 0 },
-        saved_id: "文档/card.html",
+        saved_id: "conhecimento/card.html",
         updated: false,
       })
       // 2nd save after close+reopen reuses saved_id!
       .mockResolvedValueOnce({
         items: [],
         counts: { image: 0, video: 0, document: 1, audio: 0 },
-        saved_id: "文档/card.html",
+        saved_id: "conhecimento/card.html",
         updated: true,
       })
       // list versions
       .mockResolvedValueOnce({
-        id: "文档/card.html",
+        id: "conhecimento/card.html",
         title: "卡片原型",
         updated_at: "2026-11-28T12:00:00Z",
         current_content: "<h1>新版</h1>",
@@ -460,7 +460,7 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
       })
       // read version
       .mockResolvedValueOnce({
-        id: "文档/card.html",
+        id: "conhecimento/card.html",
         version_id: "old1.html",
         saved_at: "2026-11-28T11:00:00Z",
         title: "卡片原型",
@@ -471,7 +471,7 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
       .mockResolvedValueOnce({
         items: [],
         counts: { image: 0, video: 0, document: 1, audio: 0 },
-        restored_id: "文档/card.html",
+        restored_id: "conhecimento/card.html",
         content: "<h1>初版回滚</h1>",
         versions: [{ version_id: "old2.html", saved_at: "2026-11-28T12:01:00Z", size: 16, title: "卡片原型" }],
       });
@@ -498,20 +498,20 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
     // Open -> save -> close
     fireEvent.click(screen.getByRole("button", { name: "open-card" }));
     const pane = await screen.findByTestId("artifact-pane-desktop");
-    fireEvent.click(within(pane).getByRole("button", { name: "存入资源库" }));
-    await within(pane).findByRole("button", { name: "已存入资源库" });
-    fireEvent.click(within(pane).getByRole("button", { name: "关闭画布" }));
+    fireEvent.click(within(pane).getByRole("button", { name: "Salvar na biblioteca de recursos" }));
+    await within(pane).findByRole("button", { name: "Salvo na biblioteca de recursos" });
+    fireEvent.click(within(pane).getByRole("button", { name: "Fechar tela" }));
 
-    // Reopen same artifact -> remembers savedId -> button reads "更新资源库" and sends id!
+    // Reopen same artifact -> remembers savedId -> button reads "Atualizar biblioteca de recursos" and sends id!
     fireEvent.click(screen.getByRole("button", { name: "open-card" }));
     const reopened = await screen.findByTestId("artifact-pane-desktop");
-    expect(within(reopened).getByRole("button", { name: "更新资源库" })).toBeInTheDocument();
-    fireEvent.click(within(reopened).getByRole("tab", { name: "编辑" }));
+    expect(within(reopened).getByRole("button", { name: "Atualizar biblioteca de recursos" })).toBeInTheDocument();
+    fireEvent.click(within(reopened).getByRole("tab", { name: "Editar" }));
     fireEvent.change(within(reopened).getByTestId("artifact-code-editor"), { target: { value: "<h1>新版</h1>" } });
-    fireEvent.click(within(reopened).getByRole("button", { name: "更新资源库" }));
+    fireEvent.click(within(reopened).getByRole("button", { name: "Atualizar biblioteca de recursos" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.creations.save", {
-        id: "文档/card.html",
+        id: "conhecimento/card.html",
         title: "卡片原型",
         content: "<h1>新版</h1>",
         format: "html",
@@ -519,20 +519,20 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
     );
 
     // Open Version History from canvas footer and restore
-    fireEvent.click(within(reopened).getByRole("button", { name: "版本历史" }));
+    fireEvent.click(within(reopened).getByRole("button", { name: "Histórico de versões" }));
     await screen.findByTestId("creation-history-diff-view");
-    fireEvent.click(screen.getByRole("button", { name: "恢复此版本" }));
+    fireEvent.click(screen.getByRole("button", { name: "Restaurar esta versão" }));
     await waitFor(() =>
       expect(within(reopened).getByTestId("artifact-code-editor")).toHaveValue("<h1>初版回滚</h1>"),
     );
   });
 
-  it("shows vN badge in CreationsView and opens ArtifactPane with creationId from Viewer '在画布编辑'", async () => {
+  it("shows vN badge in CreationsView and opens ArtifactPane with creationId from Viewer 'Editar no canvas'", async () => {
     stubDesktopMedia(true);
     const creations: CreationsPayload = {
       items: [
         {
-          id: "文档/spec.md",
+          id: "conhecimento/spec.md",
           kind: "document",
           name: "spec.md",
           title: "架构文档",
@@ -541,7 +541,7 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
           size: 512,
           created_at: new Date().toISOString(),
           version_count: 2,
-          url: "/f/文档/spec.md",
+          url: "/f/conhecimento/spec.md",
         },
       ],
       counts: { image: 0, video: 0, document: 1, audio: 0 },
@@ -562,17 +562,17 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
     // Version badge v3 (version_count=2 => v3)
     expect(await screen.findByTestId("creation-version-badge")).toHaveTextContent("v3");
 
-    // Open Viewer -> see 版本历史 & 在画布编辑
+    // Open Viewer -> see Histórico de versões & Editar no canvas
     fireEvent.click(screen.getByText("架构文档").closest("button")!);
-    expect(await screen.findByRole("button", { name: "版本历史" })).toBeInTheDocument();
-    const editBtn = screen.getByRole("button", { name: "在画布编辑" });
+    expect(await screen.findByRole("button", { name: "Histórico de versões" })).toBeInTheDocument();
+    const editBtn = screen.getByRole("button", { name: "Editar no canvas" });
     fireEvent.click(editBtn);
 
-    // Viewer closes and ArtifactPane opens bound to creationId (shows 更新资源库 + 版本历史)
+    // Viewer closes and ArtifactPane opens bound to creationId (shows Atualizar biblioteca de recursos + Histórico de versões)
     const pane = await screen.findByTestId("artifact-pane-desktop");
     expect(within(pane).getByTestId("artifact-code-editor")).toHaveValue("# 架构文档\n内容");
-    expect(within(pane).getByRole("button", { name: "更新资源库" })).toBeInTheDocument();
-    expect(within(pane).getByRole("button", { name: "版本历史" })).toBeInTheDocument();
+    expect(within(pane).getByRole("button", { name: "Atualizar biblioteca de recursos" })).toBeInTheDocument();
+    expect(within(pane).getByRole("button", { name: "Histórico de versões" })).toBeInTheDocument();
   });
 
   it("handles Viewer custom onEditInCanvas callback cleanly", async () => {
@@ -583,12 +583,12 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
       <Viewer
         items={[
           {
-            key: "文档/a.py",
+            key: "conhecimento/a.py",
             kind: "document",
             url: "/f/a.py",
             name: "a.py",
             title: "脚本",
-            creationId: "文档/a.py",
+            creationId: "conhecimento/a.py",
             versionCount: 0,
           },
         ]}
@@ -597,10 +597,10 @@ describe("Wave 4.2: CreationHistorySheet (lazy diff), ArtifactPane savedId reten
         onEditInCanvas={onEditInCanvas}
       />,
     );
-    const btn = await screen.findByRole("button", { name: "在画布编辑" });
-    expect(screen.queryByRole("button", { name: "版本历史" })).toBeNull();
+    const btn = await screen.findByRole("button", { name: "Editar no canvas" });
+    expect(screen.queryByRole("button", { name: "Histórico de versões" })).toBeNull();
     fireEvent.click(btn);
-    expect(onEditInCanvas).toHaveBeenCalledWith(expect.objectContaining({ creationId: "文档/a.py" }), "print('hi')");
+    expect(onEditInCanvas).toHaveBeenCalledWith(expect.objectContaining({ creationId: "conhecimento/a.py" }), "print('hi')");
     expect(onClose).toHaveBeenCalled();
   });
 });
@@ -614,7 +614,7 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
     turn_id: "turn-42",
     role: "assistant",
     text: "建议使用 SQLite WAL 模式加独立 bookmarks.db。",
-    speaker: "伙伴",
+    speaker: "Parceiro",
     note: "后端存储关键决策",
     tags: ["架构"],
     message_at_ms: Date.now() - 3600_000,
@@ -675,7 +675,7 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
         <div>测试气泡</div>
       </Pressable>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "收藏" }));
+    fireEvent.click(screen.getByRole("button", { name: "Favoritar" }));
     expect(onAction).toHaveBeenCalledWith("bookmark");
     cleanup();
 
@@ -697,16 +697,16 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
       />,
     );
     expect(screen.getAllByTestId("message-bookmark-badge")).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: "取消收藏" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Remover dos favoritos" })).toHaveLength(2);
   });
 
-  it("opens BookmarksSheet from MuseDrawer & CommandPalette, searches, edits notes, copies, jumps, and handles deleted source chats", async () => {
+  it("opens BookmarksSheet from JhowDrawer & CommandPalette, searches, edits notes, copies, jumps, and handles deleted source chats", async () => {
     const onOpenBookmarks = vi.fn();
     const { unmount } = render(
-      <MuseDrawer
+      <JhowDrawer
         open
         onClose={vi.fn()}
-        name="Muse"
+        name="Jhow"
         current="chat"
         activeChatId={null}
         order={["chat", "feed", "ideas", "goals", "creations"]}
@@ -721,7 +721,7 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
         onDeleteChat={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "我的收藏" }));
+    fireEvent.click(screen.getByRole("button", { name: "Meus favoritos" }));
     expect(onOpenBookmarks).toHaveBeenCalledTimes(1);
     unmount();
 
@@ -729,7 +729,7 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
       <CommandPalette
         token="tok-w4"
         activeChatId="main"
-        activeChatTitle="主对话"
+        activeChatTitle="Conversa principal"
         sideChats={[]}
         helpers={[]}
         onClose={vi.fn()}
@@ -744,7 +744,7 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
         onJumpToHit={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("option", { name: /我的收藏/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Meus favoritos/ }));
     expect(onOpenBookmarks).toHaveBeenCalledTimes(2);
     unmountPalette();
 
@@ -779,19 +779,19 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
     expect(cards).toHaveLength(2);
 
     // Clicking deleted-chat bookmark shows friendly notice and does NOT jump/close
-    fireEvent.click(within(cards[1]).getByRole("button", { name: "原会话已删" }));
+    fireEvent.click(within(cards[1]).getByRole("button", { name: "Conversa original excluída" }));
     expect(await within(cards[1]).findByText(/原会话已删除，无法跳转/)).toBeInTheDocument();
     expect(onJump).not.toHaveBeenCalled();
 
     // Copy snapshot text
-    fireEvent.click(within(cards[0]).getByRole("button", { name: "复制正文" }));
+    fireEvent.click(within(cards[0]).getByRole("button", { name: "Copiar texto" }));
     await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith(activeBookmark.text));
 
     // Edit note + save
-    fireEvent.click(within(cards[0]).getByRole("button", { name: "编辑备注" }));
-    const noteInput = within(cards[0]).getByRole("textbox", { name: "编辑收藏备注" });
+    fireEvent.click(within(cards[0]).getByRole("button", { name: "Editar nota" }));
+    const noteInput = within(cards[0]).getByRole("textbox", { name: "Editar nota do favorito" });
     fireEvent.change(noteInput, { target: { value: "更新后的备注" } });
-    fireEvent.click(within(cards[0]).getByRole("button", { name: "保存备注" }));
+    fireEvent.click(within(cards[0]).getByRole("button", { name: "Salvar nota" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.bookmarks.change", {
         action: "update",
@@ -802,7 +802,7 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
     expect(onChanged).toHaveBeenCalled();
 
     // Un-star deleted bookmark
-    fireEvent.click(within(cards[1]).getByRole("button", { name: /取消收藏/ }));
+    fireEvent.click(within(cards[1]).getByRole("button", { name: /Remover dos favoritos/ }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.bookmarks.change", {
         action: "remove",
@@ -811,11 +811,11 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
     );
 
     // Search query triggers debounced fetch
-    fireEvent.change(screen.getByRole("searchbox", { name: "搜索收藏消息" }), { target: { value: "WAL" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Pesquisar mensagens favoritas" }), { target: { value: "WAL" } });
     await waitFor(() => expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining("q=WAL"), expect.anything()));
 
     // Jump to existing conversation
-    fireEvent.click(screen.getByRole("button", { name: "跳转原对话" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ir para a conversa original" }));
     expect(onJump).toHaveBeenCalledWith(expect.objectContaining({ chat_id: "chat-side-1", turn_id: "turn-42" }));
     expect(onClose).toHaveBeenCalled();
     cleanup();
@@ -840,30 +840,30 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
 
     const { rerender: rerenderBm } = renderWithClient(<BookmarksSheet open onClose={vi.fn()} />);
     expect(await screen.findByText(/收藏加载失败/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
-    expect(await screen.findByText("还没有收藏的消息")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("Ainda não há mensagens favoritas")).toBeInTheDocument();
 
     // Search with no results & clear search button
-    const searchBox = screen.getByRole("searchbox", { name: "搜索收藏消息" });
+    const searchBox = screen.getByRole("searchbox", { name: "Pesquisar mensagens favoritas" });
     fireEvent.change(searchBox, { target: { value: "找不到" } });
     await waitFor(() => expect(edgeFetch).toHaveBeenCalledWith(expect.stringContaining("q="), expect.anything()));
     expect(await screen.findByText("没有找到与「找不到」相关的收藏")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "清空收藏搜索" }));
+    fireEvent.click(screen.getByRole("button", { name: "Limpar pesquisa de favoritos" }));
     const userCard = await screen.findByTestId("bookmark-card");
     expect(userCard).toHaveTextContent("我");
 
     // Expand and collapse long snapshot
-    fireEvent.click(within(userCard).getByRole("button", { name: "展开完整快照" }));
-    fireEvent.click(within(userCard).getByRole("button", { name: "收起快照" }));
+    fireEvent.click(within(userCard).getByRole("button", { name: "Expandir snapshot completo" }));
+    fireEvent.click(within(userCard).getByRole("button", { name: "Recolher snapshot" }));
 
     // Edit note Escape cancel, IME Enter ignored, real Enter submits -> error alert + dismiss
-    fireEvent.click(within(userCard).getByRole("button", { name: "添加备注" }));
-    const editBox = within(userCard).getByRole("textbox", { name: "编辑收藏备注" });
+    fireEvent.click(within(userCard).getByRole("button", { name: "Adicionar nota" }));
+    const editBox = within(userCard).getByRole("textbox", { name: "Editar nota do favorito" });
     fireEvent.keyDown(editBox, { key: "Escape" });
-    expect(within(userCard).queryByRole("textbox", { name: "编辑收藏备注" })).toBeNull();
+    expect(within(userCard).queryByRole("textbox", { name: "Editar nota do favorito" })).toBeNull();
 
-    fireEvent.click(within(userCard).getByRole("button", { name: "添加备注" }));
-    const editBox2 = within(userCard).getByRole("textbox", { name: "编辑收藏备注" });
+    fireEvent.click(within(userCard).getByRole("button", { name: "Adicionar nota" }));
+    const editBox2 = within(userCard).getByRole("textbox", { name: "Editar nota do favorito" });
     fireEvent.change(editBox2, { target: { value: "重要笔记" } });
     requestMutation.mockReset();
     fireEvent.keyDown(editBox2, { key: "Enter", isComposing: true });
@@ -871,7 +871,7 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
     requestMutation.mockRejectedValueOnce(new Error("保存备注失败"));
     fireEvent.keyDown(editBox2, { key: "Enter", isComposing: false });
     expect(await screen.findByText("保存备注失败")).toBeInTheDocument();
-    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "关闭" }));
+    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Desativado" }));
     expect(screen.queryByText("保存备注失败")).toBeNull();
 
     // Closing resets internal state
@@ -906,7 +906,7 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
       // Read existing skill
       .mockResolvedValueOnce({
         name: "daily-brief",
-        content: "---\nname: daily-brief\n---\n## 步骤\n1. 查看邮件",
+        content: "---\nname: daily-brief\n---\n## Etapas\n1. 查看邮件",
         bundled: false,
       });
 
@@ -915,26 +915,26 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
     renderWithClient(<SkillsPanel onDraft={vi.fn()} onTeach={vi.fn()} />);
 
     // Initial load error has Retry button
-    const retryBtn = await screen.findByRole("button", { name: "重试" });
+    const retryBtn = await screen.findByRole("button", { name: "Tentar novamente" });
     fireEvent.click(retryBtn);
     await screen.findByText("daily brief");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
 
     // Search auto-expands matching bundled skills
-    const search = screen.getByRole("searchbox", { name: "搜索技能" });
+    const search = screen.getByRole("searchbox", { name: "Buscar habilidades" });
     fireEvent.change(search, { target: { value: "arxiv" } });
     expect(screen.getByText("arxiv search")).toBeInTheDocument();
     expect(screen.queryByText("git helper")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "清空技能搜索" }));
+    fireEvent.click(screen.getByRole("button", { name: "Limpar busca de habilidades" }));
 
     // Create new skill with pre-filled template + preview switch
-    fireEvent.click(screen.getByRole("button", { name: /新建技能/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Nova habilidade/ }));
     const newSheet = await screen.findByTestId("new-skill-sheet");
-    expect(within(newSheet).getByRole("textbox", { name: "新技能内容" })).toHaveValue(buildSkillTemplate("my-skill"));
-    fireEvent.change(within(newSheet).getByRole("textbox", { name: "新技能名称" }), { target: { value: "weekly-sync" } });
-    fireEvent.click(within(newSheet).getByRole("tab", { name: "预览" }));
+    expect(within(newSheet).getByRole("textbox", { name: "Conteúdo da nova habilidade" })).toHaveValue(buildSkillTemplate("my-skill"));
+    fireEvent.change(within(newSheet).getByRole("textbox", { name: "Nome da nova habilidade" }), { target: { value: "weekly-sync" } });
+    fireEvent.click(within(newSheet).getByRole("tab", { name: "Pré-visualizar" }));
     expect(within(newSheet).getByTestId("new-skill-preview")).toBeInTheDocument();
-    fireEvent.click(within(newSheet).getByRole("button", { name: "保存技能" }));
+    fireEvent.click(within(newSheet).getByRole("button", { name: "Salvar habilidade" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith(
         "companion.skills.change",
@@ -944,14 +944,14 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
 
     // Open learned skill -> edit -> preview -> attempt cancel while dirty -> confirm discard
     fireEvent.click(screen.getByRole("button", { name: /daily brief/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "编辑步骤" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "技能内容" }), { target: { value: "## 步骤\n1. 修改后的内容" } });
-    fireEvent.click(screen.getByRole("tab", { name: "预览" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Editar etapas" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Conteúdo da habilidade" }), { target: { value: "## Etapas\n1. 修改后的内容" } });
+    fireEvent.click(screen.getByRole("tab", { name: "Pré-visualizar" }));
     expect(screen.getByTestId("skill-edit-preview")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "取消" }));
-    expect(screen.getByText("有未保存的改动，确定放弃吗？")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "放弃改动" }));
-    expect(screen.queryByRole("textbox", { name: "技能内容" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.getByText("Há alterações não salvas. Tem certeza de que deseja descartar?")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Descartar alterações" }));
+    expect(screen.queryByRole("textbox", { name: "Conteúdo da habilidade" })).not.toBeInTheDocument();
   });
 
   it("supports GoalsScreen step deletion, routine manual run & two-step delete, and TriggerList dry-run test, confirm delete & copied reset", async () => {
@@ -1027,33 +1027,33 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
     renderWithClient(
       <GoalsScreen
         active
-        name="伙伴"
+        name="Parceiro"
         approvals={[]}
         onDecide={vi.fn()}
         onSend={vi.fn()}
-        working={{ label: "整理中", asked: "今天去跑步馆附近吃饭" }}
+        working={{ label: "Organizando", asked: "今天去跑步馆附近吃饭" }}
       />,
     );
 
-    // Short 2-char title "跑步" does NOT falsely trigger 推进中 when not bracketed
+    // Short 2-char title "跑步" does NOT falsely trigger Em andamento when not bracketed
     await screen.findByText("完成第四波 Web 打磨");
-    expect(screen.queryByText("推进中")).not.toBeInTheDocument();
+    expect(screen.queryByText("Em andamento")).not.toBeInTheDocument();
 
     // Routine job: manual run now
-    fireEvent.click(await screen.findByRole("button", { name: "立即运行 晚间复盘" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Executar agora 晚间复盘" }));
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("automation.run", { id: "job-1" }, 20_000));
     expect(await screen.findByText(/已触发「晚间复盘」立即运行/)).toBeInTheDocument();
 
     // Routine job: two-step delete confirmation
-    fireEvent.click(screen.getByRole("button", { name: "删除例行任务 晚间复盘" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir tarefa de rotina 晚间复盘" }));
     expect(requestMutation).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("automation.delete", { id: "job-1" }, 20_000));
 
     // Open Goal A -> delete step 2 via two-step confirm -> IME guard on addStep -> switch to Goal B resets editing/newStep
     fireEvent.click(screen.getByText("完成第四波 Web 打磨"));
-    fireEvent.click(screen.getByRole("button", { name: "删除第 2 步" }));
-    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir o 2 步" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.goals.change", {
         id: "g-a",
@@ -1062,20 +1062,20 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
       }),
     );
 
-    // IME composing Enter on 加一步 does not submit
-    const addStepInput = screen.getByRole("textbox", { name: "加一步" });
+    // IME composing Enter on Adicionar etapa does not submit
+    const addStepInput = screen.getByRole("textbox", { name: "Adicionar etapa" });
     fireEvent.change(addStepInput, { target: { value: "写测试" } });
     const callsBeforeIme = requestMutation.mock.calls.length;
     fireEvent.keyDown(addStepInput, { key: "Enter", isComposing: true });
     expect(requestMutation.mock.calls.length).toBe(callsBeforeIme);
 
     // Open edit mode on Goal A, close and open Goal B -> editing & newStep reset!
-    fireEvent.click(screen.getByText("修改"));
-    expect(screen.getByText("完成")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+    fireEvent.click(screen.getByText("Editar"));
+    expect(screen.getByText("Concluir")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Desativado" }));
     fireEvent.click(screen.getByText("跑步"));
-    expect(screen.queryByText("完成")).not.toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "加一步" })).toHaveValue("");
+    expect(screen.queryByText("Concluir")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Adicionar etapa" })).toHaveValue("");
 
     cleanup();
 
@@ -1098,31 +1098,31 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
       })
       .mockResolvedValueOnce({ triggers: [] });
 
-    renderWithClient(<TriggerList name="伙伴" active />);
+    renderWithClient(<TriggerList name="Parceiro" active />);
     await screen.findByText("部署通知");
 
-    fireEvent.click(screen.getByRole("button", { name: "试跑 部署通知" }));
+    fireEvent.click(screen.getByRole("button", { name: "Testar 部署通知" }));
     const testBanner = await screen.findByTestId("trigger-test-result");
     expect(testBanner).toHaveTextContent("Webhook 试跑成功");
     expect(testBanner).toHaveTextContent("HTTP 200 · payload delivered");
 
     // Copy address and verify copied state resets cleanly after 2s
     vi.useFakeTimers();
-    fireEvent.click(screen.getByRole("button", { name: "复制地址" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copiar endereço" }));
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByRole("button", { name: "已复制" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copiado" })).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(2_100);
     });
-    expect(screen.getByRole("button", { name: "复制地址" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copiar endereço" })).toBeInTheDocument();
     vi.useRealTimers();
 
     // Delete requires two-step confirm
-    fireEvent.click(screen.getByRole("button", { name: "删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir chave" }));
     expect(requestMutation).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.triggers.change", { id: "tr-1", action: "remove" }),
     );
@@ -1152,11 +1152,11 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
       <FeedSettingsSheet open data={current} onClose={onClose} onSaved={onSaved} />,
     );
 
-    const textarea = screen.getByRole("textbox", { name: "动态版块说明" });
+    const textarea = screen.getByRole("textbox", { name: "Descrição do feed" });
     fireEvent.change(textarea, { target: { value: "正在编辑的未保存草稿" } });
 
     // Toggle daily switch -> saves in-place, keeps sheet open, preserves draft!
-    fireEvent.click(screen.getByRole("switch", { name: "每天自动更新" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Atualização automática diária" }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ daily: true }), false, true));
     expect(onClose).not.toHaveBeenCalled();
 
@@ -1165,13 +1165,13 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
         <FeedSettingsSheet open data={current} onClose={onClose} onSaved={onSaved} />
       </ClientProvider>,
     );
-    expect(screen.getByRole("textbox", { name: "动态版块说明" })).toHaveValue("正在编辑的未保存草稿");
+    expect(screen.getByRole("textbox", { name: "Descrição do feed" })).toHaveValue("正在编辑的未保存草稿");
 
     // Change time -> saves in-place, keeps sheet open, preserves draft!
-    fireEvent.change(screen.getByLabelText("更新时间"), { target: { value: "09:30" } });
+    fireEvent.change(screen.getByLabelText("Horário de atualização"), { target: { value: "09:30" } });
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ time: "09:30" }), false, true));
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByRole("textbox", { name: "动态版块说明" })).toHaveValue("正在编辑的未保存草稿");
+    expect(screen.getByRole("textbox", { name: "Descrição do feed" })).toHaveValue("正在编辑的未保存草稿");
   });
 
   it("Bug 2: Helpers & Identity inputs ignore Enter while IME isComposing is true", async () => {
@@ -1179,8 +1179,8 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
       jsonResponse({ helpers: [], templates: [], max: 12, groups: [], max_group: 6 }),
     );
     renderWithClient(<HelpersScreen active onOpenChat={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: /创建第一个帮手/ }));
-    const helperInput = screen.getByRole("textbox", { name: "新帮手负责什么" });
+    fireEvent.click(await screen.findByRole("button", { name: /Criar o primeiro ajudante/ }));
+    const helperInput = screen.getByRole("textbox", { name: "Do que o novo assistente é responsável" });
     fireEvent.change(helperInput, { target: { value: "快递助手" } });
     fireEvent.keyDown(helperInput, { key: "Enter", isComposing: true });
     expect(requestMutation).not.toHaveBeenCalled();
@@ -1204,8 +1204,8 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
         onChangeLook={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "改名字" }));
-    const nameInput = screen.getByRole("textbox", { name: "名字" });
+    fireEvent.click(screen.getByRole("button", { name: "Mudar nome" }));
+    const nameInput = screen.getByRole("textbox", { name: "um nome" });
     fireEvent.change(nameInput, { target: { value: "新名字" } });
     fireEvent.keyDown(nameInput, { key: "Enter", isComposing: true });
     expect(onUpdate).not.toHaveBeenCalled();
@@ -1225,16 +1225,16 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
       .mockResolvedValueOnce({ logins: [], keys: [] });
 
     renderWithClient(<VaultPanel />);
-    fireEvent.click(await screen.findByRole("button", { name: "删除 GitHub 的登录" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Excluir chave GitHub 的登录" }));
     expect(requestMutation).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.vault.change", { action: "remove", kind: "login", id: "l1" }),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "删除 GitHub Token 的密钥" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir chave GitHub Token 的密钥" }));
     expect(requestMutation).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.vault.change", { action: "remove", kind: "key", id: "GH_TOKEN" }),
     );
@@ -1260,15 +1260,15 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
     });
 
     renderWithClient(<DevicesPanel onDisconnect={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "移除" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remover" }));
     expect(requestMutation).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "确认移除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar remoção" }));
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("companion.devices.remove", { id: "dev-phone" }));
 
-    // Generate expired pair code -> shows expired warning + 重新生成 button
-    fireEvent.click(screen.getByRole("button", { name: "生成配对码" }));
+    // Generate expired pair code -> shows expired warning + Gerar novamente button
+    fireEvent.click(screen.getByRole("button", { name: "Gerar código de pareamento" }));
     expect(await screen.findByText(/配对码已过期/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "重新生成" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Gerar novamente" })).toBeInTheDocument();
   });
 
   it("Bug 4 & 5: Resets stale state on reopen for MoreServicesSheet, ServiceLogo, VendorLogo, AddModelSheet and provides retry on settings panels", async () => {
@@ -1289,9 +1289,9 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
     const { rerender } = renderWithClient(
       <MoreServicesSheet open presets={[preset]} onClose={vi.fn()} onConnect={vi.fn()} onChanged={vi.fn()} />,
     );
-    fireEvent.change(screen.getByRole("textbox", { name: "搜索服务" }), { target: { value: "notion" } });
-    fireEvent.click(screen.getByRole("button", { name: "自己添加一个" }));
-    expect(screen.getByText("自己添加一个服务")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar serviços" }), { target: { value: "notion" } });
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar um você mesmo" }));
+    expect(screen.getByText("Adicionar um serviço você mesmo")).toBeInTheDocument();
 
     rerender(
       <ClientProvider client={mockClient} token="tok-w4">
@@ -1303,7 +1303,7 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
         <MoreServicesSheet open presets={[preset]} onClose={vi.fn()} onConnect={vi.fn()} onChanged={vi.fn()} />
       </ClientProvider>,
     );
-    expect(screen.getByRole("textbox", { name: "搜索服务" })).toHaveValue("");
+    expect(screen.getByRole("textbox", { name: "Pesquisar serviços" })).toHaveValue("");
     cleanup();
 
     // ServiceLogo & VendorLogo reset failed state when logo_url changes
@@ -1328,25 +1328,25 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
       .mockResolvedValueOnce(new Response("down", { status: 503 }))
       .mockResolvedValueOnce(jsonResponse({ vendors: [] }));
     renderWithClient(<AddModelSheet open kind="text" onClose={vi.fn()} onAdded={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "重试" }));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "重试" })).toBeNull());
+    fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Tentar novamente" })).toBeNull());
     cleanup();
 
     // Settings panels show loading skeleton (PermissionLevels) and retry buttons on error
     vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response("err", { status: 500 }))
-      .mockResolvedValueOnce(jsonResponse({ kinds: [{ key: "browse", label: "打开网页", detail: "浏览", level: "ask", levels: ["deny", "ask", "allow"] }] }));
+      .mockResolvedValueOnce(jsonResponse({ kinds: [{ key: "browse", label: "Abrir página web", detail: "浏览", level: "ask", levels: ["deny", "ask", "allow"] }] }));
     renderWithClient(<PermissionLevels />);
-    fireEvent.click(await screen.findByRole("button", { name: "重试" }));
-    expect(await screen.findByText("打开网页")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("Abrir página web")).toBeInTheDocument();
     cleanup();
 
     vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response("err", { status: 500 }))
       .mockResolvedValueOnce(jsonResponse({ brief_time: "08:00", checkins: true }));
     renderWithClient(<ProactivePanel />);
-    fireEvent.click(await screen.findByRole("button", { name: "重试" }));
-    expect(await screen.findByText("每日早报")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("Resumo diário")).toBeInTheDocument();
     cleanup();
 
     vi.spyOn(globalThis, "fetch")
@@ -1365,8 +1365,8 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
         }),
       );
     renderWithClient(<ModelPanel active onOpenModel={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "重试" }));
-    expect(await screen.findByText("还没有对话模型")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("Ainda não há modelo de conversa")).toBeInTheDocument();
     cleanup();
 
     vi.spyOn(globalThis, "fetch")
@@ -1378,7 +1378,7 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
         }),
       );
     renderWithClient(<UsagePanel active />);
-    fireEvent.click(await screen.findByRole("button", { name: "重试" }));
-    expect(await screen.findByText("这段时间还没有用量。")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("Ainda não há uso neste período.")).toBeInTheDocument();
   });
 });

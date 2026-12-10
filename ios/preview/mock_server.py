@@ -663,7 +663,7 @@ def profile_export_payload(requested_sections=None):
             "bookmarks": len(sections["bookmarks"]) if "bookmarks" in sections else 0,
         }
     return {
-        "schema": "musebot.profile.v1",
+        "schema": "jhow.profile.v1",
         "exported_at": "2026-11-29T06:00:00Z",
         "sections": sections,
         "counts": counts,

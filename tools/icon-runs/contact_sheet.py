@@ -74,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
         draw.text((x, 345), label, fill=(40, 40, 40), font=font)
         icon = rounded(image, small)
         sheet.paste(icon, (x + 4, 385), icon)
-        draw.text((x + 80, 405), "Muse Bot", fill=(60, 60, 60), font=tiny)
+        draw.text((x + 80, 405), "JHOW BOT", fill=(60, 60, 60), font=tiny)
 
     out = folder / "candidates.png"
     sheet.save(out)

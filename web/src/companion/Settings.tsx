@@ -9,12 +9,15 @@ import {
   GraduationCap,
   KeyRound,
   Mic,
+  MonitorPlay,
+  Users,
   Palette,
   PlugZap,
   Server,
   ShieldCheck,
   Smartphone,
   Terminal,
+  Trash2,
   Volume2,
 } from "lucide-react";
 
@@ -23,6 +26,7 @@ import { useClient } from "@/providers/ClientProvider";
 
 import { androidShell } from "./android-shell";
 import {
+  changeChat,
   fetchCompanionState,
   fetchModels,
   fetchRoutines,
@@ -47,6 +51,8 @@ import { formatCost, formatTokens, UsagePanel } from "./UsagePanel";
 const ModelPanel = lazyScreen(() => import("./ModelPanel").then((m) => ({ default: m.ModelPanel })));
 const ModelDetail = lazyScreen(() => import("./ModelPanel").then((m) => ({ default: m.ModelDetail })));
 const SkillsPanel = lazyScreen(() => import("./SkillsPanel").then((m) => ({ default: m.SkillsPanel })));
+const MachinesPanel = lazyScreen(() => import("./MachinesPanel").then((m) => ({ default: m.MachinesPanel })));
+const TeachPanel = lazyScreen(() => import("./TeachPanel").then((m) => ({ default: m.TeachPanel })));
 const PromptsPanel = lazyScreen(() => import("./PromptsPanel").then((m) => ({ default: m.PromptsPanel })));
 const ProactivePanel = lazyScreen(() => import("./ProactivePanel").then((m) => ({ default: m.ProactivePanel })));
 const BackupPanel = lazyScreen(() => import("./BackupPanel").then((m) => ({ default: m.BackupPanel })));
@@ -60,6 +66,8 @@ export type SettingsPage =
   | "model"
   | "usage"
   | "skills"
+  | "machines"
+  | "teach"
   | "prompts"
   | "proactive"
   | "connections"
@@ -69,31 +77,33 @@ export type SettingsPage =
   | "backup";
 
 const TITLES: Record<SettingsPage, string> = {
-  root: "设置",
-  models: "模型",
-  model: "模型",
-  usage: "用量",
-  skills: "技能",
-  prompts: "快捷提示词",
-  proactive: "主动关心与早报",
-  connections: "连接",
-  permissions: "权限",
-  vault: "安全凭证",
-  devices: "设备",
-  backup: "备份与迁移",
+  root: "Configurações",
+  models: "Modelo",
+  model: "Modelo",
+  usage: "Uso",
+  skills: "Habilidades",
+  machines: "Máquinas",
+  teach: "Ensinar",
+  prompts: "Prompts rápidos",
+  proactive: "Cuidado proativo e resumo matinal",
+  connections: "Conectar",
+  permissions: "Permissões",
+  vault: "Credenciais de segurança",
+  devices: "Dispositivos",
+  backup: "Backup e migração",
 };
 
 /** "早报 08:00 · 关心", "关闭"; nothing while loading. */
 export function routinesShort(routines: Routines | null): string | undefined {
   if (!routines) return undefined;
-  const parts = [routines.brief_time ? `早报 ${routines.brief_time}` : null, routines.checkins ? "关心" : null];
-  return parts.filter(Boolean).join(" · ") || "关闭";
+  const parts = [routines.brief_time ? `Boletim matinal ${routines.brief_time}` : null, routines.checkins ? "Cuidado" : null];
+  return parts.filter(Boolean).join(" · ") || "Desativado";
 }
 
 /** "自动", the pinned model, or the default one. */
 export function modelsShort(models: ModelsPayload | null): string | undefined {
   if (!models) return undefined;
-  if (models.settings.enabled) return "自动";
+  if (models.settings.enabled) return "Automático";
   return models.settings.fixed ?? models.default ?? undefined;
 }
 
@@ -104,7 +114,7 @@ function usageShort(usage: UsagePayload | null): string | undefined {
   // look far too cheap); tokens and the cache share are on the 用量 page itself.
   const priced = [...usage.today.by_model, ...(usage.today.media ?? [])].every((row) => row.cost !== null);
   const cost = priced ? formatCost(usage.today.cost) : null;
-  return cost ? `今天${cost}` : `今天 ${formatTokens(total)} token`;
+  return cost ? `Hoje ${cost}` : `Hoje ${formatTokens(total)} token`;
 }
 
 export type CapabilityTone = "ok" | "warn" | "bad" | "off" | "neutral";
@@ -128,28 +138,28 @@ export function describeCapabilities(
     caps?.stt === true
       ? {
           key: "stt",
-          label: "语音识别",
-          status: "已就绪",
+          label: "Reconhecimento de voz",
+          status: "Pronto",
           tone: "ok",
-          guidance: "长按聊天输入框右侧麦克风即可语音转文字。",
+          guidance: "Mantenha pressionado o microfone à direita da caixa de entrada do chat para converter voz em texto.",
         }
       : caps?.stt === false
         ? {
             key: "stt",
-            label: "语音识别",
-            status: "未就绪",
+            label: "Reconhecimento de voz",
+            status: "Não pronto",
             tone: "off",
-            guidance: "需在服务器安装 ffmpeg，并配置语音识别模型或本地 SenseVoice 引擎。",
+            guidance: "É necessário instalar o ffmpeg no servidor e configurar um modelo de reconhecimento de voz ou o mecanismo local SenseVoice.",
           }
         : {
             key: "stt",
-            label: "语音识别",
-            status: companion === null ? "检测中" : "默认可用",
+            label: "Reconhecimento de voz",
+            status: companion === null ? "Verificando" : "Disponível por padrão",
             tone: "neutral",
             guidance:
               companion === null
-                ? "正在读取服务端语音识别运行状态…"
-                : "按住聊天输入框右侧麦克风即可说话；若转写失败请检查服务器 ffmpeg 与语音模型。",
+                ? "Lendo o status de execução do reconhecimento de voz do servidor…"
+                : "Mantenha pressionado o microfone à direita da caixa de entrada do chat para falar; se a transcrição falhar, verifique o ffmpeg e o modelo de voz do servidor.",
           };
 
   const note = notificationsNote(pushStatus, caps?.push);
@@ -157,88 +167,88 @@ export function describeCapabilities(
     caps?.push === false && !hasAndroidReminders
       ? {
           key: "push",
-          label: "消息推送",
-          status: "服务端未启用",
+          label: "Notificações push",
+          status: "Servidor não ativado",
           tone: "off",
-          guidance: "服务器尚未配置 Web Push 密钥（VAPID），启用后可向锁屏和后台发送提醒。",
+          guidance: "O servidor ainda não configurou as chaves Web Push (VAPID); após ativar, será possível enviar lembretes para a tela de bloqueio e em segundo plano.",
         }
       : pushStatus.kind === "on"
         ? {
             key: "push",
-            label: "消息推送",
-            status: "已开启",
+            label: "Notificações push",
+            status: "Ativado",
             tone: "ok",
-            guidance: note ?? "锁屏与后台均可接收早报、定时提醒和主动关心通知。",
+            guidance: note ?? "A tela de bloqueio e o segundo plano podem receber o resumo matinal, lembretes agendados e notificações de atenção proativa.",
           }
         : pushStatus.kind === "denied"
           ? {
               key: "push",
-              label: "消息推送",
-              status: "权限已拒",
+              label: "Notificações push",
+              status: "Permissão negada",
               tone: "bad",
-              guidance: note ?? "请在手机或浏览器的系统通知设置中允许通知权限。",
+              guidance: note ?? "Permita a permissão de notificação nas configurações de notificação do sistema do celular ou navegador.",
             }
           : pushStatus.kind === "unsupported"
             ? {
                 key: "push",
-                label: "消息推送",
-                status: "当前受限",
+                label: "Notificações push",
+                status: "Atualmente restrito",
                 tone: "off",
                 guidance: pushStatus.reason,
               }
             : pushStatus.kind === "error"
               ? {
                   key: "push",
-                  label: "消息推送",
-                  status: "连接异常",
+                  label: "Notificações push",
+                  status: "Conexão anormal",
                   tone: "bad",
                   guidance: note ?? pushStatus.message,
                 }
               : pushStatus.kind === "off"
                 ? {
                     key: "push",
-                    label: "消息推送",
-                    status: "待开启",
+                    label: "Notificações push",
+                    status: "Aguardando ativação",
                     tone: "warn",
                     guidance:
                       caps?.push === true
-                        ? "服务端推送已就绪，在上方「通用 → 通知」打开开关即可接收提醒。"
-                        : (note ?? "在上方「通用 → 通知」打开开关即可接收早报与提醒。"),
+                        ? "O push do servidor está pronto; ative a chave em «Geral → Notificações» acima para receber lembretes."
+                        : (note ?? "Ative a chave em «Geral → Notificações» acima para receber o resumo matinal e lembretes."),
                   }
                 : {
                     key: "push",
-                    label: "消息推送",
-                    status: "检查中",
+                    label: "Notificações push",
+                    status: "Verificando",
                     tone: "neutral",
-                    guidance: "正在检查当前设备的通知权限与后台推送服务…",
+                    guidance: "Verificando as permissões de notificação e o serviço de push em segundo plano deste dispositivo…",
                   };
 
   const browser: CapabilityDiagnostic =
     caps?.browser === true
       ? {
           key: "browser",
-          label: "共享浏览器",
-          status: "已就绪",
+          label: "Navegador compartilhado",
+          status: "Pronto",
           tone: "ok",
-          guidance: "伙伴可自主打开网页查资料，遇到登录或验证码时可随时交给你接手。",
+          guidance: "O parceiro pode abrir páginas da web de forma autônoma para buscar informações; em caso de login ou código de verificação, ele pode passar o controle para você a qualquer momento.",
         }
       : caps?.browser === false
         ? {
             key: "browser",
-            label: "共享浏览器",
-            status: "未就绪",
+            label: "Navegador compartilhado",
+            status: "Não pronto",
             tone: "off",
-            guidance: "服务器未检测到可用浏览器环境，需安装 Playwright 与 Chromium（playwright install chromium）。",
+            guidance: "O servidor não detectou um ambiente de navegador disponível; é necessário instalar o Playwright e o Chromium (playwright install chromium).",
           }
         : {
             key: "browser",
-            label: "共享浏览器",
-            status: companion === null ? "检测中" : "按需启动",
+            label: "Navegador compartilhado",
+            status: companion === null ? "Verificando" : "Iniciar sob demanda",
             tone: "neutral",
             guidance:
               companion === null
-                ? "正在读取服务端共享浏览器运行状态…"
-                : "伙伴需要上网操作时会自动启动无头浏览器。",
+                ? "Lendo o status de execução do navegador compartilhado do servidor…"
+                : "O parceiro iniciará automaticamente um navegador headless quando precisar navegar na internet.",
           };
 
   return [stt, push, browser];
@@ -277,45 +287,90 @@ function CapabilityBadge({ tone, label }: { tone: CapabilityTone; label: string 
   );
 }
 
-/** The settings list: 通用 / 模型 / 能力 / 能力与诊断 / 连接 / 安全, like Muse's settings. */
+type SettingsData = {
+  companion: CompanionState | null;
+  models: ModelsPayload | null;
+  usage: UsagePayload | null;
+  routines: Routines | null;
+  connected: number | null;
+  skills: number | null;
+  snippetsCount: number | null;
+};
+let settingsCache: { at: number; token: string; data: SettingsData } | null = null;
+
+async function loadSettingsData(token: string): Promise<SettingsData> {
+  const [companion, models, usage, routines, skills, snippets, presets] = await Promise.all([
+    fetchCompanionState(token).catch(() => null),
+    fetchModels(token).catch(() => null),
+    fetchUsage(token).catch(() => null),
+    fetchRoutines(token).catch(() => null),
+    fetchSkills(token).catch(() => null),
+    fetchSnippets(token).catch(() => null),
+    fetchMcpPresets(token).catch(() => null),
+  ]);
+  return {
+    companion,
+    models,
+    usage,
+    routines,
+    connected: presets ? presets.presets.filter(isConnected).length : null,
+    skills: skills ? skills.learned.length : null,
+    snippetsCount: snippets ? snippets.snippets.length : null,
+  };
+}
+
+/** Warm the settings chunk and its seven endpoints before the user opens the sheet. */
+export async function prefetchSettings(token: string): Promise<void> {
+  if (!token) return;
+  if (settingsCache && settingsCache.token === token && Date.now() - settingsCache.at < 120_000) return;
+  const data = await loadSettingsData(token);
+  settingsCache = { at: Date.now(), token, data };
+}
+
+/** The settings list: 通用 / 模型 / 能力 / 能力与诊断 / 连接 / 安全, like Jhow's settings. */
 function SettingsRoot({ onOpen, onAppearance }: { onOpen: (page: SettingsPage) => void; onAppearance: () => void }) {
-  const { token } = useClient();
+  const { client, token } = useClient();
+  const [clearingMain, setClearingMain] = useState(false);
+  const clearMainChat = async () => {
+    const chatId = companion?.chat_id;
+    if (!chatId || clearingMain) return;
+    if (!window.confirm("Apagar a conversa principal? O histórico será removido e uma conversa nova será aberta.")) return;
+    setClearingMain(true);
+    try {
+      await changeChat(client, chatId, "delete");
+      window.location.reload();
+    } catch {
+      setClearingMain(false);
+      window.alert("Não consegui apagar a conversa principal. Tente de novo.");
+    }
+  };
   const mode = useThemeMode();
   const size = usePetSize();
   const notifications = useNotifications();
   const android = androidShell();
   const [readAfterVoice, setReadAfterVoice] = useState(readsAfterVoice);
-  const [companion, setCompanion] = useState<CompanionState | null>(null);
-  const [models, setModels] = useState<ModelsPayload | null>(null);
-  const [usage, setUsage] = useState<UsagePayload | null>(null);
-  const [routines, setRoutines] = useState<Routines | null>(null);
-  const [connected, setConnected] = useState<number | null>(null);
-  const [skills, setSkills] = useState<number | null>(null);
-  const [snippetsCount, setSnippetsCount] = useState<number | null>(null);
+  const cached = settingsCache && settingsCache.token === token ? settingsCache.data : null;
+  const [companion, setCompanion] = useState<CompanionState | null>(cached?.companion ?? null);
+  const [models, setModels] = useState<ModelsPayload | null>(cached?.models ?? null);
+  const [usage, setUsage] = useState<UsagePayload | null>(cached?.usage ?? null);
+  const [routines, setRoutines] = useState<Routines | null>(cached?.routines ?? null);
+  const [connected, setConnected] = useState<number | null>(cached?.connected ?? null);
+  const [skills, setSkills] = useState<number | null>(cached?.skills ?? null);
+  const [snippetsCount, setSnippetsCount] = useState<number | null>(cached?.snippetsCount ?? null);
 
   useEffect(() => {
     let cancelled = false;
-    fetchCompanionState(token)
-      .then((state) => !cancelled && setCompanion(state))
-      .catch(() => !cancelled && setCompanion(null));
-    fetchModels(token)
-      .then((payload) => !cancelled && setModels(payload))
-      .catch(() => !cancelled && setModels(null));
-    fetchUsage(token)
-      .then((payload) => !cancelled && setUsage(payload))
-      .catch(() => !cancelled && setUsage(null));
-    fetchRoutines(token)
-      .then((payload) => !cancelled && setRoutines(payload))
-      .catch(() => !cancelled && setRoutines(null));
-    fetchSkills(token)
-      .then((s) => !cancelled && setSkills(s.learned.length))
-      .catch(() => !cancelled && setSkills(null));
-    fetchSnippets(token)
-      .then((payload) => !cancelled && setSnippetsCount(payload.snippets.length))
-      .catch(() => !cancelled && setSnippetsCount(null));
-    fetchMcpPresets(token)
-      .then((payload) => !cancelled && setConnected(payload.presets.filter(isConnected).length))
-      .catch(() => !cancelled && setConnected(null));
+    void prefetchSettings(token).then(() => {
+      const data = settingsCache?.token === token ? settingsCache.data : null;
+      if (!data || cancelled) return;
+      setCompanion(data.companion);
+      setModels(data.models);
+      setUsage(data.usage);
+      setRoutines(data.routines);
+      setConnected(data.connected);
+      setSkills(data.skills);
+      setSnippetsCount(data.snippetsCount);
+    });
     return () => {
       cancelled = true;
     };
@@ -326,7 +381,7 @@ function SettingsRoot({ onOpen, onAppearance }: { onOpen: (page: SettingsPage) =
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-1.5">
-        <h2 className="c-muted px-3.5 text-[13px]">通用</h2>
+        <h2 className="c-muted px-3.5 text-[13px]">Geral</h2>
         <MenuGroup footnote={notificationsNote(notifications.status, companion?.capabilities?.push)}>
           <NotificationsRow
             status={notifications.status}
@@ -335,24 +390,24 @@ function SettingsRoot({ onOpen, onAppearance }: { onOpen: (page: SettingsPage) =
           />
           <MenuRow
             icon={<Palette className="h-4 w-4" />}
-            label="外观"
-            value={`${MODE_LABEL[mode]} · 形象${SIZE_LABEL[size]}`}
+            label={"Aparência"}
+            value={`${MODE_LABEL[mode]} · Persona ${SIZE_LABEL[size]}`}
             onSelect={onAppearance}
           />
           <MenuRow
             icon={<Clock className="h-4 w-4" />}
-            label="主动关心与早报"
+            label={"Cuidado proativo e resumo matinal"}
             value={routinesShort(routines)}
             onSelect={() => onOpen("proactive")}
           />
           {android?.speak && (
             <MenuRow
               icon={<Volume2 className="h-4 w-4" />}
-              label="语音输入后朗读回复"
+              label={"Ler a resposta em voz alta após a entrada de voz"}
               trailing={
                 <Switch
                   checked={readAfterVoice}
-                  label="语音输入后朗读回复"
+                  label={"Ler a resposta em voz alta após a entrada de voz"}
                   onChange={() => {
                     setReadsAfterVoice(!readAfterVoice);
                     setReadAfterVoice(!readAfterVoice);
@@ -365,33 +420,75 @@ function SettingsRoot({ onOpen, onAppearance }: { onOpen: (page: SettingsPage) =
       </section>
 
       <section className="flex flex-col gap-1.5">
-        <h2 className="c-muted px-3.5 text-[13px]">模型</h2>
+        <h2 className="c-muted px-3.5 text-[13px]">Modelo</h2>
         <MenuGroup>
-          <MenuRow icon={<Cpu className="h-4 w-4" />} label="模型" value={modelsShort(models)} onSelect={() => onOpen("models")} />
-          <MenuRow icon={<BarChart3 className="h-4 w-4" />} label="用量" value={usageShort(usage)} onSelect={() => onOpen("usage")} />
+          <MenuRow icon={<Cpu className="h-4 w-4" />} label={"Modelo"} value={modelsShort(models)} onSelect={() => onOpen("models")} />
+          <MenuRow icon={<BarChart3 className="h-4 w-4" />} label={"Uso"} value={usageShort(usage)} onSelect={() => onOpen("usage")} />
         </MenuGroup>
       </section>
 
       <section className="flex flex-col gap-1.5">
-        <h2 className="c-muted px-3.5 text-[13px]">能力</h2>
+        <h2 className="c-muted px-3.5 text-[13px]">Equipe e aprendizado</h2>
+        <MenuGroup>
+          <MenuRow
+            icon={<Users className="h-4 w-4" />}
+            label={"Máquinas"}
+            value={"Definir nomes"}
+            onSelect={() => onOpen("machines")}
+          />
+          <MenuRow
+            icon={<GraduationCap className="h-4 w-4" />}
+            label={"Ensinar o JHOW"}
+            value={"Personalidade · Conhecimento · Habilidades"}
+            onSelect={() => onOpen("teach")}
+          />
+        </MenuGroup>
+      </section>
+
+      <section className="flex flex-col gap-1.5">
+        <h2 className="c-muted px-3.5 text-[13px]">Capacidades</h2>
         <MenuGroup>
           <MenuRow
             icon={<GraduationCap className="h-4 w-4" />}
-            label="技能"
-            value={skills === null ? undefined : skills ? `学会了 ${skills} 个` : "还没有"}
+            label={"Habilidades"}
+            value={skills === null ? undefined : skills ? `Aprendeu ${skills} ` : "Ainda não há"}
             onSelect={() => onOpen("skills")}
           />
           <MenuRow
             icon={<Terminal className="h-4 w-4" />}
-            label="快捷提示词"
-            value={snippetsCount === null ? undefined : `${snippetsCount} 条`}
+            label={"Prompts rápidos"}
+            value={snippetsCount === null ? undefined : `${snippetsCount} itens`}
             onSelect={() => onOpen("prompts")}
           />
         </MenuGroup>
       </section>
 
-      <section className="flex flex-col gap-1.5" aria-label="能力与诊断">
-        <h2 className="c-muted px-3.5 text-[13px]">能力与诊断</h2>
+      <section className="flex flex-col gap-1.5" aria-label={"Equipe"}>
+        <h2 className="c-muted px-3.5 text-[13px]">Equipe</h2>
+        <MenuGroup>
+          <MenuRow
+            icon={<Users className="h-4 w-4" />}
+            label={"Tarefas de equipe"}
+            value={"Definir nomes"}
+            onSelect={() => window.open("/team.html", "_blank", "noopener")}
+          />
+        </MenuGroup>
+      </section>
+
+      <section className="flex flex-col gap-1.5" aria-label={"Telas ao vivo"}>
+        <h2 className="c-muted px-3.5 text-[13px]">Telas ao vivo</h2>
+        <MenuGroup>
+          <MenuRow
+            icon={<MonitorPlay className="h-4 w-4" />}
+            label={"Ver navegadores ao vivo"}
+            value={"Lovon · Desktop"}
+            onSelect={() => window.open("/live.html", "_blank", "noopener")}
+          />
+        </MenuGroup>
+      </section>
+
+      <section className="flex flex-col gap-1.5" aria-label={"Capacidades e diagnóstico"}>
+        <h2 className="c-muted px-3.5 text-[13px]">Capacidades e diagnóstico</h2>
         <MenuGroup>
           {diagnostics.map((item) => (
             <div key={item.key} className="flex items-start gap-3 px-3.5 py-3">
@@ -415,31 +512,44 @@ function SettingsRoot({ onOpen, onAppearance }: { onOpen: (page: SettingsPage) =
       </section>
 
       <section className="flex flex-col gap-1.5">
-        <h2 className="c-muted px-3.5 text-[13px]">连接</h2>
+        <h2 className="c-muted px-3.5 text-[13px]">Conectar</h2>
         <MenuGroup>
           <MenuRow
             icon={<PlugZap className="h-4 w-4" />}
-            label="已连接的服务"
-            value={connected === null ? undefined : connected ? `${connected} 个` : "还没有"}
+            label={"Serviços conectados"}
+            value={connected === null ? undefined : connected ? `${connected} ` : "Ainda não há"}
             onSelect={() => onOpen("connections")}
           />
         </MenuGroup>
       </section>
 
       <section className="flex flex-col gap-1.5">
-        <h2 className="c-muted px-3.5 text-[13px]">安全</h2>
+        <h2 className="c-muted px-3.5 text-[13px]">Dados</h2>
+        <MenuGroup>
+          <MenuRow
+            icon={<Trash2 className="h-4 w-4" />}
+            label={clearingMain ? "Apagando a conversa principal…" : "Apagar conversa principal"}
+            detail="Remove o histórico e abre uma conversa nova"
+            danger
+            onSelect={() => void clearMainChat()}
+          />
+        </MenuGroup>
+      </section>
+
+      <section className="flex flex-col gap-1.5">
+        <h2 className="c-muted px-3.5 text-[13px]">Segurança</h2>
         <MenuGroup>
           <MenuRow
             icon={<ShieldCheck className="h-4 w-4" />}
-            label="权限"
+            label={"Permissões"}
             onSelect={() => onOpen("permissions")}
           />
-          <MenuRow icon={<KeyRound className="h-4 w-4" />} label="安全凭证" onSelect={() => onOpen("vault")} />
-          <MenuRow icon={<Smartphone className="h-4 w-4" />} label="设备" onSelect={() => onOpen("devices")} />
+          <MenuRow icon={<KeyRound className="h-4 w-4" />} label={"Credenciais de segurança"} onSelect={() => onOpen("vault")} />
+          <MenuRow icon={<Smartphone className="h-4 w-4" />} label={"Dispositivos"} onSelect={() => onOpen("devices")} />
           <MenuRow
             icon={<Archive className="h-4 w-4" />}
-            label="备份与迁移"
-            value="零密钥"
+            label={"Backup e migração"}
+            value={"Sem chave"}
             onSelect={() => onOpen("backup")}
           />
         </MenuGroup>
@@ -447,9 +557,9 @@ function SettingsRoot({ onOpen, onAppearance }: { onOpen: (page: SettingsPage) =
 
       {android && (
         <section className="flex flex-col gap-1.5">
-          <h2 className="c-muted px-3.5 text-[13px]">高级</h2>
+          <h2 className="c-muted px-3.5 text-[13px]">Avançado</h2>
           <MenuGroup>
-            <MenuRow icon={<Server className="h-4 w-4" />} label="更换服务器地址" onSelect={() => android.changeServer()} />
+            <MenuRow icon={<Server className="h-4 w-4" />} label={"Alterar endereço do servidor"} onSelect={() => android.changeServer()} />
           </MenuGroup>
         </section>
       )}
@@ -498,7 +608,7 @@ export function SettingsScreen({
   return (
     <PageSheet
       title={title(page)}
-      backLabel={stack.length > 1 ? `返回${title(stack[stack.length - 2])}` : undefined}
+      backLabel={stack.length > 1 ? `Voltar para ${title(stack[stack.length - 2])}` : undefined}
       onBack={back}
       onClose={onClose}
       pageKey={page === "model" ? `model:${modelName}` : page}
@@ -519,6 +629,8 @@ export function SettingsScreen({
           {page === "model" && modelName && <ModelDetail name={modelName} />}
           {page === "usage" && <UsagePanel active />}
           {page === "skills" && <SkillsPanel onDraft={onDraft} onTeach={onTeach} />}
+          {page === "machines" && <MachinesPanel />}
+          {page === "teach" && <TeachPanel onOpenSkills={() => push("skills")} />}
           {page === "prompts" && <PromptsPanel onDraft={onDraft} />}
           {page === "proactive" && <ProactivePanel />}
           {page === "connections" && <ConnectionsView active />}

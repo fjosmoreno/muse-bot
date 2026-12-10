@@ -21,28 +21,28 @@ class HelpersTest(unittest.TestCase):
         self.helpers._drop_jobs = self.dropped.append
 
     def make(self, name, **values):
-        return self.helpers.create(self.store, {"name": name, "title": f"{name}的事", **values})
+        return self.helpers.create(self.store, {"name": name, "title": f"{name}foi", **values})
 
     def test_habits_replace_and_cap(self):
-        row = self.make("行程")
+        row = self.make("Roteiro")
         first = self.helpers.add_habit(row["id"], "每天最多四个地方", "chat")
         self.helpers.add_habit(row["id"], "每天最多三个地方", "learned", replaces=first["id"])
-        habits = self.helpers.habits_of(self.helpers.find("行程"))
+        habits = self.helpers.habits_of(self.helpers.find("Roteiro"))
         self.assertEqual([h["text"] for h in habits], ["每天最多三个地方"])
         for i in range(self.helpers.MAX_HABITS + 5):
             self.helpers.add_habit(row["id"], f"习惯{i}", "you")
-        self.assertEqual(len(self.helpers.habits_of(self.helpers.find("行程"))), self.helpers.MAX_HABITS)
+        self.assertEqual(len(self.helpers.habits_of(self.helpers.find("Roteiro"))), self.helpers.MAX_HABITS)
         self.assertIsNone(self.helpers.add_habit(row["id"], "   ", "you"))
 
     def test_habits_reach_the_helper_and_the_companion(self):
-        row = self.make("行程", instructions="排行程")
+        row = self.make("Roteiro", instructions="排行程")
         self.helpers.add_habit(row["id"], "别排太紧", "chat")
         self.assertIn("别排太紧", self.helpers.context_for(row["chat_id"]))
         main = self.store.create()
-        self.assertIn("「行程」：别排太紧", self.helpers.context_for(main, "帮我排个周末"))
+        self.assertIn("«Roteiro»: 别排太紧", self.helpers.context_for(main, "帮我排个周末"))
 
     def test_deleting_a_helper_takes_its_chat_jobs_and_empty_groups(self):
-        a, b = self.make("记账"), self.make("比价")
+        a, b = self.make("Contas"), self.make("Comparador")
         group = self.helpers.create_group(self.store, "小组", [a["id"], b["id"]])
         self.helpers.delete(self.store, a["id"])
         self.assertEqual(self.dropped, [a["chat_id"]])
@@ -53,13 +53,13 @@ class HelpersTest(unittest.TestCase):
         self.assertFalse(self.store.exists(group["chat_id"]))
 
     def test_list_preview_skips_grey_lines(self):
-        row = self.make("翻译")
+        row = self.make("Traduzir")
         self.store.append(row["chat_id"], {"event": "user_message", "text": "good night"})
         self.store.append(row["chat_id"], {"event": "message", "text": "晚安。", "turn_phase": "answer"})
         self.store.append(row["chat_id"], {"event": "message", "text": "记住了：要简短", "source": {"kind": "notice"}})
-        self.assertEqual(self.helpers._last(self.store, row["chat_id"], "翻译")["text"], "晚安。")
+        self.assertEqual(self.helpers._last(self.store, row["chat_id"], "Traduzir")["text"], "晚安。")
         self.store.append(row["chat_id"], {"event": "message", "text": "我叫**鱼教练**，用 `打卡` 记一笔", "turn_phase": "answer"})
-        self.assertEqual(self.helpers._last(self.store, row["chat_id"], "翻译")["text"], "我叫鱼教练，用 打卡 记一笔")
+        self.assertEqual(self.helpers._last(self.store, row["chat_id"], "Traduzir")["text"], "我叫鱼教练，用 打卡 记一笔")
 
     def test_a_helper_added_from_a_template_is_that_default(self):
         template = self.helpers.TEMPLATES[0]
@@ -68,11 +68,11 @@ class HelpersTest(unittest.TestCase):
         self.assertTrue(self.helpers.is_default(row))
 
     def test_a_name_is_enough_to_start(self):
-        self.assertEqual(self.helpers.create_blank(self.store, "邮件分拣")["name"], "邮件分拣")
+        self.assertEqual(self.helpers.create_blank(self.store, "triagem de e-mails")["name"], "triagem de e-mails")
         # A sentence about it is no name: it names itself once set up.
-        self.assertEqual(self.helpers.create_blank(self.store, "帮我盯着快递，到了告诉我")["name"], "新帮手")
-        row = self.helpers.find("邮件分拣")
-        self.assertIn("直接推断你的职责", self.helpers.context_for(row["chat_id"]))
+        self.assertEqual(self.helpers.create_blank(self.store, "帮我盯着快递，到了告诉我")["name"], "Novo ajudante")
+        row = self.helpers.find("triagem de e-mails")
+        self.assertIn("deduza sua função", self.helpers.context_for(row["chat_id"]))
 
     def test_a_helper_hands_work_on_but_never_back_up_the_chain(self):
         import asyncio
@@ -104,21 +104,21 @@ class HelpersTest(unittest.TestCase):
 
         self.helpers._adapter, self.helpers._loop = Adapter(self.store), loop
         self.helpers._current_chat = lambda kwargs: kwargs.get("chat")
-        boss, books, trips = (self.make(n, instructions="做事") for n in ("管家", "记账", "行程"))
-        self.assertIn("「记账」", self.helpers.context_for(boss["chat_id"]))  # it knows whom it can ask
+        boss, books, trips = (self.make(n, instructions="做事") for n in ("Assistente", "Contas", "Roteiro"))
+        self.assertIn("«Contas»", self.helpers.context_for(boss["chat_id"]))  # it knows whom it can ask
 
-        result = json.loads(self.helpers._handle_ask({"helper": "记账", "task": "算下这周的开销"}, chat=boss["chat_id"]))
+        result = json.loads(self.helpers._handle_ask({"helper": "Contas", "task": "算下这周的开销"}, chat=boss["chat_id"]))
         self.assertTrue(result["success"])
         self.assertEqual(asked, [(boss["chat_id"], books["chat_id"], "算下这周的开销")])
-        self.assertEqual(posted, [(boss["chat_id"], "记账", "做好了")])  # shown as 记账's own message
+        self.assertEqual(posted, [(boss["chat_id"], "Contas", "做好了")])  # shown as Contas's own message
         self.assertEqual(self.helpers._asking, {})
 
-        # 记账 working for 管家 can't hand it back to 管家 (each would wait on the other).
+        # Contas working for Assistente can't hand it back to Assistente (each would wait on the other).
         self.helpers._asking[books["chat_id"]] = boss["chat_id"]
-        back = json.loads(self.helpers._handle_ask({"helper": "管家", "task": "x"}, chat=books["chat_id"]))
+        back = json.loads(self.helpers._handle_ask({"helper": "Assistente", "task": "x"}, chat=books["chat_id"]))
         self.assertFalse(back["success"])
         # ...but may ask a third one.
-        self.assertTrue(json.loads(self.helpers._handle_ask({"helper": "行程", "task": "y"}, chat=books["chat_id"]))["success"])
+        self.assertTrue(json.loads(self.helpers._handle_ask({"helper": "Roteiro", "task": "y"}, chat=books["chat_id"]))["success"])
 
     def test_concurrent_callers_queue_without_losing_cycle_detection(self):
         import asyncio
@@ -222,12 +222,12 @@ class HelperTriggersTest(unittest.TestCase):
     def test_a_trigger_set_up_by_a_helper_is_its_own(self):
         from unittest import mock
 
-        import muse.cron.jobs as cron_jobs
+        import jhow.cron.jobs as cron_jobs
 
         folder, (helpers, triggers) = load("helpers", "triggers")
         store = chat_store(folder)
         helpers._drop_jobs = lambda chat_id: None
-        # A stand-in for Muse's scheduled jobs: never the real ones.
+        # A stand-in for Jhow's scheduled jobs: never the real ones.
         jobs = []
         self.enterContext(
             mock.patch.multiple(
@@ -238,11 +238,11 @@ class HelperTriggersTest(unittest.TestCase):
         )
         triggers.read_companion_state = lambda: {"chat_id": "main"}
 
-        mail = helpers.create(store, {"name": "邮件分拣", "title": "分邮件"})
+        mail = helpers.create(store, {"name": "triagem de e-mails", "title": "分邮件"})
         own = triggers.add_trigger("page", "价格", "降价了告诉我", url="https://example.com", owner=mail["id"])
         triggers.add_trigger("page", "新闻", "有大事告诉我", url="https://example.org")
         self.assertEqual([j["deliver"] for j in jobs], [f"companion:{mail['chat_id']}", "companion:main"])
-        self.assertEqual(triggers.public(own)["owner_name"], "邮件分拣")
+        self.assertEqual(triggers.public(own)["owner_name"], "triagem de e-mails")
 
         helpers.delete(store, mail["id"])
         self.assertEqual([t["name"] for t in triggers.list_triggers()], ["新闻"])

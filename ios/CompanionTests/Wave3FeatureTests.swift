@@ -65,7 +65,7 @@ final class Wave3FeatureTests: XCTestCase {
             {
               "key": "websocket:main-01",
               "title": "主聊",
-              "preview": "你好",
+              "preview": "Olá",
               "model_preset": "DeepSeek V4.1 Flash",
               "reasoning_effort": "medium"
             },
@@ -88,7 +88,7 @@ final class Wave3FeatureTests: XCTestCase {
             },
             {
               "key": "websocket:helper-1",
-              "title": "帮手",
+              "title": "Ajudantes",
               "helper": "helper-1"
             }
           ]
@@ -226,7 +226,7 @@ final class Wave3FeatureTests: XCTestCase {
         """.utf8))
         let detail = KnowledgeDocumentDetail(json: raw)
         XCTAssertEqual(detail.document.id, "kb_99")
-        XCTAssertEqual(detail.document.originLabel, "作品导入")
+        XCTAssertEqual(detail.document.originLabel, "Importado do acervo")
         XCTAssertEqual(detail.chunks.count, 2)
         XCTAssertEqual(detail.chunks[0].heading, "概述")
         XCTAssertEqual(detail.chunks[1].chunkIndex, 1)
@@ -274,7 +274,7 @@ final class Wave3FeatureTests: XCTestCase {
     func testUnreadReplyTrackerCountsOnlyNewCompletedRepliesWhenScrolledUp() {
         var tracker = ChatUnreadTracker()
         let base = [
-            ChatMessage(id: "m1", role: "user", content: "你好", createdAt: 1_000),
+            ChatMessage(id: "m1", role: "user", content: "Olá", createdAt: 1_000),
             ChatMessage(id: "m2", role: "assistant", content: "我在", createdAt: 2_000),
         ]
         tracker.reset(for: base)

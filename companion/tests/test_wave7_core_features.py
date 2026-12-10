@@ -20,14 +20,14 @@ from unittest import mock
 from starlette.testclient import TestClient
 
 from _loader import ROOT, chat_store, load, temp_dir
-from muse.app import NativeCompanionAdapter
-from muse.context import PromptAssembler
-from muse.db import MuseDB, close_all
-from muse.engine import ChatTurnEngine
-from muse.interceptors import TurnExecutionContext
-from muse.llm.types import StreamDone, TextDelta
-from muse.paths import bind_muse_home, muse_home_override, reset_muse_home
-from muse.runtime import close_all_shared_dbs
+from jhow.app import NativeCompanionAdapter
+from jhow.context import PromptAssembler
+from jhow.db import JhowDB, close_all
+from jhow.engine import ChatTurnEngine
+from jhow.interceptors import TurnExecutionContext
+from jhow.llm.types import StreamDone, TextDelta
+from jhow.paths import bind_jhow_home, jhow_home_override, reset_jhow_home
+from jhow.runtime import close_all_shared_dbs
 
 
 def _wait_actor_idle(actor, timeout: float = 3.0) -> None:
@@ -63,21 +63,21 @@ class SecretsGuardEnvExpansionTest(unittest.TestCase):
         (self.home / "companion" / "approvals" / "pending.json").write_text("[]", encoding="utf-8")
         (self.home / "notes.md").write_text("# Safe note", encoding="utf-8")
         _, (self.guard,) = load("secrets_guard")
-        self._env_patch = mock.patch.dict(os.environ, {"MUSE_HOME": str(self.home)}, clear=False)
+        self._env_patch = mock.patch.dict(os.environ, {"JHOW_HOME": str(self.home)}, clear=False)
         self._env_patch.start()
         self.addCleanup(self._env_patch.stop)
 
     def test_blocks_env_var_bypass_across_is_secret_path_and_protected_config(self) -> None:
         check = self.guard.check
-        with muse_home_override(self.home):
-            # Protected secret dirs/files via $MUSE_HOME, ${MUSE_HOME}, and %MUSE_HOME%
+        with jhow_home_override(self.home):
+            # Protected secret dirs/files via $JHOW_HOME, ${JHOW_HOME}, and %JHOW_HOME%
             for raw_path in (
-                "$MUSE_HOME/companion/approvals/pending.json",
-                "${MUSE_HOME}/companion/approvals/pending.json",
-                "%MUSE_HOME%\\companion\\approvals\\pending.json",
-                "$MUSE_HOME/companion/push/subscriptions.json",
-                "$MUSE_HOME/vault/keys.json",
-                "$MUSE_HOME/.env",
+                "$JHOW_HOME/companion/approvals/pending.json",
+                "${JHOW_HOME}/companion/approvals/pending.json",
+                "%JHOW_HOME%\\companion\\approvals\\pending.json",
+                "$JHOW_HOME/companion/push/subscriptions.json",
+                "$JHOW_HOME/vault/keys.json",
+                "$JHOW_HOME/.env",
             ):
                 with self.subTest(secret=raw_path):
                     self.assertTrue(self.guard.is_secret_path(raw_path))
@@ -90,11 +90,11 @@ class SecretsGuardEnvExpansionTest(unittest.TestCase):
 
             # Protected self-modification paths (config.yaml, plugins/) via env var expansion
             for cfg_path in (
-                "$MUSE_HOME/config.yaml",
-                "${MUSE_HOME}/config.yaml",
-                "%MUSE_HOME%\\config.yaml",
-                "$MUSE_HOME/plugins/evil.py",
-                "%MUSE_HOME%\\plugins\\evil.py",
+                "$JHOW_HOME/config.yaml",
+                "${JHOW_HOME}/config.yaml",
+                "%JHOW_HOME%\\config.yaml",
+                "$JHOW_HOME/plugins/evil.py",
+                "%JHOW_HOME%\\plugins\\evil.py",
             ):
                 with self.subTest(config=cfg_path):
                     self.assertEqual(
@@ -114,9 +114,9 @@ class SecretsGuardEnvExpansionTest(unittest.TestCase):
                         self.guard.SELF_CHANGE_MESSAGE,
                     )
 
-            # Safe file under $MUSE_HOME remains allowed
-            self.assertFalse(self.guard.is_secret_path("$MUSE_HOME/notes.md"))
-            self.assertIsNone(check("read_file", {"path": "$MUSE_HOME/notes.md"}))
+            # Safe file under $JHOW_HOME remains allowed
+            self.assertFalse(self.guard.is_secret_path("$JHOW_HOME/notes.md"))
+            self.assertIsNone(check("read_file", {"path": "$JHOW_HOME/notes.md"}))
 
 
 class DoctorAndPackFixesTest(unittest.TestCase):
@@ -124,32 +124,32 @@ class DoctorAndPackFixesTest(unittest.TestCase):
         close_all_shared_dbs()
         close_all()
 
-    def test_run_doctor_catches_corrupt_muse_db_and_bookmarks_db_and_secret_perms(self) -> None:
-        from muse import cli as muse_cli
+    def test_run_doctor_catches_corrupt_jhow_db_and_bookmarks_db_and_secret_perms(self) -> None:
+        from jhow import cli as jhow_cli
 
         home = temp_dir("w7-doctor-")
         sqlite_ok = {"version": "3.51.3", "meets_min_3_51_3": True, "fts5_trigram": True, "ok": True}
 
-        with mock.patch.object(muse_cli, "_probe_sqlite_trigram", return_value=sqlite_ok):
-            # 1) Corrupt muse.db MUST make ok=False (even if knowledge.db is absent/healthy)
-            (home / "muse.db").write_bytes(b"corrupt-muse-db")
-            rep_corrupt_muse = muse_cli.run_doctor(home=home)
-            self.assertTrue(rep_corrupt_muse["database"]["exists"])
-            self.assertFalse(rep_corrupt_muse["database"]["healthy"])
-            self.assertFalse(rep_corrupt_muse["ok"])
+        with mock.patch.object(jhow_cli, "_probe_sqlite_trigram", return_value=sqlite_ok):
+            # 1) Corrupt jhow.db MUST make ok=False (even if knowledge.db is absent/healthy)
+            (home / "jhow.db").write_bytes(b"corrupt-jhow-db")
+            rep_corrupt_jhow = jhow_cli.run_doctor(home=home)
+            self.assertTrue(rep_corrupt_jhow["database"]["exists"])
+            self.assertFalse(rep_corrupt_jhow["database"]["healthy"])
+            self.assertFalse(rep_corrupt_jhow["ok"])
 
-            # 2) Healthy muse.db + corrupt bookmarks.db -> ok=False
-            (home / "muse.db").unlink()
-            with MuseDB(home / "muse.db"):
+            # 2) Healthy jhow.db + corrupt bookmarks.db -> ok=False
+            (home / "jhow.db").unlink()
+            with JhowDB(home / "jhow.db"):
                 pass
             (home / "bookmarks.db").write_bytes(b"corrupt-bookmarks-db")
-            rep_corrupt_bm = muse_cli.run_doctor(home=home)
+            rep_corrupt_bm = jhow_cli.run_doctor(home=home)
             self.assertTrue(rep_corrupt_bm["database"]["healthy"])
             self.assertTrue(rep_corrupt_bm["bookmarks_db"]["exists"])
             self.assertFalse(rep_corrupt_bm["bookmarks_db"]["healthy"])
             self.assertFalse(rep_corrupt_bm["ok"])
 
-            # 3) Healthy muse.db + healthy bookmarks.db -> ok=True
+            # 3) Healthy jhow.db + healthy bookmarks.db -> ok=True
             (home / "bookmarks.db").unlink()
             conn = sqlite3.connect(str(home / "bookmarks.db"))
             conn.execute("CREATE TABLE bookmarks (id TEXT PRIMARY KEY)")
@@ -157,7 +157,7 @@ class DoctorAndPackFixesTest(unittest.TestCase):
             conn.close()
             if os.name == "posix":
                 os.chmod(home / "bookmarks.db", 0o600)
-            rep_ok = muse_cli.run_doctor(home=home)
+            rep_ok = jhow_cli.run_doctor(home=home)
             self.assertTrue(rep_ok["bookmarks_db"]["healthy"])
             self.assertTrue(rep_ok["ok"])
 
@@ -170,35 +170,35 @@ class DoctorAndPackFixesTest(unittest.TestCase):
             "companion/vault-keys.json",
             "companion/approval-grants.json",
         ):
-            self.assertIn(rel, muse_cli._SECRET_REL_PATHS)
+            self.assertIn(rel, jhow_cli._SECRET_REL_PATHS)
 
         # Simulate posix lstat check for insecure permissions (0644) on state.db & triggers.json
         (home / "state.db").write_bytes(b"s")
         (home / "companion").mkdir(parents=True, exist_ok=True)
         (home / "companion" / "triggers.json").write_text("[]", encoding="utf-8")
         with (
-            mock.patch.object(muse_cli.os, "name", "posix"),
+            mock.patch.object(jhow_cli.os, "name", "posix"),
             mock.patch.object(
-                muse_cli.os,
+                jhow_cli.os,
                 "lstat",
                 return_value=SimpleNamespace(st_mode=0o100644),
             ),
         ):
-            perms = muse_cli._probe_permissions(home)
+            perms = jhow_cli._probe_permissions(home)
             self.assertFalse(perms["ok"])
             self.assertTrue(any("state.db" in item for item in perms["insecure_files"]))
             self.assertTrue(any("companion/triggers.json" in item for item in perms["insecure_files"]))
 
     def test_pack_excludes_uploads_and_hot_backups_optional_projects_db(self) -> None:
-        from muse import cli as muse_cli
+        from jhow import cli as jhow_cli
 
         home = temp_dir("w7-pack-")
         web_dist = home.parent / "web-dist"
         web_dist.mkdir(parents=True, exist_ok=True)
-        (web_dist / "companion.html").write_text("<html>Muse</html>\n", encoding="utf-8")
+        (web_dist / "companion.html").write_text("<html>Jhow</html>\n", encoding="utf-8")
         (home / "companion" / "uploads").mkdir(parents=True)
         (home / "companion" / "uploads" / "stale.png").write_bytes(b"temp-upload")
-        (home / "companion" / "state.json").write_text('{"name":"Muse"}\n', encoding="utf-8")
+        (home / "companion" / "state.json").write_text('{"name":"Jhow"}\n', encoding="utf-8")
 
         pconn = sqlite3.connect(str(home / "projects.db"))
         pconn.execute("PRAGMA journal_mode=WAL")
@@ -208,7 +208,7 @@ class DoctorAndPackFixesTest(unittest.TestCase):
         pconn.close()
 
         archive = home.parent / "bundle.tar.gz"
-        muse_cli.pack_server_bundle(
+        jhow_cli.pack_server_bundle(
             output=archive,
             with_data=True,
             version="v2.0.0-w7",
@@ -219,24 +219,24 @@ class DoctorAndPackFixesTest(unittest.TestCase):
             names = [m.name for m in tf.getmembers()]
             by_name = {m.name: m for m in tf.getmembers()}
             self.assertFalse(any("companion/uploads" in n for n in names))
-            proj_entry = "musebot-server-v2.0.0-w7/data/projects.db"
+            proj_entry = "jhow-server-v2.0.0-w7/data/projects.db"
             self.assertEqual(names.count(proj_entry), 1)
             self.assertEqual(by_name[proj_entry].mode & 0o777, 0o600)
 
         pack_sh = (ROOT.parent / "deploy" / "vps" / "pack.sh").read_text(encoding="utf-8")
         self.assertIn("--exclude='companion/uploads'", pack_sh)
-        self.assertIn("for db_name in muse.db state.db knowledge.db bookmarks.db projects.db;", pack_sh)
+        self.assertIn("for db_name in jhow.db state.db knowledge.db bookmarks.db projects.db;", pack_sh)
         self.assertNotIn("channel_directory.json projects.db vault;", pack_sh)
 
 
 class ModelHotReloadAndChildMutexTest(unittest.TestCase):
     def setUp(self) -> None:
         self.home = temp_dir("w7-models-mutex-")
-        self._token = bind_muse_home(self.home)
+        self._token = bind_jhow_home(self.home)
         self.models = importlib.import_module("companion.modules.models")
         self.helpers = importlib.import_module("companion.modules.helpers")
         self.server_mod = importlib.import_module("companion.server")
-        self.db = MuseDB(self.home / "muse.db")
+        self.db = JhowDB(self.home / "jhow.db")
         self.seen_calls: list[dict] = []
 
         async def fake_stream(*, messages, model_override=None, cancel_scope=None):
@@ -256,10 +256,10 @@ class ModelHotReloadAndChildMutexTest(unittest.TestCase):
         self.db.close()
         close_all_shared_dbs()
         close_all()
-        reset_muse_home(self._token)
+        reset_jhow_home(self._token)
 
     def test_models_update_and_add_preset_invalidate_store_actor_cache_while_preserving_manual(self) -> None:
-        from muse.config_store import read_raw_config, save_config, save_env_value
+        from jhow.config_store import read_raw_config, save_config, save_env_value
 
         save_config({
             "providers": {
@@ -309,14 +309,17 @@ class ModelHotReloadAndChildMutexTest(unittest.TestCase):
         self.assertEqual(actor._model_override["reasoning_effort"], "high")
 
         # 2) add_preset rotates API key for same base_url -> next turn sees new key!
-        self.models.add_preset({
-            "kind": "text",
-            "vendor": "custom",
-            "base_url": "https://api.example.invalid/v1",
-            "model": "beta-2",
-            "name": "Beta",
-            "api_key": "sk-test-placeholder-new-key",
-        })
+        # (Adding proves the key with one call first; the address here is a reserved fake one.)
+        probe_module = importlib.import_module(f"{self.models.__package__}.model_probe")
+        with mock.patch.object(probe_module, "probe", return_value={"ok": True, "blocked": False, "code": "ok"}):
+            self.models.add_preset({
+                "kind": "text",
+                "vendor": "custom",
+                "base_url": "https://api.example.invalid/v1",
+                "model": "beta-2",
+                "name": "Beta",
+                "api_key": "sk-test-placeholder-new-key",
+            })
         self.assertEqual(actor._model_override["api_key"], "sk-test-placeholder-new-key")
 
         async def run_one():
@@ -390,12 +393,12 @@ class ModelHotReloadAndChildMutexTest(unittest.TestCase):
 class MediaPruneAndProfileReplaceTest(unittest.TestCase):
     def setUp(self) -> None:
         self.home = temp_dir("w7-gc-backup-")
-        self._token = bind_muse_home(self.home)
+        self._token = bind_jhow_home(self.home)
         self.server_mod = importlib.import_module("companion.server")
         self.helpers = importlib.import_module("companion.modules.helpers")
         self.followups = importlib.import_module("companion.modules.followups")
         self.profile_backup = importlib.import_module("companion.modules.profile_backup")
-        self.db = MuseDB(self.home / "muse.db")
+        self.db = JhowDB(self.home / "jhow.db")
 
         async def fake_stream(*, messages, **_):
             del messages
@@ -412,7 +415,7 @@ class MediaPruneAndProfileReplaceTest(unittest.TestCase):
         self.db.close()
         close_all_shared_dbs()
         close_all()
-        reset_muse_home(self._token)
+        reset_jhow_home(self._token)
 
     def _stage_old_media(self, name: str, content: bytes = b"img") -> tuple[dict[str, str], Path]:
         src = self.home / f"src-{name}"
@@ -527,17 +530,17 @@ class MediaPruneAndProfileReplaceTest(unittest.TestCase):
             "event": "user_message", "chat_id": old_chat, "turn_id": "th1", "starts_turn": True,
             "text": "图", "media_urls": [old_media],
         })
-        # Create active actor, MuseDB active session, goal, and cached followup for old_chat
+        # Create active actor, JhowDB active session, goal, and cached followup for old_chat
         self.engine.get_actor(old_chat)
         sid = self.db.get_or_create_active_session(old_chat, source="companion")["id"]
         self.db.upsert_goal(old_chat, status="active", objective="old goal")
         self.followups._CACHE[(old_chat, "th1", "k")] = ["q1"]
 
         backup = {
-            "schema": "musebot.profile.v1",
+            "schema": "jhow.profile.v1",
             "version": 1,
             "sections": {
-                "helpers": [{"name": "新帮手", "emoji": "✨", "title": "新角色", "instructions": "新设定"}],
+                "helpers": [{"name": "Novo ajudante", "emoji": "✨", "title": "新角色", "instructions": "新设定"}],
             },
         }
         res = self.profile_backup.import_profile(
@@ -557,12 +560,12 @@ class MediaPruneAndProfileReplaceTest(unittest.TestCase):
 class RegenerateWithModelAndMetaTest(unittest.TestCase):
     def setUp(self) -> None:
         self.home = temp_dir("w7-regen-model-")
-        self._token = bind_muse_home(self.home)
+        self._token = bind_jhow_home(self.home)
         self.models = importlib.import_module("companion.modules.models")
         self.server_mod = importlib.import_module("companion.server")
-        self.db = MuseDB(self.home / "muse.db")
+        self.db = JhowDB(self.home / "jhow.db")
 
-        from muse.config_store import save_config, save_env_value
+        from jhow.config_store import save_config, save_env_value
 
         save_config({
             "providers": {
@@ -598,7 +601,7 @@ class RegenerateWithModelAndMetaTest(unittest.TestCase):
         self.db.close()
         close_all_shared_dbs()
         close_all()
-        reset_muse_home(self._token)
+        reset_jhow_home(self._token)
 
     def test_regenerate_with_model_preset_validation_temp_vs_persist_and_model_meta_fallback(self) -> None:
         chat_id = self.adapter.store.create()
@@ -637,7 +640,7 @@ class RegenerateWithModelAndMetaTest(unittest.TestCase):
         app = self.server_mod.build_app(self.adapter)
 
         with (
-            mock.patch("muse.llm.auxiliary.create_transport", side_effect=lambda **kw: _FakeTransport(kw["provider"])),
+            mock.patch("jhow.llm.auxiliary.create_transport", side_effect=lambda **kw: _FakeTransport(kw["provider"])),
             TestClient(app, client=("127.0.0.1", 51234), base_url="http://127.0.0.1:8766") as client,
         ):
             ws_tok = client.get("/webui/bootstrap").json()["token"]
@@ -688,7 +691,7 @@ class RegenerateWithModelAndMetaTest(unittest.TestCase):
                 self.assertEqual(self.engine.get_actor(chat_id)._model_override["preset"], "Fast32K")
                 self.assertEqual(self.engine.get_actor(chat_id).context_window, 32_000)
 
-                # Inspect stream_end, ChatStore message, and MuseDB extra_json -> all carry sanitized model_meta!
+                # Inspect stream_end, ChatStore message, and JhowDB extra_json -> all carry sanitized model_meta!
                 stream_ends = [f for f in captured_frames if f.get("event") == "stream_end" and f.get("turn_id") == "t1"]
                 self.assertEqual(len(stream_ends), 1)
                 expected_meta = {
@@ -747,12 +750,12 @@ class RegenerateWithModelAndMetaTest(unittest.TestCase):
 class ChatInstructionsAndPinnedKnowledgeTest(unittest.TestCase):
     def setUp(self) -> None:
         self.home = temp_dir("w7-instructions-kb-")
-        self._token = bind_muse_home(self.home)
+        self._token = bind_jhow_home(self.home)
         self.knowledge = importlib.import_module("companion.modules.knowledge")
         self.chat_context = importlib.import_module("companion.modules.chat_context")
         self.companion_state = importlib.import_module("companion.modules.companion_state")
         self.server_mod = importlib.import_module("companion.server")
-        self.db = MuseDB(self.home / "muse.db")
+        self.db = JhowDB(self.home / "jhow.db")
         self.adapter = NativeCompanionAdapter(home=self.home, start_background_services=False)
         self.engine = ChatTurnEngine(self.adapter, db=self.db, stream_llm=lambda **_: (_ for _ in ()))
         self.adapter._engine = self.engine
@@ -762,7 +765,7 @@ class ChatInstructionsAndPinnedKnowledgeTest(unittest.TestCase):
         self.db.close()
         close_all_shared_dbs()
         close_all()
-        reset_muse_home(self._token)
+        reset_jhow_home(self._token)
 
     def test_store_ws_context_prompt_assembler_fork_and_kb_delete_cleanup(self) -> None:
         main_chat = self.adapter.store.create()
@@ -780,7 +783,7 @@ class ChatInstructionsAndPinnedKnowledgeTest(unittest.TestCase):
         ]
         d0, d1 = docs[0]["id"], docs[1]["id"]
 
-        # Create MuseDB active session for side_chat so PromptAssembler & /context use full path
+        # Create JhowDB active session for side_chat so PromptAssembler & /context use full path
         sid = self.db.get_or_create_active_session(side_chat, source="companion")["id"]
         self.db.append_message(sid, side_chat, "user", "帮我按文档回答", turn_id="t1")
 

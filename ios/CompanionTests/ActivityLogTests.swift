@@ -47,7 +47,7 @@ final class ActivityLogTests: XCTestCase {
     func testScheduledRunsAreTasksNewestFirst() throws {
         let job = try JSONValue.parse(Data(#"{"id":"j","name":"动态更新","schedule":{"kind":"cron","expr":"0 8 * * *"},"runs":[{"id":"r2","at_ms":5000,"status":"error"},{"id":"r1","at_ms":3000,"status":"ok"}]}"#.utf8))
         let messages = [message("user", "查天气", turn: "t", at: 4_000),
-                        message("assistant", "晴", turn: "t", at: 4_500, tools: [tool("w", "web_search", ["query": .string("天气")])])]
+                        message("assistant", "Limpo", turn: "t", at: 4_500, tools: [tool("w", "web_search", ["query": .string("天气")])])]
         let tasks = ActivityLog.tasks(messages: messages, running: false, jobs: [job])
         XCTAssertEqual(tasks.map(\.id), ["j/r2", "t", "j/r1"])
         XCTAssertEqual(tasks[0].status, .failed)
@@ -57,26 +57,26 @@ final class ActivityLogTests: XCTestCase {
 
     func testApprovalsReadAsAllowedOrRefused() throws {
         func approval(_ json: String) throws -> JSONValue { try JSONValue.parse(Data(json.utf8)) }
-        let mail = try approval(#"{"tool_name":"mcp_email_send_email","status":"rejected","arguments":{"recipients":["a@b.c"],"subject":"周六"}}"#)
-        XCTAssertEqual(ApprovalWords.title(mail), "邮件")
+        let mail = try approval(#"{"tool_name":"mcp_email_send_email","status":"rejected","arguments":{"recipients":["a@b.c"],"subject":"Sábado"}}"#)
+        XCTAssertEqual(ApprovalWords.title(mail), "E-mail")
         XCTAssertEqual(ApprovalWords.subject(mail), "发给 a@b.c「周六」")
-        XCTAssertEqual(ApprovalWords.outcome(mail).label, "已被拒")
+        XCTAssertEqual(ApprovalWords.outcome(mail).label, "Recusado")
         XCTAssertEqual(ApprovalWords.outcome(mail).allowed, false)
         let site = try approval(#"{"action":"send_private","status":"executed","scope":"24h","arguments":{},"context":{"egress":{"host":"jd.com"}}}"#)
         XCTAssertEqual(ApprovalWords.subject(site), "发到 jd.com")
-        XCTAssertEqual(ApprovalWords.outcome(site).label, "24 小时内允许")
+        XCTAssertEqual(ApprovalWords.outcome(site).label, "Permitir por 24 horas")
         XCTAssertEqual(ApprovalWords.icon(site), "globe")
         let press = try approval(#"{"action":"browser_submit","status":"pending","arguments":{"code":"click_at_xy(1, 2)"},"context":{"browser":{"host":"apple.com.cn","paying":true,"summary":"要在 apple.com.cn 上点「立即购买」。点了可能就下单或付款了。"}}}"#)
-        XCTAssertEqual(ApprovalWords.title(press), "付款或下单")
+        XCTAssertEqual(ApprovalWords.title(press), "Pagar ou fazer pedido")
         XCTAssertEqual(ApprovalWords.subject(press), "要在 apple.com.cn 上点「立即购买」")
 
         let stringTo = try approval(#"{"tool_name":"mcp__email__send_email","status":"pending","arguments":{"to":"alice@b.c, bob@b.c; carol@b.c"}}"#)
-        XCTAssertEqual(ApprovalWords.title(stringTo), "邮件")
+        XCTAssertEqual(ApprovalWords.title(stringTo), "E-mail")
         XCTAssertEqual(ApprovalWords.recipients(stringTo["arguments"]), ["alice@b.c", "bob@b.c", "carol@b.c"])
         XCTAssertEqual(ApprovalWords.subject(stringTo), "发给 alice@b.c、bob@b.c、carol@b.c")
-        XCTAssertEqual(ApprovalWords.argumentLabel("to"), "收件人")
+        XCTAssertEqual(ApprovalWords.argumentLabel("to"), "Destinatários")
 
-        let subjectOnly = try approval(#"{"tool_name":"mcp__email__send_mail","status":"pending","arguments":{"subject":"周报"}}"#)
+        let subjectOnly = try approval(#"{"tool_name":"mcp__email__send_mail","status":"pending","arguments":{"subject":"Relatório semanal"}}"#)
         XCTAssertEqual(ApprovalWords.subject(subjectOnly), "「周报」")
 
         let trash = try approval(#"{"tool_name":"mcp__email__trash_email","status":"pending","arguments":{"email_ids":[101,102,103]}}"#)

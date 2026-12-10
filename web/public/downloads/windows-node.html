@@ -1,0 +1,11 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>JHOW — nó Windows</title>
+<body style="background:#050805;color:#eaf5e6;font-family:system-ui;padding:32px;max-width:820px;margin:auto">
+<h1>JHOW no Windows</h1>
+<ol>
+<li>Instale o <a style="color:#8BFF3C" href="https://tailscale.com/download/windows">Tailscale</a> e entre com a mesma conta do Mac.</li>
+<li>Abra o PowerShell como <b>Administrador</b> e rode:</li>
+</ol>
+<pre style="background:#0d160d;padding:16px;border-radius:12px;white-space:pre-wrap">powershell -ExecutionPolicy Bypass -File .\windows-jhow-node.ps1 -SshPublicKey "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFJ1X41RJK1ubkyAaqiZcsAjE5ytUJXcdsuuArpwqZdQ jhow@mac"</pre>
+<p><a style="color:#8BFF3C" href="/downloads/windows-jhow-node.ps1">Baixar windows-jhow-node.ps1</a></p>
+<p>No fim, copie o <b>IP Tailscale</b> e o <b>usuário do Windows</b> e mande no chat.</p>
+</body></html>

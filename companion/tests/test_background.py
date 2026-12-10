@@ -15,14 +15,14 @@ class HabitLearningTest(unittest.TestCase):
         self.helpers.notice = lambda helper, text: None  # no running app to show it in
 
     def test_checks_what_the_model_proposes(self):
-        self.helpers._save({"helpers": [{"id": "a", "name": "行程", "chat_id": "c", "habits": [
+        self.helpers._save({"helpers": [{"id": "a", "name": "Roteiro", "chat_id": "c", "habits": [
             {"id": "u1", "text": "靠窗座位", "by": "you"}, {"id": "l1", "text": "每天最多四个点", "by": "learned"}]}]})
         made = self.learn.apply(self.helpers._read(), [
-            {"helper": "行程", "op": "add", "text": "景点之间留出休息"},
-            {"helper": "行程", "op": "remove", "id": 1},  # the user's own: kept
-            {"helper": "行程", "op": "update", "id": 2, "text": "每天最多三个点"},
+            {"helper": "Roteiro", "op": "add", "text": "景点之间留出休息"},
+            {"helper": "Roteiro", "op": "remove", "id": 1},  # the user's own: kept
+            {"helper": "Roteiro", "op": "update", "id": 2, "text": "每天最多三个点"},
             {"helper": "没有这个", "op": "add", "text": "x"},
-            {"helper": "行程", "op": "add", "text": "密码是 123"},
+            {"helper": "Roteiro", "op": "add", "text": "密码是 123"},
         ])
         self.assertEqual(made, 2)
         self.assertEqual([h["text"] for h in self.helpers.habits_of(self.helpers._read()[0])],
@@ -141,9 +141,9 @@ class MotionClipFilingTest(unittest.TestCase):
         clip.write_bytes(b"\0" * 64)
         motion.file_clip("abcdef123456", "waiting", clip)
         motion.file_clip("abcdef123456", "waiting", clip)  # the same clip: filed once
-        videos = sorted(p.name for p in (creations.creations_root() / "视频").iterdir())
+        videos = sorted(p.name for p in (creations.creations_root() / "videos").iterdir())
         self.assertEqual(len(videos), 1)
-        self.assertIn("形象动作·等回复：小鲸", videos[0])
+        self.assertIn("Aguardando resposta", videos[0])
 
 
 class LookLinksTest(unittest.TestCase):
@@ -228,15 +228,15 @@ class DrawingRulesTest(unittest.TestCase):
 
         _, (state,) = load("companion_state")
         words, picture = state.own_look_reference()
-        self.assertIn("橘猫", words)
+        self.assertIn("gato laranja", words)
         with Image.open(picture) as opened:
             self.assertEqual(opened.mode, "RGB")  # on white, ready as a reference
         prompt = state.companion_identity_prompt() or ""
         if prompt:  # only once a state file exists
             self.assertIn(picture, prompt)
         lines = "\n".join(state._drawing_lines({}))
-        self.assertIn("画了几张就发几张", lines)
-        self.assertIn("不要先用 vision 检查", lines)
+        self.assertIn("gere várias imagens de uma vez", lines)
+        self.assertIn("Não use vision para conferir", lines)
 
 
 class RouterTest(unittest.TestCase):

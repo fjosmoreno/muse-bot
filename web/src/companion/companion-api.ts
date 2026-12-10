@@ -13,6 +13,8 @@ export interface CompanionState {
   avatar: string;
   /** Chat that companion mode always opens; ``null`` until first launch creates it. */
   chat_id: string | null;
+  /** Active specialist personality (`jhow` when none). */
+  specialist?: string | null;
   tone: CompanionTone;
   /** What it calls the user; ``null`` means no particular name. */
   user_name: string | null;
@@ -586,6 +588,28 @@ export interface ModelVendor {
   login: string | null;
   /** This machine is signed in already (the Codex CLI's ~/.codex/auth.json): import it. */
   local_login?: boolean;
+  /** Where to fix something only the company can fix, when the note says it is needed. */
+  help?: { label: string; url: string } | null;
+}
+
+/** One minimal chat call with a key the user just typed, before the model is saved. */
+export interface KeyTest {
+  ok: boolean;
+  /** A definite no (key refused, model retired, ID not served): the model should not be saved. */
+  blocked: boolean;
+  /** "ok" | "auth" | "nvidia_entitlement" | "model_eol" | "model_not_found" | … */
+  code: string;
+  message: string;
+  status: number | null;
+  detail: string;
+  latency_ms: number | null;
+}
+
+export function testModelKey(
+  client: NanobotClient,
+  values: { vendor: string; base_url?: string; model: string; api_key: string },
+): Promise<KeyTest> {
+  return client.requestMutation<KeyTest>("companion.models.check", { test: values }, 45_000);
 }
 
 /** A subscription sign-in in progress: enter ``user_code`` on ``url``; the server waits for it. */
@@ -1147,12 +1171,12 @@ export function pruneEmptyChats(
 }
 
 export const CHAT_FOLDER_COLORS: ReadonlyArray<{ id: ChatFolderColor; label: string; dot: string }> = [
-  { id: "slate", label: "石板灰", dot: "#64748b" },
-  { id: "blue", label: "晴空蓝", dot: "#3b82f6" },
-  { id: "green", label: "森系绿", dot: "#10b981" },
-  { id: "amber", label: "琥珀黄", dot: "#f59e0b" },
-  { id: "rose", label: "珊瑚红", dot: "#f43f5e" },
-  { id: "violet", label: "星云紫", dot: "#8b5cf6" },
+  { id: "slate", label: "Cinza ardósia", dot: "#64748b" },
+  { id: "blue", label: "Azul céu claro", dot: "#3b82f6" },
+  { id: "green", label: "Verde floresta", dot: "#10b981" },
+  { id: "amber", label: "Amarelo âmbar", dot: "#f59e0b" },
+  { id: "rose", label: "Vermelho coral", dot: "#f43f5e" },
+  { id: "violet", label: "Roxo nebulosa", dot: "#8b5cf6" },
 ];
 
 export type BulkChatOp = "archive" | "unarchive" | "pin" | "unpin" | "delete";
@@ -2117,15 +2141,15 @@ export function normalizeSnippetCommand(raw: string): string {
 }
 
 export const SNIPPET_VARIABLES = [
-  { token: "{{input}}", label: "输入占位", hint: "自动填入草稿或引用并定位光标" },
-  { token: "{{date}}", label: "日期", hint: "YYYY-MM-DD" },
-  { token: "{{time}}", label: "时间", hint: "HH:MM" },
-  { token: "{{weekday}}", label: "星期", hint: "如 星期一" },
-  { token: "{{datetime}}", label: "日期时间", hint: "YYYY-MM-DD HH:MM" },
-  { token: "{{clipboard}}", label: "剪贴板", hint: "安全读取剪贴板文本" },
+  { token: "{{input}}", label: "Texto de exemplo", hint: "Preencher automaticamente rascunho ou citação e posicionar o cursor" },
+  { token: "{{date}}", label: "Data", hint: "YYYY-MM-DD" },
+  { token: "{{time}}", label: "Hora", hint: "HH:MM" },
+  { token: "{{weekday}}", label: "Dia da semana", hint: "Ex.: segunda-feira" },
+  { token: "{{datetime}}", label: "Data e hora", hint: "YYYY-MM-DD HH:MM" },
+  { token: "{{clipboard}}", label: "Área de transferência", hint: "Ler com segurança o texto da área de transferência" },
 ] as const;
 
-const ZH_WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"] as const;
+const ZH_WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"] as const;
 const CLIPBOARD_VAR_RE = /\{\{\s*clipboard\s*\}\}/i;
 
 export interface ExpandSnippetOptions {
@@ -2292,7 +2316,7 @@ export interface ProfileBackupSecurity {
 }
 
 export interface ProfileBackupDocument {
-  schema: "musebot.profile.v1";
+  schema: "jhow.profile.v1";
   exported_at: string;
   sections: Record<string, unknown>;
   counts: Record<string, number>;

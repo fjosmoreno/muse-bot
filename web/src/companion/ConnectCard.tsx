@@ -41,7 +41,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
         })
         .catch((e: unknown) => {
           if (isCancelled?.()) return;
-          setLoadError(e instanceof Error ? e.message : "服务信息加载失败");
+          setLoadError(e instanceof Error ? e.message : "Falha ao carregar informações do serviço");
         });
     },
     [service, token],
@@ -65,7 +65,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
       <div className="c-card flex w-full max-w-[340px] items-center gap-3 rounded-2xl p-3" role="alert">
         <CircleAlert className="c-danger h-5 w-5 shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold">无法读取连接信息</p>
+          <p className="text-[14px] font-semibold">Não é possível ler as informações de conexão</p>
           <p className="c-muted truncate text-[12.5px]">{loadError}</p>
         </div>
         <button
@@ -74,7 +74,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
           className={`c-pressable min-h-11 shrink-0 rounded-full px-4 text-[13.5px] font-semibold motion-reduce:transition-none ${FOCUS_RING}`}
           style={{ background: "var(--c-fill)" }}
         >
-          重试
+          Tentar novamente
         </button>
       </div>
     );
@@ -84,7 +84,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
       <div
         className="c-card flex h-[72px] w-full max-w-[340px] items-center gap-3 rounded-2xl p-3"
         role="status"
-        aria-label="正在加载服务信息"
+        aria-label={"Carregando informações do serviço"}
       >
         <span className="h-10 w-10 shrink-0 animate-pulse rounded-xl motion-reduce:animate-none" style={{ background: "var(--c-fill)" }} aria-hidden="true" />
         <span className="flex min-w-0 flex-1 flex-col gap-2" aria-hidden="true">
@@ -115,7 +115,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
         setValues({});
         setRevealed({});
         // Connected: pick the task up where it stopped.
-        send?.(`${next.display_name} 连好了，接着做刚才的事`);
+        send?.(`${next.display_name} conectado, continue de onde parou`);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -135,14 +135,14 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
         <ServiceLogo preset={preset} size={40} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold">{preset.display_name}</p>
-          <p className="c-muted truncate text-[13px]">{connected ? "已连接" : reason || "连上后才能接着做"}</p>
+          <p className="c-muted truncate text-[13px]">{connected ? "Conectado" : reason || "Conecte para continuar"}</p>
         </div>
         {connected ? (
           <span
             className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium"
             style={{ color: "var(--c-online)", background: "var(--c-fill)" }}
           >
-            <Check className="h-4 w-4" aria-hidden="true" /> 已连接
+            <Check className="h-4 w-4" aria-hidden="true" /> Conectado
           </span>
         ) : !expanded ? (
           <button
@@ -156,7 +156,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
             className={`c-primary inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-semibold transition active:scale-[0.98] disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS_RING}`}
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-            {busy ? "连接中…" : "连接"}
+            {busy ? "Conectando…" : "Conectar"}
           </button>
         ) : null}
       </div>
@@ -170,7 +170,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
               <div key={field.name} className="flex flex-col gap-1">
                 <label htmlFor={`connect-${preset.name}-${field.name}`} className="text-[13px] font-medium">
                   {field.label}
-                  {!field.required && <span className="c-muted font-normal">（可选）</span>}
+                  {!field.required && <span className="c-muted font-normal">(Opcional)</span>}
                 </label>
                 <div className="relative flex items-center">
                   <input
@@ -179,7 +179,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
                     name={field.name}
                     value={values[field.name] ?? ""}
                     onChange={(event) => setValues((prev) => ({ ...prev, [field.name]: event.target.value }))}
-                    placeholder={field.configured ? "已保存，留空不变" : field.placeholder || ""}
+                    placeholder={field.configured ? "Salvo, deixe em branco para manter" : field.placeholder || ""}
                     autoComplete={field.secret ? "new-password" : "off"}
                     autoCapitalize="off"
                     autoCorrect="off"
@@ -189,7 +189,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
                   {field.secret && (
                     <button
                       type="button"
-                      aria-label={isShown ? `隐藏${field.label}` : `显示${field.label}`}
+                      aria-label={isShown ? `Ocultar ${field.label}` : `Mostrar ${field.label}`}
                       aria-pressed={isShown}
                       onClick={() => setRevealed((prev) => ({ ...prev, [field.name]: !prev[field.name] }))}
                       className={`c-muted c-pressable absolute right-0 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-full motion-reduce:transition-none ${FOCUS_RING}`}
@@ -218,7 +218,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
               className={`c-pressable min-h-11 flex-1 rounded-full text-[14px] font-medium disabled:opacity-50 motion-reduce:transition-none ${FOCUS_RING}`}
               style={{ background: "var(--c-fill)" }}
             >
-              取消
+              Cancelar
             </button>
             <button
               type="submit"
@@ -226,7 +226,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
               className={`c-primary inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[14px] font-semibold transition active:scale-[0.98] disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS_RING}`}
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-              {busy ? "连接中…" : "确认连接"}
+              {busy ? "Conectando…" : "Confirmar conexão"}
             </button>
           </div>
           {preset.docs_url && (
@@ -236,7 +236,7 @@ export function ConnectCard({ service, reason, send }: { service: string; reason
               rel="noreferrer"
               className={`c-muted inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full text-[13px] motion-reduce:transition-none ${FOCUS_RING}`}
             >
-              怎么获取这些信息
+              Como obter estas informações
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           )}

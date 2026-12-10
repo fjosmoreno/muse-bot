@@ -56,11 +56,19 @@ export function ServiceLogo({ preset, size = 40 }: { preset: McpPresetInfo; size
 
 /** Everyday services the 连接 page suggests, by what they help with. */
 export const RECOMMENDED_GROUPS: { title: string; names: string[] }[] = [
-  { title: "日常", names: ["email", "icloud-calendar", "kuaidi100"] },
-  { title: "出行", names: ["amap", "train-12306"] },
-  { title: "替你动手", names: ["browser", "minimax"] },
-  { title: "家里", names: ["home-assistant"] },
+  { title: "Comunicação", names: ["telegram", "gmail"] },
+  { title: "Google", names: ["google-calendar", "google-drive", "google-sheets"] },
+  { title: "Trabalho", names: ["notion", "trello", "github", "wordpress", "n8n"] },
+  { title: "Diário", names: ["email", "icloud-calendar", "kuaidi100"] },
+  { title: "Deslocamento", names: ["amap", "train-12306"] },
+  { title: "Fazer por você", names: ["browser", "minimax"] },
+  { title: "Casa", names: ["home-assistant"] },
 ];
+
+/** Google services that must use the portal's Google OAuth, never an app password or client secret. */
+export const GOOGLE_OAUTH_PRESETS = new Set([
+  "google-workspace", "gmail", "google-calendar", "google-drive", "google-sheets", "google-tasks",
+]);
 
 /** The first few, offered during first-run setup. */
 export const RECOMMENDED = ["email", "icloud-calendar", "amap", "browser"];
@@ -105,7 +113,7 @@ export function RecommendedServices({
             detail={preset.description}
             trailing={
               isConnected(preset) ? (
-                <span className="c-muted shrink-0 text-[13px]">已连接</span>
+                <span className="c-muted shrink-0 text-[13px]">Conectado</span>
               ) : (
                 <button
                   type="button"
@@ -113,7 +121,7 @@ export function RecommendedServices({
                   className="c-primary min-h-11 shrink-0 rounded-full px-4 text-[14px] font-semibold"
                   aria-label={connectTitle(preset)}
                 >
-                  连接
+                  Conectar
                 </button>
               )
             }
@@ -127,7 +135,7 @@ export function RecommendedServices({
 /** "连接通用邮箱", "连接 iCloud 日历": a space only before a Latin name. */
 export function connectTitle(preset: McpPresetInfo): string {
   const name = preset.display_name || preset.name;
-  return /^[A-Za-z0-9]/.test(name) ? `连接 ${name}` : `连接${name}`;
+  return /^[A-Za-z0-9]/.test(name) ? `Conectar ${name}` : `Conectar ${name}`;
 }
 
 /** The reason an enable action did not take effect, or ``null`` when it did. */
@@ -162,6 +170,33 @@ export function ConnectSheet({
   }, [preset?.name]);
 
   if (!preset) return null;
+  if (GOOGLE_OAUTH_PRESETS.has(preset.name)) {
+    return (
+      <Sheet
+        open
+        onOpenChange={(open) => !open && onClose()}
+        title="Conectar com Google"
+        description="Gmail, Agenda, Drive, Docs, Sheets e Tasks em um único login seguro."
+      >
+        <div className="flex flex-col gap-4">
+          <div className="c-card rounded-2xl p-4 text-[14px] leading-relaxed">
+            <p className="font-semibold">Não use senha de app nem client ID aqui.</p>
+            <p className="c-muted mt-1">O JHOW abre o login oficial do Google no navegador e volta com a conexão pronta.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => { window.location.assign("/auth/google/start"); }}
+            className="c-primary min-h-12 rounded-full text-[16px] font-semibold"
+          >
+            Entrar com Google
+          </button>
+          <button type="button" onClick={onClose} className="c-muted min-h-11 rounded-full text-[14px]">
+            Cancelar
+          </button>
+        </div>
+      </Sheet>
+    );
+  }
   const fields = preset.required_fields;
   const missing = fields.some((field) => field.required && !field.configured && !values[field.name]?.trim());
 
@@ -196,14 +231,14 @@ export function ConnectSheet({
           <label key={field.name} className="flex flex-col gap-1.5">
             <span className="text-[14px] font-medium">
               {field.label}
-              {!field.required && <span className="c-muted font-normal">（可选）</span>}
+              {!field.required && <span className="c-muted font-normal">(Opcional)</span>}
             </span>
             <input
               type={field.secret ? "password" : "text"}
               name={field.name}
               value={values[field.name] ?? ""}
               onChange={(event) => setValues((prev) => ({ ...prev, [field.name]: event.target.value }))}
-              placeholder={field.configured ? "已保存，留空不变" : field.placeholder || ""}
+              placeholder={field.configured ? "Salvo, deixe em branco para manter" : field.placeholder || ""}
               autoComplete={field.secret ? "new-password" : "off"}
               autoCapitalize="off"
               autoCorrect="off"
@@ -222,7 +257,7 @@ export function ConnectSheet({
           disabled={missing || busy}
           className="c-primary min-h-12 rounded-full text-[16px] font-semibold disabled:opacity-50"
         >
-          {busy ? "连接中…" : "连接"}
+          {busy ? "Conectando…" : "Conectar"}
         </button>
         {preset.docs_url && fields.length > 0 && (
           <a
@@ -231,7 +266,7 @@ export function ConnectSheet({
             rel="noreferrer"
             className="c-muted flex min-h-11 items-center justify-center gap-1.5 text-[14px]"
           >
-            怎么获取这些信息
+            Como obter estas informações
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         )}

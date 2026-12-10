@@ -33,13 +33,13 @@ def _meta(text: str) -> dict[str, str]:
 
 
 def list_skills() -> dict[str, Any]:
-    from muse.skills import SkillRegistry
+    from jhow.skills import SkillRegistry
 
     return SkillRegistry().list_for_page()
 
 
 def read_skill(name: str) -> dict[str, Any]:
-    from muse.skills import SkillRegistry
+    from jhow.skills import SkillRegistry
 
     rec = SkillRegistry().find_skill(name)
     if rec is None:
@@ -54,7 +54,7 @@ def read_skill(name: str) -> dict[str, Any]:
 def save_skill(name: str, content: str, new: bool = False) -> dict[str, Any]:
     if not content.strip():
         raise ValueError("技能内容是空的")
-    from muse.skills import SkillRegistry
+    from jhow.skills import SkillRegistry
 
     reg = SkillRegistry()
     reg.save_skill(name, content, create=new, trusted_user=True)
@@ -62,7 +62,7 @@ def save_skill(name: str, content: str, new: bool = False) -> dict[str, Any]:
 
 
 def delete_skill(name: str) -> dict[str, Any]:
-    from muse.skills import SkillRegistry
+    from jhow.skills import SkillRegistry
 
     reg = SkillRegistry()
     if name in reg.bundled_names():

@@ -1,4 +1,4 @@
-"""Learning about the user from what was said, every hour (as Muse keeps its Memory.md).
+"""Learning about the user from what was said, every hour (as Jhow keeps its Memory.md).
 
 The chat model may save a memory mid-turn, but it rarely does (and a weak one gets the tool call
 wrong), so this does it on its own: once an hour, when something new was said in any chat, the

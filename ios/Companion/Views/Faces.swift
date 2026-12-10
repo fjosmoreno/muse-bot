@@ -86,11 +86,11 @@ struct GroupFace: View {
     }
 }
 
-/// The user's face in a conversation: "我" on the theme colour.
+/// The user's face in a conversation: "Eu" on the theme colour.
 struct MeFace: View {
     var size: CGFloat = 36
     var body: some View {
-        Text("我").font(.system(size: size * 0.4, weight: .semibold)).foregroundStyle(CompanionPalette.primaryText)
+        Text("Eu").font(.system(size: size * 0.4, weight: .semibold)).foregroundStyle(CompanionPalette.primaryText)
             .frame(width: size, height: size).background(CompanionPalette.primary, in: Circle()).accessibilityHidden(true)
     }
 }
@@ -135,7 +135,7 @@ func chatTime(_ milliseconds: Double, now: Date = Date()) -> String {
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
-    if days == 1 { return "昨天" }
+    if days == 1 { return "Ontem" }
     if days < 7 { return "周" + ["日", "一", "二", "三", "四", "五", "六"][(calendar.component(.weekday, from: date) - 1) % 7] }
     let parts = calendar.dateComponents([.month, .day], from: date)
     return "\(parts.month ?? 0)/\(parts.day ?? 0)"

@@ -1,10 +1,10 @@
 /*
- * A file in the chat, as Muse shows one: the top of its first page, then its icon, its name and what
+ * A file in the chat, as Jhow shows one: the top of its first page, then its icon, its name and what
  * it is (a tap opens it whole in the viewer). Text, Markdown, code and tables are drawn from the
  * file's own words; a PDF in the browser's own viewer; a web page in a sandboxed frame that can draw
  * but reach nothing. Others (an Excel file, a zip) are the row alone; audio plays where it is.
  */
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 
 import { MarkdownText } from "@/components/MarkdownText";
 import type { UIMediaAttachment } from "@/lib/types";
@@ -146,13 +146,15 @@ export function FileBadge({ name, kind }: { name: string; kind: FileKind }) {
 /** A document's first page from its own words (a page file, drawn in a frame that reaches nothing). */
 function TextPage({ name, title, text }: { name: string; title: string; text: string }) {
   const kind = fileKind(name);
+  const pageDoc = useMemo(() => (kind === "web" ? filePageDocument(text) : ""), [kind, text]);
+  const svgDoc = useMemo(() => (kind === "svg" ? svgPageDocument(text) : ""), [kind, text]);
   if (kind === "web") {
     return (
       <iframe
-        title={`预览：${title}`}
+        title={`Pré-visualização:${title}`}
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"
-        srcDoc={filePageDocument(text)}
+        srcDoc={pageDoc}
         loading="lazy"
         className="pointer-events-none h-full w-full border-0 bg-white"
       />
@@ -161,10 +163,10 @@ function TextPage({ name, title, text }: { name: string; title: string; text: st
   if (kind === "svg") {
     return (
       <iframe
-        title={`预览：${title}`}
+        title={`Pré-visualização:${title}`}
         sandbox=""
         referrerPolicy="no-referrer"
-        srcDoc={svgPageDocument(text)}
+        srcDoc={svgDoc}
         loading="lazy"
         className="pointer-events-none h-full w-full border-0 bg-white"
       />
@@ -211,7 +213,7 @@ export function DraftCard({ draft }: { draft: FileDraft }) {
       className="c-bubble-agent c-rise flex w-[min(400px,85vw)] flex-col overflow-hidden rounded-[22px]"
       style={{ border: "1px solid var(--c-hairline)" }}
       role="status"
-      aria-label={`${draft.done ? "已写好" : "正在写"}「${title}」`}
+      aria-label={`${draft.done ? "Escrito" : "Escrevendo"}「${title}」`}
     >
       <div className="relative mx-2 mt-2 h-[200px] overflow-hidden rounded-[15px]" style={{ background: "var(--c-surface)", border: "1px solid var(--c-border)" }}>
         <TextPage name={draft.name} title={title} text={draft.content} />
@@ -223,7 +225,7 @@ export function DraftCard({ draft }: { draft: FileDraft }) {
         <FileBadge name={draft.name} kind={kind} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-semibold">{title}</span>
-          <span className="c-muted block text-[12.5px]">{draft.done ? "已写好" : "正在写…"}</span>
+          <span className="c-muted block text-[12.5px]">{draft.done ? "Escrito" : "Escrevendo…"}</span>
         </span>
       </div>
     </div>
@@ -255,7 +257,7 @@ function useAndroidPdfPage(url: string | undefined): string | null {
 }
 
 export function FileCard({ item, onOpen }: { item: UIMediaAttachment; onOpen: (event: MouseEvent) => void }) {
-  const name = item.name ?? "文件";
+  const name = item.name ?? "Arquivo";
   const kind = fileKind(name);
   const title = fileTitle(name);
   const read = !!item.url && (isTextKind(kind) || kind === "web" || kind === "svg");
@@ -292,7 +294,7 @@ export function FileCard({ item, onOpen }: { item: UIMediaAttachment; onOpen: (e
       return <img src={pdfPicture} alt="" className="pointer-events-none h-full w-full bg-white object-cover object-top" />;
     }
     if (pdfPage) {
-      return <iframe title={`预览：${title}`} src={`${item.url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`} loading="lazy" className="pointer-events-none h-full w-full border-0 bg-white" />;
+      return <iframe title={`Pré-visualização:${title}`} src={`${item.url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`} loading="lazy" className="pointer-events-none h-full w-full border-0 bg-white" />;
     }
     if (!read || text === "") return null;
     if (text === null) return <div className="h-full w-full animate-pulse motion-reduce:animate-none" style={{ background: "var(--c-fill)" }} />;
@@ -308,7 +310,7 @@ export function FileCard({ item, onOpen }: { item: UIMediaAttachment; onOpen: (e
           target="_blank"
           rel="noreferrer"
           onClick={onOpen}
-          aria-label={`打开${fileWords(kind)}「${title}」`}
+          aria-label={`Abrir ${fileWords(kind)}: «${title}»`}
           className="relative mx-2 mt-2 block h-[200px] overflow-hidden rounded-[15px]"
           style={{ background: "var(--c-surface)", border: "1px solid var(--c-border)" }}
         >

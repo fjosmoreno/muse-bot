@@ -61,7 +61,7 @@ struct SideChatRowLabel: View {
                             .foregroundStyle(CompanionPalette.primary)
                             .accessibilityHidden(true)
                     }
-                    Text(chat.title.isEmpty ? "新的旁聊" : chat.title)
+                    Text(chat.title.isEmpty ? "Nova conversa paralela" : chat.title)
                         .font(.system(size: 17.5, weight: active ? .semibold : .regular))
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -182,7 +182,7 @@ struct SideChatBulkBar: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("完成", action: onDone)
+                Button("Concluir", action: onDone)
                     .font(.subheadline.weight(.semibold))
                     .frame(minHeight: 36)
                     .accessibilityLabel("结束多选")
@@ -198,8 +198,8 @@ struct SideChatBulkBar: View {
                 }
                 .accessibilityLabel("移动到文件夹")
                 Menu {
-                    Button("置顶", systemImage: "pin") { onOp(.pin) }
-                    Button("取消置顶", systemImage: "pin.slash") { onOp(.unpin) }
+                    Button("Fixar", systemImage: "pin") { onOp(.pin) }
+                    Button("Desafixar", systemImage: "pin.slash") { onOp(.unpin) }
                     Button("归档", systemImage: "archivebox") { onOp(.archive) }
                     Button("取消归档", systemImage: "tray.and.arrow.up") { onOp(.unarchive) }
                 } label: {
@@ -207,7 +207,7 @@ struct SideChatBulkBar: View {
                 }
                 .accessibilityLabel("批量置顶或归档")
                 Button(role: .destructive, action: onDelete) {
-                    barLabel("删除", systemImage: "trash", tint: .red)
+                    barLabel("Excluir", systemImage: "trash", tint: .red)
                 }
                 .accessibilityLabel("批量删除")
             }
@@ -238,8 +238,8 @@ struct SideMenuFolderNameAlert: ViewModifier {
             isPresented: Binding(get: { edit != nil }, set: { if !$0 { edit = nil } })
         ) {
             TextField("文件夹名称", text: $name)
-            Button("取消", role: .cancel) { edit = nil }
-            Button("保存") {
+            Button("Cancelar", role: .cancel) { edit = nil }
+            Button("Salvar") {
                 if let current = edit { onSave(current, name) }
                 edit = nil
             }
@@ -269,7 +269,7 @@ struct SideMenuDeleteDialogs: ViewModifier {
                     if let folder = deletingFolder { onDeleteFolder(folder) }
                     deletingFolder = nil
                 }
-                Button("取消", role: .cancel) { deletingFolder = nil }
+                Button("Cancelar", role: .cancel) { deletingFolder = nil }
             } message: {
                 Text("文件夹里的旁聊不会被删除，会回到未分组。")
             }
@@ -279,7 +279,7 @@ struct SideMenuDeleteDialogs: ViewModifier {
                 titleVisibility: .visible
             ) {
                 Button("删除 \(bulkCount) 个旁聊", role: .destructive) { onBulkDelete() }
-                Button("取消", role: .cancel) { }
+                Button("Cancelar", role: .cancel) { }
             } message: {
                 Text("所选旁聊的全部消息都会被删除，无法恢复。")
             }

@@ -9,8 +9,8 @@ struct GoalArea: Identifiable {
         .init(id: "health", name: "健康", icon: "heart"), .init(id: "finance", name: "财务", icon: "banknote"),
         .init(id: "career", name: "事业", icon: "briefcase"), .init(id: "learning", name: "学习", icon: "graduationcap"),
         .init(id: "relationships", name: "人际", icon: "heart.text.square"), .init(id: "family", name: "家人", icon: "person.2"),
-        .init(id: "home", name: "居家", icon: "house"), .init(id: "travel", name: "出行", icon: "safari"),
-        .init(id: "creative", name: "创作", icon: "paintpalette"), .init(id: "other", name: "其他", icon: "tag")
+        .init(id: "home", name: "居家", icon: "house"), .init(id: "travel", name: "Viagem", icon: "safari"),
+        .init(id: "creative", name: "创作", icon: "paintpalette"), .init(id: "other", name: "Outros", icon: "tag")
     ]
 }
 
@@ -56,7 +56,7 @@ struct GoalsScreen: View {
     private var records: [TabRecord] { TabRecords.items(goals.payload, key: "goals") }
     private var tracked: [TabRecord] { records.filter { !$0["done"].boolValue }.sorted { !$0["paused"].boolValue && $1["paused"].boolValue } }
     private var visibleJobs: [TabRecord] {
-        TabRecords.items(jobs.payload, key: "jobs").filter { !$0["protected"].boolValue && !["每日早报", "审批回执"].contains($0["name"].stringValue) && !$0["name"].stringValue.hasPrefix("目标跟进：") && !$0["name"].stringValue.hasPrefix("自动触发：") }
+        TabRecords.items(jobs.payload, key: "jobs").filter { !$0["protected"].boolValue && !["Resumo diário", "审批回执"].contains($0["name"].stringValue) && !$0["name"].stringValue.hasPrefix("目标跟进：") && !$0["name"].stringValue.hasPrefix("自动触发：") }
     }
     private var triggerRecords: [TabRecord] { TabRecords.items(triggers.payload, key: "triggers") }
 
@@ -85,9 +85,9 @@ struct GoalsScreen: View {
 
     @ViewBuilder
     private var goalsSection: some View {
-        ScreenHeading(title: "目标", action: { activeSheet = .creating })
+        ScreenHeading(title: "Objetivos", action: { activeSheet = .creating })
         if let error = goals.error { ResourceErrorView(message: error, retry: { Task { await load() } }) }
-        if goals.busy { ProgressView("正在读取…").frame(maxWidth: .infinity) }
+        if goals.busy { ProgressView("Lendo…").frame(maxWidth: .infinity) }
         ForEach(Array(store.pendingApprovals.filter { $0["action"].stringValue == "goal_plan" }.enumerated()), id: \.offset) { _, approval in
             NativeApprovalView(approval: approval) { decision, scope in
                 await store.approve(id: approval["id"].stringValue, decision: decision, scope: scope)
@@ -98,7 +98,7 @@ struct GoalsScreen: View {
         if goals.hasLoaded && tracked.isEmpty { Text("还没有在跟进的目标").font(.system(size: 14)).foregroundStyle(.secondary).padding(.horizontal, 20) }
         ForEach(tracked) { goal in goalRow(goal) }
         if records.contains(where: { $0["done"].boolValue }) {
-            Text("已完成").font(.headline).padding(.horizontal, 20)
+            Text("Concluído").font(.headline).padding(.horizontal, 20)
             ForEach(records.filter { $0["done"].boolValue }) { goal in goalRow(goal) }
         }
     }
@@ -109,7 +109,7 @@ struct GoalsScreen: View {
         Button { activeSheet = .proactive } label: {
             HStack(spacing: 13) {
                 Image(systemName: "bell.badge").font(.title2).foregroundStyle(CompanionPalette.primary)
-                VStack(alignment: .leading, spacing: 4) { Text("早报与主动关心").font(.system(size: 16, weight: .semibold)); Text(routineSummary).font(.system(size: 13)).foregroundStyle(.secondary) }
+                VStack(alignment: .leading, spacing: 4) { Text("Resumo diário e acompanhamento").font(.system(size: 16, weight: .semibold)); Text(routineSummary).font(.system(size: 13)).foregroundStyle(.secondary) }
                 Spacer(); Image(systemName: "chevron.right").foregroundStyle(.secondary)
             }.padding(.horizontal, 16).frame(minHeight: 58).liquidSurface(radius: 18).padding(.horizontal, 16)
         }.buttonStyle(.plain)
@@ -122,7 +122,7 @@ struct GoalsScreen: View {
 
     @ViewBuilder
     private var triggersSection: some View {
-        Text("自动触发").font(.system(size: 14, weight: .semibold)).foregroundStyle(.secondary).padding(.horizontal, 20).padding(.top, 8)
+        Text("Gatilhos automáticos").font(.system(size: 14, weight: .semibold)).foregroundStyle(.secondary).padding(.horizontal, 20).padding(.top, 8)
         if let error = triggers.error { ResourceErrorView(message: error, retry: { Task { await triggers.load("/api/webui/companion/triggers", store: store) } }) }
         if triggerRecords.isEmpty {
             Text("还没有。跟\(store.companionName)说「来了重要邮件告诉我」「开会前 15 分钟提醒我」或「这个网页降价了叫我」，就会设好。").font(.system(size: 14)).foregroundStyle(.secondary).padding(.horizontal, 20)
@@ -183,7 +183,7 @@ struct GoalsScreen: View {
                     Text("定一个\(choice.name)目标").font(.title2.bold())
                     Text("先在聊天里说清楚想要什么，定好后进度在这里看。").foregroundStyle(.secondary)
                     Button("开始") { activeSheet = nil; send("我想定一个\(choice.name)方面的目标。一次问我一个简短的问题（具体想达成什么、为什么、什么时候之前、多久问我一次进展），问清楚后用目标工具建好，拆成具体的步骤。") }.buttonStyle(.borderedProminent).frame(minHeight: 44)
-                }.padding(24).toolbar { ToolbarItem(placement: .cancellationAction) { Button("关闭") { activeSheet = nil } } }
+                }.padding(24).toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { activeSheet = nil } } }
             }.presentationDetents([.medium])
         }
     }
@@ -195,29 +195,29 @@ struct GoalsScreen: View {
                 isPresented: Binding(get: { deletingJob != nil }, set: { if !$0 { deletingJob = nil } }),
                 titleVisibility: .visible
             ) {
-                Button("删除", role: .destructive) {
+                Button("Excluir", role: .destructive) {
                     if let target = deletingJob {
                         deletingJob = nil
                         Task { await jobs.change("automation.delete", payload: ["id": .string(target.id)], store: store) }
                     }
                 }
-                Button("取消", role: .cancel) { deletingJob = nil }
+                Button("Cancelar", role: .cancel) { deletingJob = nil }
             } message: {
                 Text("删除后该定时任务和后续提醒将停止执行。")
             }
             .confirmationDialog(
-                "删除自动触发「\(deletingTrigger?["name"].nonemptyString ?? "自动触发")」？",
+                "删除自动触发「\(deletingTrigger?["name"].nonemptyString ?? "Gatilhos automáticos")」？",
                 isPresented: Binding(get: { deletingTrigger != nil }, set: { if !$0 { deletingTrigger = nil } }),
                 titleVisibility: .visible
             ) {
-                Button("删除", role: .destructive) {
+                Button("Excluir", role: .destructive) {
                     if let target = deletingTrigger {
                         deletingTrigger = nil
                         triggerTestResults.removeValue(forKey: target.id)
                         Task { await triggers.change("companion.triggers.change", payload: ["id": .string(target.id), "action": .string("remove")], store: store) }
                     }
                 }
-                Button("取消", role: .cancel) { deletingTrigger = nil }
+                Button("Cancelar", role: .cancel) { deletingTrigger = nil }
             } message: {
                 Text("删除后将不再监听或响应这个触发条件。")
             }
@@ -264,7 +264,7 @@ struct GoalsScreen: View {
                             .strikethrough(isDone)
                             .lineLimit(2)
                         if isPaused {
-                            Text("已暂停")
+                            Text("Pausado")
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.orange)
                                 .padding(.horizontal, 7).padding(.vertical, 2)
@@ -299,7 +299,7 @@ struct GoalsScreen: View {
                                 .foregroundStyle(.secondary)
                         }
                     } else {
-                        Text(isDone ? "已完成" : (isPaused ? "已暂停" : "点击补充步骤"))
+                        Text(isDone ? "Concluído" : (isPaused ? "Pausado" : "点击补充步骤"))
                             .font(.system(size: 13))
                             .foregroundStyle(.secondary)
                     }
@@ -369,7 +369,7 @@ struct GoalsScreen: View {
         .contextMenu {
             Button("查看历史运行报告", systemImage: "doc.text.magnifyingglass") { activeSheet = .job(job) }
             Button("现在运行", systemImage: "play") { Task { await jobs.change("automation.run", payload: ["id": .string(job.id)], store: store) } }
-            Button("删除", systemImage: "trash", role: .destructive) { deletingJob = job }
+            Button("Excluir", systemImage: "trash", role: .destructive) { deletingJob = job }
         }
     }
 
@@ -377,7 +377,7 @@ struct GoalsScreen: View {
         let paused = trigger["paused"].boolValue
         let kind = trigger["kind"].stringValue
         let emoji = Schedules.triggerEmoji[kind] ?? "🔗"
-        let timing = paused ? "已暂停" : Schedules.triggerWhen(trigger.value)
+        let timing = paused ? "Pausado" : Schedules.triggerWhen(trigger.value)
         let lastRunStatus = trigger["last_run"]["status"].nonemptyString
         let hook = trigger["hook_url"].nonemptyString
         let testing = testingTriggerID == trigger.id
@@ -387,7 +387,7 @@ struct GoalsScreen: View {
             HStack(spacing: 10) {
                 EmojiIcon(emoji: emoji, size: 22)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(trigger["name"].nonemptyString ?? "自动触发")
+                    Text(trigger["name"].nonemptyString ?? "Gatilhos automáticos")
                         .font(.system(size: 15.5, weight: .semibold))
                         .lineLimit(1)
                     HStack(spacing: 6) {
@@ -453,7 +453,7 @@ struct GoalsScreen: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(testing || triggers.busy || !store.connected)
-                .accessibilityLabel("试跑触发器：\(trigger["name"].nonemptyString ?? "自动触发")")
+                .accessibilityLabel("试跑触发器：\(trigger["name"].nonemptyString ?? "Gatilhos automáticos")")
 
                 Spacer(minLength: 4)
 
@@ -461,7 +461,7 @@ struct GoalsScreen: View {
                     deletingTrigger = trigger
                     Haptics.selection()
                 } label: {
-                    Label("删除", systemImage: "trash")
+                    Label("Excluir", systemImage: "trash")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.red)
                         .padding(.horizontal, 9).padding(.vertical, 6)
@@ -528,7 +528,7 @@ struct GoalsScreen: View {
     }
 
     private func changeGoal(_ goal: TabRecord, changes: [String: JSONValue]) async { await goals.change("companion.goals.change", payload: ["action": .string("update"), "id": .string(goal.id), "changes": .object(changes)], store: store) }
-    /// "每天 08:00", "工作日 07:30", "每 30 分钟", as the web words a schedule.
+    /// "每天 08:00", "Dias úteis 07:30", "每 30 分钟", as the web words a schedule.
     private func schedule(_ job: TabRecord) -> String { Schedules.describe(job.value) }
 }
 
@@ -557,8 +557,8 @@ struct RoutineScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("每日早报") {
-                    Toggle("每日早报", isOn: $brief)
+                Section("Resumo diário") {
+                    Toggle("Resumo diário", isOn: $brief)
                     if brief {
                         TextField("每天几点（HH:MM）", text: $time).keyboardType(.numbersAndPunctuation)
                         if !ClockTime.isValid(time) {
@@ -596,12 +596,12 @@ struct RoutineScreen: View {
                     Section { Text(error).foregroundStyle(.red) }
                 }
             }
-            .navigationTitle("早报与主动关心")
+            .navigationTitle("Resumo diário e acompanhamento")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") { Task { await save() } }.disabled(resource.busy || (brief && !ClockTime.isValid(time)))
+                    Button("Salvar") { Task { await save() } }.disabled(resource.busy || (brief && !ClockTime.isValid(time)))
                 }
             }
         }
@@ -672,7 +672,7 @@ private struct NewGoalScreen: View {
                     } }.disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || resource.busy || ClockTime.normalizedCadence(checkin) == nil)
                 }
                 if let error = resource.error { Text(error).foregroundStyle(.red) }
-            }.navigationTitle("新目标").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } } }
+            }.navigationTitle("新目标").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } } }
         }.presentationDetents([.large])
     }
 }
@@ -702,7 +702,7 @@ private struct GoalDetailScreen: View {
                         Button("查看正在使用的浏览器") { watching = true }
                     }
                 }
-                Section("目标") { Text(current.title).font(.headline); GoalMetadataFields(category: $category, due: $due, checkin: $checkin); Button("保存设置") { Task {
+                Section("Objetivos") { Text(current.title).font(.headline); GoalMetadataFields(category: $category, due: $due, checkin: $checkin); Button("保存设置") { Task {
                     guard let cadence = ClockTime.normalizedCadence(checkin) else { return }
                     await change(changes: ["category": category.isEmpty ? .null : .string(category), "due": due.isEmpty ? .null : .string(due), "checkin": cadence.isEmpty ? .null : .string(cadence)])
                 } }.disabled(resource.busy || ClockTime.normalizedCadence(checkin) == nil) }
@@ -740,14 +740,14 @@ private struct GoalDetailScreen: View {
                 } } }
                 Section {
                     Button(current["done"].boolValue ? "标为未完成" : "标为完成") { Task { await change(changes: ["done": .bool(!current["done"].boolValue)]) } }
-                    Button(current["paused"].boolValue ? "继续" : "暂停") { Task { await change(changes: ["paused": .bool(!current["paused"].boolValue)]) } }
+                    Button(current["paused"].boolValue ? "Continuar" : "Pausar") { Task { await change(changes: ["paused": .bool(!current["paused"].boolValue)]) } }
                     Button("现在就推进") { dismiss(); onSend("继续推进我的目标「\(current.title)」：看看下一步，能做的现在就做。") }
                     Button("在对话里聊聊这个目标") { dismiss(); onSend("说说我的目标「\(current.title)」现在进展怎么样，接下来该做什么？") }
                     if current["checkin"].nonemptyString != nil { Button("现在问问我") { Task { if await change(action: "checkin") { dismiss() } } } }
                     Button("删除目标", role: .destructive) { removing = true }
                 }.disabled(resource.busy)
                 if let error = resource.error { Text(error).foregroundStyle(.red) }
-            }.navigationTitle("目标详情").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } } }
+            }.navigationTitle("目标详情").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { Button("Concluir") { dismiss() } } }
                 .confirmationDialog(
                     "删除第 \(pendingRemoveStep ?? 0) 步？",
                     isPresented: Binding(
@@ -766,9 +766,9 @@ private struct GoalDetailScreen: View {
                 }
         }.presentationDetents([.large]).onAppear { category = current["category"].stringValue; due = current["due"].stringValue; checkin = current["checkin"].stringValue }
             .fullScreenCover(isPresented: $watching) {
-                NavigationStack { ComputerView().padding().navigationTitle("浏览器").toolbar { ToolbarItem(placement: .cancellationAction) { Button("关闭") { watching = false } } } }
+                NavigationStack { ComputerView().padding().navigationTitle("Navegador").toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { watching = false } } } }
             }
-            .confirmationDialog("删除「\(current.title)」？", isPresented: $removing, titleVisibility: .visible) { Button("删除", role: .destructive) { Task { if await change(action: "remove") { dismiss() } } } }
+            .confirmationDialog("删除「\(current.title)」？", isPresented: $removing, titleVisibility: .visible) { Button("Excluir", role: .destructive) { Task { if await change(action: "remove") { dismiss() } } } }
     }
     @discardableResult private func change(action: String = "update", changes: [String: JSONValue] = [:]) async -> Bool { await resource.change("companion.goals.change", payload: ["action": .string(action), "id": .string(record.id), "changes": .object(changes)], store: store) }
 }
@@ -792,9 +792,9 @@ private struct GoalCadenceFields: View {
     private var anchor: String { parts.count > 2 ? parts[1] : cadence == "monthly" ? "1" : "mon" }
     private func set(_ cadence: String, _ anchor: String, _ at: String) { value = cadence.isEmpty ? "" : ([cadence] + (["weekly", "monthly"].contains(cadence) ? [anchor] : []) + [at]).joined(separator: " ") }
     var body: some View {
-        Picker("多久问一次进展", selection: Binding(get: { cadence }, set: { set($0, $0 == "monthly" ? "1" : "mon", at) })) { Text("不提醒").tag(""); Text("每天").tag("daily"); Text("工作日").tag("weekdays"); Text("每周").tag("weekly"); Text("每月").tag("monthly") }
+        Picker("多久问一次进展", selection: Binding(get: { cadence }, set: { set($0, $0 == "monthly" ? "1" : "mon", at) })) { Text("不提醒").tag(""); Text("Todos os dias").tag("daily"); Text("工作日").tag("weekdays"); Text("Toda semana").tag("weekly"); Text("Todo mês").tag("monthly") }
         if cadence == "weekly" {
-            Picker("每周哪一天", selection: Binding(get: { anchor }, set: { set(cadence, $0, at) })) { ForEach(Array(zip(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], ["周一", "周二", "周三", "周四", "周五", "周六", "周日"])), id: \.0) { day in Text(day.1).tag(day.0) } }
+            Picker("每周哪一天", selection: Binding(get: { anchor }, set: { set(cadence, $0, at) })) { ForEach(Array(zip(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], ["周一", "周二", "周三", "周四", "周五", "Sábado", "Domingo"])), id: \.0) { day in Text(day.1).tag(day.0) } }
         }
         if cadence == "monthly" { Picker("每月几号", selection: Binding(get: { anchor }, set: { set(cadence, $0, at) })) { ForEach(1...28, id: \.self) { Text("\($0) 日").tag(String($0)) } } }
         if !cadence.isEmpty { TextField("提醒时间（HH:MM）", text: Binding(get: { at }, set: { set(cadence, anchor, $0) })).keyboardType(.numbersAndPunctuation) }

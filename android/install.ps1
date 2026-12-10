@@ -1,4 +1,4 @@
-﻿# 用数据线把 Muse Bot 安卓 App 装到手机上（PowerShell），在仓库根目录运行：
+﻿# 用数据线把 JHOW BOT 安卓 App 装到手机上（PowerShell），在仓库根目录运行：
 #   powershell -ExecutionPolicy Bypass -File android\install.ps1
 # 多台设备同时连接时可指定序列号：
 #   powershell -ExecutionPolicy Bypass -File android\install.ps1 -Serial <设备序列号>
@@ -61,10 +61,10 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Write-Host "==> 让手机的 127.0.0.1:8766 连到这台电脑上的 Muse Bot 服务器"
+Write-Host "==> 让手机的 127.0.0.1:8766 连到这台电脑上的 JHOW BOT 服务器"
 & $adb -s $target reverse tcp:8766 tcp:8766
 if ($LASTEXITCODE -ne 0) { Write-Host "端口转发失败：App 装好了，但用数据线连不上电脑上的服务器"; exit 1 }
 
 Write-Host ""
-Write-Host "装好了。在手机上打开「Muse Bot」，地址填 http://127.0.0.1:8766，点「连接」。"
+Write-Host "装好了。在手机上打开「JHOW BOT」，地址填 http://127.0.0.1:8766，点「连接」。"
 Write-Host "（电脑上的服务器要在运行；拔掉数据线后再连上，重新运行一次这个脚本即可）"

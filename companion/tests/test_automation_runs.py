@@ -11,7 +11,7 @@ REPORT = "# Cron Job: 动态更新{failed}\n\n**Job ID:** j1\n\n## Prompt\n\n写
 
 class AutomationRunsTest(unittest.TestCase):
     def setUp(self):
-        import muse.cron.jobs as cron_jobs
+        import jhow.cron.jobs as cron_jobs
 
         self.folder, (self.automations,) = load("automations")
         self.output = Path(self.folder) / "cron-output"
@@ -22,7 +22,7 @@ class AutomationRunsTest(unittest.TestCase):
         (runs / "2026-10-31_19-55-16.md").write_text(
             REPORT.format(failed=" (FAILED)", tail="## Error\n\nRuntimeError: cut off"), encoding="utf-8")
         (runs / "notes.md").write_text("not a run", encoding="utf-8")
-        # Only where Muse keeps the reports: a temporary folder, never the real cron.
+        # Only where Jhow keeps the reports: a temporary folder, never the real cron.
         self.enterContext(mock.patch.object(cron_jobs, "get_cron_output_dir", lambda: self.output))
 
     def test_runs_are_listed_newest_first_with_failures_marked(self):

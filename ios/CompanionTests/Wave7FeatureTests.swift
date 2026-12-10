@@ -210,8 +210,8 @@ final class Wave7FeatureTests: XCTestCase {
         let summaryData = Data("""
         {
           "key": "websocket:main-01",
-          "title": "主要聊天",
-          "preview": "你好",
+          "title": "Conversa principal",
+          "preview": "Olá",
           "model_preset": "DeepSeek V4.1 Pro",
           "reasoning_effort": "high",
           "system_instructions": "回答先给结论，附可执行命令。",
@@ -265,18 +265,18 @@ final class Wave7FeatureTests: XCTestCase {
 
     func testBookmarkTagParsingAndLocalFiltering() {
         let tags = BookmarksSheet.parseTags(" #架构, 性能，SQLite  #架构 ; 并发、测试 ")
-        XCTAssertEqual(tags, ["架构", "性能", "SQLite", "并发", "测试"])
+        XCTAssertEqual(tags, ["架构", "Desempenho", "SQLite", "并发", "测试"])
         XCTAssertEqual(BookmarksSheet.parseTags("  ### ,  "), [])
 
         let items = [
-            BookmarkItem(id: "b1", chatId: "c1", chatTitle: "主要聊天", turnId: "t1", text: "WAL 模式优化", note: "核心配置", tags: ["SQLite", "性能"]),
-            BookmarkItem(id: "b2", chatId: "c1", chatTitle: "出行计划", turnId: "t2", text: "西湖早班高铁", note: "周六出发", tags: ["出行"]),
+            BookmarkItem(id: "b1", chatId: "c1", chatTitle: "Conversa principal", turnId: "t1", text: "WAL 模式优化", note: "核心配置", tags: ["SQLite", "Desempenho"]),
+            BookmarkItem(id: "b2", chatId: "c1", chatTitle: "出行计划", turnId: "t2", text: "西湖早班高铁", note: "周六出发", tags: ["Viagem"]),
         ]
-        let payload = BookmarksPayload(bookmarks: items, tags: ["SQLite", "性能", "出行"], count: 2)
+        let payload = BookmarksPayload(bookmarks: items, tags: ["SQLite", "Desempenho", "Viagem"], count: 2)
 
-        let byTag = BookmarksSheet.filteredPayload(payload, query: "", tag: "出行")
+        let byTag = BookmarksSheet.filteredPayload(payload, query: "", tag: "Viagem")
         XCTAssertEqual(byTag.bookmarks.map(\.id), ["b2"])
-        XCTAssertEqual(byTag.tags, ["SQLite", "性能", "出行"])
+        XCTAssertEqual(byTag.tags, ["SQLite", "Desempenho", "Viagem"])
 
         let byQuery = BookmarksSheet.filteredPayload(payload, query: "核心配置", tag: "")
         XCTAssertEqual(byQuery.bookmarks.map(\.id), ["b1"])
@@ -291,13 +291,13 @@ final class Wave7FeatureTests: XCTestCase {
 
         // Populate stale projection whose closedTurnIDs contains "turn-1".
         var stale = StreamProjection()
-        stale.apply(try json(#"{"event":"user_message","chat_id":"main-chat","turn_id":"turn-1","text":"你好"}"#))
+        stale.apply(try json(#"{"event":"user_message","chat_id":"main-chat","turn_id":"turn-1","text":"Olá"}"#))
         stale.apply(try json(#"{"event":"delta","chat_id":"main-chat","turn_id":"turn-1","text":"旧回复"}"#))
         stale.apply(try json(#"{"event":"turn_end","chat_id":"main-chat","turn_id":"turn-1"}"#))
         store.projections["main-chat"] = stale
         store.savedEvents["main-chat"] = [try json(#"{"event":"turn_end","turn_id":"turn-1"}"#)]
         store.historyEvents["main-chat"] = store.savedEvents["main-chat"]
-        store.followupsCache["main-chat|turn-1"] = ["继续"]
+        store.followupsCache["main-chat|turn-1"] = ["Continuar"]
 
         // Clearing cache removes stale projection & closedTurnIDs so same-turn regenerate never aliases.
         store.clearChatHistoryCache(for: "main-chat")

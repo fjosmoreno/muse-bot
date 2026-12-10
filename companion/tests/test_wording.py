@@ -1,4 +1,4 @@
-"""The companion's own wording for notices: each one replaces a notice that exists in ``muse.notices``
+"""The companion's own wording for notices: each one replaces a notice that exists in ``jhow.notices``
 and asks for no placeholder value the notice isn't given."""
 
 import string
@@ -13,7 +13,7 @@ def _fields(text):
 
 class WordingTest(unittest.TestCase):
     def test_every_rewording_fits_the_notice_it_replaces(self):
-        from muse import notices
+        from jhow import notices
 
         _, (persona,) = load("persona")
         for key, text in persona._COMPANION_ZH.items():

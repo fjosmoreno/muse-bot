@@ -30,6 +30,7 @@ export function Pressable({
   bookmarked = false,
   regenerateModels,
   onRegenerateWithModel,
+  onReply,
 }: {
   children: ReactNode;
   /** Which side the message sits on (the bar lines up with it). */
@@ -48,6 +49,8 @@ export function Pressable({
   regenerateModels?: ReadonlyArray<RegenerateModelOption>;
   /** Called when the user picks a specific model preset (or null for default) to regenerate this turn. */
   onRegenerateWithModel?: (modelPreset: string | null) => void;
+  /** A plain tap/click on the message: quote it and focus the composer, like a social app. */
+  onReply?: () => void;
   onAction?: (action: MessageAction) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -118,7 +121,7 @@ export function Pressable({
     extra.includes("regenerate") && onRegenerateWithModel && regenerateModels && regenerateModels.length > 0,
   );
 
-  const bookmarkLabel = bookmarked ? "取消收藏" : "收藏";
+  const bookmarkLabel = bookmarked ? "Remover dos favoritos" : "Favoritar";
   const bookmarkToolbarIcon = (
     <Star
       className="h-3.5 w-3.5"
@@ -134,7 +137,7 @@ export function Pressable({
     />
   );
 
-  const speakLabel = speechLoading ? "合成中…" : speaking ? "停止朗读" : "朗读";
+  const speakLabel = speechLoading ? "Sintetizando…" : speaking ? "Parar leitura" : "Ouvir";
   const speakIcon = speechLoading ? (
     <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
   ) : speaking ? (
@@ -170,7 +173,17 @@ export function Pressable({
         const p = press.current;
         if (p && Math.hypot(event.clientX - p.x, event.clientY - p.y) > 8) cancel(); // scrolling, not holding
       }}
-      onPointerUp={cancel}
+      onPointerUp={(event) => {
+        const p = press.current;
+        cancel();
+        if (!onReply || open || !p) return;
+        if (Math.hypot(event.clientX - p.x, event.clientY - p.y) > 8) return;
+        // Selecting text must remain selection, not a reply.
+        if (window.getSelection()?.toString()) return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest("a, button, input, textarea, select, [data-no-reply]")) return;
+        onReply();
+      }}
       onPointerCancel={cancel}
       onContextMenu={(event) => {
         event.preventDefault();
@@ -182,17 +195,17 @@ export function Pressable({
       {!open && (
         <div
           role="toolbar"
-          aria-label="快捷操作"
+          aria-label={"Ações rápidas"}
           className={`c-glass-panel pointer-events-none hidden items-center gap-0.5 rounded-full px-1.5 py-0.5 opacity-0 transition-opacity duration-150 motion-reduce:transition-none [@media(hover:hover)]:flex [@media(hover:hover)]:group-hover/msg:pointer-events-auto [@media(hover:hover)]:group-hover/msg:opacity-100 [@media(hover:hover)]:group-focus-within/msg:pointer-events-auto [@media(hover:hover)]:group-focus-within/msg:opacity-100 ${
             align === "end" ? "self-end" : "self-start"
           }`}
         >
-          <ToolbarButton icon={<Quote className="h-3.5 w-3.5" />} label="引用" onClick={() => choose("quote")} />
+          <ToolbarButton icon={<Quote className="h-3.5 w-3.5" />} label={"Citar"} onClick={() => choose("quote")} />
           {extra.includes("edit") && (
-            <ToolbarButton icon={<Pencil className="h-3.5 w-3.5" />} label="编辑并重发" onClick={() => choose("edit")} />
+            <ToolbarButton icon={<Pencil className="h-3.5 w-3.5" />} label={"Editar e reenviar"} onClick={() => choose("edit")} />
           )}
           {extra.includes("fork") && (
-            <ToolbarButton icon={<GitBranch className="h-3.5 w-3.5" />} label="从这里分叉旁聊" onClick={() => choose("fork")} />
+            <ToolbarButton icon={<GitBranch className="h-3.5 w-3.5" />} label={"Bifurcar conversa paralela daqui"} onClick={() => choose("fork")} />
           )}
           <ToolbarButton
             icon={
@@ -202,8 +215,8 @@ export function Pressable({
                 <Copy className="h-3.5 w-3.5" />
               )
             }
-            label="复制"
-            title={copied ? "已复制" : "复制"}
+            label={"Copiar"}
+            title={copied ? "Copiado" : "Copiar"}
             copied={copied}
             onClick={() => choose("copy")}
           />
@@ -215,12 +228,12 @@ export function Pressable({
           )}
           {extra.includes("regenerate") && (
             <span className="inline-flex items-center">
-              <ToolbarButton icon={<RotateCcw className="h-3.5 w-3.5" />} label="重新生成" onClick={() => choose("regenerate")} />
+              <ToolbarButton icon={<RotateCcw className="h-3.5 w-3.5" />} label={"Gerar novamente"} onClick={() => choose("regenerate")} />
               {hasModelRetryMenu && (
                 <button
                   type="button"
-                  aria-label="换个模型重新生成"
-                  title="换个模型重新生成"
+                  aria-label={"Trocar de modelo e gerar novamente"}
+                  title={"Trocar de modelo e gerar novamente"}
                   aria-haspopup="menu"
                   aria-expanded={modelMenuOpen}
                   data-testid="regenerate-model-trigger"
@@ -232,14 +245,14 @@ export function Pressable({
               )}
             </span>
           )}
-          <ToolbarButton icon={<Trash2 className="h-3.5 w-3.5" />} label="删除" danger onClick={() => choose("delete")} />
+          <ToolbarButton icon={<Trash2 className="h-3.5 w-3.5" />} label={"Excluir"} danger onClick={() => choose("delete")} />
         </div>
       )}
       {open && (
         <div
           className={`c-glass-panel c-rise flex flex-wrap items-center gap-0.5 rounded-full p-1 ${align === "end" ? "self-end" : "self-start"}`}
           role="menu"
-          aria-label="这条消息"
+          aria-label={"Esta mensagem"}
         >
           {timestamp !== undefined && timestamp > 0 && (
             <time
@@ -251,20 +264,20 @@ export function Pressable({
               {dayLabel(timestamp)}
             </time>
           )}
-          <ActionButton icon={<Quote className="h-4 w-4" />} label="引用" onClick={() => choose("quote")} />
+          <ActionButton icon={<Quote className="h-4 w-4" />} label={"Citar"} onClick={() => choose("quote")} />
           {extra.includes("edit") && (
-            <ActionButton icon={<Pencil className="h-4 w-4" />} label="编辑并重发" onClick={() => choose("edit")} />
+            <ActionButton icon={<Pencil className="h-4 w-4" />} label={"Editar e reenviar"} onClick={() => choose("edit")} />
           )}
           {extra.includes("fork") && (
-            <ActionButton icon={<GitBranch className="h-4 w-4" />} label="从这里分叉旁聊" onClick={() => choose("fork")} />
+            <ActionButton icon={<GitBranch className="h-4 w-4" />} label={"Bifurcar conversa paralela daqui"} onClick={() => choose("fork")} />
           )}
-          <ActionButton icon={<Copy className="h-4 w-4" />} label="复制" onClick={() => choose("copy")} />
+          <ActionButton icon={<Copy className="h-4 w-4" />} label={"Copiar"} onClick={() => choose("copy")} />
           {extra.includes("bookmark") && (
             <ActionButton icon={bookmarkMenuIcon} label={bookmarkLabel} onClick={() => choose("bookmark")} />
           )}
           {extra.includes("speak") && <ActionButton icon={speakIcon} label={speakLabel} onClick={() => choose("speak")} />}
           {extra.includes("regenerate") && (
-            <ActionButton icon={<RotateCcw className="h-4 w-4" />} label="重新生成" onClick={() => choose("regenerate")} />
+            <ActionButton icon={<RotateCcw className="h-4 w-4" />} label={"Gerar novamente"} onClick={() => choose("regenerate")} />
           )}
           {hasModelRetryMenu && (
             <button
@@ -275,23 +288,23 @@ export function Pressable({
               className="c-pressable flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] transition-transform active:scale-95 motion-reduce:transition-none"
             >
               <Cpu className="h-4 w-4" aria-hidden="true" />
-              换模型重试
+              Trocar de modelo e tentar novamente
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${modelMenuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
             </button>
           )}
-          <ActionButton icon={<Trash2 className="h-4 w-4" />} label="删除" danger onClick={() => choose("delete")} />
+          <ActionButton icon={<Trash2 className="h-4 w-4" />} label={"Excluir"} danger onClick={() => choose("delete")} />
         </div>
       )}
       {modelMenuOpen && hasModelRetryMenu && regenerateModels && (
         <div
           role="menu"
-          aria-label="选择模型重新生成"
+          aria-label={"Escolher modelo para gerar novamente"}
           data-testid="regenerate-model-menu"
           className={`c-glass-panel c-rise z-20 flex w-64 max-w-[85vw] flex-col gap-0.5 rounded-2xl p-1.5 ${
             align === "end" ? "self-end" : "self-start"
           }`}
         >
-          <p className="c-muted px-2.5 py-1 text-[11.5px]">仅本轮对比重生成，不改动会话默认模型</p>
+          <p className="c-muted px-2.5 py-1 text-[11.5px]">Comparar e gerar novamente apenas neste turno, sem alterar o modelo padrão da conversa</p>
           <button
             type="button"
             role="menuitem"
@@ -299,7 +312,7 @@ export function Pressable({
             className="c-pressable flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px]"
           >
             <RotateCcw className="c-muted h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate font-medium">使用默认模型重生成</span>
+            <span className="min-w-0 flex-1 truncate font-medium">Gerar novamente com o modelo padrão</span>
           </button>
           {regenerateModels.map((preset) => (
             <button

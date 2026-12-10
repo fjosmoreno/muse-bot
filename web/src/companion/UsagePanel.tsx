@@ -7,21 +7,21 @@ import { Skeleton } from "./Skeleton";
 
 /** Usage sources in plain words; anything else counts as 其他. */
 const SOURCES: { key: string; label: string }[] = [
-  { key: "user", label: "聊天" },
-  { key: "cron", label: "后台任务" },
-  { key: "router", label: "挑模型" },
-  { key: "dream", label: "整理记忆" },
+  { key: "user", label: "Conversar" },
+  { key: "cron", label: "Tarefas em segundo plano" },
+  { key: "router", label: "Escolher modelo" },
+  { key: "dream", label: "Organizar memória" },
 ];
 
 export function formatTokens(n: number): string {
-  if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(1)} 亿`;
-  if (n >= 10_000) return `${(n / 10_000).toFixed(1)} 万`;
+  if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(1)}100 milhões`;
+  if (n >= 10_000) return `${(n / 10_000).toFixed(1)}10 mil`;
   return String(n);
 }
 
 export function formatCost(cost: number | null): string | null {
   if (cost === null) return null;
-  return cost < 0.01 ? "不到 1 分钱" : `约 ¥${cost.toFixed(2)}`;
+  return cost < 0.01 ? "Menos de 1 centavo" : `aprox. ¥${cost.toFixed(2)}`;
 }
 
 /** How much of the input was a cache hit, as a whole percent (null when there was no input). */
@@ -47,7 +47,7 @@ function SourceBar({ period }: { period: UsagePeriod }) {
   const other = Object.entries(period.by_source)
     .filter(([key]) => !known.has(key))
     .reduce((sum, [, n]) => sum + n, 0);
-  const rows = [...SOURCES.map((s) => ({ label: s.label, value: period.by_source[s.key] ?? 0 })), { label: "其他", value: other }].filter(
+  const rows = [...SOURCES.map((s) => ({ label: s.label, value: period.by_source[s.key] ?? 0 })), { label: "Outros", value: other }].filter(
     (row) => row.value > 0,
   );
   return (
@@ -81,24 +81,24 @@ function CacheSavingsCard({ hitRate, savedCost }: { hitRate?: number; savedCost?
       : saved === 0
         ? "¥0.00"
         : saved < 0.01
-          ? "不到 1 分钱"
-          : `约 ¥${saved.toFixed(2)}`;
+          ? "Menos de 1 centavo"
+          : `aprox. ¥${saved.toFixed(2)}`;
 
   return (
     <section
       data-testid="usage-cache-savings-card"
-      aria-label="Prompt Cache 命中与省钱估算"
+      aria-label={"Estimativa de acertos do Prompt Cache e economia"}
       className="c-card rounded-[22px] p-4"
     >
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <span className="c-muted text-[12px]">近 7 天缓存命中率</span>
+          <span className="c-muted text-[12px]">Taxa de acerto do cache nos últimos 7 dias</span>
           <span className="text-[22px] font-bold leading-tight tabular-nums" style={{ color: "var(--c-online)" }}>
             {pct !== null ? `${pct}%` : "—"}
           </span>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="c-muted text-[12px]">累计省钱估算</span>
+          <span className="c-muted text-[12px]">Estimativa de economia acumulada</span>
           <span className="text-[22px] font-bold leading-tight tabular-nums" style={{ color: "var(--c-primary)" }}>
             {savedLabel}
           </span>
@@ -166,23 +166,23 @@ export function DailyUsageChart({ daily }: { daily: UsageDailyBucket[] }) {
   return (
     <section
       data-testid="usage-daily-chart"
-      aria-label="近 14 天每日用量趋势"
+      aria-label={"Tendência de uso diário nos últimos 14 dias"}
       className="c-card rounded-[22px] p-4"
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[14px] font-semibold">近 {buckets.length} 天 Token 趋势</h3>
+        <h3 className="text-[14px] font-semibold">Últimos {buckets.length} dias de tendência de Tokens</h3>
         <div className="c-muted flex items-center gap-3 text-[11.5px]">
           <span className="inline-flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--c-primary)" }} aria-hidden="true" />
-            新输入
+            Nova entrada
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--c-online)" }} aria-hidden="true" />
-            缓存命中
+            Acerto do cache
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#6366f1" }} aria-hidden="true" />
-            输出
+            Saída
           </span>
         </div>
       </div>
@@ -190,7 +190,7 @@ export function DailyUsageChart({ daily }: { daily: UsageDailyBucket[] }) {
       <svg
         viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
         role="img"
-        aria-label={`近 ${buckets.length} 天每日输入、缓存与输出 Token 堆叠柱状图`}
+        aria-label={`últimos ${buckets.length} dias gráfico de barras empilhadas de tokens de entrada, cache e saída diários`}
         className="h-auto w-full overflow-visible select-none"
       >
         {[0, 0.5, 1].map((ratio) => {
@@ -232,7 +232,7 @@ export function DailyUsageChart({ daily }: { daily: UsageDailyBucket[] }) {
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
-              aria-label={`${item.bucket.date}：总计 ${formatTokens(item.total)} token，${item.bucket.requests} 次请求`}
+              aria-label={`${item.bucket.date}：total ${formatTokens(item.total)} token，${item.bucket.requests} solicitações`}
               onMouseEnter={() => setSelectedIndex(idx)}
               onFocus={() => setSelectedIndex(idx)}
               onClick={() => setSelectedIndex(idx)}
@@ -331,10 +331,10 @@ export function DailyUsageChart({ daily }: { daily: UsageDailyBucket[] }) {
         style={{ background: "var(--c-fill)" }}
       >
         <span className="font-semibold tabular-nums">
-          {active.bucket.date} · {active.bucket.requests} 次请求
+          {active.bucket.date} · {active.bucket.requests} requisição
         </span>
         <span className="c-muted tabular-nums">
-          新输入 {formatTokens(active.fresh)} · 缓存 {formatTokens(active.cached)} · 输出 {formatTokens(active.output)}
+          Nova entrada {formatTokens(active.fresh)} · cache {formatTokens(active.cached)} · saída {formatTokens(active.output)}
           {dailyCostLabel ? ` · ${dailyCostLabel}` : ""}
         </span>
       </div>
@@ -386,13 +386,13 @@ export function UsagePanel({ active }: { /** Loads when shown. */ active: boolea
   return (
     <div>
       <p className="c-muted mb-3 text-[13px] leading-snug">
-        每次对话都会把说明、工具和之前的聊天一起发给模型；和上一次相同的开头会命中缓存，便宜得多。费用按「模型」里的价格估算（可以点「检测价格」从官网读取），图片和视频按张、按秒算。
+        Cada conversa envia as instruções, ferramentas e o histórico do chat para o modelo; o mesmo início da vez anterior acerta o cache, sendo muito mais barato. O custo é estimado pelos preços em «Modelo» (você pode clicar em «Detectar preço» para ler do site oficial), imagens e vídeos são contados por unidade e por segundo.
       </p>
       <div
         className="mb-4 ml-auto grid w-48 grid-cols-2 gap-0.5 rounded-xl p-0.5"
         style={{ background: "var(--c-segment)" }}
         role="radiogroup"
-        aria-label="时间范围"
+        aria-label={"Intervalo de tempo"}
       >
         {(["today", "week"] as const).map((key) => (
           <button
@@ -404,13 +404,13 @@ export function UsagePanel({ active }: { /** Loads when shown. */ active: boolea
             className="min-h-9 rounded-[10px] text-[13px] transition-colors"
             style={range === key ? { background: "var(--c-segment-on)", fontWeight: 600, boxShadow: "0 1px 3px rgba(0,0,0,.15)" } : undefined}
           >
-            {key === "today" ? "今天" : "近 7 天"}
+            {key === "today" ? "Hoje" : "Últimos 7 dias"}
           </button>
         ))}
       </div>
       {!period ? (
         !error && (
-          <div role="status" aria-busy="true" aria-label="正在读取用量" className="flex flex-col gap-4">
+          <div role="status" aria-busy="true" aria-label={"Lendo o uso"} className="flex flex-col gap-4">
             <div className="c-card rounded-[22px] p-4">
               <Skeleton className="h-7 w-36" />
               <Skeleton className="mt-2.5 h-3.5 w-48" />
@@ -431,29 +431,29 @@ export function UsagePanel({ active }: { /** Loads when shown. */ active: boolea
         )
       ) : periodEmpty && !hasAnalyticsExtras ? (
         <div className="c-card rounded-[22px] px-5 py-7 text-center">
-          <p className="text-[15px] font-medium">这段时间还没有用量。</p>
-          <p className="c-muted mt-1 text-[13px]">开始聊天、画图或做视频后，用量和缓存命中率会统计在这里。</p>
+          <p className="text-[15px] font-medium">Ainda não há uso neste período.</p>
+          <p className="c-muted mt-1 text-[13px]">Após iniciar um chat, gerar imagens ou fazer vídeos, o uso e a taxa de acerto do cache serão contabilizados aqui.</p>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           {periodEmpty ? (
             <div className="c-card rounded-[22px] px-5 py-5 text-center">
-              <p className="text-[15px] font-medium">这段时间还没有用量。</p>
-              <p className="c-muted mt-1 text-[13px]">下方可查看近 14 天用量趋势与缓存节省情况。</p>
+              <p className="text-[15px] font-medium">Ainda não há uso neste período.</p>
+              <p className="c-muted mt-1 text-[13px]">Abaixo você pode ver a tendência de uso dos últimos 14 dias e a economia com cache.</p>
             </div>
           ) : (
             <section className="c-card rounded-[22px] p-4">
               <p className="text-[28px] font-bold leading-tight">{formatTokens(periodTotal(period))} token</p>
               {cachedShare(period) !== null && (
                 <p className="mt-1 text-[14px]">
-                  其中 {cachedShare(period)}% 是缓存命中，真正新发出去的约 {formatTokens(periodTotal(period) - (period.cached_tokens ?? 0))}
+                  Entre eles {cachedShare(period)}% são acertos de cache, e cerca de {formatTokens(periodTotal(period) - (period.cached_tokens ?? 0))}
                 </p>
               )}
               <p className="c-muted mt-1 text-[14px]">
                 {!cost
-                  ? "填上模型价格后可以估算费用"
+                  ? "Após preencher o preço do modelo, é possível estimar o custo"
                   : unpriced.length > 0
-                    ? `${cost}，不含 ${unpriced.join("、")}（没填价格）`
+                    ? `${cost}，excluindo ${unpriced.join("、")}（preço não preenchido）`
                     : cost}
               </p>
               <div className="mt-4">
@@ -470,12 +470,12 @@ export function UsagePanel({ active }: { /** Loads when shown. */ active: boolea
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-medium">{row.preset ?? row.model}</p>
                     <p className="c-muted text-[12px]">
-                      {row.calls} 次 · 输入 {formatTokens(row.input_tokens)}
-                      {row.cached_tokens ? `（缓存 ${formatTokens(row.cached_tokens)}）` : ""} · 输出 {formatTokens(row.output_tokens)}
+                      {row.calls} vezes · entrada {formatTokens(row.input_tokens)}
+                      {row.cached_tokens ? `（cache ${formatTokens(row.cached_tokens)}）` : ""} · saída {formatTokens(row.output_tokens)}
                     </p>
                   </div>
                   {row.subscription ? (
-                    <span className="c-muted shrink-0 text-[14px]">会员额度</span>
+                    <span className="c-muted shrink-0 text-[14px]">Cota de membro</span>
                   ) : (
                     formatCost(row.cost) && <span className="shrink-0 text-[14px]">{formatCost(row.cost)}</span>
                   )}
@@ -485,17 +485,17 @@ export function UsagePanel({ active }: { /** Loads when shown. */ active: boolea
           )}
           {(period.media ?? []).length > 0 && (
             // Pictures and clips: counted as they are made, priced from 模型 (检测价格 fills it in).
-            <ul className="c-card overflow-hidden rounded-[22px]" aria-label="图像和视频">
+            <ul className="c-card overflow-hidden rounded-[22px]" aria-label={"Imagem e vídeo"}>
               {(period.media ?? []).map((row, i) => (
                 <li key={row.name} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t c-divider" : ""}`}>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-medium">{row.name}</p>
                     <p className="c-muted text-[12px]">
-                      {row.kind === "image" ? `画了 ${row.count} 张` : `做了 ${row.count} 段视频，共 ${Math.round(row.seconds)} 秒`}
+                      {row.kind === "image" ? `Gerou ${row.count} imagens` : `Criou ${row.count} vídeos, total ${Math.round(row.seconds)} segundos`}
                     </p>
                   </div>
                   <span className={`shrink-0 text-[14px] ${row.cost === null || row.subscription ? "c-muted" : ""}`}>
-                    {row.subscription ? "会员额度" : row.cost === null ? "没有价格" : formatCost(row.cost)}
+                    {row.subscription ? "Cota de membro" : row.cost === null ? "Sem preço" : formatCost(row.cost)}
                   </span>
                 </li>
               ))}
@@ -512,7 +512,7 @@ export function UsagePanel({ active }: { /** Loads when shown. */ active: boolea
             className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px] font-semibold"
             style={{ background: "var(--c-fill)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       )}

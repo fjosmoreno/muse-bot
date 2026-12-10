@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { adoptAppearance, petSize, setAppearanceSaver, setPetSize, setThemeMode, themeMode } from "@/companion/appearance";
 
-describe("外观 kept on the server", () => {
+describe("Aparência kept on the server", () => {
   const saved: object[] = [];
   beforeEach(() => {
     localStorage.clear();

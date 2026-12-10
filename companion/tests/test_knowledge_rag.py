@@ -15,10 +15,10 @@ from unittest import mock
 from starlette.testclient import TestClient
 
 from _loader import chat_store, load, temp_dir  # noqa: E402
-from muse.paths import muse_home_override
-from muse.tools import CORE_TOOLSETS, create_default_tool_registry
-from muse.tools.citations import get_turn_citations, turn_citations_scope
-from muse.tools.knowledge import knowledge_list_handler, knowledge_search_handler
+from jhow.paths import jhow_home_override
+from jhow.tools import CORE_TOOLSETS, create_default_tool_registry
+from jhow.tools.citations import get_turn_citations, turn_citations_scope
+from jhow.tools.knowledge import knowledge_list_handler, knowledge_search_handler
 from test_auth_devices import _companion_pkg
 
 
@@ -109,8 +109,8 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
 
         self.kb = knowledge
 
-    def test_muse_home_isolation_and_schema_wal(self):
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+    def test_jhow_home_isolation_and_schema_wal(self):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             empty = self.kb.list_knowledge()
             self.assertEqual(empty["documents"], [])
             self.assertEqual(empty["collections"], [])
@@ -120,7 +120,7 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
             doc = self.kb.ingest_bytes("notes.md", "# 标题\n\n测试内容落盘".encode("utf-8"))
             db_path = Path(tmp) / "knowledge.db"
             self.assertTrue(db_path.is_file())
-            self.assertEqual(doc["collection"], "默认")
+            self.assertEqual(doc["collection"], "Geral")
             self.assertGreater(doc["chunk_count"], 0)
 
             conn = sqlite3.connect(str(db_path))
@@ -177,8 +177,8 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
         self.assertEqual(len(capped), 500)
 
     def test_parses_pdf_office_html_code_and_rejects_invalid(self):
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
-            pdf_doc = self.kb.ingest_bytes("spec.pdf", _make_single_page_pdf("MuseBot PDF Knowledge Vault"))
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
+            pdf_doc = self.kb.ingest_bytes("spec.pdf", _make_single_page_pdf("JHowBot PDF Knowledge Vault"))
             docx_doc = self.kb.ingest_bytes("memo.docx", _make_minimal_docx(["第一段会议纪要", "包含项目排期"]))
             xlsx_doc = self.kb.ingest_bytes("budget.xlsx", _make_minimal_xlsx("Q4研发预算总表"))
             pptx_doc = self.kb.ingest_bytes("slides.pptx", _make_minimal_pptx(["架构演进路线图", "第二页细节"]))
@@ -222,7 +222,7 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
                 self.assertIn("超过", str(ctx.exception))
 
     def test_hybrid_search_short_cjk_long_sentence_highlights_and_unicode61_fallback(self):
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             self.kb.ingest_bytes(
                 "travel.md",
                 "# 秋日旅行\n\n我下周准备去京都看红叶，顺便喝手冲咖啡，再去岚山散步。".encode("utf-8"),
@@ -266,7 +266,7 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
 
             # Isolated _loader package compatibility
             _, (loader_kb,) = load("knowledge")
-            with tempfile.TemporaryDirectory() as tmp_iso, muse_home_override(tmp_iso):
+            with tempfile.TemporaryDirectory() as tmp_iso, jhow_home_override(tmp_iso):
                 iso_doc = loader_kb.ingest_bytes("iso.md", "# 隔离测试\n\n独立沙箱目录".encode("utf-8"), title="隔离测试")
                 self.assertEqual(iso_doc["title"], "隔离测试")
                 self.assertEqual(len(loader_kb.search_knowledge("沙箱")), 1)
@@ -292,7 +292,7 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
             self.assertEqual(set(filtered["collections"]), {"生活", "技术", "综合"})
 
         # Verify unicode61 fallback when trigram is unavailable
-        with tempfile.TemporaryDirectory() as tmp2, muse_home_override(tmp2):
+        with tempfile.TemporaryDirectory() as tmp2, jhow_home_override(tmp2):
             real_ensure = self.kb._ensure_fts_table
 
             def _force_unicode61(conn: sqlite3.Connection) -> str:
@@ -313,13 +313,13 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
                 self.assertEqual(len(self.kb.search_knowledge("ToolRegistry")), 1)
 
     def test_deduplication_update_title_fts_sync_and_cascade_delete(self):
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             payload = "# 初版文档\n\n核心内容段落。".encode("utf-8")
-            d1 = self.kb.ingest_bytes("doc.md", payload, title="原始标题", collection="默认")
+            d1 = self.kb.ingest_bytes("doc.md", payload, title="原始标题", collection="Padrão")
             self.assertFalse(d1["deduplicated"])
 
             # Re-uploading identical content in same collection is idempotent and updates title + FTS
-            d2 = self.kb.ingest_bytes("doc-copy.md", payload, title="更新后标题", collection="默认")
+            d2 = self.kb.ingest_bytes("doc-copy.md", payload, title="更新后标题", collection="Padrão")
             self.assertTrue(d2["deduplicated"])
             self.assertEqual(d1["id"], d2["id"])
             self.assertEqual(d2["title"], "更新后标题")
@@ -354,7 +354,7 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
     def test_import_from_creation_secrets_guard_and_url_scrubbing(self):
         from companion.modules import creations
 
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             # Secret paths rejected; .env.example allowed
             with self.assertRaises(ValueError):
                 self.kb.ingest_bytes(".env", b"OPENAI_API_KEY=sk-123456")
@@ -392,7 +392,7 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
 
             # Traversal and missing creation rejected
             with self.assertRaises(ValueError):
-                self.kb.import_from_creation("../muse.db")
+                self.kb.import_from_creation("../jhow.db")
             with self.assertRaises(ValueError):
                 self.kb.import_from_creation("文档/not-exist.md")
 
@@ -404,7 +404,7 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
         self.assertIn("knowledge_search", tool_names)
         self.assertIn("knowledge_list", tool_names)
 
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             doc = self.kb.ingest_bytes(
                 "handbook.md",
                 "# 入职手册\n\n## 报销规范\n\n差旅发票需要在每月 25 号前提交审批。".encode("utf-8"),
@@ -417,7 +417,7 @@ class KnowledgeEngineAndRagTests(unittest.TestCase):
             self.assertTrue(listed["success"])
             self.assertEqual(listed["stats"]["doc_count"], 1)
 
-            # Real muse.tools.citations ContextVar propagation across asyncio.to_thread
+            # Real jhow.tools.citations ContextVar propagation across asyncio.to_thread
             with turn_citations_scope():
                 raw_hit = asyncio.run(reg.dispatch("knowledge_search", {"query": "差旅发票", "limit": 3}))
                 citations = get_turn_citations()
@@ -476,7 +476,7 @@ class KnowledgeServerApiTests(unittest.TestCase):
     def test_http_get_upload_auth_bounds_and_ws_mutations(self):
         from companion.modules import creations, knowledge
 
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             with TestClient(self.app, client=("127.0.0.1", 51234), base_url="http://127.0.0.1:8766") as client:
                 # 1) Auth & Origin guards
                 self.assertEqual(client.get("/api/webui/companion/knowledge").status_code, 401)
@@ -609,9 +609,9 @@ class KnowledgeServerApiTests(unittest.TestCase):
         from _loader import REPO_ROOT
 
         for stmt in (
-            "import companion.server; import muse.tools",
-            "import companion.modules.knowledge; import muse.tools",
-            "import muse.tools; import companion.server",
+            "import companion.server; import jhow.tools",
+            "import companion.modules.knowledge; import jhow.tools",
+            "import jhow.tools; import companion.server",
         ):
             with self.subTest(stmt=stmt):
                 proc = subprocess.run(

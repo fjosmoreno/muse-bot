@@ -20,7 +20,7 @@ from .approvals import approval_action
 from .modules import computer, creations, egress, permissions, secrets_guard
 
 if TYPE_CHECKING:
-    from muse.app import NativeCompanionAdapter as CompanionAdapter
+    from jhow.app import NativeCompanionAdapter as CompanionAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -39,8 +39,8 @@ def bind(adapter: "CompanionAdapter", loop: asyncio.AbstractEventLoop) -> None:
 
 def _chat_for_session(session_id: str) -> Optional[str]:
     """The companion chat a session belongs to."""
-    from muse.context import get_turn_context
-    from muse.paths import get_muse_db_path
+    from jhow.context import get_turn_context
+    from jhow.paths import get_jhow_db_path
 
     ctx = get_turn_context()
     if ctx is not None and ctx.chat_id and (not session_id or ctx.session_id == session_id):
@@ -50,10 +50,10 @@ def _chat_for_session(session_id: str) -> Optional[str]:
     cached_native = _chat_by_session.get(session_id)
     if cached_native:
         return cached_native
-    db_path = get_muse_db_path()
+    db_path = get_jhow_db_path()
     if session_id and db_path.is_file():
         with contextlib.suppress(Exception):
-            from muse.runtime import use_shared_db
+            from jhow.runtime import use_shared_db
 
             with use_shared_db(db_path=db_path) as mdb:
                 row = mdb.get_session(session_id)
@@ -113,10 +113,10 @@ def on_pre_tool_call(tool_name: str = "", args: Any = None, **kwargs: Any) -> Op
 
         if helper_for_chat(session_chat):
             return {"action": "block", "message": (
-                "帮手不能直接用浏览器。用 browser_request 把要在网页上做的事交给主助理，它做完会把结果告诉你。")}
+                "O ajudante não pode usar o navegador diretamente. Use browser_request para entregar a tarefa ao assistente principal; ele devolverá o resultado.")}
         if computer.holding():
             return {"action": "block", "message": (
-                "用户正在亲自操作浏览器，等用户说好了再继续。现在不要操作浏览器，可以先做别的或者等一等。")}
+                "O usuário está operando o navegador. Espere ele avisar para continuar; agora não mexa no navegador.")}
         computer.ensure_browser()
     base_action = approval_action(tool_name, args)
     # After reading private data, sending to a site needs the user too (see modules/egress) —
@@ -157,11 +157,11 @@ def on_pre_tool_call(tool_name: str = "", args: Any = None, **kwargs: Any) -> Op
     # from outside a companion chat (scheduled jobs) are shown in the main companion chat.
     chat_id = session_chat or _home_chat()
     if chat_id is None or _adapter is None:
-        return {"action": "block", "message": "这个操作需要用户确认，但现在没法让用户确认，所以没有执行。"}
+        return {"action": "block", "message": "Esta ação precisa da confirmação do usuário, mas não é possível pedir agora; por isso não foi executada."}
     facing = _adapter.facing_chat(chat_id)
     message = _adapter.approvals.defer(facing, call_id, tool_name, args, action, egress_target, kind=kind)
     if facing != chat_id:  # handed work: the card is where the user waits, and the companion takes it from there
-        message += "（确认卡片已放到用户正在看的聊天里，用户同意后主助理会在那边接着做。先把做到哪一步写出来。）"
+        message += " (O cartão de confirmação foi colocado no chat que o usuário está vendo; depois que ele concordar, o assistente principal continua por lá. Escreva até onde chegou.)"
     return {"action": "block", "message": message}
 
 

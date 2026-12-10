@@ -8,7 +8,7 @@ export function Skeleton({ className }: { className?: string }) {
 /** Inline shimmer lines for loading regions inside an existing card. */
 export function SkeletonLines({
   lines = 2,
-  label = "正在加载",
+  label = "Carregando",
   className,
 }: {
   lines?: number;
@@ -28,7 +28,7 @@ export function SkeletonLines({
 /** Rounded companion card placeholder for panels, summaries, and sheets. */
 export function SkeletonCard({
   lines = 2,
-  label = "正在加载",
+  label = "Carregando",
   status = true,
   className,
 }: {
@@ -58,7 +58,7 @@ export function SkeletonCard({
 export function SkeletonRows({
   rows = 3,
   withIcon = true,
-  label = "正在加载",
+  label = "Carregando",
   className,
 }: {
   rows?: number;
@@ -93,7 +93,7 @@ export function SkeletonRows({
 export function SkeletonGrid({
   count = 6,
   variant = "media",
-  label = "正在加载",
+  label = "Carregando",
   className,
 }: {
   count?: number;

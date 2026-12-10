@@ -22,7 +22,7 @@ final class VoiceRecorder: ObservableObject {
         error = nil
         let allowed = await AVAudioApplication.requestRecordPermission()
         guard generation == attempt else { return }
-        guard allowed else { error = "请在系统设置中允许 Muse Bot 使用麦克风。"; return }
+        guard allowed else { error = "请在系统设置中允许 JHOW BOT 使用麦克风。"; return }
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.record, mode: .default)

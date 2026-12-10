@@ -26,7 +26,7 @@ struct ModelDetailSettingsPage: View {
     var body: some View {
         Form {
             if preset == .null {
-                Text(resource.value == .null ? "正在读取…" : "这个模型已经不在了。").foregroundStyle(.secondary)
+                Text(resource.value == .null ? "Lendo…" : "这个模型已经不在了。").foregroundStyle(.secondary)
             } else {
                 Section {
                     HStack(spacing: 12) {
@@ -41,7 +41,7 @@ struct ModelDetailSettingsPage: View {
                             .buttonStyle(.plain).disabled(checking || resource.busy)
                     }
                 } footer: {
-                    if health["ok"] == .bool(false) { Text("用不了：\(health["error"].nonemptyString ?? "出错了")。自动选择会先避开它。") }
+                    if health["ok"] == .bool(false) { Text("用不了：\(health["error"].nonemptyString ?? "Algo deu errado")。自动选择会先避开它。") }
                     else if health != .null { Text("\(Self.checkedLabel(health["checked_at"].doubleValue))检查过，可以用。") }
                 }
 

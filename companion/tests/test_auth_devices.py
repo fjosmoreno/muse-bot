@@ -120,7 +120,7 @@ class ServerOriginAndRebindingTest(unittest.TestCase):
                 self.kept = []
 
             def companion_name(self):
-                return "伙伴"
+                return "Parceiro"
 
             def attach(self, chat_id, socket):
                 self._subs.setdefault(chat_id, set()).add(socket)

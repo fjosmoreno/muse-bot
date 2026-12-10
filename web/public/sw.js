@@ -345,7 +345,7 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "伙伴", {
+    self.registration.showNotification(data.title || "Parceiro", {
       body: data.body || "",
       tag: data.tag || undefined,
       icon: "/brand/companion_icon_192.png",

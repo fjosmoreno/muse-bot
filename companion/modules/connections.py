@@ -52,14 +52,14 @@ def _preset(name: str) -> Optional[dict[str, Any]]:
 
 
 def _servers() -> dict[str, Any]:
-    from muse.config_store import read_raw_config
+    from jhow.config_store import read_raw_config
 
     servers = read_raw_config().get("mcp_servers")
     return dict(servers) if isinstance(servers, dict) else {}
 
 
 def _save_servers(servers: dict[str, Any]) -> None:
-    from muse.config_store import read_raw_config, save_config
+    from jhow.config_store import read_raw_config, save_config
 
     config = read_raw_config()
     config["mcp_servers"] = servers
@@ -74,7 +74,7 @@ def _resolve(value: Optional[str]) -> Optional[str]:
     """A config value with a whole ``${VAR}`` reference looked up (None when unset)."""
     if not value:
         return None
-    from muse.config_store import get_env_value
+    from jhow.config_store import get_env_value
 
     ref = _REF.match(value)
     return get_env_value(ref.group(1)) or None if ref else value
@@ -138,7 +138,7 @@ def _field_raw(field: dict[str, Any], cfg: Optional[dict[str, Any]]) -> Optional
 def _field_configured(field: dict[str, Any], cfg: Optional[dict[str, Any]]) -> bool:
     if _resolve(_field_raw(field, cfg)):
         return True
-    from muse.config_store import get_env_value
+    from jhow.config_store import get_env_value
 
     return bool(field.get("env_var") and get_env_value(str(field["env_var"])))
 
@@ -215,13 +215,13 @@ def _materialize(preset: dict[str, Any], values: dict[str, str], existing: Optio
         elif _resolve(_field_raw(field, cfg)):
             continue  # already set
         elif field.get("env_var"):
-            from muse.config_store import get_env_value
+            from jhow.config_store import get_env_value
 
             if get_env_value(str(field["env_var"])):
                 ref = f"${{{field['env_var']}}}"
         if ref is None:
             if field.get("required", True):
-                raise ConnectionError_(f"还缺「{field['label']}」")
+                raise ConnectionError_(f"Falta preencher «{field['label']}».")
             continue
         kind, target = field["target"]
         if kind == "env":
@@ -290,7 +290,7 @@ def _summary(cfg: Optional[dict[str, Any]]) -> str:
 
 def _runtime() -> dict[str, dict[str, Any]]:
     try:
-        from muse.mcp import get_mcp_manager
+        from jhow.mcp import get_mcp_manager
 
         rows = get_mcp_manager().get_status()
         return {row["name"]: row for row in rows if isinstance(row, dict) and row.get("name")}
@@ -300,7 +300,7 @@ def _runtime() -> dict[str, dict[str, Any]]:
 
 def _registered_tools(name: str) -> list[str]:
     try:
-        from muse.mcp import get_mcp_manager, mcp_toolset_name, safe_server_name
+        from jhow.mcp import get_mcp_manager, mcp_toolset_name, safe_server_name
 
         prefix = f"mcp__{safe_server_name(name)}__"
         names = get_mcp_manager().get_tool_names_for_toolset(mcp_toolset_name(name))
@@ -376,13 +376,13 @@ def presets_payload(last_action: Optional[dict[str, Any]] = None) -> dict[str, A
 
 
 def _message(action: str, preset: dict[str, Any], ok: bool = True) -> dict[str, Any]:
-    words = {"enable": "已连接", "disable": "已暂停", "remove": "已断开", "tools": "已更新可用功能"}
+    words = {"enable": "Conectado", "disable": "Pausado", "remove": "Desconectado", "tools": "Ferramentas atualizadas"}
     return {"ok": ok, "message": f"{preset['display_name']} {words.get(action, '已更新')}"}
 
 
 def run_action(action: str, name: str, values: dict[str, Any]) -> dict[str, Any]:
     """``enable`` (connect, or resume a paused one), ``disable`` (pause), ``remove``, ``tools``."""
-    from muse.config_store import get_env_value, remove_env_value, save_env_value
+    from jhow.config_store import get_env_value, remove_env_value, save_env_value
 
     preset = _preset(name)
     with _LOCK:
@@ -435,7 +435,7 @@ _SERVER_NAME = re.compile(r"^[a-z][a-z0-9-]{0,30}$")
 def add_custom(values: dict[str, Any]) -> dict[str, Any]:
     """A service the user adds themselves: a web address (optionally with a key, sent as a
     Bearer token) or a command that starts it (optionally with KEY=VALUE settings)."""
-    from muse.config_store import save_env_value
+    from jhow.config_store import save_env_value
 
     name = str(values.get("name") or "").strip().lower()
     kind = values.get("kind")
@@ -496,7 +496,7 @@ def add_custom(values: dict[str, Any]) -> dict[str, Any]:
 
 
 def remove_custom_secrets(name: str) -> None:
-    from muse.config_store import read_env_values, remove_env_value
+    from jhow.config_store import read_env_values, remove_env_value
 
     prefix = _env_name(name, "")
     seen = {k for k in os.environ if k.startswith(prefix)} | {
@@ -523,7 +523,7 @@ async def apply_live_async(engine: Any = None, runner: Any = None) -> dict[str, 
     del runner
     if engine is not None and callable(getattr(engine, "reload_mcp", None)):
         return await engine.reload_mcp()
-    from muse.mcp import get_mcp_manager
+    from jhow.mcp import get_mcp_manager
 
     return await get_mcp_manager().reload_mcp()
 
@@ -535,7 +535,7 @@ def apply_live(runner: Any = None, *, engine: Any = None) -> dict[str, Any]:
 
 async def test_server_async(name: str) -> dict[str, Any]:
     """Connect once on the active loop, list all offered tools, and disconnect cleanly."""
-    from muse.mcp import get_mcp_manager, load_mcp_servers, redact_error
+    from jhow.mcp import get_mcp_manager, load_mcp_servers, redact_error
 
     preset = _preset(name) or {"display_name": name}
     cfg = load_mcp_servers().get(name)

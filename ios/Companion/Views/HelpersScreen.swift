@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotosUI
 
-/// 帮手, as the web's muse/Helpers: one list of conversations like a chat app's — helpers and groups
+/// 帮手, as the web's jhow/Helpers: one list of conversations like a chat app's — helpers and groups
 /// together, the latest on top, a red dot on a face with something new. ＋ makes a helper (say what it
 /// is for, or start from a template), a group, or imports shared settings. Swipe a row for 编辑 / 删除.
 @MainActor
@@ -39,8 +39,8 @@ struct HelpersScreen: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("删除", role: .destructive) { deleting = row }
-                        Button("编辑") { edit(row) }.tint(.gray)
+                        Button("Excluir", role: .destructive) { deleting = row }
+                        Button("Editar") { edit(row) }.tint(.gray)
                     }
             }
         }
@@ -74,8 +74,8 @@ struct HelpersScreen: View {
             }
         }
         .alert(deleting.map { "删除「\($0["name"].stringValue)」？" } ?? "", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
-            Button("取消", role: .cancel) { deleting = nil }
-            Button("删除", role: .destructive) { if let row = deleting { Task { await remove(row) } }; deleting = nil }
+            Button("Cancelar", role: .cancel) { deleting = nil }
+            Button("Excluir", role: .destructive) { if let row = deleting { Task { await remove(row) } }; deleting = nil }
         } message: {
             Text(deleting?["members"].array.isEmpty == false ? "群里的聊天记录会一起删掉，帮手们还在。"
                  : "它的聊天记录、工作笔记、摸清的习惯和它定的例行会一起删掉，删了找不回来。")
@@ -84,10 +84,10 @@ struct HelpersScreen: View {
 
     private var heading: some View {
         HStack {
-            Text("帮手").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+            Text("Ajudantes").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
             Spacer()
             Menu {
-                if !full { Button { sheet = .newHelper } label: { Label("新建帮手", systemImage: "person.badge.plus") } }
+                if !full { Button { sheet = .newHelper } label: { Label("Novo ajudante", systemImage: "person.badge.plus") } }
                 if helpers.count >= 2 { Button { sheet = .group(nil) } label: { Label("发起群聊", systemImage: "person.2") } }
                 if !full { Button { sheet = .importing } label: { Label("导入设定", systemImage: "square.and.arrow.down") } }
             } label: {
@@ -109,7 +109,7 @@ struct HelpersScreen: View {
         let last = row["last"]
         let lastAt = last["at"].doubleValue ?? 0
         let chat = row["chat_id"].stringValue
-        let unread = last != .null && last["who"].stringValue != "我" && lastAt > max(seen["*"] ?? 0, seen[chat] ?? 0)
+        let unread = last != .null && last["who"].stringValue != "Eu" && lastAt > max(seen["*"] ?? 0, seen[chat] ?? 0)
         let working = !isGroup && row["working"].boolValue
         let preview: String
         if working { preview = "正在做事…" }
@@ -261,7 +261,7 @@ private struct NewHelperSheet: View {
     }
 
     var body: some View {
-        SheetPage(title: "新建帮手") {
+        SheetPage(title: "Novo ajudante") {
             VStack(alignment: .leading, spacing: 10) {
                 TextField("给它起个名字，或说说它负责什么", text: $idea).submitLabel(.go)
                     .onSubmit { Task { await make(template: nil) } }.modifier(HelperField())
@@ -358,7 +358,7 @@ struct SheetPage<Content: View>: View {
                 .background(CompanionPalette.surface)
                 .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .topBarTrailing) {
-                    Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("关闭")
+                    Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Fechar")
                 } }
         }
     }

@@ -4,7 +4,7 @@ import { useContext, useState } from "react";
 import { KnowledgePreviewContext, parseKnowledgeHref } from "@/components/WebLink";
 import type { CitationSource } from "@/lib/types";
 
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 
 const MAX_INLINE_CHIPS = 4;
 
@@ -22,7 +22,7 @@ export function isSafeHttpUrl(url: string): boolean {
 
 export function sourceDomainLabel(source: CitationSource): string {
   if (source.domain?.trim()) return source.domain.trim();
-  if (isKnowledgeSource(source)) return "知识库";
+  if (isKnowledgeSource(source)) return "Base de conhecimento";
   if (isSafeHttpUrl(source.url)) {
     try {
       return new URL(source.url).hostname.replace(/^www\./, "");
@@ -168,7 +168,7 @@ export function SourcesBar({
                           className="ml-auto inline-flex shrink-0 items-center gap-1 text-[12px] font-medium"
                           style={{ color: "var(--c-primary)" }}
                         >
-                          打开
+                          Abrir
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
                         </a>
                       )}
@@ -183,7 +183,7 @@ export function SourcesBar({
                           style={{ color: "var(--c-primary)" }}
                         >
                           <BookOpen className="h-3 w-3" aria-hidden="true" />
-                          查看原文分块
+                          Ver blocos do texto original
                         </button>
                       )}
                     </div>
@@ -204,7 +204,7 @@ export function SourcesBar({
   const stackPreview = sources.slice(0, 3);
 
   return (
-    <div className="mt-1 flex max-w-[92%] flex-wrap items-center gap-1.5 px-0.5 sm:max-w-[88%]" aria-label="参考来源">
+    <div className="mt-1 flex max-w-[92%] flex-wrap items-center gap-1.5 px-0.5 sm:max-w-[88%]" aria-label={"Fontes de referência"}>
       {inlineSources.map((source, index) => {
         const num = sourceBadgeNumber(source, index);
         const tone = sourceToneColor(num);
@@ -290,15 +290,15 @@ export function SourcesBar({
             );
           })}
         </span>
-        <span>查看全部 {sources.length} 个来源</span>
+        <span>Ver tudo {sources.length} fontes</span>
       </button>
 
-      <MuseSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={`参考来源（${sources.length}）`}>
+      <JhowSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={`Fontes de referência (${sources.length}）`}>
         <div className="flex flex-col gap-4 pb-2">
-          {renderDetailGroup("知识库条目", knowledgeItems, true)}
-          {renderDetailGroup("网页来源", webItems, false)}
+          {renderDetailGroup("Entradas da base de conhecimento", knowledgeItems, true)}
+          {renderDetailGroup("Fontes da web", webItems, false)}
         </div>
-      </MuseSheet>
+      </JhowSheet>
     </div>
   );
 }

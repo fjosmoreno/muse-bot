@@ -28,11 +28,11 @@ function applicationServerKey(base64: string): Uint8Array<ArrayBuffer> {
 function unsupportedReason(): string | null {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const standalone = window.matchMedia?.("(display-mode: standalone)").matches;
-  if (androidShell() && !androidShell()?.remindersEnabled) return "安卓 App 这一版还不能推送通知";
-  if (!window.isSecureContext) return "需要通过 HTTPS 打开才能开启通知";
-  if (ios && !standalone) return "先在 Safari 里「添加到主屏幕」，从主屏幕打开后再开启";
+  if (androidShell() && !androidShell()?.remindersEnabled) return "O app Android ainda não consegue enviar notificações nesta versão";
+  if (!window.isSecureContext) return "É preciso abrir via HTTPS para ativar as notificações";
+  if (ios && !standalone) return "Primeiro adicione à tela de início no Safari, abra pela tela de início e depois ative";
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    return "这个浏览器不支持通知";
+    return "Este navegador não suporta notificações";
   }
   return null;
 }
@@ -43,7 +43,7 @@ function serviceWorkerReady(timeoutMs = SW_READY_TIMEOUT_MS): Promise<ServiceWor
   return Promise.race([
     navigator.serviceWorker.ready,
     new Promise<never>((_, reject) => {
-      window.setTimeout(() => reject(new Error("后台通知服务未就绪，刷新页面后再试")), timeoutMs);
+      window.setTimeout(() => reject(new Error("O serviço de notificações em segundo plano não está pronto, atualize a página e tente de novo")), timeoutMs);
     }),
   ]);
 }
@@ -79,12 +79,12 @@ export function useNotifications() {
       const registration = await serviceWorkerReady();
       const existing = await registration.pushManager.getSubscription();
       if (status.kind === "on" && existing) {
-        setStatus({ kind: "busy", label: "正在关闭…" });
+        setStatus({ kind: "busy", label: "Fechando…" });
         await unsubscribePush(client, existing.endpoint);
         await existing.unsubscribe();
         return setStatus({ kind: "off" });
       }
-      setStatus({ kind: "busy", label: "正在开启…" });
+      setStatus({ kind: "busy", label: "Ativando…" });
       if ((await Notification.requestPermission()) !== "granted") return setStatus({ kind: "denied" });
       const config = await fetchPushConfig(token);
       const subscription =
@@ -107,14 +107,14 @@ export function useNotifications() {
 /** Why the switch cannot be used right now, shown under the settings group. */
 export function notificationsNote(status: PushStatus, serverPush?: boolean): string | null {
   if (androidShell()?.remindersEnabled && (status.kind === "on" || status.kind === "off")) {
-    return "提醒到点时，手机会通知你。别的消息（回复、主动找你）要打开 App 才看得到。";
+    return "Quando o lembrete chegar, o celular vai te avisar. Outras mensagens (respostas, contatos proativos) só aparecem ao abrir o app.";
   }
   if (serverPush === false && !androidShell()?.remindersEnabled) {
-    return "服务器当前未启用 Web Push 推送服务，配置 VAPID 密钥后即可开启跨设备通知。";
+    return "O servidor não tem o serviço de push Web Push ativado no momento; configure as chaves VAPID para ativar notificações entre dispositivos.";
   }
   if (status.kind === "unsupported") return status.reason;
-  if (status.kind === "denied") return "通知权限被拒绝了，到手机或浏览器的系统设置里打开";
-  if (status.kind === "error") return `通知出错了：${status.message}`;
+  if (status.kind === "denied") return "A permissão de notificações foi negada; ative nas configurações do sistema do celular ou do navegador";
+  if (status.kind === "error") return `Erro na notificação:${status.message}`;
   return null;
 }
 
@@ -133,21 +133,21 @@ export function NotificationsRow({
   return (
     <MenuRow
       icon={status.kind === "on" && !blockedByServer ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
-      label="通知"
+      label={"Notificações"}
       value={
         blockedByServer
-          ? "未启用"
+          ? "Não ativado"
           : status.kind === "busy"
             ? status.label
             : usable
               ? undefined
               : status.kind === "checking"
-                ? "检查中"
-                : "不可用"
+                ? "Verificando"
+                : "Indisponível"
       }
       trailing={
         usable ? (
-          <Switch checked={status.kind === "on"} disabled={status.kind === "busy"} label="通知" onChange={onToggle} />
+          <Switch checked={status.kind === "on"} disabled={status.kind === "busy"} label={"Notificações"} onChange={onToggle} />
         ) : undefined
       }
     />

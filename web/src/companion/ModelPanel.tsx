@@ -29,29 +29,29 @@ import { Sheet } from "./Sheet";
 import { SkeletonRows } from "./Skeleton";
 
 const TIERS: { value: ModelTier; label: string }[] = [
-  { value: "cheap", label: "便宜快速" },
-  { value: "balanced", label: "均衡" },
-  { value: "strong", label: "最强" },
+  { value: "cheap", label: "Barato e rápido" },
+  { value: "balanced", label: "Equilibrado" },
+  { value: "strong", label: "Mais forte" },
 ];
 
 /** "default" stands for no setting: the provider's own default thinking. */
 type EffortChoice = ReasoningEffort | "default";
 
 const EFFORTS: { value: EffortChoice; label: string }[] = [
-  { value: "default", label: "默认" },
-  { value: "none", label: "关闭" },
-  { value: "low", label: "低" },
-  { value: "medium", label: "中" },
-  { value: "high", label: "高" },
-  { value: "max", label: "最高" },
+  { value: "default", label: "Padrão" },
+  { value: "none", label: "Fechar" },
+  { value: "low", label: "Baixo" },
+  { value: "medium", label: "Médio" },
+  { value: "high", label: "Alto" },
+  { value: "max", label: "Máximo" },
 ];
 
 const REPLY_LENGTHS = [1024, 2048, 4096, 8192, 16384, 32768, 65536];
 
 const STYLES: { value: string; label: string }[] = [
-  { value: "0.1", label: "严谨" },
-  { value: "0.5", label: "平衡" },
-  { value: "0.9", label: "发散" },
+  { value: "0.1", label: "Rigoroso" },
+  { value: "0.5", label: "Equilibrado" },
+  { value: "0.9", label: "Divergente" },
 ];
 
 const TOOL_STEPS = [20, 50, 100, 200, 500];
@@ -63,7 +63,7 @@ function tokens(count: number): string {
 }
 
 export function effortLabel(effort: ReasoningEffort | null): string {
-  if (effort === null) return "默认";
+  if (effort === null) return "Padrão";
   return EFFORTS.find((option) => option.value === effort)?.label ?? effort;
 }
 
@@ -135,7 +135,7 @@ function Errors({ error, onRetry }: { error: string | null; onRetry?: () => void
           className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px] font-semibold"
           style={{ background: "var(--c-fill)" }}
         >
-          重试
+          Tentar novamente
         </button>
       </div>
     );
@@ -161,8 +161,8 @@ function useVendors(active: boolean) {
 }
 
 const MEDIA_COPY: Record<MediaKind, { use: string; empty: string; hint: string }> = {
-  image: { use: "画图时用", empty: "还没有图像模型", hint: "添加一个，伙伴就能画图、给自己换形象。" },
-  video: { use: "做视频时用", empty: "还没有视频模型", hint: "添加一个，伙伴就能把想法做成短视频。" },
+  image: { use: "Usar ao desenhar", empty: "Ainda não há modelo de imagem", hint: "Adicione um e o parceiro poderá desenhar e mudar a própria aparência." },
+  video: { use: "Usar ao fazer vídeos", empty: "Ainda não há modelo de vídeo", hint: "Adicione um e o parceiro poderá transformar ideias em vídeos curtos." },
 };
 
 /** 图像 / 视频: the models of that kind; tapping one puts it in use (one at a time). */
@@ -198,14 +198,14 @@ function MediaList({
         <p className="mt-3 text-[16px] font-semibold">{copy.empty}</p>
         <p className="c-muted mt-1 text-[13.5px]">{copy.hint}</p>
         <button type="button" onClick={onAdd} className="c-primary mt-4 min-h-11 rounded-full px-6 text-[15px] font-semibold">
-          添加{KIND_LABELS[kind]}模型
+          Adicionar{KIND_LABELS[kind]}Modelo
         </button>
       </div>
     );
   }
   return (
     <section className="flex flex-col gap-1.5">
-      <MenuGroup footnote={`${copy.use}打勾的那个；点另一个就换成它。`}>
+      <MenuGroup footnote={`${copy.use} a marcada; clique na outra para trocar.`}>
         {models.map((model) => {
           const vendor = model.vendor ? vendors[model.vendor] : undefined;
           const inUse = model.name === active;
@@ -233,10 +233,10 @@ function MediaList({
                       className="shrink-0 px-1 text-[13px] disabled:opacity-50"
                       style={{ color: "var(--c-primary)" }}
                     >
-                      {busy ? "检测中…" : "检测价格"}
+                      {busy ? "Verificando…" : "Verificar preço"}
                     </button>
                   )}
-                  {inUse && <Check className="h-4 w-4 shrink-0" style={{ color: "var(--c-primary)" }} aria-label="正在用" />}
+                  {inUse && <Check className="h-4 w-4 shrink-0" style={{ color: "var(--c-primary)" }} aria-label={"Em uso"} />}
                   {(!inUse || models.length === 1) && (
                     <button
                       type="button"
@@ -252,7 +252,7 @@ function MediaList({
                       }}
                       className="c-danger shrink-0 px-1 text-[13px] disabled:opacity-50"
                     >
-                      {confirm === model.name ? "确认删除" : "删除"}
+                      {confirm === model.name ? "Confirmar exclusão" : "Excluir"}
                     </button>
                   )}
                 </span>
@@ -263,7 +263,7 @@ function MediaList({
         })}
       </MenuGroup>
       <MenuGroup>
-        <MenuRow icon={<Plus className="h-4 w-4" />} label={`添加${KIND_LABELS[kind]}模型`} onSelect={onAdd} />
+        <MenuRow icon={<Plus className="h-4 w-4" />} label={`Adicionar modelo de ${(KIND_LABELS[kind] ?? "").toLowerCase()}`} onSelect={onAdd} />
       </MenuGroup>
     </section>
   );
@@ -280,17 +280,17 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
   const [kind, setKind] = useState<ModelKind>("text");
   const [sheet, setSheet] = useState<"fallbacks" | "add" | null>(null);
 
-  if (!data) return error ? <Errors error={error} onRetry={reload} /> : <SkeletonRows rows={4} label="正在读取模型" />;
+  if (!data) return error ? <Errors error={error} onRetry={reload} /> : <SkeletonRows rows={4} label={"Lendo modelos"} />;
   const settings = data.settings;
   const names = data.presets.map((preset) => preset.name);
   const enough = names.length >= 2;
-  const fallbackText = data.fallbacks.length ? data.fallbacks.join("、") : "不换";
+  const fallbackText = data.fallbacks.length ? data.fallbacks.join("、") : "Não trocar";
   const count = (k: ModelKind) => (k === "text" ? names.length : data.media[k].models.length);
 
   return (
     <div className="flex flex-col gap-6">
       <Segmented
-        label="模型种类"
+        label={"Tipos de modelo"}
         value={kind}
         options={(["text", "image", "video"] as const).map((k) => ({ value: k, label: count(k) ? `${KIND_LABELS[k]} ${count(k)}` : KIND_LABELS[k] }))}
         onChange={(next) => {
@@ -306,14 +306,14 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
             <span className="grid h-12 w-12 place-items-center rounded-2xl" style={{ background: "var(--c-fill)" }}>
               <Sparkles className="h-6 w-6" />
             </span>
-            <p className="mt-3 text-[16px] font-semibold">还没有对话模型</p>
-            <p className="c-muted mt-1 text-[13.5px]">添加一个对话模型（填 API key 或用会员账号登录），伙伴就能开始陪你聊天做事。</p>
+            <p className="mt-3 text-[16px] font-semibold">Ainda não há modelo de conversa</p>
+            <p className="c-muted mt-1 text-[13.5px]">Adicione um modelo de conversa (preencha a API key ou entre com uma conta de membro) e o parceiro poderá conversar e trabalhar com você.</p>
             <button
               type="button"
               onClick={() => setSheet("add")}
               className="c-primary mt-4 min-h-11 rounded-full px-6 text-[15px] font-semibold"
             >
-              添加对话模型
+              Adicionar modelo de conversa
             </button>
           </div>
         ) : (
@@ -322,20 +322,20 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
             <MenuGroup
               footnote={
                 settings.enabled
-                  ? "聊天一直用日常模型（同一段对话不来回换，回得更快也更省）；后台的小事交给最便宜的，日常模型看不了图时，先请能看图的模型看。"
+                  ? "O chat sempre usa o modelo diário (sem alternar no meio da mesma conversa, respondendo mais rápido e gastando menos); tarefas de fundo ficam com o mais barato; quando o modelo diário não consegue ver imagens, primeiro peça a um modelo que consiga vê-las."
                   : enough
-                    ? "每条消息都用这个模型回答。"
-                    : "至少有两个模型才能自动选择；先在下面多添加几个。"
+                    ? "Cada mensagem é respondida com este modelo."
+                    : "É necessário ter pelo menos dois modelos para a seleção automática; adicione mais alguns abaixo primeiro."
               }
             >
               <div className="px-3.5 py-2.5">
                 <Segmented
-                  label="回答用的模型"
+                  label={"Modelo para respostas"}
                   value={settings.enabled ? "auto" : "fixed"}
                   disabled={busy || !enough}
                   options={[
-                    { value: "auto", label: "自动选择" },
-                    { value: "fixed", label: "固定一个" },
+                    { value: "auto", label: "Seleção automática" },
+                    { value: "fixed", label: "Fixo em um" },
                   ]}
                   onChange={(mode) => void save({ enabled: mode === "auto" })}
                 />
@@ -343,7 +343,7 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
               {settings.enabled ? (
                 <SelectRow
                   icon={<Wand2 className="h-4 w-4" />}
-                  label="日常用"
+                  label={"Uso diário"}
                   value={data.default ?? ""}
                   disabled={busy}
                   options={names.map((name) => ({ value: name, label: name }))}
@@ -352,11 +352,11 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
               ) : (
                 <SelectRow
                   icon={<Sparkles className="h-4 w-4" />}
-                  label="一直使用"
+                  label={"Sempre usar"}
                   value={settings.fixed ?? ""}
                   disabled={busy}
                   options={[
-                    { value: "", label: data.default ? `默认（${data.default}）` : "默认" },
+                    { value: "", label: data.default ? `Padrão (${data.default}）` : "Padrão" },
                     ...names.map((name) => ({ value: name, label: name })),
                   ]}
                   onChange={(fixed) => void save({ fixed: fixed || null })}
@@ -367,9 +367,9 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
 
           <section className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between px-3.5">
-              <h2 className="c-muted text-[13px]">对话模型</h2>
+              <h2 className="c-muted text-[13px]">Modelo de conversa</h2>
               <button type="button" disabled={busy} onClick={() => void check()} className="c-pressable text-[13px] font-medium disabled:opacity-50" style={{ color: "var(--c-primary)" }}>
-                {busy ? "检查中…" : "检查能否使用"}
+                {busy ? "Verificando…" : "Verificar se está disponível"}
               </button>
             </div>
             <MenuGroup>
@@ -378,10 +378,10 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
                 const health = data.health?.[preset.name];
                 const vendor = preset.vendor ? vendors[preset.vendor] : undefined;
                 const detail = [
-                  health?.ok === false ? "用不了" : vendor?.name ?? preset.model,
-                  info?.vision ? "看图" : null,
-                  `思考${effortLabel(preset.reasoning_effort)}`,
-                  health?.ok && health.latency_ms ? `响应 ${(health.latency_ms / 1000).toFixed(1)} 秒` : null,
+                  health?.ok === false ? "Não disponível" : vendor?.name ?? preset.model,
+                  info?.vision ? "Ver imagem" : null,
+                  `Pensando ${effortLabel(preset.reasoning_effort)}`,
+                  health?.ok && health.latency_ms ? `Resposta ${(health.latency_ms / 1000).toFixed(1)} segundos` : null,
                 ]
                   .filter(Boolean)
                   .join(" · ");
@@ -401,25 +401,25 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
                   />
                 );
               })}
-              <MenuRow icon={<Plus className="h-4 w-4" />} label="添加对话模型" onSelect={() => setSheet("add")} />
+              <MenuRow icon={<Plus className="h-4 w-4" />} label={"Adicionar modelo de conversa"} onSelect={() => setSheet("add")} />
             </MenuGroup>
           </section>
 
           <section className="flex flex-col gap-1.5">
-            <h2 className="c-muted px-3.5 text-[13px]">限制</h2>
-            <MenuGroup footnote="一次回复里最多调用几次工具，防止任务一直转、花掉太多额度。">
+            <h2 className="c-muted px-3.5 text-[13px]">Limite</h2>
+            <MenuGroup footnote={"Número máximo de chamadas de ferramentas em uma resposta, para evitar que a tarefa fique girando e gaste muita cota."}>
               <SelectRow
                 icon={<Footprints className="h-4 w-4" />}
-                label="每次最多做几步"
+                label={"Máximo de etapas por vez"}
                 value={String(data.max_tool_iterations)}
                 disabled={busy}
                 options={[...new Set([...TOOL_STEPS, data.max_tool_iterations])]
                   .sort((a, b) => a - b)
-                  .map((steps) => ({ value: String(steps), label: `${steps} 步` }))}
+                  .map((steps) => ({ value: String(steps), label: `${steps} passos` }))}
                 onChange={(steps) => void save({ max_tool_iterations: Number(steps) })}
               />
               {names.length > 1 && (
-                <MenuRow icon={<LifeBuoy className="h-4 w-4" />} label="出错时换用" value={fallbackText} onSelect={() => setSheet("fallbacks")} />
+                <MenuRow icon={<LifeBuoy className="h-4 w-4" />} label={"Alternar em caso de erro"} value={fallbackText} onSelect={() => setSheet("fallbacks")} />
               )}
             </MenuGroup>
           </section>
@@ -441,7 +441,7 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
 
       <AddModelSheet open={sheet === "add"} kind={kind} onClose={() => setSheet(null)} onAdded={setData} />
 
-      <Sheet open={sheet === "fallbacks"} onOpenChange={(open) => !open && setSheet(null)} title="出错时换用" description="模型出错或超时，按顺序换下一个接着回答。">
+      <Sheet open={sheet === "fallbacks"} onOpenChange={(open) => !open && setSheet(null)} title={"Alternar em caso de erro"} description={"Se o modelo falhar ou expirar, troque para o próximo na ordem e continue respondendo."}>
         <MenuGroup>
           {names.map((name) => {
             const index = data.fallbacks.indexOf(name);
@@ -450,7 +450,7 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
                 key={name}
                 icon={index >= 0 ? <span className="text-[13px] font-semibold">{index + 1}</span> : <span />}
                 label={name}
-                detail={data.health?.[name]?.ok === false ? "用不了" : undefined}
+                detail={data.health?.[name]?.ok === false ? "Não disponível" : undefined}
                 trailing={index >= 0 ? <Check className="h-4 w-4" style={{ color: "var(--c-primary)" }} aria-hidden="true" /> : <span />}
                 onSelect={() =>
                   void save({ fallbacks: index >= 0 ? data.fallbacks.filter((n) => n !== name) : [...data.fallbacks, name] })
@@ -476,8 +476,8 @@ export function ModelDetail({ name }: { name: string }) {
   const savedInfo = data?.settings.models[name];
   useEffect(() => setInfo(savedInfo ?? EMPTY), [savedInfo]);
 
-  if (!data) return error ? <Errors error={error} /> : <SkeletonRows rows={4} label="正在读取模型" />;
-  if (!preset) return <p className="c-muted text-sm">这个模型已经不在了。</p>;
+  if (!data) return error ? <Errors error={error} /> : <SkeletonRows rows={4} label={"Lendo modelos"} />;
+  if (!preset) return <p className="c-muted text-sm">Este modelo não existe mais.</p>;
 
   const limits = (changes: ModelLimits) => void save({ presets: { [name]: changes } });
   const route = (changes: Partial<ModelInfo>) => {
@@ -494,9 +494,9 @@ export function ModelDetail({ name }: { name: string }) {
         <MenuGroup
           footnote={
             health?.ok === false
-              ? `用不了：${health.error ?? "出错了"}。自动选择会先避开它。`
+              ? `Indisponível: ${health.error ?? "Ocorreu um erro"}. A seleção automática vai evitá-la primeiro.`
               : health
-                ? `${dayLabel(health.checked_at)}检查过，可以用。`
+                ? `${dayLabel(health.checked_at)} Verificado, pode usar.`
                 : undefined
           }
         >
@@ -506,29 +506,29 @@ export function ModelDetail({ name }: { name: string }) {
             detail={(preset.vendor && vendors[preset.vendor]?.name) || preset.provider}
             trailing={
             <button type="button" disabled={busy} onClick={() => void check([name])} className="c-pressable shrink-0 text-[13px] font-medium disabled:opacity-50" style={{ color: "var(--c-primary)" }}>
-              {busy ? "检查中…" : "检查"}
+              {busy ? "Verificando…" : "Verificar"}
             </button>
           } />
         </MenuGroup>
       </section>
 
       <section className="flex flex-col gap-1.5">
-        <h2 className="c-muted px-3.5 text-[13px]">思考强度</h2>
+        <h2 className="c-muted px-3.5 text-[13px]">Intensidade de raciocínio</h2>
         <Segmented
-          label="思考强度"
+          label={"Intensidade de raciocínio"}
           value={preset.reasoning_effort ?? "default"}
           disabled={busy}
           options={EFFORTS}
           onChange={(effort) => limits({ reasoning_effort: effort === "default" ? null : effort })}
         />
-        <p className="c-muted px-3.5 text-[12px] leading-snug">想得越多答得越准，但更慢、更费 token；「默认」按服务商的设置，不支持思考的模型会忽略。</p>
+        <p className="c-muted px-3.5 text-[12px] leading-snug">Quanto mais pensa, mais precisa é a resposta, mas é mais lento e consome mais tokens; "Padrão" segue a configuração do provedor, e modelos que não suportam raciocínio ignoram isso.</p>
       </section>
 
       <section className="flex flex-col gap-1.5">
-        <h2 className="c-muted px-3.5 text-[13px]">回答</h2>
+        <h2 className="c-muted px-3.5 text-[13px]">Resposta</h2>
         <MenuGroup>
           <SelectRow
-            label="单次最多"
+            label={"Máximo por vez"}
             value={String(preset.max_tokens)}
             disabled={busy}
             options={[...new Set([...REPLY_LENGTHS, preset.max_tokens])]
@@ -537,36 +537,36 @@ export function ModelDetail({ name }: { name: string }) {
             onChange={(count) => limits({ max_tokens: Number(count) })}
           />
           <SelectRow
-            label="风格"
+            label={"Estilo"}
             value={style}
             disabled={busy}
-            options={STYLES.some((option) => option.value === style) ? STYLES : [...STYLES, { value: style, label: `自定义 ${style}` }]}
+            options={STYLES.some((option) => option.value === style) ? STYLES : [...STYLES, { value: style, label: `Personalizado ${style}` }]}
             onChange={(value) => limits({ temperature: Number(value) })}
           />
         </MenuGroup>
       </section>
 
       <section className="flex flex-col gap-1.5">
-        <h2 className="c-muted px-3.5 text-[13px]">自动选择时</h2>
-        <Segmented label="档位" value={info.tier} disabled={busy} options={TIERS} onChange={(tier) => route({ tier })} />
+        <h2 className="c-muted px-3.5 text-[13px]">Ao selecionar automaticamente</h2>
+        <Segmented label={"Nível"} value={info.tier} disabled={busy} options={TIERS} onChange={(tier) => route({ tier })} />
         <MenuGroup>
           <MenuRow
             icon={<Eye className="h-4 w-4" />}
-            label="能看图"
-            trailing={<Switch checked={info.vision} label="能看图" disabled={busy} onChange={(vision) => route({ vision })} />}
+            label={"Pode ver imagens"}
+            trailing={<Switch checked={info.vision} label={"Pode ver imagens"} disabled={busy} onChange={(vision) => route({ vision })} />}
           />
         </MenuGroup>
         <div className="grid grid-cols-2 gap-2">
           {(["price_in", "price_out"] as const).map((key) => (
             <label key={key} className="flex flex-col gap-1">
-              <span className="c-muted px-1 text-[12px]">{key === "price_in" ? "输入" : "输出"}价格（元/百万 token）</span>
+              <span className="c-muted px-1 text-[12px]">{key === "price_in" ? "Entrada" : "Saída"}Preço (yuan/milhão de tokens)</span>
               <input
                 type="number"
                 inputMode="decimal"
                 min={0}
                 step="0.01"
                 value={info[key] ?? ""}
-                placeholder="可不填"
+                placeholder={"Opcional"}
                 onChange={(event) => {
                   const value = Number.parseFloat(event.target.value);
                   setInfo({ ...info, [key]: Number.isFinite(value) && value >= 0 ? value : null });
@@ -582,7 +582,7 @@ export function ModelDetail({ name }: { name: string }) {
         <MenuGroup>
           <MenuRow
             icon={<Trash2 className="h-4 w-4" />}
-            label={confirmRemove ? "再点一次，确认删除" : "删除这个模型"}
+            label={confirmRemove ? "Clique novamente para confirmar a exclusão" : "Excluir este modelo"}
             danger
             onSelect={() => (confirmRemove ? void remove(name) : setConfirmRemove(true))}
           />

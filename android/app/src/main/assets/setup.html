@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>连接你的伙伴</title>
+<title>Conecte seu JHOW</title>
 <style>
   :root {
     --bg: #f6f6f8;
@@ -412,8 +412,8 @@
         <path d="M29.5 39.5q2.5 2 5 0" stroke="#3a2d27" stroke-width="1.4" stroke-linecap="round" fill="none"/>
       </svg>
     </div>
-    <h1 id="heading">连接你的伙伴</h1>
-    <p class="muted" id="subtitle">伙伴运行在你自己的服务器上。连一次就行，以后打开直接用。</p>
+    <h1 id="heading">Conecte seu JHOW</h1>
+    <p class="muted" id="subtitle">O JHOW roda no seu servidor. Conecte uma vez e use sempre.</p>
   </section>
 
   <section class="stack" id="reconnect-panel" hidden>
@@ -432,30 +432,30 @@
       <p class="error" id="reconnect-error" role="alert"></p>
       <p class="muted status-pill" id="reconnect-status" aria-live="polite" hidden></p>
     </div>
-    <button type="button" id="retry-btn">重新连接</button>
-    <button type="button" class="secondary" id="switch-btn">更换服务器地址</button>
+    <button type="button" id="retry-btn">Reconectar</button>
+    <button type="button" class="secondary" id="switch-btn">Trocar servidor</button>
   </section>
 
   <div class="stack" id="setup-panel">
     <form id="form">
-      <label for="server">服务器地址，或连接链接</label>
+      <label for="server">Endereço do servidor ou link de conexão</label>
       <input id="server" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
-             placeholder="https://你的域名">
+             placeholder="https://jhowbot.com.br">
       <p class="error" id="error" role="alert"></p>
-      <button type="submit">连接</button>
+      <button type="submit">Conectar</button>
     </form>
 
     <section class="help">
-      <h2>连服务器</h2>
+      <h2>Conectar servidor</h2>
       <ol>
-        <li>在服务器上运行<code class="line">python tools/companion-pair.py https://你的域名</code></li>
-        <li>把它给出的「一键连接」链接粘贴到上面；或者只填地址，下一步再输入配对码</li>
+        <li>No servidor, execute<code class="line">python tools/companion-pair.py https://jhowbot.com.br</code></li>
+        <li>Cole o link de conexão gerado; ou preencha o endereço e digite o código de pareamento.</li>
       </ol>
-      <h2>用数据线连电脑测试</h2>
+      <h2>Testar via cabo USB</h2>
       <ol>
-        <li>手机打开「USB 调试」，用数据线连上电脑</li>
-        <li>电脑上运行<code class="line">adb reverse tcp:8766 tcp:8766</code></li>
-        <li>地址填 <code>http://127.0.0.1:8766</code></li>
+        <li>Ative a depuração USB e conecte o celular ao computador.</li>
+        <li>No computador, execute<code class="line">adb reverse tcp:8766 tcp:8766</code></li>
+        <li>Endereço <code>http://127.0.0.1:8766</code></li>
       </ol>
     </section>
   </div>
@@ -521,7 +521,7 @@
       return;
     }
     probing = true;
-    setReconnectStatus("正在自动探测服务器…");
+    setReconnectStatus("Detectando o servidor…");
     var timeoutId = null;
     var finished = false;
 
@@ -537,8 +537,8 @@
       if (reconnectPanel.hidden) return;
       if (ok) {
         stopAutoReconnect();
-        setReconnectStatus("服务器已恢复，正在自动重连…");
-        reconnectError.textContent = "正在重新连接…";
+        setReconnectStatus("Servidor voltou. Reconectando…");
+        reconnectError.textContent = "Reconectando…";
         bridge.retry();
       } else {
         probeAttempt = Math.min(probeAttempt + 1, probeDelays.length - 1);
@@ -564,11 +564,11 @@
     }
     var delay = typeof overrideDelay === "number" ? overrideDelay : probeDelays[Math.min(probeAttempt, probeDelays.length - 1)];
     var remainingSec = Math.max(1, Math.ceil(delay / 1000));
-    setReconnectStatus("服务器恢复后将自动重连（" + remainingSec + " 秒后探测）");
+    setReconnectStatus("Reconecta quando o servidor voltar (em " + remainingSec + " s)");
     countdownTimer = setInterval(function () {
       remainingSec -= 1;
       if (remainingSec > 0 && !reconnectPanel.hidden && !probing) {
-        setReconnectStatus("服务器恢复后将自动重连（" + remainingSec + " 秒后探测）");
+        setReconnectStatus("Reconecta quando o servidor voltar (em " + remainingSec + " s)");
       } else if (countdownTimer) {
         clearInterval(countdownTimer);
         countdownTimer = null;
@@ -587,8 +587,8 @@
   function showSetupForm() {
     stopAutoReconnect();
     setReconnectStatus("");
-    heading.textContent = "连接你的伙伴";
-    subtitle.textContent = "伙伴运行在你自己的服务器上。连一次就行，以后打开直接用。";
+    heading.textContent = "Conecte seu JHOW";
+    subtitle.textContent = "O JHOW roda no seu servidor. Conecte uma vez e use sempre.";
     reconnectPanel.hidden = true;
     setupPanel.hidden = false;
     input.focus();
@@ -601,8 +601,8 @@
     savedServer = configured ? (saved || "") : "";
     input.value = savedServer;
     if (configured && lastErr) {
-      heading.textContent = "暂时连不上伙伴";
-      subtitle.textContent = "已记住服务器：" + savedServer;
+      heading.textContent = "Não consegui conectar ao JHOW";
+      subtitle.textContent = "Servidor salvo: " + savedServer;
       reconnectError.textContent = lastErr;
       reconnectPanel.hidden = false;
       setupPanel.hidden = true;
@@ -617,7 +617,7 @@
     if (bridge && bridge.retry) {
       stopAutoReconnect();
       setReconnectStatus("");
-      reconnectError.textContent = "正在重新连接…";
+      reconnectError.textContent = "Reconectando…";
       bridge.retry();
     }
   });
@@ -631,7 +631,7 @@
     if (!reconnectPanel.hidden && bridge && bridge.retry) {
       stopAutoReconnect();
       probeAttempt = 0;
-      reconnectError.textContent = "网络已恢复，正在重新连接…";
+      reconnectError.textContent = "Rede restaurada. Reconectando…";
       setReconnectStatus("");
       bridge.retry();
     }

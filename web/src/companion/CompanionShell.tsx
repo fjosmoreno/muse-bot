@@ -30,12 +30,12 @@ import {
 import { CompanionScreen } from "./CompanionScreen";
 import { CompanionTheme } from "./CompanionTheme";
 import { exportThread, type ExportFormat } from "./exportThread";
-import { MuseDrawer } from "./muse/Drawer";
-import { Avatar, GroupFace, markSeen } from "./muse/helperPrimitives";
-import { MeFace, type ChatApp } from "./muse/Messenger";
+import { JhowDrawer } from "./jhow/Drawer";
+import { Avatar, GroupFace, markSeen } from "./jhow/helperPrimitives";
+import { MeFace, type ChatApp } from "./jhow/Messenger";
 import { androidShell } from "./android-shell";
 import { adoptAppearance, followSystemTheme, setAppearanceSaver, setThemeMode, themeMode } from "./appearance";
-import { useTabOrder, type MuseTab } from "./muse/Shell";
+import { useTabOrder, type JhowTab } from "./jhow/Shell";
 import { CompanionAvatarContext, lastLook, NO_LOOK, PetLibraryProvider, PetView } from "./Pet";
 import { LazyBoundary, lazyScreen, useEdgeSwipe } from "./Screen";
 import type { SettingsPage } from "./Settings";
@@ -43,9 +43,9 @@ import type { SettingsPage } from "./Settings";
 const Onboarding = lazyScreen(() => import("./Onboarding").then((m) => ({ default: m.Onboarding })));
 const SettingsScreen = lazyScreen(() => import("./Settings").then((m) => ({ default: m.SettingsScreen })));
 const AppearanceDock = lazyScreen(() => import("./AppearanceDock").then((m) => ({ default: m.AppearanceDock })));
-const SideChatSheet = lazyScreen(() => import("./muse/SideChatSheet").then((m) => ({ default: m.SideChatSheet })));
-const HelperProfileSheet = lazyScreen(() => import("./muse/Helpers").then((m) => ({ default: m.HelperProfileSheet })));
-const GroupSheet = lazyScreen(() => import("./muse/Helpers").then((m) => ({ default: m.GroupSheet })));
+const SideChatSheet = lazyScreen(() => import("./jhow/SideChatSheet").then((m) => ({ default: m.SideChatSheet })));
+const HelperProfileSheet = lazyScreen(() => import("./jhow/Helpers").then((m) => ({ default: m.HelperProfileSheet })));
+const GroupSheet = lazyScreen(() => import("./jhow/Helpers").then((m) => ({ default: m.GroupSheet })));
 const CommandPalette = lazyScreen(() => import("./CommandPalette").then((m) => ({ default: m.CommandPalette })));
 const BookmarksSheet = lazyScreen(() => import("./BookmarksSheet").then((m) => ({ default: m.BookmarksSheet })));
 const ChatInstructionsSheet = lazyScreen(() =>
@@ -79,7 +79,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
   const chatMutationRef = useRef(false);
   // The sidebar; the tab showing; the side chat (旁聊) open instead of the tabs, if any.
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [tab, setTab] = useState<MuseTab>("chat");
+  const [tab, setTab] = useState<JhowTab>("chat");
   const [sideChatId, setSideChatId] = useState<string | null>(null);
   // The side chat whose settings (name, delete) are open.
   const [editingChat, setEditingChat] = useState<ChatSummary | null>(null);
@@ -197,7 +197,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
     }
   }, [client, refresh, sideChatId]);
   // A tab, from the bar or the sidebar: leaves a side chat for it (主要聊天 is the main chat).
-  const openTab = useCallback((next: MuseTab) => {
+  const openTab = useCallback((next: JhowTab) => {
     setSideChatId(null);
     setTab(next);
   }, []);
@@ -243,13 +243,13 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
       const face = <Avatar emoji={openHelper.emoji} avatar={openHelper.avatar} size={36} />;
       return {
         title: openHelper.name,
-        subtitle: openHelper.setup ? "正在设定" : openHelper.title || "帮手",
+        subtitle: openHelper.setup ? "Configurando" : openHelper.title || "Ajudante",
         speaker: () => ({ face }),
         me: <MeFace />,
         relay: { face: host, name: companion.name },
         workingFace: face,
         bigFace: <Avatar emoji={openHelper.emoji} avatar={openHelper.avatar} size={72} />,
-        hint: openHelper.title ? `${openHelper.title}。有事直接说。` : "跟它说说你想让它负责什么。",
+        hint: openHelper.title ? `${openHelper.title}。Fale direto se precisar.` : "Diga a ele do que você quer que ele cuide.",
         // A default one still doing its default job: a few things to try.
         starters: openHelper.is_default ? helpersData?.templates.find((t) => t.name === openHelper.preset)?.starters : undefined,
         onBack: back,
@@ -273,7 +273,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
       me: <MeFace />,
       workingFace: host,
       bigFace: <GroupFace members={members} size={72} />,
-      hint: "说一件事，大家一起做。@ 谁就交给谁，不 @ 就由主助理来分派。",
+      hint: "Diga uma tarefa e todos fazem juntos. Marque @ alguém para delegar a essa pessoa; sem @, o assistente principal distribui.",
       onBack: back,
       onProfile: () => setEditingGroup(true),
     };
@@ -315,7 +315,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         }
         androidShell()?.haptic?.("light");
       } catch (err: unknown) {
-        setActionError(`分叉旁聊失败：${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao bifurcar chat lateral:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         forkingRef.current = false;
       }
@@ -332,7 +332,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         await changeChat(client, id, "rename", title);
         await refresh();
       } catch (err: unknown) {
-        setActionError(`重命名旁聊失败：${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao renomear chat lateral:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         chatMutationRef.current = false;
       }
@@ -350,7 +350,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         if (id === sideChatId) setSideChatId(null);
         await refresh();
       } catch (err: unknown) {
-        setActionError(`删除旁聊失败：${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao excluir chat paralelo:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         chatMutationRef.current = false;
       }
@@ -366,7 +366,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
       try {
         await exportThread(token, exportId, { title: title ?? session?.title ?? companion?.name, format });
       } catch (err: unknown) {
-        setActionError(`导出对话失败：${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao exportar conversa:${err instanceof Error ? err.message : String(err)}`);
       }
     },
     [companion?.name, session?.title, shownId, token],
@@ -381,7 +381,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         await createChatFolder(client, name, color);
         await refresh();
       } catch (err: unknown) {
-        setActionError(`新建文件夹失败：${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao criar pasta:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         chatMutationRef.current = false;
       }
@@ -398,7 +398,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         await renameChatFolder(client, folderId, { name, color });
         await refresh();
       } catch (err: unknown) {
-        setActionError(`修改文件夹失败：${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao modificar pasta:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         chatMutationRef.current = false;
       }
@@ -415,7 +415,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         await deleteChatFolder(client, folderId);
         await refresh();
       } catch (err: unknown) {
-        setActionError(`删除文件夹失败：${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao excluir pasta:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         chatMutationRef.current = false;
       }
@@ -432,7 +432,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         await moveChatsToFolder(client, chatIds, folderId);
         await refresh();
       } catch (err: unknown) {
-        setActionError(`移动旁聊失败：${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao mover chat paralelo:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         chatMutationRef.current = false;
       }
@@ -452,7 +452,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         }
         await refresh();
       } catch (err: unknown) {
-        setActionError(`批量操作失败：${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha na operação em lote:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         chatMutationRef.current = false;
       }
@@ -564,10 +564,10 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
             !sideChatId
               ? null
               : openHelper
-                ? `帮手 · ${openHelper.setup ? "正在设定" : openHelper.title || "没写职责"}`
+                ? `Assistente · ${openHelper.setup ? "Configurando" : openHelper.title || "Sem função definida"}`
                 : openGroup
-                  ? `群聊 · ${groupNames}`
-                  : `旁聊 · ${session.title || "新的旁聊"}`
+                  ? `Chat em grupo · ${groupNames}`
+                  : `Chat paralelo · ${session.title || "Novo chat paralelo"}`
           }
           sideName={openHelper?.name ?? openGroup?.name}
           chatApp={chatApp}
@@ -602,7 +602,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
           onUpdateCompanion={saveIdentity}
           onChangeLook={() => {
             openTab("chat");
-            setDraftRequest({ text: "把虚拟形象改为", at: Date.now() });
+            setDraftRequest({ text: "Alterar o avatar para", at: Date.now() });
           }}
           onTurnEnd={() => {
             void refresh();
@@ -617,12 +617,12 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
           {/* Before its settings arrive: the look this phone remembers, or nothing (not the default cat). */}
           <PetView value={companion?.avatar ?? lastLook() ?? NO_LOOK} animation={error ? "failed" : "running"} size={72} />
-          <p className={error ? "c-danger text-sm" : "c-muted text-sm"}>{error ?? "正在准备…"}</p>
+          <p className={error ? "c-danger text-sm" : "c-muted text-sm"}>{error ?? "Preparando…"}</p>
         </div>
       )}
 
       {companion && chatId && (
-        <MuseDrawer
+        <JhowDrawer
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
           name={companion.name}
@@ -722,7 +722,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
           <ChatInstructionsSheet
             open={Boolean(instructionsChat)}
             chatId={instructionsChat.chatId}
-            chatTitle={instructionsChat.title || "旁聊"}
+            chatTitle={instructionsChat.title || "Conversa paralela"}
             initialInstructions={instructionsChat.systemInstructions ?? null}
             initialPinnedIds={instructionsChat.pinnedKnowledgeIds ?? []}
             onClose={() => setInstructionsChat(null)}
@@ -855,7 +855,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
           <span className="min-w-0 flex-1">{actionError}</span>
           <button
             type="button"
-            aria-label="关闭操作错误提示"
+            aria-label={"Fechar aviso de erro de operação"}
             onClick={() => setActionError(null)}
             className="c-pressable grid h-9 w-9 shrink-0 place-items-center rounded-full"
           >

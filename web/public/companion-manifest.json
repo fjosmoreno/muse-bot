@@ -1,13 +1,13 @@
 {
   "id": "/companion.html",
-  "name": "Muse Bot",
-  "short_name": "Muse Bot",
-  "description": "你的私人 AI 伙伴",
+  "name": "JHOW BOT",
+  "short_name": "JHOW BOT",
+  "description": "Seu parceiro pessoal de IA",
   "start_url": "/companion.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f8f3ef",
-  "theme_color": "#f8f3ef",
+  "background_color": "#F2F3F7",
+  "theme_color": "#F2F3F7",
   "orientation": "portrait",
   "icons": [
     {

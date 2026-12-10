@@ -2,10 +2,10 @@ export const LOCALE_STORAGE_KEY = "nanobot.locale";
 
 export const supportedLocales = [
   { code: "en", nativeLabel: "English" },
-  { code: "zh-CN", nativeLabel: "简体中文" },
-  { code: "zh-TW", nativeLabel: "繁體中文" },
+  { code: "zh-CN", nativeLabel: "Chinês simplificado" },
+  { code: "zh-TW", nativeLabel: "Chinês tradicional" },
   { code: "fr", nativeLabel: "Français" },
-  { code: "ja", nativeLabel: "日本語" },
+  { code: "ja", nativeLabel: "Japonês" },
   { code: "ko", nativeLabel: "한국어" },
   { code: "es", nativeLabel: "Español" },
   { code: "pt-BR", nativeLabel: "Português (Brasil)" },

@@ -2,7 +2,7 @@ import MarkdownUI
 import SwiftUI
 import UIKit
 
-/// The sheets the companion's page opens from below (as Muse's): a task, an approval, a standing yes,
+/// The sheets the companion's page opens from below (as Jhow's): a task, an approval, a standing yes,
 /// a scheduled task and its runs, SOUL.md / MEMORY.md, its name, its look.
 
 // MARK: - Shared pieces
@@ -29,8 +29,8 @@ enum SheetTime {
     static func dotted(_ ms: Double) -> String { dottedFormat.string(from: date(ms)) }
     static func day(_ ms: Double) -> String {
         let calendar = Calendar.current
-        if calendar.isDateInToday(date(ms)) { return "今天" }
-        if calendar.isDateInYesterday(date(ms)) { return "昨天" }
+        if calendar.isDateInToday(date(ms)) { return "Hoje" }
+        if calendar.isDateInYesterday(date(ms)) { return "Ontem" }
         return monthDay(ms)
     }
 }
@@ -71,7 +71,7 @@ private struct SheetTop: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.secondary)
                     .frame(width: 30, height: 30).background(CompanionPalette.elevated, in: Circle())
-            }.buttonStyle(.plain).accessibilityLabel("关闭")
+            }.buttonStyle(.plain).accessibilityLabel("Fechar")
         }
     }
 }
@@ -119,7 +119,7 @@ struct TaskSheet: View {
         switch task.status {
         case .running: return StatusChip(text: "进行中", tone: .busy)
         case .failed: return StatusChip(text: "没有完成", tone: .bad)
-        case .done: return StatusChip(text: "已完成", tone: .good)
+        case .done: return StatusChip(text: "Concluído", tone: .good)
         }
     }
 
@@ -239,7 +239,7 @@ struct GrantSheet: View {
     @State private var error: String?
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SheetTop(chip: StatusChip(text: grant["scope"].stringValue == "24h" ? "24 小时内允许" : "始终允许", tone: .good))
+            SheetTop(chip: StatusChip(text: grant["scope"].stringValue == "24h" ? "Permitir por 24 horas" : "Sempre permitir", tone: .good))
             Text(grant["label"].stringValue).font(.system(size: 18, weight: .semibold)).padding(.top, 14)
             Text("从 " + SheetTime.full(grant["created_at_ms"].doubleValue ?? 0) + (grant["expires_at_ms"].doubleValue.map { " 到 " + SheetTime.full($0) } ?? " 起，一直有效"))
                 .font(.system(size: 13)).foregroundStyle(.secondary).padding(.top, 6)
@@ -289,14 +289,14 @@ struct JobSheet: View {
                     Button("在聊天中编辑", action: editInChat).font(.system(size: 14, weight: .medium)).foregroundStyle(.blue).padding(.top, 8)
                     runs.padding(.top, 16)
                     HStack(spacing: 10) {
-                        pill(shown["enabled"].boolValue ? "暂停" : "继续") { await act(shown["enabled"].boolValue ? "automation.disable" : "automation.enable") }
+                        pill(shown["enabled"].boolValue ? "Pausar" : "Continuar") { await act(shown["enabled"].boolValue ? "automation.disable" : "automation.enable") }
                         pill("现在运行") { await act("automation.run") }
                     }.padding(.top, 16)
                     if shown["protected"].boolValue {
                         Text("这是自带的任务（动态、主动关心），要关掉请到对应的页面里设置。").font(.system(size: 13)).foregroundStyle(.secondary).padding(.top, 14)
                     } else {
                         Button { removing = true } label: {
-                            Text("删除").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 46)
+                            Text("Excluir").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 46)
                                 .background(Color(red: 0.75, green: 0.11, blue: 0.16), in: Capsule()).foregroundStyle(.white)
                         }.buttonStyle(.plain).disabled(busy).padding(.top, 14)
                     }
@@ -305,14 +305,14 @@ struct JobSheet: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog("删除「\(shown["name"].stringValue)」？", isPresented: $removing, titleVisibility: .visible) {
-                Button("删除", role: .destructive) { Task { if await act("automation.delete") { dismiss() } } }
+                Button("Excluir", role: .destructive) { Task { if await act("automation.delete") { dismiss() } } }
             }
         }
         .pageSheet()
     }
 
     private var chip: StatusChip {
-        if !shown["enabled"].boolValue { return StatusChip(text: "已暂停", tone: .neutral) }
+        if !shown["enabled"].boolValue { return StatusChip(text: "Pausado", tone: .neutral) }
         return shown["state"]["next_run_at_ms"].doubleValue == nil ? StatusChip(text: "已结束", tone: .neutral) : StatusChip(text: "已预定", tone: .neutral)
     }
 
@@ -324,7 +324,7 @@ struct JobSheet: View {
             }
             ForEach(shown["runs"].array.prefix(3).map { IdentityView.Record(id: $0["id"].stringValue, value: $0) }) { run in
                 NavigationLink { RunReportView(jobID: shown["id"].stringValue, run: run.value) } label: {
-                    RunLine(at: run.value["at_ms"].doubleValue ?? 0, trailing: run.value["status"].stringValue == "error" ? "出错了" : "成功", chevron: true)
+                    RunLine(at: run.value["at_ms"].doubleValue ?? 0, trailing: run.value["status"].stringValue == "error" ? "Algo deu errado" : "Sucesso", chevron: true)
                 }.buttonStyle(.plain)
                 Divider()
             }
@@ -373,7 +373,7 @@ private struct RunLine: View {
                 Text(SheetTime.clock(at)).font(.system(size: 13)).foregroundStyle(.secondary)
             }
             Spacer()
-            Text(trailing).font(.system(size: 14)).foregroundStyle(trailing == "出错了" ? Color.red : Color.secondary)
+            Text(trailing).font(.system(size: 14)).foregroundStyle(trailing == "Algo deu errado" ? Color.red : Color.secondary)
             if chevron { Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.tertiary) }
         }.padding(.vertical, 10).contentShape(Rectangle())
     }
@@ -388,7 +388,7 @@ private struct RunListView: View {
                 if job["runs"].array.isEmpty { Text("还没有运行过。").foregroundStyle(.secondary) }
                 ForEach(job["runs"].array.map { IdentityView.Record(id: $0["id"].stringValue, value: $0) }) { run in
                     NavigationLink { RunReportView(jobID: job["id"].stringValue, run: run.value) } label: {
-                        RunLine(at: run.value["at_ms"].doubleValue ?? 0, trailing: run.value["status"].stringValue == "error" ? "出错了" : "成功", chevron: false)
+                        RunLine(at: run.value["at_ms"].doubleValue ?? 0, trailing: run.value["status"].stringValue == "error" ? "Algo deu errado" : "Sucesso", chevron: false)
                     }
                 }
             } header: { Text("任务：" + job["name"].stringValue) }
@@ -409,7 +409,7 @@ private struct RunReportView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                StatusChip(text: run["status"].stringValue == "error" ? "出错了" : "成功", tone: run["status"].stringValue == "error" ? .bad : .good)
+                StatusChip(text: run["status"].stringValue == "error" ? "Algo deu errado" : "Sucesso", tone: run["status"].stringValue == "error" ? .bad : .good)
                 Text(SheetTime.weekday(run["at_ms"].doubleValue ?? 0) + " " + SheetTime.clock(run["at_ms"].doubleValue ?? 0))
                     .font(.system(size: 13)).foregroundStyle(.secondary)
                 if let report {
@@ -472,25 +472,25 @@ struct CompanionDocumentSheet: View {
                 Button { if editing && text != original { discarding = true } else { dismiss() } } label: {
                     Image(systemName: "chevron.down").font(.system(size: 15, weight: .semibold)).frame(width: 40, height: 40)
                         .background(CompanionPalette.elevated, in: Circle())
-                }.buttonStyle(.plain).accessibilityLabel("关闭")
+                }.buttonStyle(.plain).accessibilityLabel("Fechar")
                 Spacer()
                 Text(kind.file).font(.system(size: 16, weight: .semibold))
                 Spacer()
                 if editing {
-                    Button(busy ? "正在保存" : "保存") { Task { await save() } }
+                    Button(busy ? "正在保存" : "Salvar") { Task { await save() } }
                         .font(.system(size: 15, weight: .semibold)).disabled(busy || text == original).frame(minWidth: 44, minHeight: 40)
                 } else {
                     Button { editing = true } label: { Image(systemName: "square.and.pencil").font(.system(size: 17)).frame(width: 40, height: 40) }
-                        .buttonStyle(.plain).disabled(loading).accessibilityLabel("编辑")
+                        .buttonStyle(.plain).disabled(loading).accessibilityLabel("Editar")
                 }
                 Menu {
                     if kind == .memory {
                         Button("现在更新", systemImage: "arrow.clockwise") { Task { await learn() } }
                         Button(showChanges ? "收起最近的改动" : "最近的改动", systemImage: "clock.arrow.circlepath") { showChanges.toggle() }
                     }
-                    Button("复制全文", systemImage: "doc.on.doc") { UIPasteboard.general.string = text; note = "已复制" }
+                    Button("复制全文", systemImage: "doc.on.doc") { UIPasteboard.general.string = text; note = "Copiado" }
                     if editing {
-                        Button(role: .destructive) { text = original; editing = false } label: { Label("放弃修改", systemImage: "arrow.uturn.backward") }
+                        Button(role: .destructive) { text = original; editing = false } label: { Label("Descartar alterações", systemImage: "arrow.uturn.backward") }
                     }
                 } label: { Image(systemName: "ellipsis").font(.system(size: 17)).frame(width: 40, height: 40) }
                     .buttonStyle(.plain).accessibilityLabel("更多")
@@ -540,7 +540,7 @@ struct CompanionDocumentSheet: View {
         .background(CompanionPalette.background)
         .task { await load() }
         .confirmationDialog("放弃没保存的修改？", isPresented: $discarding, titleVisibility: .visible) {
-            Button("放弃修改", role: .destructive) { dismiss() }
+            Button("Descartar alterações", role: .destructive) { dismiss() }
         }
         .interactiveDismissDisabled(editing && text != original)
         .presentationDetents([.large]).presentationDragIndicator(.hidden).presentationCornerRadius(28)
@@ -591,7 +591,7 @@ struct CompanionDocumentSheet: View {
                             }
                             .buttonStyle(.plain)
                             .disabled(busy)
-                            .accessibilityLabel(item.pinned ? "取消置顶" : "置顶记忆")
+                            .accessibilityLabel(item.pinned ? "Desafixar" : "Memória fixada")
                         }
                         .padding(.vertical, 4)
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -603,17 +603,17 @@ struct CompanionDocumentSheet: View {
                             Button {
                                 Task { await togglePin(item) }
                             } label: {
-                                Label(item.pinned ? "取消置顶" : "置顶", systemImage: item.pinned ? "pin.slash" : "pin")
+                                Label(item.pinned ? "Desafixar" : "Fixar", systemImage: item.pinned ? "pin.slash" : "pin")
                             }
                             .tint(.orange)
                         }
                         .contextMenu {
-                            Button(item.pinned ? "取消置顶" : "置顶记忆", systemImage: item.pinned ? "pin.slash" : "pin") {
+                            Button(item.pinned ? "Desafixar" : "Memória fixada", systemImage: item.pinned ? "pin.slash" : "pin") {
                                 Task { await togglePin(item) }
                             }
-                            Button("复制", systemImage: "doc.on.doc") {
+                            Button("Copiar", systemImage: "doc.on.doc") {
                                 UIPasteboard.general.string = item.text
-                                note = "已复制"
+                                note = "Copiado"
                             }
                             Button("忘掉", systemImage: "trash", role: .destructive) {
                                 Task { await forgetItem(item) }
@@ -747,18 +747,18 @@ struct RenameSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("编辑名称").font(.system(size: 17, weight: .semibold))
+                Text("Editar nome").font(.system(size: 17, weight: .semibold))
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.secondary)
                         .frame(width: 30, height: 30).background(CompanionPalette.elevated, in: Circle())
-                }.buttonStyle(.plain).accessibilityLabel("关闭")
+                }.buttonStyle(.plain).accessibilityLabel("Fechar")
             }
-            TextField("名字", text: $name).font(.system(size: 17)).focused($focused).submitLabel(.done).onSubmit { Task { await save() } }
+            TextField("Nome", text: $name).font(.system(size: 17)).focused($focused).submitLabel(.done).onSubmit { Task { await save() } }
                 .padding(.horizontal, 16).frame(minHeight: 48).background(CompanionPalette.elevated, in: RoundedRectangle(cornerRadius: 14))
             if let error { Text(error).font(.system(size: 13)).foregroundStyle(.red) }
             Button { Task { await save() } } label: {
-                Text(busy ? "正在保存…" : "保存").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 48)
+                Text(busy ? "Salvando…" : "Salvar").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 48)
                     .background(CompanionPalette.primary, in: Capsule()).foregroundStyle(CompanionPalette.primaryText)
             }.buttonStyle(.plain).disabled(busy || clean.isEmpty)
         }
@@ -831,8 +831,8 @@ struct LookPicker: View {
                 }.buttonStyle(.plain).padding(.horizontal, 16).padding(.bottom, 20)
             }
             .background(CompanionPalette.background)
-            .navigationTitle("更换虚拟形象").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } } }
+            .navigationTitle("Trocar o visual").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Concluir") { dismiss() } } }
         }
         .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         .tint(CompanionPalette.primary)

@@ -11,7 +11,7 @@ type Rgb = [number, number, number];
 export type ThemeTokens = Record<string, string>;
 
 /** The orange cat's amber: the default look (方案 A 暖瓷). */
-export const DEFAULT_ACCENT = "#E07A35";
+export const DEFAULT_ACCENT = "#8BFF3C";
 
 /* ---------- color math ---------- */
 

@@ -317,5 +317,5 @@ export function formMessage(card: Extract<Card, { type: "form" }>, values: Recor
       return text ? `${f.label}：${text}${f.unit && f.kind !== "multi" ? f.unit : ""}` : null;
     })
     .filter(Boolean);
-  return [card.title ?? "我填好了", ...lines].join("\n");
+  return [card.title ?? "Preenchi", ...lines].join("\n");
 }

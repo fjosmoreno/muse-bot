@@ -10,7 +10,7 @@ import { ChatThread, EmptyThread, ReasoningBlock } from "@/companion/ChatThread"
 import { Composer } from "@/companion/Composer";
 import { FollowUpChips, clearFollowupsCache } from "@/companion/FollowUpChips";
 import { Pressable } from "@/companion/MessageActions";
-import { MuseHeader, MuseNamePill, MuseRoundButton } from "@/companion/muse/MuseHeader";
+import { JhowHeader, JhowNamePill, JhowRoundButton } from "@/companion/jhow/JhowHeader";
 import { chatItems } from "@/companion/presentation";
 import { SourcesBar } from "@/companion/SourcesBar";
 import { DEFAULT_ACCENT, themeFromAccent } from "@/companion/theme";
@@ -88,27 +88,27 @@ describe("Wave 9 PR-W1: Design tokens & modern CSS invariants", () => {
   });
 });
 
-describe("Wave 9 PR-W1: Frosted MuseHeader, Bento EmptyThread & Claude-style thread disclosures", () => {
-  it("renders frosted c-float glass primitives for MuseNamePill and MuseRoundButton", () => {
+describe("Wave 9 PR-W1: Frosted JhowHeader, Bento EmptyThread & Claude-style thread disclosures", () => {
+  it("renders frosted c-float glass primitives for JhowNamePill and JhowRoundButton", () => {
     render(
-      <MuseHeader
+      <JhowHeader
         scrim
         face={<div data-testid="face-slot" />}
         name="小橘"
-        statusLine="在线"
+        statusLine="Online"
         leading={
-          <MuseRoundButton onClick={vi.fn()} label="菜单">
+          <JhowRoundButton onClick={vi.fn()} label="Menu">
             <span>M</span>
-          </MuseRoundButton>
+          </JhowRoundButton>
         }
       />,
     );
-    expect(screen.getByRole("button", { name: "菜单" }).className).toContain("c-float");
+    expect(screen.getByRole("button", { name: "Menu" }).className).toContain("c-float");
     const pill = screen.getByText("小橘").closest("div");
     expect(pill?.className).toContain("c-float");
 
     cleanup();
-    render(<MuseNamePill name="小橘" statusLine="思考中" statusTone="accent" onClick={vi.fn()} />);
+    render(<JhowNamePill name="小橘" statusLine="思考中" statusTone="accent" onClick={vi.fn()} />);
     expect(screen.getByText("小橘").closest("button")?.className).toContain("c-float");
   });
 
@@ -141,20 +141,12 @@ describe("Wave 9 PR-W1: Frosted MuseHeader, Bento EmptyThread & Claude-style thr
     expect(screen.getByTestId("empty-shortcut-hints")).toHaveTextContent("⌘K");
   });
 
-  it("animates ReasoningBlock with .c-disclosure while preserving wave8 collapsed testid contract", () => {
+  it("keeps the reasoning-block contract by rendering nothing at all", () => {
     const { container } = render(<ReasoningBlock reasoning="逐步推理验证细节" streaming={false} />);
-    const disclosure = container.querySelector(".c-disclosure");
-    expect(disclosure).toHaveAttribute("data-open", "false");
+    expect(container.querySelector(".c-disclosure")).toBeNull();
+    expect(screen.queryByTestId("reasoning-block")).toBeNull();
+    expect(screen.queryByTestId("reasoning-toggle")).toBeNull();
     expect(screen.queryByTestId("reasoning-content")).toBeNull();
-
-    const toggle = screen.getByTestId("reasoning-toggle");
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(toggle).toHaveTextContent("已深度思考");
-
-    fireEvent.click(toggle);
-    expect(disclosure).toHaveAttribute("data-open", "true");
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByTestId("reasoning-content")).toHaveTextContent("逐步推理验证细节");
   });
 
   it("renders TaskChip steps as a vertical timeline card with success and failure nodes", () => {
@@ -177,7 +169,7 @@ describe("Wave 9 PR-W1: Frosted MuseHeader, Bento EmptyThread & Claude-style thr
 
     render(<ChatThread items={chatItems(messages, 20_000)} typing={false} routes={new Map()} onDecide={vi.fn()} />);
 
-    const chip = screen.getByRole("button", { name: /做了 2 步/ });
+    const chip = screen.getByRole("button", { name: /Executou 2 步/ });
     expect(screen.queryByTestId("task-timeline-card")).toBeNull();
 
     fireEvent.click(chip);
@@ -185,7 +177,7 @@ describe("Wave 9 PR-W1: Frosted MuseHeader, Bento EmptyThread & Claude-style thr
     expect(card).toBeInTheDocument();
     const listItems = within(screen.getByTestId("task-timeline")).getAllByRole("listitem");
     expect(listItems).toHaveLength(2);
-    expect(listItems[1]).toHaveTextContent("（出错了）");
+    expect(listItems[1]).toHaveTextContent("(falhou)");
   });
 });
 
@@ -248,18 +240,18 @@ describe("Wave 9 PR-W1: Unified floating Composer command deck, SourcesBar, Mess
 
     const deck = screen.getByTestId("composer-command-deck");
     expect(deck.className).toContain("c-composer-shell");
-    expect(within(deck).getByLabelText("发消息")).toBeInTheDocument();
+    expect(within(deck).getByLabelText("Enviar mensagem")).toBeInTheDocument();
     expect(within(deck).getByTestId("chat-model-capsule")).toBeInTheDocument();
     expect(within(deck).getByTestId("chat-instructions-capsule")).toBeInTheDocument();
 
-    const sendBtn = within(deck).getByRole("button", { name: "发送" });
+    const sendBtn = within(deck).getByRole("button", { name: "Enviar" });
     expect(sendBtn.firstElementChild?.className).toContain("group-active:scale-90");
 
     // Raycast-style slash overlay header & monospace /cmd keycaps
     const slashHeader = screen.getByTestId("slash-menu-header");
-    expect(slashHeader).toHaveTextContent("选择");
-    expect(slashHeader).toHaveTextContent("确认");
-    expect(screen.getByRole("list", { name: "快捷指令" }).querySelectorAll("kbd").length).toBeGreaterThan(0);
+    expect(slashHeader).toHaveTextContent("Selecionar arquivo de backup");
+    expect(slashHeader).toHaveTextContent("Confirmar");
+    expect(screen.getByRole("list", { name: "Comandos rápidos" }).querySelectorAll("kbd").length).toBeGreaterThan(0);
   });
 
   it("renders Perplexity-style SourcesBar badges and top-3 stacked preview avatars", () => {
@@ -267,18 +259,18 @@ describe("Wave 9 PR-W1: Unified floating Composer command deck, SourcesBar, Mess
       <SourcesBar
         sources={[
           { id: 1, title: "React 指南", url: "https://react.dev/learn", domain: "react.dev", snippet: "React docs" },
-          { id: 2, title: "本地设计规范", url: "#knowledge:design-doc", domain: "知识库", snippet: "Warm porcelain" },
-          { id: 3, title: "Vitest 文档", url: "https://vitest.dev", domain: "vitest.dev", snippet: "Testing" },
+          { id: 2, title: "本地设计规范", url: "#knowledge:design-doc", domain: "Base de conhecimento", snippet: "Warm porcelain" },
+          { id: 3, title: "Vitest conhecimento", url: "https://vitest.dev", domain: "vitest.dev", snippet: "Testing" },
           { id: 4, title: "Linear 规范", url: "https://linear.app", domain: "linear.app", snippet: "Issues" },
         ]}
       />,
     );
 
-    expect(screen.getByLabelText("参考来源")).toBeInTheDocument();
+    expect(screen.getByLabelText("Fontes de referência")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "[1] react.dev：React 指南" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "[2] 知识库：本地设计规范" })).toBeInTheDocument();
 
-    const allBtn = screen.getByRole("button", { name: /查看全部 4 个来源/ });
+    const allBtn = screen.getByRole("button", { name: /Ver tudo 4 fontes/ });
     expect(within(allBtn).getByTestId("sources-stack-avatars").children).toHaveLength(3);
   });
 
@@ -291,12 +283,12 @@ describe("Wave 9 PR-W1: Unified floating Composer command deck, SourcesBar, Mess
       </Pressable>,
     );
 
-    const copyBtn = screen.getByRole("button", { name: "复制" });
+    const copyBtn = screen.getByRole("button", { name: "Copiar" });
     expect(copyBtn).not.toHaveAttribute("data-copied");
     fireEvent.click(copyBtn);
     expect(onAction).toHaveBeenCalledWith("copy");
     expect(copyBtn).toHaveAttribute("data-copied", "true");
-    expect(copyBtn).toHaveAttribute("title", "已复制");
+    expect(copyBtn).toHaveAttribute("title", "Copiado");
 
     act(() => {
       vi.advanceTimersByTime(1_250);
@@ -305,20 +297,20 @@ describe("Wave 9 PR-W1: Unified floating Composer command deck, SourcesBar, Mess
 
     // Context menu preserves exact menuitem order & count
     fireEvent.contextMenu(screen.getByText("测试消息内容"));
-    expect(screen.getByRole("menu", { name: "这条消息" })).toBeInTheDocument();
+    expect(screen.getByRole("menu", { name: "Esta mensagem" })).toBeInTheDocument();
     expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual([
-      "引用",
-      "复制",
-      "朗读",
-      "重新生成",
-      "删除",
+      "Citar",
+      "Copiar",
+      "Ouvir",
+      "Gerar novamente",
+      "Excluir chave",
     ]);
   });
 
   it("renders CodeBlock language accent dot and highlighted preview capsule", () => {
     render(<CodeBlock language="html" code="<h1>Hi</h1>" highlight={false} />);
     expect(screen.getByTestId("code-lang-dot")).toBeInTheDocument();
-    const previewBtn = screen.getByRole("button", { name: "在画布中预览" });
+    const previewBtn = screen.getByRole("button", { name: "Visualizar no canvas" });
     expect(previewBtn.className).toContain("c-code-preview-btn");
   });
 

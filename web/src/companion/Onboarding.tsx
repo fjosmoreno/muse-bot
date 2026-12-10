@@ -20,7 +20,7 @@ const MODEL_STEPS = ["welcome", "look", "personality", "model", "proactive", "co
 type Step = (typeof MODEL_STEPS)[number];
 
 /**
- * First-run setup, like Muse's: name it, pick how it talks, decide when it may
+ * First-run setup, like Jhow's: name it, pick how it talks, decide when it may
  * reach out, and connect the first services. Every step can be changed later
  * from the menu, so "跳过" finishes right away without changing anything.
  */
@@ -111,13 +111,13 @@ export function Onboarding({
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
         {index > 0 ? (
-          <button type="button" onClick={back} className="c-pressable grid h-11 w-11 place-items-center rounded-full" aria-label="上一步">
+          <button type="button" onClick={back} className="c-pressable grid h-11 w-11 place-items-center rounded-full" aria-label={"Anterior"}>
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
         ) : (
           <span className="h-11 w-11" />
         )}
-        <div className="flex gap-1.5" aria-label={`第 ${index + 1} 步，共 ${steps.length} 步`}>
+        <div className="flex gap-1.5" aria-label={`Parágrafo ${index + 1} passos, total ${steps.length} passos`}>
           {steps.map((key, i) => (
             <span
               key={key}
@@ -133,38 +133,38 @@ export function Onboarding({
           disabled={saving}
           className="c-muted c-pressable min-h-11 rounded-full px-3 text-[15px]"
         >
-          跳过
+          Pular
         </button>
       </header>
 
       <main className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
         {step === "welcome" && (
-          <StepIntro mascot={<PetView value={draft.avatar} animation="waving" size={120} />} title="嗨，我是你的私人伙伴">
-            我能替你查资料、写邮件、管日程，会记住你在意的事，也会在合适的时候主动找你。先花一分钟认识一下？
+          <StepIntro mascot={<PetView value={draft.avatar} animation="waving" size={120} />} title={"Oi, sou seu parceiro pessoal"}>
+            Posso pesquisar informações, escrever e-mails e gerenciar sua agenda para você, vou lembrar do que você se importa e também vou te procurar na hora certa. Que tal gastar um minuto para me conhecer?
           </StepIntro>
         )}
         {step === "look" && (
           <div className="flex flex-col gap-5">
-            <StepTitle title="给我起个名字吧" subtitle="我会用这个名字称呼自己。想换个样子，以后跟我说“把虚拟形象改为……”就行。" />
+            <StepTitle title={"Me dê um nome"} subtitle={"Vou me chamar por esse nome. Se quiser mudar a aparência, depois é só me dizer “mude o avatar para…”."} />
             <NameAndLookFields draft={draft} onChange={setDraft} />
           </div>
         )}
         {step === "personality" && (
           <div className="flex flex-col gap-5">
-            <StepTitle title={`你希望${name}怎么说话？`} subtitle="随时可以在菜单里改。" />
+            <StepTitle title={`Você quer ${name} como falar?`} subtitle={"Você pode mudar a qualquer momento no menu."} />
             <PersonalityFields draft={draft} onChange={setDraft} showNote={false} />
           </div>
         )}
         {step === "model" && (
           <div className="flex flex-col gap-5">
             <StepTitle
-              title={`先给${name}配一个对话模型`}
-              subtitle="还没有配置可用的对话模型。选一家常用平台填上 API key，或直接用会员账号登录。"
+              title={`Primeiro dê um nome ao ${name} e configure um modelo de conversa`}
+              subtitle={"Ainda não há um modelo de conversa disponível configurado. Escolha uma plataforma comum e preencha a API key, ou entre direto com uma conta de membro."}
             />
             {addedModels.length > 0 && (
               <div className="c-card flex items-center gap-2.5 rounded-2xl px-4 py-3 text-[15px]">
                 <Check className="h-4 w-4 shrink-0" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
-                <span className="truncate">已配好：{addedModels.join("、")}</span>
+                <span className="truncate">Já configurado:{addedModels.join("、")}</span>
               </div>
             )}
             <button
@@ -173,7 +173,7 @@ export function Onboarding({
               className="c-card c-pressable flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-[15.5px] font-medium"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              {addedModels.length > 0 ? "再加一个模型" : "选择并添加模型"}
+              {addedModels.length > 0 ? "Adicionar outro modelo" : "Selecionar e adicionar modelo"}
             </button>
           </div>
         )}
@@ -192,16 +192,16 @@ export function Onboarding({
 
           return (
             <div className="flex flex-col gap-5">
-              <StepTitle title="要我主动找你吗？" subtitle="消息会出现在「动态」里，开了通知还会推送到手机。" />
+              <StepTitle title={"Quer que eu te procure?"} subtitle={"As mensagens aparecem em «Atividades» e, com as notificações ativadas, também são enviadas para o celular."} />
               <RoutineFields value={routines} onChange={(changes) => setRoutines({ ...routines, ...changes })} />
               {wantsProactive && companion.capabilities?.push !== false && canEnableNotif && (
                 <div className="c-card flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
                   <div className="min-w-0">
-                    <p className="text-[15px] font-medium">顺便开启系统通知</p>
+                    <p className="text-[15px] font-medium">Ativar também as notificações do sistema</p>
                     <p className="c-muted text-[13px]">
                       {notifications.status.kind === "error"
                         ? notifications.status.message
-                        : "早报或提醒发来时，在锁屏上叫你一声。"}
+                        : "Quando o resumo matinal ou um lembrete chegar, eu te aviso na tela de bloqueio."}
                     </p>
                   </div>
                   <button
@@ -218,13 +218,13 @@ export function Onboarding({
                     }}
                     className="c-primary shrink-0 rounded-full px-3.5 py-2 text-[14px] font-semibold disabled:opacity-50"
                   >
-                    {notifBusy ? "开启中…" : "开启通知"}
+                    {notifBusy ? "Ativando…" : "Ativar notificações"}
                   </button>
                 </div>
               )}
               {wantsProactive && isNotifOn && (
                 <p className="c-muted flex items-center gap-1.5 px-1 text-[13px]">
-                  <Bell className="h-3.5 w-3.5" aria-hidden="true" /> 已开启通知提醒
+                  <Bell className="h-3.5 w-3.5" aria-hidden="true" /> Lembretes de notificação ativados
                 </p>
               )}
             </div>
@@ -233,11 +233,11 @@ export function Onboarding({
         {step === "connect" && (
           <div className="flex flex-col gap-5">
             <StepTitle
-              title="连上你常用的服务"
-              subtitle={`连上之后${name}就能直接替你看邮件、排日程、做视频。凭据只保存在你自己的 bot 上，现在不连也可以。`}
+              title={"Conecte seus serviços favoritos"}
+              subtitle={`Depois de conectar, ${name} já pode ver seus e-mails, agendar compromissos e fazer vídeos por você. As credenciais ficam só no seu próprio bot; conectar agora é opcional.`}
             />
             {presets === null ? (
-              <SkeletonRows rows={3} label="正在读取推荐服务" />
+              <SkeletonRows rows={3} label={"Lendo serviços recomendados"} />
             ) : (
               <RecommendedServices presets={recommendedPresets(presets)} onConnect={setConnecting} />
             )}
@@ -257,7 +257,7 @@ export function Onboarding({
           onClick={() => (step === "connect" ? void finish(true) : next())}
           className="c-primary min-h-12 w-full rounded-full text-[16px] font-semibold disabled:opacity-50"
         >
-          {step === "welcome" ? "开始" : step === "connect" ? (saving ? "保存中…" : "完成") : "下一步"}
+          {step === "welcome" ? "Iniciar" : step === "connect" ? (saving ? "Salvando…" : "Concluir") : "Próximo"}
         </button>
       </footer>
 

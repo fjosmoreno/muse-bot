@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JHOW — ao vivo</title>
+<style>
+  :root { color-scheme: dark; --bg:#050805; --card:#0b120b; --line:#1d2a1d; --accent:#8BFF3C; --text:#eaf5e6; --muted:#93a68f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); }
+  header strong { font-size:15px; letter-spacing:.08em; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 12px var(--accent); }
+  main { flex:1; display:flex; flex-direction:column; gap:12px; padding:14px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:999px; padding:8px 14px; min-height:44px; font-size:13px; cursor:pointer; }
+  button.on { background:var(--accent); color:#061006; border-color:var(--accent); font-weight:700; }
+  .status { color:var(--muted); font-size:12px; margin-left:auto; }
+  .stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 20%, #0e1a0e, #040604 70%); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  img { max-width:100%; max-height:100%; display:block; }
+  .err { color:#ff8f8f; font-size:13px; padding:12px; }
+  .token { display:none; }
+</style>
+</head>
+<body>
+<header><span class="dot"></span><strong>JHOW · AO VIVO</strong><span class="status" id="status">conectando…</span></header>
+<main>
+  <div class="bar">
+    <button data-m="lovon" class="on">Lovon</button>
+    <button data-m="desktop">Desktop</button>
+    <span class="status" id="hint"></span>
+  </div>
+  <div class="stage"><img id="frame" alt="Tela do navegador" /><div class="err" id="err"></div></div>
+</main>
+<script>
+const img = document.getElementById('frame');
+const statusEl = document.getElementById('status');
+const errEl = document.getElementById('err');
+const hintEl = document.getElementById('hint');
+let machine = 'lovon';
+let token = '';
+let url = '';
+let timer = 0;
+let busy = false;
+
+async function boot() {
+  try {
+    const device = localStorage.getItem('companion.device') || '';
+    const r = await fetch('/webui/bootstrap', { headers: device ? { Authorization: 'Device ' + device } : {} });
+    const d = await r.json();
+    token = d.api_token || '';
+    if (!token) throw new Error('sem token');
+    hintEl.textContent = '';
+    poll();
+  } catch (e) {
+    hintEl.textContent = 'Abra no Mac (localhost) ou informe o token.';
+    token = prompt('Token do JHOW (api_token):') || '';
+    if (token) poll();
+  }
+}
+
+async function poll() {
+  if (!token) return;
+  clearTimeout(timer);
+  if (!busy) {
+    busy = true;
+    try {
+      const r = await fetch('/api/webui/live/frame?machine=' + encodeURIComponent(machine), {
+        headers: { Authorization: 'Bearer ' + token }, cache: 'no-store',
+      });
+      if (!r.ok) {
+        const t = await r.text();
+        errEl.textContent = 'sem frame (' + r.status + ') ' + t.slice(0, 120);
+      } else {
+        const blob = await r.blob();
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(blob);
+        img.src = url;
+        errEl.textContent = '';
+        statusEl.textContent = 'ao vivo · ' + new Date().toLocaleTimeString('pt-BR');
+      }
+    } catch (e) {
+      errEl.textContent = 'conexão perdida';
+    } finally {
+      busy = false;
+    }
+  }
+  timer = setTimeout(poll, 900);
+}
+
+document.querySelectorAll('button[data-m]').forEach((b) => {
+  b.addEventListener('click', () => {
+    machine = b.dataset.m;
+    document.querySelectorAll('button[data-m]').forEach((x) => x.classList.toggle('on', x === b));
+    poll();
+  });
+});
+
+boot();
+</script>
+</body>
+</html>

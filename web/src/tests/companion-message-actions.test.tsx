@@ -30,12 +30,12 @@ describe("long-press on a message", () => {
     expect(screen.getByText("那就周六吧")).toBeInTheDocument();
   });
 
-  it("offers 引用 / 复制 / 删除 after holding, and says which message", () => {
+  it("offers Citar / Copiar / Excluir chave after holding, and says which message", () => {
     vi.useFakeTimers();
     const onAction = thread();
     fireEvent.pointerDown(screen.getByText("好，周六去。"), { button: 0, clientX: 10, clientY: 10 });
     act(() => vi.advanceTimersByTime(500));
-    fireEvent.click(screen.getByRole("menuitem", { name: /删除/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Excluir chave/ }));
     expect(onAction).toHaveBeenCalledWith("delete", expect.objectContaining({ id: "a" }), "reply");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
@@ -52,7 +52,7 @@ describe("long-press on a message", () => {
 });
 
 describe("a long reply", () => {
-  it("shows in full, nothing folded behind 展开全文, and no list of what it did above it", () => {
+  it("shows in full, nothing folded behind Expandir tudo, and no list of what it did above it", () => {
     const long = Array.from({ length: 8 }, (_, i) => `第 ${i + 1} 段：${"内容".repeat(40)}`).join("\n\n");
     const reply: UIMessage[] = [
       { id: "u", role: "user", content: "详细说说", turnId: "t2", createdAt: 1 },
@@ -64,7 +64,7 @@ describe("a long reply", () => {
     ];
     render(<ChatThread items={chatItems(reply, 4)} typing={false} routes={new Map()} onDecide={vi.fn()} />);
     expect(screen.getByText(/第 8 段/)).toBeInTheDocument();
-    expect(screen.queryByText(/展开全文/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Expandir tudo/)).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "它做了这些" })).not.toBeInTheDocument();
   });
 });
@@ -72,13 +72,13 @@ describe("a long reply", () => {
 describe("the companion's line after a helper's answer", () => {
   it("is named, so it isn't read as the helper's", () => {
     const thread: UIMessage[] = [
-      { id: "u", role: "user", content: "@翻译 good night", turnId: "t3", createdAt: 1 },
-      { id: "h", role: "assistant", content: "晚安。", source: { kind: "helper", label: "🌐 翻译", id: "x" }, createdAt: 2 } as UIMessage,
+      { id: "u", role: "user", content: "@Tradução good night", turnId: "t3", createdAt: 1 },
+      { id: "h", role: "assistant", content: "晚安。", source: { kind: "helper", label: "🌐 Tradução", id: "x" }, createdAt: 2 } as UIMessage,
       { id: "a", role: "assistant", content: "两种说法都行。", turnId: "t3", createdAt: 3 },
     ];
     render(<ChatThread items={chatItems(thread, 4)} typing={false} routes={new Map()} onDecide={vi.fn()} companionName="小鲸" />);
     expect(screen.getByText("小鲸")).toBeInTheDocument();
-    expect(screen.getByText("翻译")).toBeInTheDocument();
+    expect(screen.getByText("Tradução")).toBeInTheDocument();
   });
 });
 

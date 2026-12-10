@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Zero-dependency repository secret & forbidden-file scanner for Muse Bot.
+"""Zero-dependency repository secret & forbidden-file scanner for JHOW BOT.
 
 Runs with the Python standard library only on Windows, macOS, and Linux.
 
-Default mode scans all tracked files (`git ls-files`) plus staged index changes
-(`git diff --cached --name-only --diff-filter=ACMR`) in the repository.
+Default mode scans all tracked files (`git ls-files`), staged index changes
+(`git diff --cached --name-only --diff-filter=ACMR`) and untracked files that are not ignored
+(`git ls-files -o --exclude-standard`) in the repository — a new file counts before anyone stages it.
 Pass `--paths <file_or_dir ...>` to scan explicit files or directories (used by
 pre-commit checks and unit tests).
 """
@@ -118,7 +119,7 @@ SSH_PRIVATE_KEY_NAME_RE = re.compile(
 )
 
 NAMED_DB_SIDECAR_RE = re.compile(
-    r"^(?:muse|state|projects|knowledge|bookmarks)\.db[-.].+$",
+    r"^(?:jhow|state|projects|knowledge|bookmarks)\.db[-.].+$",
     re.IGNORECASE,
 )
 
@@ -277,7 +278,7 @@ def check_forbidden_path(rel_path: str) -> tuple[str, str] | None:
     lower_parts = [p.lower() for p in parts]
     base = lower_parts[-1]
 
-    if any(seg in ("muse-home", "hermes-home") for seg in lower_parts[:-1]):
+    if any(seg in ("jhow-home", "hermes-home") for seg in lower_parts[:-1]):
         return ("forbidden-runtime-dir", "Runtime home directory file must never be committed")
     if len(lower_parts) >= 2 and lower_parts[0] in ("data", "vault"):
         return ("forbidden-runtime-dir", f"Top-level '{lower_parts[0]}/' runtime data must never be committed")
@@ -444,9 +445,16 @@ def _git_candidate_paths(repo_root: Path) -> list[str]:
         check=True,
     ).stdout.decode("utf-8", errors="replace")
 
+    untracked = subprocess.run(
+        ["git", "ls-files", "-o", "--exclude-standard", "-z"],
+        cwd=str(repo_root),
+        capture_output=True,
+        check=True,
+    ).stdout.decode("utf-8", errors="replace")
+
     seen: set[str] = set()
     ordered: list[str] = []
-    for raw in tracked.split("\0") + staged.split("\0"):
+    for raw in tracked.split("\0") + staged.split("\0") + untracked.split("\0"):
         rel = _normalize_rel_path(raw)
         if rel and rel not in seen:
             seen.add(rel)
@@ -467,7 +475,10 @@ def _read_git_staged_bytes(repo_root: Path, rel_path: str) -> bytes | None:
 
 
 def scan_repository(repo_root: Path = DEFAULT_REPO_ROOT) -> tuple[int, list[Finding]]:
-    """Scan all tracked and staged files in `repo_root`. Returns `(scanned_count, findings)`."""
+    """Scan tracked, staged and untracked (not ignored) files in `repo_root`.
+
+    Returns `(scanned_count, findings)`.
+    """
     candidates = _git_candidate_paths(repo_root)
     findings: list[Finding] = []
     scanned = 0
@@ -525,7 +536,7 @@ def scan_paths(paths: Sequence[str | Path], repo_root: Path | None = None) -> tu
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Scan Muse Bot repository or explicit paths for leaked secrets and forbidden files."
+        description="Scan JHOW BOT repository or explicit paths for leaked secrets and forbidden files."
     )
     parser.add_argument(
         "--repo",

@@ -28,7 +28,7 @@ export interface MermaidDiagramProps {
 export default function MermaidDiagram({ code, interactive = true, className }: MermaidDiagramProps) {
   const isDark = useThemeValue() === "dark";
   const rawId = useId();
-  const safeDomId = useMemo(() => `muse-mmd-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
+  const safeDomId = useMemo(() => `jhow-mmd-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
   const [zoom, setZoom] = useState(1);
   const [fitMode, setFitMode] = useState(true);
 
@@ -36,11 +36,11 @@ export default function MermaidDiagram({ code, interactive = true, className }: 
     try {
       const { svg } = renderMermaidToSvg(code, { dark: isDark, id: safeDomId });
       const clean = sanitizeSvgMarkup(svg);
-      if (!clean) return { svg: null, error: "未能生成有效的图表矢量输出" };
+      if (!clean) return { svg: null, error: "Não foi possível gerar uma saída vetorial de gráfico válida" };
       return { svg: clean, error: null };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
-      return { svg: null, error: message || "Mermaid 语法解析失败" };
+      return { svg: null, error: message || "Não foi possível interpretar o diagrama Mermaid" };
     }
   }, [code, isDark, safeDomId]);
 
@@ -69,30 +69,30 @@ export default function MermaidDiagram({ code, interactive = true, className }: 
       {interactive && (
         <div
           role="toolbar"
-          aria-label="图表缩放"
+          aria-label={"Zoom do gráfico"}
           className="flex items-center justify-between gap-2 border-b border-border/50 px-3 py-1.5 text-xs"
         >
-          <span className="font-medium text-muted-foreground">Mermaid 实时图表</span>
+          <span className="font-medium text-muted-foreground">Gráfico Mermaid em tempo real</span>
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={zoomOut}
               disabled={!rendered.svg || zoom <= MERMAID_MIN_ZOOM}
-              aria-label="缩小图表"
-              title="缩小"
+              aria-label={"Reduzir gráfico"}
+              title={"Reduzir"}
               className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
             >
               <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
             <span className="min-w-[44px] text-center text-[11.5px] tabular-nums text-muted-foreground">
-              {fitMode ? "适应" : `${Math.round(zoom * 100)}%`}
+              {fitMode ? "Ajustar" : `${Math.round(zoom * 100)}%`}
             </span>
             <button
               type="button"
               onClick={zoomIn}
               disabled={!rendered.svg || zoom >= MERMAID_MAX_ZOOM}
-              aria-label="放大图表"
-              title="放大"
+              aria-label={"Ampliar gráfico"}
+              title={"Ampliar"}
               className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
             >
               <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
@@ -101,12 +101,12 @@ export default function MermaidDiagram({ code, interactive = true, className }: 
               type="button"
               onClick={fitWindow}
               disabled={!rendered.svg}
-              aria-label="适应窗口"
-              title="适应窗口"
+              aria-label={"Ajustar à janela"}
+              title={"Ajustar à janela"}
               className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
             >
               <Maximize2 className="h-3 w-3" aria-hidden="true" />
-              适应窗口
+              Ajustar à janela
             </button>
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function MermaidDiagram({ code, interactive = true, className }: 
           <div className="flex flex-col gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs" role="alert">
             <div className="flex items-center gap-1.5 font-medium text-destructive">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>图表渲染失败：{rendered.error}</span>
+              <span>Falha ao renderizar o gráfico:{rendered.error}</span>
             </div>
             <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-2 font-mono text-[11.5px] text-foreground/80">
               {code}

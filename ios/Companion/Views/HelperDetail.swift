@@ -63,13 +63,13 @@ struct HelperChatScreen: View {
 
     private var title: String {
         if let group { return "\(group["name"].stringValue)（\(members.count + 1)）" }
-        return helper?["name"].nonemptyString ?? "帮手"
+        return helper?["name"].nonemptyString ?? "Ajudantes"
     }
     private var subtitle: String {
         if chatRunning { return chatActivity + "…" }
         if group != nil { return members.map { $0["name"].stringValue }.joined(separator: "、") }
         if helper?["setup"].boolValue == true { return "正在设定" }
-        return helper?["title"].nonemptyString ?? "帮手"
+        return helper?["title"].nonemptyString ?? "Ajudantes"
     }
 
     private var bar: some View {
@@ -125,7 +125,7 @@ struct HelperChatScreen: View {
         let starters = helper?["is_default"].boolValue == true
             ? resource.payload["templates"].array.first { $0["name"] == helper?["preset"] }?["starters"].array.compactMap(\.nonemptyString) ?? []
             : []
-        return MessengerStyle(title: helper?["name"].nonemptyString ?? "帮手",
+        return MessengerStyle(title: helper?["name"].nonemptyString ?? "Ajudantes",
                               hint: job.isEmpty ? "跟它说说你想让它负责什么。" : "\(job)。有事直接说。",
                               starters: starters, isGroup: false, groupMembers: [], bigFace: .speaker(face), speaker: { _ in face })
     }
@@ -240,8 +240,8 @@ struct HelperProfileView: View {
 
                         if confirmDelete {
                             HStack(spacing: 8) {
-                                SecondaryButton(title: "取消") { confirmDelete = false }
-                                PrimaryButton(title: "删除", danger: true) {
+                                SecondaryButton(title: "Cancelar") { confirmDelete = false }
+                                PrimaryButton(title: "Excluir", danger: true) {
                                     Task {
                                         if await resource.change("companion.helpers.change", payload: ["action": .string("delete"), "id": helper["id"]], store: store) {
                                             store.purgeLocalChat(chatID)
@@ -257,13 +257,13 @@ struct HelperProfileView: View {
                         if let error = resource.error { Text(error).font(.footnote).foregroundStyle(.red).padding(.top, 8) }
                     }.padding(20)
                 } else {
-                    Text(resource.hasLoaded ? "这个帮手已经不在了。" : "正在读取…").foregroundStyle(.secondary).padding(40)
+                    Text(resource.hasLoaded ? "这个帮手已经不在了。" : "Lendo…").foregroundStyle(.secondary).padding(40)
                 }
             }
             .background(CompanionPalette.surface)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) {
-                Button { onClose() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("关闭")
+                Button { onClose() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Fechar")
             } }
         }
         .sheet(item: $sharePayload) { payload in
@@ -307,7 +307,7 @@ struct HelperProfileView: View {
                         .background(Color.primary.opacity(0.07), in: Capsule())
                 }.buttonStyle(.plain)
 
-                SecondaryButton(title: copied ? "已复制" : "复制设定", icon: copied ? "checkmark" : "doc.on.doc") {
+                SecondaryButton(title: copied ? "Copiado" : "复制设定", icon: copied ? "checkmark" : "doc.on.doc") {
                     UIPasteboard.general.string = HelperShare.text(helper); copied = true; Haptics.selection()
                     Task { try? await Task.sleep(for: .seconds(2)); copied = false }
                 }
@@ -458,7 +458,7 @@ private struct HelperTriggers: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionTitle("自动触发")
+            sectionTitle("Gatilhos automáticos")
             if triggers.hasLoaded && mine.isEmpty {
                 Text("还没有。在\(helper["name"].stringValue)的聊天里说「来了新邮件就帮我分一下类」「这个网页变了告诉我」，它就会自己设好。")
                     .font(.system(size: 13.5)).foregroundStyle(.secondary).padding(.vertical, 8)
@@ -471,17 +471,17 @@ private struct HelperTriggers: View {
                             EmojiIcon(emoji: Schedules.triggerEmoji[trigger["kind"].stringValue] ?? "🔗", size: 20)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(trigger["name"].stringValue).font(.system(size: 14.5, weight: .medium)).lineLimit(1)
-                                Text((paused ? "已暂停" : Schedules.triggerWhen(trigger)) + " · " + trigger["instruction"].stringValue)
+                                Text((paused ? "Pausado" : Schedules.triggerWhen(trigger)) + " · " + trigger["instruction"].stringValue)
                                     .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
                             }.frame(maxWidth: .infinity, alignment: .leading)
                             if let hook = trigger["hook_url"].nonemptyString {
-                                Button(copied == trigger["id"].stringValue ? "已复制" : "复制地址") {
+                                Button(copied == trigger["id"].stringValue ? "Copiado" : "复制地址") {
                                     UIPasteboard.general.string = hook; copied = trigger["id"].stringValue
                                 }.font(.system(size: 12.5, weight: .medium)).foregroundStyle(CompanionPalette.primary)
                             }
-                            Button(paused ? "继续" : "暂停") { change(trigger, paused ? "resume" : "pause") }
+                            Button(paused ? "Continuar" : "Pausar") { change(trigger, paused ? "resume" : "pause") }
                                 .font(.system(size: 12.5)).foregroundStyle(.secondary)
-                            Button("删除") { change(trigger, "remove") }.font(.system(size: 12.5)).foregroundStyle(.red)
+                            Button("Excluir") { change(trigger, "remove") }.font(.system(size: 12.5)).foregroundStyle(.red)
                         }
                         .buttonStyle(.plain).padding(.horizontal, 14).padding(.vertical, 10).opacity(paused ? 0.6 : 1)
                         Divider().overlay(CompanionPalette.border)
@@ -527,7 +527,7 @@ struct HelperEditorView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                HelperFieldBlock(label: "名字", hint: "在聊天里输入「@名字」就能叫它。") {
+                HelperFieldBlock(label: "Nome", hint: "在聊天里输入「@名字」就能叫它。") {
                     HStack(spacing: 10) {
                         Button { withAnimation(.easeOut(duration: 0.15)) { choosing.toggle() } } label: {
                             ZStack {
@@ -556,7 +556,7 @@ struct HelperEditorView: View {
                     }.pickerStyle(.menu).frame(maxWidth: .infinity, alignment: .leading).modifier(HelperField())
                 }
                 if let error { Text(error).font(.system(size: 14)).foregroundStyle(.red) }
-                PrimaryButton(title: resource.busy ? "保存中…" : "保存", enabled: !name.trimmingCharacters(in: .whitespaces).isEmpty && !drawing, busy: resource.busy) {
+                PrimaryButton(title: resource.busy ? "Salvando…" : "Salvar", enabled: !name.trimmingCharacters(in: .whitespaces).isEmpty && !drawing, busy: resource.busy) {
                     Task {
                         let fields: [String: JSONValue] = ["emoji": .string(emoji), "avatar": .string(avatar), "name": .string(name.trimmingCharacters(in: .whitespaces)),
                                                            "title": .string(job.trimmingCharacters(in: .whitespaces)),
@@ -696,14 +696,14 @@ struct GroupSheet: View {
                     }.background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 18))
                 }
                 if let error = resource.error { Text(error).font(.system(size: 14)).foregroundStyle(.red) }
-                PrimaryButton(title: resource.busy ? "保存中…" : (group == nil ? "建好，开始聊" : "保存"), enabled: members.count >= 2, busy: resource.busy) {
+                PrimaryButton(title: resource.busy ? "Salvando…" : (group == nil ? "建好，开始聊" : "Salvar"), enabled: members.count >= 2, busy: resource.busy) {
                     Task { await save() }
                 }
                 if let group {
                     if confirmDelete {
                         HStack(spacing: 8) {
-                            SecondaryButton(title: "取消") { confirmDelete = false }
-                            PrimaryButton(title: "删除", danger: true) {
+                            SecondaryButton(title: "Cancelar") { confirmDelete = false }
+                            PrimaryButton(title: "Excluir", danger: true) {
                                 Task {
                                     let groupChatID = group["chat_id"].stringValue
                                     if await resource.change("companion.groups.change", payload: ["action": .string("delete"), "id": .string(group.id)], store: store) {

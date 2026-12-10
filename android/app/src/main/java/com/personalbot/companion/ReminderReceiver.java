@@ -32,7 +32,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 ? new Notification.Builder(context, Reminders.CHANNEL)
                 : new Notification.Builder(context);
         builder.setSmallIcon(R.drawable.ic_stat_companion)
-                .setContentTitle(title == null || title.isEmpty() ? "Muse Bot" : title)
+                .setContentTitle(title == null || title.isEmpty() ? "JHOW BOT" : title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setContentIntent(tap)
@@ -44,8 +44,8 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     static void ensureChannel(Context context, NotificationManager manager) {
         if (Build.VERSION.SDK_INT < 26 || manager.getNotificationChannel(Reminders.CHANNEL) != null) return;
-        NotificationChannel channel = new NotificationChannel(Reminders.CHANNEL, "提醒", NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("你让伙伴设的提醒，到点时通知你");
+        NotificationChannel channel = new NotificationChannel(Reminders.CHANNEL, "Lembretes", NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription("Lembretes que você pediu ao parceiro; avisamos na hora.");
         manager.createNotificationChannel(channel);
     }
 }

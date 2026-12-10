@@ -47,11 +47,11 @@ def _write_cache(data: dict[str, Any]) -> None:
 
 
 def _memory_text() -> str:
-    from muse.paths import get_muse_home
+    from jhow.paths import get_jhow_home
 
     parts = []
     for name in ("USER.md", "MEMORY.md"):
-        path = get_muse_home() / "memories" / name
+        path = get_jhow_home() / "memories" / name
         if path.is_file():
             parts.append(path.read_text(encoding="utf-8").replace("\n§\n", "\n"))
     return "\n\n".join(parts)[:_MEMORY_CHARS]
@@ -111,7 +111,7 @@ def _parse(content: Optional[str]) -> list[dict[str, str]]:
 
 async def get_ideas(events: list[dict[str, Any]], *, refresh: bool) -> dict[str, Any]:
     """Cached ideas, regenerated when stale or when ``refresh`` is requested."""
-    from muse.llm.auxiliary import async_call_llm
+    from jhow.llm.auxiliary import async_call_llm
 
     from .llm import chat_target
 

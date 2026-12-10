@@ -1,4 +1,4 @@
-"""动态: short posts the companion writes about what the user cares about (as Muse's feed).
+"""动态: short posts the companion writes about what the user cares about (as Jhow's feed).
 
 Once a day (by default at 08:00), a scheduled run takes its topics from the companion's memory of
 the user (MEMORY.md: what they care about, freshest first — what they stopped talking about is
@@ -26,7 +26,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Optional
 
-from muse.interceptors import scrub_url_secrets
+from jhow.interceptors import scrub_url_secrets
 
 from .companion_state import read_companion_state
 from .paths import get_webui_dir
@@ -107,7 +107,7 @@ def _prompt(instructions: str) -> str:
 
 def _cleanup_once_jobs(data: dict[str, Any], *, keep_active: bool = False) -> bool:
     """Remove completed or superseded one-off `write_now` jobs so they never pile up."""
-    from muse.cron.jobs import list_jobs, remove_job
+    from jhow.cron.jobs import list_jobs, remove_job
 
     daily_id = data.get("job_id")
     once_id = data.get("once_job_id")
@@ -139,7 +139,7 @@ def _cleanup_once_jobs(data: dict[str, Any], *, keep_active: bool = False) -> bo
 
 
 def _sync_job(data: dict[str, Any]) -> None:
-    from muse.cron.jobs import create_job, get_job, update_job
+    from jhow.cron.jobs import create_job, get_job, update_job
 
     hour, minute = (int(x) for x in data["time"].split(":"))
     schedule = f"{minute} {hour} * * *"
@@ -168,7 +168,7 @@ def _sync_job(data: dict[str, Any]) -> None:
 
 def ensure_job() -> None:
     """Start-up: the daily run exists as set (made the first time, kept after a reset of cron)."""
-    from muse.cron.jobs import get_job, update_job
+    from jhow.cron.jobs import get_job, update_job
 
     with _LOCK:
         data = _read()
@@ -213,7 +213,7 @@ def update(changes: dict[str, Any]) -> dict[str, Any]:
 
 def write_now() -> dict[str, Any]:
     """Run it now (the daily run, or a single non-accumulating one-off when daily is off)."""
-    from muse.cron.jobs import create_job, get_job, trigger_job
+    from jhow.cron.jobs import create_job, get_job, trigger_job
 
     with _LOCK:
         data = _read()

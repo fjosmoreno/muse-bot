@@ -53,14 +53,14 @@ export class LazyBoundary extends Component<
           className="c-card flex max-w-xs flex-col items-center justify-center gap-3 rounded-3xl px-6 py-6 text-center"
           role="alert"
         >
-          <p className="c-muted text-[14px]">这一页没加载出来，检查一下网络或刷新试试。</p>
+          <p className="c-muted text-[14px]">Esta página não carregou. Verifique a rede ou tente atualizar.</p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={this.retry}
               className="c-primary min-h-10 rounded-full px-4 text-[14px] font-semibold"
             >
-              重试
+              Tentar novamente
             </button>
             <button
               type="button"
@@ -68,7 +68,7 @@ export class LazyBoundary extends Component<
               className="c-pressable min-h-10 rounded-full px-4 text-[14px]"
               style={{ background: "var(--c-fill)" }}
             >
-              刷新页面
+              Atualizar página
             </button>
             {this.props.onClose && (
               <button
@@ -76,7 +76,7 @@ export class LazyBoundary extends Component<
                 onClick={this.props.onClose}
                 className="c-muted c-pressable min-h-10 rounded-full px-3 text-[14px]"
               >
-                关闭
+                Fechar
               </button>
             )}
           </div>
@@ -206,7 +206,7 @@ export function useEdgeSwipe(run: () => void, enabled: boolean) {
   }, [enabled]);
 }
 
-/** A full-screen page like Muse's settings: back on the left, the title centred. */
+/** A full-screen page like Jhow's settings: back on the left, the title centred. */
 export function FullScreen({
   title,
   backLabel,
@@ -316,7 +316,7 @@ export function PageSheet({
             type="button"
             onClick={onClose}
             className="c-pressable z-10 ml-auto grid h-11 w-11 place-items-center rounded-full text-om-muted"
-            aria-label="关闭"
+            aria-label={"Fechar"}
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

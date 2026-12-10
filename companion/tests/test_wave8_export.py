@@ -13,7 +13,7 @@ from unittest import mock
 from starlette.testclient import TestClient
 
 from _loader import chat_store, temp_dir
-from muse.paths import bind_muse_home, reset_muse_home
+from jhow.paths import bind_jhow_home, reset_jhow_home
 from test_auth_devices import _companion_pkg
 
 _CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
@@ -26,8 +26,8 @@ def _b64(text: str) -> str:
 class Wave8ExportTest(unittest.TestCase):
     def setUp(self):
         self.home = temp_dir("companion-wave8-export-")
-        self._home_token = bind_muse_home(self.home)
-        self.addCleanup(reset_muse_home, self._home_token)
+        self._home_token = bind_jhow_home(self.home)
+        self.addCleanup(reset_jhow_home, self._home_token)
         pkg = _companion_pkg()
         auth_mod = importlib.import_module(f"{pkg}.auth")
         devices_mod = importlib.import_module(f"{pkg}.devices")
@@ -59,7 +59,7 @@ class Wave8ExportTest(unittest.TestCase):
         self.app = server_mod.build_app(self.adapter)
         self.state_mod.update_companion_state({"name": "阿缪"})
         self.signed_media = self.adapter.media.sign("/api/media", "a1b2c3d4e5-秘密照片.png")
-        self.signed_creation = self.adapter.media.sign("/api/webui/companion/creations/file", "图片/海报.svg")
+        self.signed_creation = self.adapter.media.sign("/api/webui/companion/creations/file", "imagens/海报.svg")
         self.signed_tts = "/api/webui/companion/tts/file/" + _b64("x" * 16) + "/" + _b64("tts_abc.mp3")
         self.chat_id = self._seed_chat()
 
@@ -79,7 +79,7 @@ class Wave8ExportTest(unittest.TestCase):
         store.append(chat_id, {"event": "reasoning_end", "turn_id": "t1"})
         reply = (
             f"已生成海报：![海报]({self.signed_creation})\n\n"
-            f"朗读音频：https://muse.example.invalid{self.signed_tts}\n\n"
+            f"朗读音频：https://jhow.example.invalid{self.signed_tts}\n\n"
             "```python\nprint('<tag>')\n```\n\n"
             "数据库：postgres://admin:hunter2@db.example.invalid/x"
         )
@@ -149,7 +149,7 @@ class Wave8ExportTest(unittest.TestCase):
         self.assertEqual(t1["model"], {
             "provider": "deepseek", "model": "deepseek-reasoner", "model_preset": "推理", "reasoning_effort": "high",
         })
-        self.assertEqual(t1["media"], [{"kind": "image", "label": "图片", "name": "秘密照片.png"}])
+        self.assertEqual(t1["media"], [{"kind": "image", "label": "imagem", "name": "秘密照片.png"}])
         self.assertEqual([s["url"] for s in t1["sources"]][2], "")
         self.assertNotIn("reasoning", t2)
         self.assertNotIn("model", t2)
@@ -215,8 +215,8 @@ class Wave8ExportTest(unittest.TestCase):
 class Wave8TtsCacheKeyTest(unittest.TestCase):
     def setUp(self):
         self.home = temp_dir("companion-wave8-tts-")
-        self._home_token = bind_muse_home(self.home)
-        self.addCleanup(reset_muse_home, self._home_token)
+        self._home_token = bind_jhow_home(self.home)
+        self.addCleanup(reset_jhow_home, self._home_token)
         pkg = _companion_pkg()
         self.tts_api = importlib.import_module(f"{pkg}.modules.tts_api")
         media_mod = importlib.import_module(f"{pkg}.media")
@@ -226,11 +226,11 @@ class Wave8TtsCacheKeyTest(unittest.TestCase):
         a = self.tts_api._cache_key("openai", "alloy", "你好", model="gpt-4o-mini-tts")
         b = self.tts_api._cache_key("openai", "alloy", "你好", model="tts-1-hd")
         self.assertNotEqual(a, b)
-        with mock.patch("muse.media._common.load_media_section", return_value={"openai": {"model": "tts-1"}}):
+        with mock.patch("jhow.media._common.load_media_section", return_value={"openai": {"model": "tts-1"}}):
             self.assertEqual(self.tts_api._effective_model("openai", None), "tts-1")
             self.assertEqual(self.tts_api._effective_model("openai", "tts-1-hd"), "tts-1-hd")
             self.assertEqual(self.tts_api._effective_model("edge", "tts-1-hd"), "")
-        with mock.patch("muse.media._common.load_media_section", return_value={}):
+        with mock.patch("jhow.media._common.load_media_section", return_value={}):
             self.assertEqual(self.tts_api._effective_model("nous", None), "gpt-4o-mini-tts")
 
     def test_switching_model_misses_old_cache(self):
@@ -243,8 +243,8 @@ class Wave8TtsCacheKeyTest(unittest.TestCase):
 
         cfg = {"provider": "openai", "openai": {"api_key": "sk-test-placeholder"}}
         with (
-            mock.patch("muse.media._common.load_media_section", return_value=cfg),
-            mock.patch("muse.media.tts.text_to_speech", side_effect=fake_tts),
+            mock.patch("jhow.media._common.load_media_section", return_value=cfg),
+            mock.patch("jhow.media.tts.text_to_speech", side_effect=fake_tts),
         ):
             first = self.tts_api.synthesize(self.adapter, {"text": "朗读测试", "model": "tts-1"})
             again = self.tts_api.synthesize(self.adapter, {"text": "朗读测试", "model": "tts-1"})

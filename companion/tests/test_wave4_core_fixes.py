@@ -45,13 +45,13 @@ def _ws_mutation(ws, action: str, payload: dict, request_id: str) -> dict:
 
 class CronWebhookConcurrencyAndInPlaceUpdateTest(unittest.TestCase):
     def setUp(self):
-        from muse.db import close_all
-        from muse.paths import bind_muse_home, reset_muse_home
-        from muse.runtime import close_all_shared_dbs
+        from jhow.db import close_all
+        from jhow.paths import bind_jhow_home, reset_jhow_home
+        from jhow.runtime import close_all_shared_dbs
 
         self.home = temp_dir("w4-cron-")
-        self._home_token = bind_muse_home(self.home)
-        self.addCleanup(self._cleanup, close_all_shared_dbs, close_all, reset_muse_home)
+        self._home_token = bind_jhow_home(self.home)
+        self.addCleanup(self._cleanup, close_all_shared_dbs, close_all, reset_jhow_home)
 
     def _cleanup(self, close_shared, close_all, reset_home):
         close_shared()
@@ -59,10 +59,10 @@ class CronWebhookConcurrencyAndInPlaceUpdateTest(unittest.TestCase):
         reset_home(self._home_token)
 
     def test_mark_job_run_preserves_newer_manual_run_at_for_once_and_cron_jobs(self):
-        from muse.cron import jobs as cron_jobs
-        from muse.time_utils import now as muse_now
+        from jhow.cron import jobs as cron_jobs
+        from jhow.time_utils import now as jhow_now
 
-        started = muse_now() - timedelta(seconds=2)
+        started = jhow_now() - timedelta(seconds=2)
         cron_job = cron_jobs.create_job(prompt="check hook", schedule="0 4 * * 1", name="Hook")
         # Simulate a trigger_job arriving after run started
         trig = cron_jobs.trigger_job(cron_job["id"])
@@ -97,8 +97,8 @@ class CronWebhookConcurrencyAndInPlaceUpdateTest(unittest.TestCase):
         self.assertIsNone(final_once["next_run_at"])
 
     def test_triggers_fifo_buffer_capacity_5_and_scheduler_in_flight_replay(self):
-        from muse.cron import jobs as cron_jobs
-        from muse.cron.scheduler import CronScheduler
+        from jhow.cron import jobs as cron_jobs
+        from jhow.cron.scheduler import CronScheduler
 
         pkg = _companion_pkg()
         triggers_mod = importlib.import_module(f"{pkg}.modules.triggers")
@@ -123,7 +123,7 @@ class CronWebhookConcurrencyAndInPlaceUpdateTest(unittest.TestCase):
         self.assertEqual(triggers_mod.state(tid, key).splitlines()[-1], "evt-7")
 
         # 2) Live CronScheduler test: while event A runs, events B and C arrive -> zero dropped runs!
-        from muse.paths import muse_home_override
+        from jhow.paths import jhow_home_override
 
         test_home = self.home
 
@@ -132,7 +132,7 @@ class CronWebhookConcurrencyAndInPlaceUpdateTest(unittest.TestCase):
                 parts = self.path.split("?key=")
                 req_key = parts[1] if len(parts) == 2 else ""
                 req_tid = parts[0].rsplit("/", 2)[-2]
-                with muse_home_override(test_home):
+                with jhow_home_override(test_home):
                     text = triggers_mod.state(req_tid, req_key)
                 if text is None:
                     self.send_response(404)
@@ -193,7 +193,7 @@ class CronWebhookConcurrencyAndInPlaceUpdateTest(unittest.TestCase):
         self.assertIn("in-flight-C", seen_prompts[2])
 
     def test_inplace_update_preserves_job_id_logs_and_monitor_state_across_triggers_plans_feed(self):
-        from muse.cron import jobs as cron_jobs
+        from jhow.cron import jobs as cron_jobs
 
         pkg = _companion_pkg()
         state_mod = importlib.import_module(f"{pkg}.modules.companion_state")
@@ -281,12 +281,12 @@ class CronWebhookConcurrencyAndInPlaceUpdateTest(unittest.TestCase):
 
 class TriggerTestActionAndResourceLeakFixesTest(unittest.TestCase):
     def setUp(self):
-        from muse.db import close_all
-        from muse.paths import bind_muse_home, reset_muse_home
-        from muse.runtime import close_all_shared_dbs
+        from jhow.db import close_all
+        from jhow.paths import bind_jhow_home, reset_jhow_home
+        from jhow.runtime import close_all_shared_dbs
 
         self.home = temp_dir("w4-server-")
-        self._home_token = bind_muse_home(self.home)
+        self._home_token = bind_jhow_home(self.home)
         pkg = _companion_pkg()
         auth_mod = importlib.import_module(f"{pkg}.auth")
         devices_mod = importlib.import_module(f"{pkg}.devices")
@@ -315,7 +315,7 @@ class TriggerTestActionAndResourceLeakFixesTest(unittest.TestCase):
             self.deleted_chats.append(cid)
 
         self.adapter.delete_chat = _del
-        self.addCleanup(self._cleanup, close_all_shared_dbs, close_all, reset_muse_home)
+        self.addCleanup(self._cleanup, close_all_shared_dbs, close_all, reset_jhow_home)
 
     def _cleanup(self, close_shared, close_all, reset_home):
         close_shared()
@@ -448,7 +448,7 @@ class TriggerTestActionAndResourceLeakFixesTest(unittest.TestCase):
             mock.patch.object(motion.tempfile, "mkdtemp", side_effect=tracking_mkdtemp),
             mock.patch.object(motion, "video_model", return_value="mock-video"),
             mock.patch.object(motion.shutil, "which", return_value="/usr/bin/ffmpeg"),
-            mock.patch("muse.media.video._handle_video_generate", return_value=json.dumps({"success": True, "video": "https://cdn.example.com/a.mp4"})),
+            mock.patch("jhow.media.video._handle_video_generate", return_value=json.dumps({"success": True, "video": "https://cdn.example.com/a.mp4"})),
             mock.patch.object(net_safety_mod, "fetch_bytes", return_value=(b"MP4DATA", {})),
             mock.patch.object(motion, "file_clip"),
             mock.patch.object(motion, "loop_from", side_effect=fake_loop_from),
@@ -469,7 +469,7 @@ class TriggerTestActionAndResourceLeakFixesTest(unittest.TestCase):
         with (
             mock.patch.object(motion, "video_model", return_value="mock-video"),
             mock.patch.object(motion.shutil, "which", return_value="/usr/bin/ffmpeg"),
-            mock.patch("muse.media.video._handle_video_generate", return_value=json.dumps({"success": True, "video": str(local_clip)})),
+            mock.patch("jhow.media.video._handle_video_generate", return_value=json.dumps({"success": True, "video": str(local_clip)})),
             mock.patch.object(motion, "file_clip"),
             mock.patch.object(motion, "loop_from", return_value=b"WEBP-LOCAL"),
         ):
@@ -519,14 +519,14 @@ class TriggerTestActionAndResourceLeakFixesTest(unittest.TestCase):
 
 class CliPackAndDoctorKnowledgeBookmarksTest(unittest.TestCase):
     def tearDown(self):
-        from muse.db import close_all
-        from muse.runtime import close_all_shared_dbs
+        from jhow.db import close_all
+        from jhow.runtime import close_all_shared_dbs
 
         close_all_shared_dbs()
         close_all()
 
     def test_pack_with_data_hot_backups_knowledge_and_bookmarks_and_doctor_checks_knowledge_db(self):
-        from muse import cli as muse_cli
+        from jhow import cli as jhow_cli
 
         with tempfile.TemporaryDirectory(prefix="w4-cli-pack-") as td:
             tmp = Path(td)
@@ -534,7 +534,7 @@ class CliPackAndDoctorKnowledgeBookmarksTest(unittest.TestCase):
             home.mkdir(parents=True)
             web_dist = tmp / "web"
             web_dist.mkdir()
-            (web_dist / "companion.html").write_text("<html>Muse</html>", encoding="utf-8")
+            (web_dist / "companion.html").write_text("<html>Jhow</html>", encoding="utf-8")
 
             for db_name, tag in (("knowledge.db", "kb-wal"), ("bookmarks.db", "bm-wal")):
                 db_file = home / db_name
@@ -548,7 +548,7 @@ class CliPackAndDoctorKnowledgeBookmarksTest(unittest.TestCase):
                     os.chmod(db_file, 0o600)
 
             archive = tmp / "priv.tar.gz"
-            muse_cli.pack_server_bundle(
+            jhow_cli.pack_server_bundle(
                 output=archive,
                 with_data=True,
                 version="v2.0.0-w4",
@@ -558,7 +558,7 @@ class CliPackAndDoctorKnowledgeBookmarksTest(unittest.TestCase):
             with tarfile.open(archive, "r:gz") as tf:
                 names = [m.name for m in tf.getmembers()]
                 by_name = {m.name: m for m in tf.getmembers()}
-                prefix = "musebot-server-v2.0.0-w4/data"
+                prefix = "jhow-server-v2.0.0-w4/data"
                 for db_name, tag in (("knowledge.db", "kb-wal"), ("bookmarks.db", "bm-wal")):
                     full = f"{prefix}/{db_name}"
                     self.assertEqual(names.count(full), 1, f"Duplicate or missing {full}")
@@ -573,15 +573,15 @@ class CliPackAndDoctorKnowledgeBookmarksTest(unittest.TestCase):
                         c.close()
 
             sqlite_ok = {"version": "3.51.3", "meets_min_3_51_3": True, "fts5_trigram": True, "ok": True}
-            with mock.patch.object(muse_cli, "_probe_sqlite_trigram", return_value=sqlite_ok):
-                rep_ok = muse_cli.run_doctor(home=home)
+            with mock.patch.object(jhow_cli, "_probe_sqlite_trigram", return_value=sqlite_ok):
+                rep_ok = jhow_cli.run_doctor(home=home)
                 self.assertTrue(rep_ok["knowledge_db"]["exists"])
                 self.assertTrue(rep_ok["knowledge_db"]["healthy"])
                 self.assertTrue(rep_ok["ok"])
 
                 # Corrupt knowledge.db -> doctor reports unhealthy and ok=False
                 (home / "knowledge.db").write_bytes(b"not-a-sqlite-db")
-                rep_bad = muse_cli.run_doctor(home=home)
+                rep_bad = jhow_cli.run_doctor(home=home)
                 self.assertTrue(rep_bad["knowledge_db"]["exists"])
                 self.assertFalse(rep_bad["knowledge_db"]["healthy"])
                 self.assertFalse(rep_bad["ok"])

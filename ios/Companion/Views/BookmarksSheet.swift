@@ -59,11 +59,11 @@ struct BookmarksSheet: View {
                 .padding(.vertical, 14)
             }
             .background(CompanionPalette.background)
-            .navigationTitle("我的收藏夹")
+            .navigationTitle("Meus favoritos")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button("Fechar") { dismiss() }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -139,7 +139,7 @@ struct BookmarksSheet: View {
     private var tagFilterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                tagPill(title: "全部", value: "")
+                tagPill(title: "Tudo", value: "")
                 ForEach(payload.tags, id: \.self) { tag in
                     tagPill(title: "#\(tag)", value: tag)
                 }
@@ -199,7 +199,7 @@ struct BookmarksSheet: View {
     private func bookmarkCard(_ item: BookmarkItem) -> some View {
         let expanded = expandedIDs.contains(item.id)
         let copied = copiedID == item.id
-        let author = item.isUser ? "我" : (item.speaker.isEmpty ? store.companionName : item.speaker)
+        let author = item.isUser ? "Eu" : (item.speaker.isEmpty ? store.companionName : item.speaker)
         let canJump = item.chatExists && !item.chatId.isEmpty && !item.turnId.isEmpty
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
@@ -436,7 +436,7 @@ struct BookmarksSheet: View {
         guard ms > 0 else { return "" }
         let date = Date(timeIntervalSince1970: ms / 1_000)
         if Calendar.current.isDateInToday(date) {
-            return "今天 " + date.formatted(date: .omitted, time: .shortened)
+            return "Hoje " + date.formatted(date: .omitted, time: .shortened)
         }
         return date.formatted(.dateTime.month().day())
     }
@@ -481,7 +481,7 @@ struct BookmarksSheet: View {
     }
 
     nonisolated static func formatBookmarkQuote(_ item: BookmarkItem, companionName: String) -> String {
-        let speaker = item.isUser ? "我" : (item.speaker.isEmpty ? companionName : item.speaker)
+        let speaker = item.isUser ? "Eu" : (item.speaker.isEmpty ? companionName : item.speaker)
         let header = "收藏自《\(item.chatTitle)》（\(speaker)）"
         let trimmed = item.text.trimmingCharacters(in: .whitespacesAndNewlines)
         let snippet = trimmed.count > 360 ? String(trimmed.prefix(360)) + "…" : trimmed
@@ -595,11 +595,11 @@ private struct BookmarkEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button("Cancelar") { dismiss() }
                         .disabled(saving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(saving ? "保存中…" : "保存") {
+                    Button(saving ? "Salvando…" : "Salvar") {
                         Task { await submit() }
                     }
                     .fontWeight(.semibold)

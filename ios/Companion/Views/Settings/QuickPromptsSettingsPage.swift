@@ -59,7 +59,7 @@ struct QuickPromptsSettingsPage: View {
 
     var body: some View {
         applyDialogs(formContent)
-            .settingsStyle("常用提示词")
+            .settingsStyle("Prompts frequentes")
             .task { await load() }
             .refreshable { await load() }
     }
@@ -79,7 +79,7 @@ struct QuickPromptsSettingsPage: View {
             Section { ProgressView("正在读取提示词模板…").frame(maxWidth: .infinity) }
         }
         if busy {
-            Section { ProgressView("正在保存…").frame(maxWidth: .infinity) }
+            Section { ProgressView("Salvando…").frame(maxWidth: .infinity) }
         }
         if let error {
             Section { ResourceErrorView(message: error) { Task { await load() } } }
@@ -216,12 +216,12 @@ struct QuickPromptsSettingsPage: View {
             Button(role: .destructive) {
                 confirmAction = .delete(item)
             } label: {
-                Label("删除", systemImage: "trash")
+                Label("Excluir", systemImage: "trash")
             }
             Button {
                 Task { await togglePin(item) }
             } label: {
-                Label(item.pinned ? "取消置顶" : "置顶", systemImage: item.pinned ? "pin.slash" : "pin")
+                Label(item.pinned ? "Desafixar" : "Fixar", systemImage: item.pinned ? "pin.slash" : "pin")
             }
             .tint(.orange)
         }
@@ -261,7 +261,7 @@ struct QuickPromptsSettingsPage: View {
             ) {
                 switch confirmAction {
                 case .delete(let target):
-                    Button("删除", role: .destructive) {
+                    Button("Excluir", role: .destructive) {
                         confirmAction = nil
                         Task { await deleteSnippet(target) }
                     }
@@ -273,7 +273,7 @@ struct QuickPromptsSettingsPage: View {
                 case .none:
                     EmptyView()
                 }
-                Button("取消", role: .cancel) { confirmAction = nil }
+                Button("Cancelar", role: .cancel) { confirmAction = nil }
             } message: {
                 Text(confirmAction?.message ?? "")
             }
@@ -429,10 +429,10 @@ private struct QuickPromptEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button("Cancelar") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(busy ? "保存中…" : "保存") { Task { await save() } }
+                    Button(busy ? "Salvando…" : "Salvar") { Task { await save() } }
                         .disabled(!canSave)
                 }
             }

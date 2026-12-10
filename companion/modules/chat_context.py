@@ -7,14 +7,14 @@ import json
 from pathlib import Path
 from typing import Any, Optional
 
-from muse.context import (
+from jhow.context import (
     TIER1_TOKEN_THRESHOLD,
     TIER2_WINDOW_RATIO,
     ContextCompactor,
     PromptAssembler,
     estimate_tokens,
 )
-from muse.turn_actor import db_rows_to_llm_messages
+from jhow.turn_actor import db_rows_to_llm_messages
 
 from . import helpers, knowledge, models
 from .paths import get_webui_dir
@@ -58,10 +58,23 @@ def build_chat_extra_sections(
 ) -> list[str]:
     """Build per-chat ``system_instructions`` and ``pinned_knowledge_ids`` prompt sections."""
     meta = _read_chat_meta(chat_id, home=home, store=store)
-    if not meta:
+    sys_inst = str(meta.get("system_instructions") or "").strip()
+    if not sys_inst and chat_id:
+        # A new chat inherits the instructions the user set in the main chat, so they
+        # don't have to teach the same preferences again in every conversation.
+        with contextlib.suppress(Exception):
+            from . import companion_state
+
+            main_chat = str(companion_state.read_companion_state().get("chat_id") or "")
+            if main_chat and main_chat != chat_id:
+                main_meta = _read_chat_meta(main_chat, home=home, store=store)
+                sys_inst = str(main_meta.get("system_instructions") or "").strip()
+                if sys_inst:
+                    meta = dict(meta)
+                    meta["system_instructions"] = sys_inst
+    if not meta and not sys_inst:
         return []
     sections: list[str] = []
-    sys_inst = str(meta.get("system_instructions") or "").strip()
     if sys_inst:
         sections.append(f"## Session Custom Instructions\n{sys_inst}")
 
@@ -175,7 +188,7 @@ def _resolve_model_and_window(
 
     if not model_name:
         with contextlib.suppress(Exception):
-            from muse.config_store import load_config
+            from jhow.config_store import load_config
 
             cfg_model = load_config().get("model")
             if isinstance(cfg_model, dict):
@@ -225,10 +238,10 @@ def _borrow_existing_db(adapter: Any):
     if adapter_db is not None and not getattr(adapter_db, "_closed", False):
         yield adapter_db
         return
-    from muse.paths import get_muse_db_path
-    from muse.runtime import peek_shared_db, use_shared_db
+    from jhow.paths import get_jhow_db_path
+    from jhow.runtime import peek_shared_db, use_shared_db
 
-    if peek_shared_db() is not None or get_muse_db_path().is_file():
+    if peek_shared_db() is not None or get_jhow_db_path().is_file():
         with use_shared_db() as shared_db:
             yield shared_db
             return

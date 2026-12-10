@@ -47,7 +47,7 @@ class CutOffTest(unittest.TestCase):
 
     def test_the_message_names_the_task_and_asks_for_it_again(self):
         text = self.interrupted.message("帮我把这几天 A 股和美股大盘的情况对比做成文档，要有图表")
-        self.assertIn("「帮我把这几天 A 股和美股大盘的情况对比做成文档…」没做完", text)
+        self.assertIn("帮我把这几天 A 股和美股大盘的情况对比做成文档…", text)
         card = json.loads(text.split("```card\n", 1)[1].split("\n```", 1)[0])
         self.assertEqual(card["items"][0]["label"], "接着做")
         self.assertEqual(card["items"][0]["send"], "接着做刚才被打断的事：帮我把这几天 A 股和美股大盘的情况对比做成文档，要有图表")

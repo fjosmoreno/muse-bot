@@ -21,10 +21,10 @@ import {
 /** Pets that ship with the app, served from ``public/pets/<id>/``; ``accent`` is the color the whole app takes on while it is the companion. */
 export const BUILTIN_PETS: Record<string, { name: string; sheet: string; actions: string | null; accent: string }> = {
   "orange-cat": {
-    name: "橘猫",
+    name: "JHOW",
     sheet: "/pets/orange-cat/spritesheet.webp",
     actions: "/pets/orange-cat/actions.webp",
-    accent: "#E07A35",
+    accent: "#8BFF3C",
   },
 };
 
@@ -196,7 +196,7 @@ const MOTION: Record<PetAnimation, string> = {
 
 const BUSY: ReadonlySet<PetAnimation> = new Set(["running", "running-left", "running-right", "review", "typing", "reading", "drawing", "writing", "searching"]);
 
-/** The motion clip for what it is doing (as Muse plays one per state), and the still picture of it. */
+/** The motion clip for what it is doing (as Jhow plays one per state), and the still picture of it. */
 function moodPicture(source: Extract<PetSource, { type: "image" }>, animation: PetAnimation): { clip?: string; still: string } {
   const clips = source.motions ?? {};
   const clip = animation === "waiting" ? clips.waiting : animation === "review" ? clips.thinking ?? clips.working
@@ -525,7 +525,7 @@ export function PetStage({ value, size }: { value: string | null | undefined; si
   return (
     <button
       type="button"
-      aria-label="戳它一下"
+      aria-label={"Cutucar"}
       onClick={() => setReaction("jumping")}
       className="c-pressable rounded-3xl"
       style={{ transform: `translateX(${offsets[spot]}px)`, transition: `transform ${WALK_MS}ms linear` }}

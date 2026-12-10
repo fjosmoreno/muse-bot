@@ -16,7 +16,7 @@ def iso(dt):
 
 class ReminderTimesTest(unittest.TestCase):
     def setUp(self):
-        import muse.cron.jobs as cron_jobs
+        import jhow.cron.jobs as cron_jobs
 
         _, (self.automations,) = load("automations")
         # Every two hours from the last run: a stand-in for schedule rules (never the real cron).

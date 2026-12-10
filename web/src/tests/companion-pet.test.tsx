@@ -65,8 +65,8 @@ describe("resolvePet", () => {
   ];
 
   it("maps every kind of avatar value", () => {
-    expect(resolvePet(null, null)).toMatchObject({ type: "sprite", name: "橘猫" });
-    expect(resolvePet("🐱", null)).toMatchObject({ type: "sprite", name: "橘猫" });
+    expect(resolvePet(null, null)).toMatchObject({ type: "sprite", name: "JHOW" });
+    expect(resolvePet("🐱", null)).toMatchObject({ type: "sprite", name: "JHOW" });
     expect(resolvePet("mochi:peach", null)).toEqual({ type: "mochi", variant: "peach" });
     expect(resolvePet("custom:aaaaaaaaaaaa", library)).toEqual({ type: "sprite", name: "Zero", sheet: "/s.webp", actions: null });
     expect(resolvePet("image:bbbbbbbbbbbb", library)).toEqual({ type: "image", name: "我的猫", url: "/i.webp" });
@@ -74,9 +74,9 @@ describe("resolvePet", () => {
   });
 
   it("shows the default pet for looks that are gone, and nothing for one not loaded yet", () => {
-    expect(resolvePet("custom:cccccccccccc", library)).toMatchObject({ type: "sprite", name: "橘猫" });
+    expect(resolvePet("custom:cccccccccccc", library)).toMatchObject({ type: "sprite", name: "JHOW" });
     expect(resolvePet("image:bbbbbbbbbbbb", null)).toEqual({ type: "blank" });
-    expect(resolvePet("pet:unknown", null)).toMatchObject({ type: "sprite", name: "橘猫" });
+    expect(resolvePet("pet:unknown", null)).toMatchObject({ type: "sprite", name: "JHOW" });
   });
 });
 

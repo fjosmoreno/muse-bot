@@ -57,13 +57,13 @@ class CompanionErrorBoundary extends Component<
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <CenteredMessage text={`页面出了一点小问题：${this.state.error.message || "未知错误"}`}>
+      <CenteredMessage text={`Ocorreu um pequeno problema na página:${this.state.error.message || "erro desconhecido"}`}>
         <button
           type="button"
           className="c-primary mt-5 min-h-12 rounded-full px-8 text-[16px] font-semibold"
           onClick={() => this.setState({ error: null })}
         >
-          重试
+          Tentar novamente
         </button>
         {androidShell() && (
           <button
@@ -71,7 +71,7 @@ class CompanionErrorBoundary extends Component<
             className="c-muted mt-3 min-h-11 text-[14px]"
             onClick={() => androidShell()?.changeServer()}
           >
-            更换服务器地址
+            Alterar endereço do servidor
           </button>
         )}
       </CenteredMessage>
@@ -292,17 +292,17 @@ function CompanionAppInner() {
   }, [state, toPairing]);
 
   if (state.status === "loading") {
-    return <CenteredMessage text="正在连接…" busy />;
+    return <CenteredMessage text={"Conectando…"} busy />;
   }
   if (state.status === "error") {
     return (
-      <CenteredMessage text={`连不上服务器：${state.message}`}>
+      <CenteredMessage text={`Não foi possível conectar ao servidor:${state.message}`}>
         <button type="button" className="c-primary mt-5 min-h-12 rounded-full px-8 text-[16px] font-semibold" onClick={connect}>
-          重试
+          Tentar novamente
         </button>
         {androidShell() && (
           <button type="button" className="c-muted mt-3 min-h-11 text-[14px]" onClick={() => androidShell()?.changeServer()}>
-            更换服务器地址
+            Alterar endereço do servidor
           </button>
         )}
       </CenteredMessage>
@@ -336,9 +336,9 @@ function formatCode(value: string): string {
 }
 
 const PAIR_ERRORS: Record<PairError["reason"], string> = {
-  wrong_code: "配对码不对或已过期，在服务器上再生成一个",
-  locked: "试错太多次了，过 10 分钟再试",
-  offline: "连不上服务器，检查一下网络或服务器地址",
+  wrong_code: "Código de pareamento incorreto ou expirado, gere outro no servidor",
+  locked: "Muitas tentativas, tente novamente em 10 minutos",
+  offline: "Não foi possível conectar ao servidor, verifique a rede ou o endereço do servidor",
 };
 
 /** First start on this server: one pairing code, and this device stays connected. */
@@ -373,15 +373,15 @@ function Pairing({ initialCode, removed, onPaired }: { initialCode: string; remo
     <main className="companion flex h-full flex-col items-center justify-center px-6">
       <form onSubmit={submit} className="c-rise flex w-full max-w-sm flex-col items-center">
         <PetView value={lastLook()} animation="waving" size={96} />
-        <h1 className="mt-5 text-center text-[26px] font-bold leading-tight">连接你的伙伴</h1>
+        <h1 className="mt-5 text-center text-[26px] font-bold leading-tight">Conecte seu parceiro</h1>
         <p className="c-muted mt-2 text-center text-[14px] leading-relaxed">
-          {removed ? "这台设备已经断开了，" : ""}
-          只需要连一次，以后打开就能用。
+          {removed ? "Este dispositivo já foi desconectado," : ""}
+          Basta conectar uma vez, depois é só abrir e usar.
           <br />
-          服务器：{window.location.host}
+          Servidor:{window.location.host}
         </p>
         <label className="mt-7 flex w-full flex-col gap-1.5">
-          <span className="c-muted px-1 text-[14px]">配对码</span>
+          <span className="c-muted px-1 text-[14px]">Código de pareamento</span>
           <input
             value={code}
             onChange={(event) => setCode(formatCode(event.target.value))}
@@ -406,15 +406,15 @@ function Pairing({ initialCode, removed, onPaired }: { initialCode: string; remo
           className="c-primary mt-4 min-h-12 w-full rounded-full text-[16px] font-semibold disabled:opacity-50"
           disabled={!complete || busy}
         >
-          {busy ? "正在连接…" : "连接"}
+          {busy ? "Conectando…" : "Conectar"}
         </button>
         <p id="pair-help" className="c-muted mt-4 px-2 text-center text-[13px] leading-relaxed">
-          配对码在服务器上运行 <span className="font-mono">python tools/companion-pair.py</span> 获得，
-          或在已连接的设备上打开 设置 → 设备 → 添加新设备。
+          Execute o código de pareamento no servidor <span className="font-mono">python tools/companion-pair.py</span> Obtenha, ou
+          em um dispositivo já conectado abra Configurações → Dispositivos → Adicionar novo dispositivo.
         </p>
         {androidShell() && (
           <button type="button" className="c-muted mt-2 min-h-11 text-[14px]" onClick={() => androidShell()?.changeServer()}>
-            更换服务器地址
+            Alterar endereço do servidor
           </button>
         )}
       </form>

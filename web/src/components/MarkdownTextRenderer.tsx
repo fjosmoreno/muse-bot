@@ -519,7 +519,7 @@ function MarkdownTableCard({
         >
           <span
             className="inline-flex items-center gap-1.5 font-medium tabular-nums"
-            aria-label={`表格尺寸 ${rowCount} 行 ${colCount} 列`}
+            aria-label={`Tamanho da tabela ${rowCount} linhas ${colCount} colunas`}
           >
             <Table2 className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
             {rowCount}×{colCount}
@@ -535,7 +535,7 @@ function MarkdownTableCard({
               ) : (
                 <Copy className="h-3 w-3" aria-hidden="true" />
               )}
-              {copiedKind === "tsv" ? "已复制" : "复制表格"}
+              {copiedKind === "tsv" ? "Copiado" : "Copiar tabela"}
             </button>
             <button
               type="button"
@@ -547,7 +547,7 @@ function MarkdownTableCard({
               ) : (
                 <FileCode2 className="h-3 w-3" aria-hidden="true" />
               )}
-              {copiedKind === "md" ? "已复制 MD" : "复制 MD"}
+              {copiedKind === "md" ? "MD copiado" : "Copiar MD"}
             </button>
             <button
               type="button"
@@ -555,7 +555,7 @@ function MarkdownTableCard({
               className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11.5px] font-medium transition-colors hover:bg-muted hover:text-foreground"
             >
               <Download className="h-3 w-3" aria-hidden="true" />
-              下载 CSV
+              Baixar CSV
             </button>
           </div>
         </div>

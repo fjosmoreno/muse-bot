@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JHOW — equipe</title>
+<style>
+  :root { color-scheme: dark; --bg:#050805; --card:#0b120b; --line:#1d2a1d; --accent:#8BFF3C; --text:#eaf5e6; --muted:#93a68f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--line); }
+  header strong { font-size:15px; letter-spacing:.08em; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 12px var(--accent); }
+  main { padding:16px; display:grid; gap:14px; max-width:1100px; margin:auto; }
+  .task { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .task h2 { margin:0 0 4px; font-size:16px; }
+  .task p { margin:4px 0; color:var(--muted); font-size:13px; }
+  .phases { display:grid; gap:8px; margin-top:12px; }
+  .phase { display:flex; gap:10px; align-items:flex-start; padding:10px; border:1px solid var(--line); border-radius:12px; background:#080e08; }
+  .m { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); min-width:62px; }
+  .phase strong { display:block; font-size:13px; }
+  .phase small { color:var(--muted); font-size:12px; }
+  .badge { margin-left:auto; font-size:11px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); }
+  .done { color:#061006; background:var(--accent); border-color:var(--accent); font-weight:700; }
+  .running { color:#ffd166; }
+  .pending { color:var(--muted); }
+  .report { margin-top:12px; font-size:13px; color:#d7e8d2; border-top:1px solid var(--line); padding-top:12px; line-height:1.55; }
+  .report h1, .report h2, .report h3 { margin:14px 0 6px; color:var(--text); line-height:1.25; }
+  .report h1 { font-size:18px; } .report h2 { font-size:15px; color:var(--accent); } .report h3 { font-size:13.5px; }
+  .report p { margin:6px 0; color:#d7e8d2; }
+  .report ul { margin:6px 0 10px 18px; padding:0; } .report li { margin:3px 0; }
+  .report strong { color:#f2fbee; } .report code { background:#0f1a0f; border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:12px; }
+  .report a { color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+  .report .meta { color:var(--muted); font-size:12px; }
+  .empty { color:var(--muted); text-align:center; padding:40px; }
+</style>
+</head>
+<body>
+<header><span class="dot"></span><strong>JHOW · EQUIPE</strong><span id="status" style="margin-left:auto;color:var(--muted);font-size:12px">carregando…</span></header>
+<main id="list"></main>
+<script>
+const list = document.getElementById('list');
+const statusEl = document.getElementById('status');
+let token = '';
+let names = {};
+async function boot() {
+  try {
+    const device = localStorage.getItem('companion.device') || '';
+    const r = await fetch('/webui/bootstrap', { headers: device ? { Authorization: 'Device ' + device } : {} });
+    const d = await r.json();
+    token = d.api_token || '';
+    if (!token) throw new Error('sem token');
+    try {
+      const mr = await fetch('/api/webui/machines', { headers: { Authorization: 'Bearer ' + token } });
+      const md = await mr.json();
+      names = md.machines || {};
+    } catch (e) {}
+    tick();
+  } catch (e) {
+    statusEl.textContent = 'abra no app / faça login';
+  }
+}
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function md(src) {
+  const lines = String(src || '').split('\n');
+  const inline = (t) => esc(t)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let html = '', inList = false;
+  const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    if (/^-\s+/.test(line)) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += '<li>' + inline(line.replace(/^-\s+/, '')) + '</li>';
+      continue;
+    }
+    closeList();
+    if (!line.trim()) continue;
+    const h = line.match(/^(#{1,3})\s+(.*)$/);
+    if (h) { html += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`; continue; }
+    html += '<p>' + inline(line) + '</p>';
+  }
+  closeList();
+  return html;
+}
+function render(tasks) {
+  if (!tasks.length) { list.innerHTML = '<div class="empty">Nenhuma tarefa de equipe ainda.</div>'; return; }
+  list.innerHTML = tasks.slice().reverse().map(t => {
+    const phases = (t.phases || []).map(p => `
+      <div class="phase">
+        <span class="m">${esc(names[p.machine] || p.machine_name || p.machine)}</span>
+        <div><strong>${esc(p.title)}</strong><small>${esc(p.instruction || '')}</small></div>
+        <span class="badge ${esc(p.status)}">${esc(p.status)}</span>
+      </div>`).join('');
+    const report = t.final_report ? `<div class="report">${md(t.final_report.slice(0, 4000))}</div>` : '';
+    return `<section class="task"><h2>${esc(t.title)}</h2><p>${esc(t.brief || '')}</p><p>Status: ${esc(t.status)} · id ${esc(t.id)}</p><div class="phases">${phases}</div>${report}</section>`;
+  }).join('');
+}
+async function tick() {
+  if (!token) return;
+  try {
+    const r = await fetch('/api/webui/team/tasks', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+    if (!r.ok) throw new Error(String(r.status));
+    const d = await r.json();
+    render(d.tasks || []);
+    statusEl.textContent = 'atualizado ' + new Date().toLocaleTimeString('pt-BR');
+  } catch (e) {
+    statusEl.textContent = 'erro ao ler tarefas';
+  }
+  setTimeout(tick, 2000);
+}
+boot();
+</script>
+</body>
+</html>

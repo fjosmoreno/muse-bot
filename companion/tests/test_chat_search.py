@@ -14,7 +14,7 @@ class ChatSearchTest(unittest.TestCase):
         self.main, self.side, self.helper = self.store.create(), self.store.create(), self.store.create()
         self.store.set_title(self.side, "买电脑")
         index = self.store._read_index()
-        index[self.helper]["helper"] = "研究员"
+        index[self.helper]["helper"] = "Pesquisador"
         self.store._write_index(index)
 
     def add(self, chat, event, text, at, **extra):
@@ -28,7 +28,7 @@ class ChatSearchTest(unittest.TestCase):
         self.add(self.main, "message", "", 5000, kind="tool_hint")
         self.add(self.main, "message", "已记住", 6000, source={"kind": "notice"})
         found = self.search.search(self.store, " 香菜 ", main_chat=self.main)
-        self.assertEqual([(h["role"], h["chat_title"]) for h in found["hits"]], [("assistant", "主要聊天"), ("user", "主要聊天")])
+        self.assertEqual([(h["role"], h["chat_title"]) for h in found["hits"]], [("assistant", "Chat principal"), ("user", "Chat principal")])
         self.assertEqual(found["hits"][0]["text"], "好，以后推荐菜都避开香菜。")
         mac = self.search.search(self.store, "macbook", main_chat=self.main)["hits"]
         self.assertEqual((mac[0]["chat_id"], mac[0]["chat_title"]), (self.side, "买电脑"))

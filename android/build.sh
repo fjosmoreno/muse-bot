@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build the Muse Bot Android app without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
+# Build the JHOW BOT Android app without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
 #
 #   bash android/build.sh        (Git Bash on Windows, or macOS / Linux)
 #
 # Needs a JDK 17 and an Android SDK with build-tools and the android-34+ platform. It looks in
 # tools/jdk-17 and tools/android-sdk first, then JAVA_HOME and ANDROID_HOME (set on GitHub's runners).
-# Output: android/dist/muse-bot-<version>.apk, signed with android/signing/companion.jks (made on the
+# Output: android/dist/jhow-bot-<version>.apk, signed with android/signing/companion.jks (made on the
 # first build; keep it: Android installs an update only when it is signed with the same key).
 set -euo pipefail
 
@@ -75,7 +75,7 @@ done
 
 VERSION="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$SRC/AndroidManifest.xml")"
 [ -n "$VERSION" ] || { echo "missing android:versionName in AndroidManifest.xml" >&2; exit 1; }
-APK="$DIST/muse-bot-$VERSION.apk"
+APK="$DIST/jhow-bot-$VERSION.apk"
 
 rm -rf "$OUT"
 mkdir -p "$OUT/classes" "$OUT/gen" "$OUT/dex" "$DIST"
@@ -110,7 +110,7 @@ if [ ! -f "$SIGNING/companion.jks" ]; then
     dd if=/dev/urandom bs=64 count=1 2>/dev/null | base64 | tr -dc 'A-Za-z0-9' | cut -c1-32 > "$SIGNING/keystore-password.txt"
     chmod 600 "$SIGNING/keystore-password.txt" 2>/dev/null || true
     keytool -genkeypair -keystore "$SIGNING/companion.jks" -storetype PKCS12 -alias companion \
-      -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Muse Bot" \
+      -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=JHOW BOT" \
       -storepass:file "$SIGNING/keystore-password.txt" -keypass:file "$SIGNING/keystore-password.txt"
     chmod 600 "$SIGNING/companion.jks" 2>/dev/null || true
   )

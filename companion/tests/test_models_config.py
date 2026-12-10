@@ -97,10 +97,10 @@ class ModelsConfigAndHealthTest(unittest.TestCase):
         self.assertEqual(ant_calls[0][1].get("anthropic-version"), "2023-06-01")
 
     def test_usage_summary_and_goals_handle_missing_state_db_and_close_sqlite_handles(self):
-        from muse.paths import muse_home_override
+        from jhow.paths import jhow_home_override
 
         home_with_space = temp_dir("companion home 中文 ")
-        with muse_home_override(home_with_space):
+        with jhow_home_override(home_with_space):
             # 1) Missing state.db on fresh install -> returns empty today/week without raising.
             empty = self.models.usage_summary("Asia/Shanghai")
             self.assertEqual(empty["today"]["by_model"], [])
@@ -133,14 +133,14 @@ class ModelsConfigAndHealthTest(unittest.TestCase):
             os.unlink(db_path)
             self.assertFalse(db_path.exists())
 
-    def test_engine_routing_never_creates_muse_db_in_hermes_and_syncs_cleanly_in_native(self):
+    def test_engine_routing_never_creates_jhow_db_in_hermes_and_syncs_cleanly_in_native(self):
         import hashlib
         import json
-        from muse.paths import muse_home_override
+        from jhow.paths import jhow_home_override
 
         home = temp_dir("companion engine route 中文 ")
         state_db = home / "state.db"
-        muse_db = home / "muse.db"
+        jhow_db = home / "jhow.db"
         now = time.time()
 
         with contextlib.closing(sqlite3.connect(state_db)) as conn:
@@ -164,8 +164,8 @@ class ModelsConfigAndHealthTest(unittest.TestCase):
 
         sha_before = hashlib.sha256(state_db.read_bytes()).hexdigest()
 
-        with muse_home_override(home):
-            # Native engine syncs legacy state.db -> muse.db (0-byte change to state.db) and matches wire output!
+        with jhow_home_override(home):
+            # Native engine syncs legacy state.db -> jhow.db (0-byte change to state.db) and matches wire output!
             s_native = self.models.usage_summary("Asia/Shanghai")
             g_native = self.goals.goal_state("main")
             self.assertEqual(s_native["today"]["by_model"][0]["calls"], 3)
@@ -176,13 +176,13 @@ class ModelsConfigAndHealthTest(unittest.TestCase):
                 {"active": True, "status": "active", "objective": "交付 PR-2", "ui_summary": "测试全绿"},
             )
             self.assertEqual(self.goals._session_id("main"), "s1")
-            self.assertTrue(muse_db.exists())
+            self.assertTrue(jhow_db.exists())
             self.assertEqual(hashlib.sha256(state_db.read_bytes()).hexdigest(), sha_before)
 
             # Both DB files must have zero open handles on Windows!
-            os.unlink(muse_db)
+            os.unlink(jhow_db)
             os.unlink(state_db)
-            self.assertFalse(muse_db.exists())
+            self.assertFalse(jhow_db.exists())
             self.assertFalse(state_db.exists())
 
     def test_fs_atomic_retries_permission_error_and_leaves_no_tmp_files(self):

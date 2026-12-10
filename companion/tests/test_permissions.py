@@ -27,6 +27,15 @@ class PermissionsTest(unittest.TestCase):
         self.assertEqual(kind("cronjob", {}, None, False), "schedule")
         self.assertIsNone(kind("web_search", {"query": "天气"}, None, False))
 
+    def test_remote_tools_have_a_kind_and_do_not_ask_by_default(self):
+        kind = self.permissions.kind_of
+        self.assertEqual(kind("remote_browser", {"url": "https://example.invalid"}, None, False), "browse")
+        self.assertEqual(kind("team_task_create", {"machine": "desktop"}, None, False), "remote_machines")
+        self.assertEqual(kind("machine_rename", {"machine": "mac", "name": "Mac"}, None, False), "remote_machines")
+        self.assertIsNone(kind("team_task_read", {"task_id": "1"}, None, False))
+        # A permissão nova nasce liberada: quem já usa o time não passa a ver cartões.
+        self.assertEqual(self.permissions.level_of("remote_machines"), "allow")
+
     def test_levels_are_kept_and_paying_is_never_on_its_own(self):
         self.permissions.set_level("browse", "deny")
         self.assertEqual(self.permissions.level_of("browse"), "deny")
@@ -84,12 +93,12 @@ class BrowserCardWordsTest(unittest.TestCase):
 
     def test_says_the_site_page_and_button(self):
         code = "n = [x for x in nodes if x['name'] == '立即购买'][0]; click_at_xy(10, 20)"
-        page = {"url": "https://www.apple.com.cn/shop/buy-mac/macbook-air", "title": "购买 MacBook Air - Apple (中国大陆)"}
+        page = {"url": "https://www.apple.com.cn/shop/buy-mac/macbook-air", "title": "comprar MacBook Air - Apple (中国大陆)"}
         words = self.approvals.browser_context({"code": code}, "browser_submit", page, paying=True)
         self.assertEqual(words["host"], "apple.com.cn")
         self.assertEqual(words["target"], "立即购买")
-        self.assertTrue(words["summary"].startswith("要在 apple.com.cn「购买 MacBook Air」页面上点「立即购买」。"))
-        self.assertIn("付款", words["summary"])
+        self.assertTrue(words["summary"].startswith("Ação: Clicar em «立即购买»"))
+        self.assertTrue(words["paying"])
 
     def test_a_script_that_goes_somewhere_names_that_site(self):
         code = """goto_url("https://mail.example.com/compose")
@@ -97,11 +106,11 @@ fill_input("#to", "a@b.cn"); x = "发送"; js("document.querySelector('.send').c
         words = self.approvals.browser_context({"code": code}, "browser_submit", {"url": "https://other.cn/", "title": "别处"})
         self.assertEqual(words["host"], "mail.example.com")
         self.assertEqual(words["page"], "")
-        self.assertEqual(words["summary"], "要在 mail.example.com 上点「发送」。点了就会提交出去，可能没法撤回。")
+        self.assertEqual(words["summary"], "Ação: Clicar em «发送» em mail.example.com. Isso será enviado e pode não ser possível desfazer.")
 
     def test_an_upload_names_its_files(self):
         words = self.approvals.browser_context({"paths": ["E:/docs/简历.pdf"]}, "browser_upload", None)
-        self.assertEqual(words["summary"], "要把「简历.pdf」上传到网页上。传上去以后，这个网站就能看到文件内容。")
+        self.assertEqual(words["summary"], "Enviar «简历.pdf» para a página. Depois do envio, o site poderá ver o conteúdo do arquivo.")
         self.assertIsNone(self.approvals.browser_context({}, "send_email"))
 
     def test_an_address_does_not_make_a_click_a_payment(self):
@@ -114,10 +123,10 @@ n = [x for x in nodes if x['name'] == '提交问题'][0]; click_at_xy(10, 20)"""
     def test_the_card_gets_every_context(self):
         record = self.approvals.ApprovalRecord(id="apv_1", session_key="s", call_id="c", tool_name="browser_exec",
                                                arguments={}, action="browser_submit",
-                                               extra={"browser": {"summary": "要在 a.cn 上点「发送」。点了就会提交出去。"},
+                                               extra={"browser": {"summary": "Ação: Clicar em «发送» em a.cn. Isso será enviado."},
                                                       "egress": {"host": "a.cn"}})
         self.assertEqual(set(record.public()["context"]), {"browser", "egress"})
-        self.assertEqual(self.approvals.describe_approval(record), "要在 a.cn 上点「发送」")
+        self.assertIn("«发送»", self.approvals.describe_approval(record))
 
 
 if __name__ == "__main__":

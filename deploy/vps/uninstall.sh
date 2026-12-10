@@ -5,7 +5,7 @@
 # 不会卸载 Docker，也不会删交换文件 /swapfile-companion 和防火墙规则。
 set -euo pipefail
 
-APP="${MUSEBOT_APP_DIR:-/opt/companion}"
+APP="${JHOWBOT_APP_DIR:-/opt/companion}"
 PURGE=0
 ASSUME_YES="${ASSUME_YES:-0}"
 
@@ -61,7 +61,7 @@ else
   # 保留 $APP/data、$APP/caddy（避免重装时触发 Let's Encrypt 证书频率限制）和 $APP/domain
   rm -rf \
     "$APP/hermes" "$APP/hermes.prev" \
-    "$APP/muse" "$APP/muse.prev" \
+    "$APP/jhow" "$APP/jhow.prev" \
     "$APP/companion" "$APP/companion.prev" \
     "$APP/tools"
   rm -f \

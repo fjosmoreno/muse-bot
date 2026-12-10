@@ -30,8 +30,8 @@ from unittest import mock
 from croniter import croniter
 
 from _loader import chat_store, load, temp_dir
-from muse.interceptors import TurnExecutionContext
-from muse.paths import bind_muse_home, muse_home_override, reset_muse_home
+from jhow.interceptors import TurnExecutionContext
+from jhow.paths import bind_jhow_home, jhow_home_override, reset_jhow_home
 
 
 class GroupDeadlockAndPresetCleanupTest(unittest.TestCase):
@@ -43,7 +43,7 @@ class GroupDeadlockAndPresetCleanupTest(unittest.TestCase):
         self.egress._tainted_chats.clear()
 
     def test_group_helper_delegation_enforces_cycle_and_depth_while_posting_to_group(self) -> None:
-        from muse.helpers_orch import HelperOrchestrator
+        from jhow.helpers_orch import HelperOrchestrator
 
         a = self.helpers.create(self.store, {"name": "甲帮手", "title": "甲", "instructions": "做事"})
         b = self.helpers.create(self.store, {"name": "乙帮手", "title": "乙", "instructions": "做事"})
@@ -66,7 +66,7 @@ class GroupDeadlockAndPresetCleanupTest(unittest.TestCase):
                     await orch.handle_helper_ask({"helper": "外人", "task": "越权"}, ctx=ctx)
                 )
                 self.assertFalse(non_member["success"])
-                self.assertIn("同群", non_member["error"])
+                self.assertIn("mesmo grupo", non_member["error"])
                 res_b = json.loads(
                     await orch.handle_helper_ask({"helper": "乙帮手", "task": "请乙协助"}, ctx=ctx)
                 )
@@ -79,7 +79,7 @@ class GroupDeadlockAndPresetCleanupTest(unittest.TestCase):
                     await orch.handle_helper_ask({"helper": "甲帮手", "task": "死锁回调"}, ctx=ctx)
                 )
                 self.assertFalse(cyc_a["success"])
-                self.assertIn("正在等你的结果", cyc_a["error"])
+                self.assertIn("está esperando seu resultado", cyc_a["error"])
                 res_c = json.loads(
                     await orch.handle_helper_ask({"helper": "丙帮手", "task": "请丙协助"}, ctx=ctx)
                 )
@@ -92,13 +92,13 @@ class GroupDeadlockAndPresetCleanupTest(unittest.TestCase):
                     await orch.handle_helper_ask({"helper": "甲帮手", "task": "跨层回调"}, ctx=ctx)
                 )
                 self.assertFalse(cyc_root["success"])
-                self.assertIn("正在等你的结果", cyc_root["error"])
+                self.assertIn("está esperando seu resultado", cyc_root["error"])
                 # 4th-hop delegation C -> D reaches MAX_CHAIN=3 and MUST be rejected!
                 too_deep = json.loads(
                     await orch.handle_helper_ask({"helper": "丁帮手", "task": "第四手"}, ctx=ctx)
                 )
                 self.assertFalse(too_deep["success"])
-                self.assertIn("已经转了好几手", too_deep["error"])
+                self.assertIn("Já passou por várias mãos", too_deep["error"])
                 return "丙完成"
 
             return "意外"
@@ -167,8 +167,8 @@ class GroupDeadlockAndPresetCleanupTest(unittest.TestCase):
 
         self.addCleanup(stop_loop)
 
-        a = self.helpers.create(self.store, {"name": "帮手A", "title": "A", "instructions": "做事"})
-        b = self.helpers.create(self.store, {"name": "帮手B", "title": "B", "instructions": "做事"})
+        a = self.helpers.create(self.store, {"name": "AjudanteA", "title": "A", "instructions": "做事"})
+        b = self.helpers.create(self.store, {"name": "AjudanteB", "title": "B", "instructions": "做事"})
         group = self.helpers.create_group(self.store, "小群", [a["id"], b["id"]])
         posted: list[tuple[str, str, str]] = []
         test_case = self
@@ -185,12 +185,12 @@ class GroupDeadlockAndPresetCleanupTest(unittest.TestCase):
                     back = json.loads(
                         await asyncio.to_thread(
                             test_case.helpers._handle_ask,
-                            {"helper": "帮手A", "task": "回环"},
+                            {"helper": "AjudanteA", "task": "回环"},
                             chat=b["chat_id"],
                         )
                     )
                     test_case.assertFalse(back["success"])
-                    test_case.assertIn("正在等你的结果", back["error"])
+                    test_case.assertIn("está esperando o seu resultado", back["error"])
                     return "B完成"
                 return "A完成"
 
@@ -201,9 +201,9 @@ class GroupDeadlockAndPresetCleanupTest(unittest.TestCase):
         self.helpers._adapter, self.helpers._loop = adapter, loop
         self.helpers._current_chat = lambda kwargs: kwargs.get("chat")
 
-        res = json.loads(self.helpers._handle_ask({"helper": "帮手B", "task": "协作"}, chat=a["chat_id"]))
+        res = json.loads(self.helpers._handle_ask({"helper": "AjudanteB", "task": "协作"}, chat=a["chat_id"]))
         self.assertTrue(res["success"], res)
-        self.assertEqual(posted, [(group["chat_id"], "帮手B", "B完成")])
+        self.assertEqual(posted, [(group["chat_id"], "AjudanteB", "B完成")])
         self.assertEqual(self.helpers._asking, {})
 
     def test_remove_preset_clears_dangling_refs_in_helpers_and_chats(self) -> None:
@@ -257,7 +257,7 @@ class GroupDeadlockAndPresetCleanupTest(unittest.TestCase):
 
 class MCPCrashHealConcurrencyCancelAndConnectionsTest(unittest.TestCase):
     def test_mcp_crash_detection_self_heals_on_reload_and_concurrent_start_and_cancel_cleanup(self) -> None:
-        from muse.mcp.manager import AsyncMCPManager, ServerGeneration
+        from jhow.mcp.manager import AsyncMCPManager, ServerGeneration
 
         async def scenario() -> None:
             # 1) Crashed session detection -> reload_mcp rebuilds instead of returning unchanged
@@ -345,7 +345,7 @@ class MCPCrashHealConcurrencyCancelAndConnectionsTest(unittest.TestCase):
         asyncio.run(scenario())
 
     def test_real_stdio_mcp_subprocess_crash_self_heals_on_reload(self) -> None:
-        from muse.mcp.manager import AsyncMCPManager
+        from jhow.mcp.manager import AsyncMCPManager
 
         server_code = (
             "import json, pathlib, sys\n"
@@ -409,7 +409,7 @@ class MCPCrashHealConcurrencyCancelAndConnectionsTest(unittest.TestCase):
         connections._servers = lambda: dict(stored_servers)
         connections._save_servers = lambda s: (stored_servers.clear(), stored_servers.update(s))
 
-        with mock.patch("muse.config_store.save_env_value", lambda *a, **kw: None):
+        with mock.patch("jhow.config_store.save_env_value", lambda *a, **kw: None):
             with mock.patch.object(sys, "platform", "win32"):
                 res = connections.add_custom(
                     {
@@ -429,7 +429,7 @@ class MCPCrashHealConcurrencyCancelAndConnectionsTest(unittest.TestCase):
                     connections.add_custom({"name": "emptycmd", "kind": "command", "command": '""'})
 
             # Custom missing command reports missing_dependency / available=False
-            with mock.patch("muse.mcp.get_mcp_manager", side_effect=RuntimeError("no mgr")):
+            with mock.patch("jhow.mcp.get_mcp_manager", side_effect=RuntimeError("no mgr")):
                 stored_servers["goodcmd"] = {"command": sys.executable, "args": ["-V"]}
                 payload = connections.presets_payload()
                 by_name = {item["name"]: item for item in payload["presets"]}
@@ -442,11 +442,11 @@ class MCPCrashHealConcurrencyCancelAndConnectionsTest(unittest.TestCase):
 class FeedZombiesScrubbingAndPlansTitleTest(unittest.TestCase):
     def setUp(self) -> None:
         self.home = temp_dir("w5-feed-plans-")
-        self._home_token = bind_muse_home(self.home)
-        self.addCleanup(reset_muse_home, self._home_token)
+        self._home_token = bind_jhow_home(self.home)
+        self.addCleanup(reset_jhow_home, self._home_token)
 
     def test_feed_write_now_zero_zombies_scrubbing_dedup_and_plans_none_title(self) -> None:
-        from muse.cron import jobs as cron_jobs
+        from jhow.cron import jobs as cron_jobs
 
         _, (state, feed, automations, plans) = load("companion_state", "feed", "automations", "plans")
         state.update_companion_state({"chat_id": "main-chat"})
@@ -525,8 +525,8 @@ class FeedZombiesScrubbingAndPlansTitleTest(unittest.TestCase):
 
 class RouterIsolationAndRoutinesWindowTest(unittest.TestCase):
     def test_router_prefetch_isolation_and_skips_helper_group_desk(self) -> None:
-        from muse.app import NativeCompanionAdapter
-        from muse.runtime import NativeAgentEngine
+        from jhow.app import NativeCompanionAdapter
+        from jhow.runtime import NativeAgentEngine
 
         folder, (router, helpers) = load("router", "helpers")
         store = chat_store(folder)
@@ -579,7 +579,7 @@ class RouterIsolationAndRoutinesWindowTest(unittest.TestCase):
 
             # Verify NativeCompanionAdapter.submit skips router.prefetch for helper/group/desk, passes chat_id otherwise
             home = temp_dir("w5-app-prefetch-")
-            with muse_home_override(home):
+            with jhow_home_override(home):
                 seen_prefetch: list[tuple[str, str | None]] = []
 
                 async def run_app_check() -> None:
@@ -608,11 +608,11 @@ class RouterIsolationAndRoutinesWindowTest(unittest.TestCase):
                 self.assertIsNotNone(seen_prefetch[0][1])
 
     def test_routines_custom_quiet_hours_and_checkin_intervals(self) -> None:
-        from muse.cron import jobs as cron_jobs
+        from jhow.cron import jobs as cron_jobs
 
         home = temp_dir("w5-routines-")
-        token = bind_muse_home(home)
-        self.addCleanup(reset_muse_home, token)
+        token = bind_jhow_home(home)
+        self.addCleanup(reset_jhow_home, token)
 
         _, (state, routines) = load("companion_state", "routines")
         # Before chat_id exists: defaults are returned cleanly

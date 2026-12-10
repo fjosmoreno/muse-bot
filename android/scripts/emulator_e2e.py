@@ -1,6 +1,6 @@
-"""Live Android 14 (API 34) emulator end-to-end verification for Muse Bot (`android/`).
+"""Live Android 14 (API 34) emulator end-to-end verification for JHOW BOT (`android/`).
 
-Drives a real booted Android emulator over `adb` against a live `musebot serve` backend:
+Drives a real booted Android emulator over `adb` against a live `jhow serve` backend:
 1. Waits for `sys.boot_completed == 1`, disables animations, unlocks keyguard, and sets up
    `adb reverse tcp:<port> tcp:<port>`.
 2. Clears logcat and installs the freshly built & signed APK (`adb install -r`).
@@ -9,8 +9,8 @@ Drives a real booted Android emulator over `adb` against a live `musebot serve` 
 4. Pairs the app with the live server using a real one-time pairing code into `/companion.html`,
    verifies that `<server-home>/companion/devices.json` records the paired Android device and
    that the main chat screen renders, and captures `02-android-paired.png`.
-5. Sends a cross-app `Intent.ACTION_SEND` (`text/plain`, `"MuseAndroidE2EShareCheck"`), captures
-   `03-android-shared.png` and `03-android-shared.xml`, and asserts `"MuseAndroidE2EShareCheck"`
+5. Sends a cross-app `Intent.ACTION_SEND` (`text/plain`, `"JhowAndroidE2EShareCheck"`), captures
+   `03-android-shared.png` and `03-android-shared.xml`, and asserts `"JhowAndroidE2EShareCheck"`
    appears in the WebView input UI tree.
 6. Locates and taps the chat composer `+` (`添加文件`) button via `uiautomator` to open the native
    `AttachSheet` dialog, captures `04-android-attach-sheet.png` and `04-android-attach-sheet.xml`,
@@ -46,7 +46,7 @@ sys.dont_write_bytecode = True
 
 PACKAGE = "com.personalbot.companion"
 ACTIVITY = f"{PACKAGE}/.MainActivity"
-SHARE_CHECK_TEXT = "MuseAndroidE2EShareCheck"
+SHARE_CHECK_TEXT = "JhowAndroidE2EShareCheck"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PAIR_CODE_RE = re.compile(r"(?:pair=|配对码[：:]\s*)?([A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})", re.I)
 
@@ -577,7 +577,7 @@ def run_e2e(
         # d) Practice 2: Live pairing into /companion.html main screen
         pair_code = _extract_pair_code(pair_code_raw)
         if not pair_code:
-            _log("Requesting fresh pairing code from local musebot server...")
+            _log("Requesting fresh pairing code from local jhow server...")
             pair_code = _request_fresh_pair_code(server_port)
         if not pair_code:
             raise RuntimeError("No valid pairing code available for Step 2")
@@ -847,10 +847,10 @@ def run_e2e(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run live Android 14 (API 34) emulator E2E verification for Muse Bot."
+        description="Run live Android 14 (API 34) emulator E2E verification for JHOW BOT."
     )
     parser.add_argument("--apk", required=True, help="Path to the signed APK file to install")
-    parser.add_argument("--server-port", type=int, default=8766, help="Local musebot serve port (default: 8766)")
+    parser.add_argument("--server-port", type=int, default=8766, help="Local jhow serve port (default: 8766)")
     parser.add_argument(
         "--pair-code",
         default="",
@@ -863,8 +863,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--server-home",
-        default=os.environ.get("MUSE_HOME", "/tmp/muse-android-e2e"),
-        help="MUSE_HOME directory used by the running musebot server",
+        default=os.environ.get("JHOW_HOME", "/tmp/jhow-android-e2e"),
+        help="JHOW_HOME directory used by the running jhow server",
     )
     parser.add_argument("--serial", default=None, help="Optional explicit adb device serial")
     parser.add_argument("--boot-timeout", type=int, default=300, help="Emulator boot timeout in seconds")

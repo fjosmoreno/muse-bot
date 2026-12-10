@@ -1,9 +1,9 @@
 import Foundation
 
 /// A scheduled job's timing in words, as the web's describeSchedule / cronLabel / triggerWhen:
-/// "每天 08:00", "工作日 07:30", "每天 9/12/15 点", "每 30 分钟", "一次 · 明天 08:00".
+/// "每天 08:00", "Dias úteis 07:30", "每天 9/12/15 点", "每 30 分钟", "一次 · 明天 08:00".
 enum Schedules {
-    private static let days = ["0": "周日", "1": "周一", "2": "周二", "3": "周三", "4": "周四", "5": "周五", "6": "周六", "7": "周日"]
+    private static let days = ["0": "Domingo", "1": "周一", "2": "周二", "3": "周三", "4": "周四", "5": "周五", "6": "Sábado", "7": "Domingo"]
 
     static func describe(_ job: JSONValue) -> String {
         let schedule = job["schedule"]

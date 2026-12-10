@@ -25,7 +25,7 @@ struct AddModelSettingsPage: View {
                     Text(kind == "text" ? "用会员账号登录，或选一家服务商填上 API key，再挑一个模型。"
                          : kind == "image" ? "伙伴画图、做头像时会用它。" : "伙伴做视频时会用它。")
                         .font(.subheadline).foregroundStyle(.secondary)
-                    if catalog.value == .null && catalog.error == nil { ProgressView("正在读取…").frame(maxWidth: .infinity) }
+                    if catalog.value == .null && catalog.error == nil { ProgressView("Lendo…").frame(maxWidth: .infinity) }
                     if let error = catalog.error { ResourceErrorView(message: error) { Task { await catalog.load(store) } } }
                     ForEach(Self.groups, id: \.id) { group in
                         let members = offered.filter { $0["group"].stringValue == group.id }
@@ -48,7 +48,7 @@ struct AddModelSettingsPage: View {
             .background(AmbientBackdrop())
             .navigationTitle("添加\(kindLabel)模型").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) {
-                Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("关闭")
+                Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Fechar")
             } }
         }
         .task { await catalog.load(store) }
@@ -152,7 +152,7 @@ private struct AddModelVendorPage: View {
                 HStack(spacing: 8) { VendorLogo(vendor: vendor, size: 24); Text(vendor["name"].stringValue).font(.headline).lineLimit(1) }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { onClose() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("关闭")
+                Button { onClose() } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Fechar")
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -308,7 +308,7 @@ private struct AddModelVendorPage: View {
             let result = try await store.changeResource("companion.models.add", payload: payload)
             resource.value = result
             let health = result["added"].nonemptyString.map { result["health"][$0] } ?? .null
-            if health["ok"] == .bool(false) { error = "已添加，但现在用不了：\(health["error"].nonemptyString ?? "出错了")" }
+            if health["ok"] == .bool(false) { error = "已添加，但现在用不了：\(health["error"].nonemptyString ?? "Algo deu errado")" }
             else { Haptics.selection(); onAdded() }
         } catch { self.error = error.localizedDescription }
     }
@@ -327,10 +327,10 @@ private struct AddModelVendorPage: View {
         guard let tokens, tokens > 0 else { return nil }
         return tokens >= 1_000_000 ? "\(Pricing.yuan((tokens / 100_000).rounded() / 10))M" : "\(Int((tokens / 1024).rounded()))K"
     }
-    /// "刚刚", "5 分钟前", "3 天前" (seconds since 1970).
+    /// "Agora mesmo", "5 分钟前", "3 天前" (seconds since 1970).
     static func ago(_ seconds: Double) -> String {
         let minutes = Int((Date().timeIntervalSince1970 - seconds) / 60)
-        if minutes < 1 { return "刚刚" }
+        if minutes < 1 { return "Agora mesmo" }
         if minutes < 60 { return "\(minutes) 分钟前" }
         if minutes < 60 * 24 { return "\(minutes / 60) 小时前" }
         return "\(minutes / 60 / 24) 天前"

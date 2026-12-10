@@ -1,12 +1,20 @@
-Muse Bot
-Copyright (c) 2026 Muse Bot contributors. Released under the MIT License (see LICENSE).
+JHOW BOT
+Copyright (c) 2026 JHOW BOT contributors. Released under the MIT License (see LICENSE).
 
-Muse Bot is not affiliated with, endorsed by or sponsored by Meta Platforms (Muse) or xAI / SpaceX AI
+JHOW BOT is a rebranded derivative of the Muse Bot project (https://github.com/0216zerotwo/muse-bot),
+MIT License, Copyright (c) 2026 Muse Bot contributors. The original copyright notice is kept in
+LICENSE, as the MIT License requires; the rebrand changes the product name, not the authorship of
+the code it started from.
+
+JHOW BOT is not affiliated with, endorsed by or sponsored by Meta Platforms (Muse) or xAI / SpaceX AI
 (Grok). Those names and marks belong to their owners.
 
-This project runs on its self-contained first-party `muse/` native Python agent runtime alongside
+This project runs on its self-contained first-party `jhow/` native Python agent runtime alongside
 `companion/`, and includes, integrates with, or draws historical inspiration from the following
 open-source projects:
+
+- Muse Bot (https://github.com/0216zerotwo/muse-bot), MIT License: the base this product was
+  rebranded from (runtime layout, companion service, web app, mobile apps and deployment tooling).
 
 - web/ began as the WebUI of nanobot (https://github.com/HKUDS/nanobot).
   MIT License. Copyright (c) 2025-present Xubin Ren and the nanobot contributors.
@@ -27,7 +35,7 @@ open-source projects:
 - MarkdownUI (https://github.com/gonzalezreal/swift-markdown-ui), MIT License, used by the iPhone
   app as a Swift package.
 
-- Optional local speech-to-text (muse/voice/ and companion/modules/stt_sensevoice.py) integrates with
+- Optional local speech-to-text (jhow/voice/ and companion/modules/stt_sensevoice.py) integrates with
   SenseVoice-Small (https://github.com/FunAudioLLM/SenseVoice, MIT License) and sherpa-onnx
   (https://github.com/k2-fsa/sherpa-onnx, Apache License 2.0) when installed by the user on the
   server (neither is included in this repository or release bundles).

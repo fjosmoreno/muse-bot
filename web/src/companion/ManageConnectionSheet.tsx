@@ -18,11 +18,11 @@ export function isViewOnly(preset: McpPresetInfo): boolean {
 }
 
 function runtimeStatusBadge(preset: McpPresetInfo): { label: string; ok: boolean } {
-  if (preset.runtime_status === "connected") return { label: "已连接", ok: true };
-  if (preset.runtime_status === "connecting") return { label: "连接中", ok: false };
-  if (preset.runtime_status === "failed") return { label: "连接失败", ok: false };
-  if (preset.status === "missing_credentials") return { label: "缺少凭据", ok: false };
-  return { label: preset.enabled === false ? "已停用" : "已配置", ok: preset.enabled !== false };
+  if (preset.runtime_status === "connected") return { label: "Conectado", ok: true };
+  if (preset.runtime_status === "connecting") return { label: "Conectando", ok: false };
+  if (preset.runtime_status === "failed") return { label: "Falha na conexão", ok: false };
+  if (preset.status === "missing_credentials") return { label: "Credenciais ausentes", ok: false };
+  return { label: preset.enabled === false ? "Desativado" : "Configurado", ok: preset.enabled !== false };
 }
 
 /** Everything the connection offers, even while some of it is switched off. */
@@ -38,7 +38,7 @@ async function allTools(
 }
 
 /**
- * Per-connection control, like Muse's connector settings: what it can do,
+ * Per-connection control, like Jhow's connector settings: what it can do,
  * searchable per-tool switches, view-only or full access, re-test, pause, and disconnect.
  * Approval cards still guard sending and deleting when full access is on.
  */
@@ -141,7 +141,7 @@ export function ManageConnectionSheet({
       } else {
         if (key === "test") {
           const count = payload.last_action?.tool_names?.length ?? tools?.length ?? 0;
-          setTestNotice(count > 0 ? `连接测试通过，已发现 ${count} 项能力` : "连接测试通过");
+          setTestNotice(count > 0 ? `Teste de conexão aprovado, ${count} capacidades encontradas` : "Teste de conexão aprovado");
         }
         if (close) onClose();
       }
@@ -199,7 +199,7 @@ export function ManageConnectionSheet({
                 <span className="c-muted">{statusBadge.label}</span>
               </span>
               {typeof preset.tool_count === "number" && preset.tool_count > 0 && (
-                <span className="c-muted text-[12px]">· {preset.tool_count} 项能力</span>
+                <span className="c-muted text-[12px]">· {preset.tool_count} capacidades</span>
               )}
             </div>
             <p className="c-muted mt-0.5 text-[14px] leading-snug">{preset.description}</p>
@@ -208,7 +208,7 @@ export function ManageConnectionSheet({
 
         <section className="c-card rounded-[22px] p-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[15px] font-semibold">它能做的事</p>
+            <p className="text-[15px] font-semibold">O que ele pode fazer</p>
             {restricted && toolEntries.length > 0 && (
               <button
                 type="button"
@@ -217,28 +217,28 @@ export function ManageConnectionSheet({
                 className="c-pressable rounded-full px-2.5 py-1 text-[12px] font-medium disabled:opacity-50"
                 style={{ background: "var(--c-fill)", color: "var(--c-primary)" }}
               >
-                允许全部能力
+                Permitir todas as capacidades
               </button>
             )}
           </div>
           {tools === null ? (
-            <SkeletonLines lines={2} label="正在读取连接能力" className="mt-2.5" />
+            <SkeletonLines lines={2} label={"Lendo capacidades da conexão"} className="mt-2.5" />
           ) : (
             <div className="mt-2 flex flex-col gap-2.5 text-[14px] leading-relaxed">
               {reading.length > 0 && (
                 <p>
-                  <span className="c-muted">查看：</span>
+                  <span className="c-muted">Ver:</span>
                   {reading.map((entry) => entry.label).join("、")}
                 </p>
               )}
               {acting.length > 0 && (
                 <p style={viewOnly ? { opacity: 0.45, textDecoration: "line-through" } : undefined}>
-                  <span className="c-muted">操作：</span>
+                  <span className="c-muted">Ação:</span>
                   {acting.map((entry) => entry.label).join("、")}
                 </p>
               )}
               {toolEntries.length === 0 ? (
-                <p className="c-muted">暂时读不到，连接正常后再看。</p>
+                <p className="c-muted">Não é possível ler agora, verifique quando a conexão estiver normal.</p>
               ) : (
                 <>
                   <div className="relative mt-1 flex items-center">
@@ -247,8 +247,8 @@ export function ManageConnectionSheet({
                       type="search"
                       value={toolQuery}
                       onChange={(e) => setToolQuery(e.target.value)}
-                      aria-label="搜索连接工具"
-                      placeholder="搜索单个能力或工具名…"
+                      aria-label={"Pesquisar ferramentas de conexão"}
+                      placeholder={"Pesquisar uma capacidade ou nome de ferramenta…"}
                       className="min-h-9 w-full rounded-full pl-8 pr-8 text-[13px] outline-none placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-[color:var(--c-primary)]"
                       style={{ background: "var(--c-fill)" }}
                     />
@@ -256,7 +256,7 @@ export function ManageConnectionSheet({
                       <button
                         type="button"
                         onClick={() => setToolQuery("")}
-                        aria-label="清空工具搜索"
+                        aria-label={"Limpar pesquisa de ferramentas"}
                         className="c-muted absolute right-1.5 grid h-6 w-6 place-items-center rounded-full"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -264,16 +264,16 @@ export function ManageConnectionSheet({
                     )}
                   </div>
                   {filteredEntries.length === 0 ? (
-                    <p className="c-muted py-2 text-center text-[13px]">没有匹配「{toolQuery.trim()}」的工具</p>
+                    <p className="c-muted py-2 text-center text-[13px]">Nenhum documento da base de conhecimento corresponde a "{toolQuery.trim()}」 ferramentas</p>
                   ) : (
-                    <ul className="c-divider max-h-52 divide-y overflow-y-auto pr-1" aria-label="单工具权限开关">
+                    <ul className="c-divider max-h-52 divide-y overflow-y-auto pr-1" aria-label={"Interruptor de permissão por ferramenta"}>
                       {filteredEntries.map((entry) => (
                         <li key={entry.fullName} className="flex items-center gap-2 py-2">
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-[13.5px] font-medium">
                               {entry.label}
                               <span className="c-muted ml-1.5 text-[11px] font-normal">
-                                {entry.readOnly ? "查看" : "操作"}
+                                {entry.readOnly ? "Ver" : "Ação"}
                               </span>
                             </span>
                             <span className="c-muted block truncate font-mono text-[11px]">{entry.raw}</span>
@@ -281,7 +281,7 @@ export function ManageConnectionSheet({
                           <Switch
                             checked={entry.enabled}
                             disabled={busy !== null}
-                            label={`启用工具 ${entry.label}`}
+                            label={`Ativar ferramenta ${entry.label}`}
                             onChange={(nextOn) => void toggleSingleTool(entry.fullName, nextOn)}
                           />
                         </li>
@@ -297,12 +297,12 @@ export function ManageConnectionSheet({
         {acting.length > 0 && reading.length > 0 && (
           <div className="c-card flex items-center gap-3 rounded-[22px] p-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold">只允许查看</p>
+              <p className="text-[15px] font-semibold">Somente visualização</p>
               <p className="c-muted mt-0.5 text-[13px] leading-snug">
-                开启后它只能看，不能替你添加、修改、发送或删除。关闭时，发送和删除前仍会先问你。
+                Quando ativado, ele só pode ver, não pode adicionar, modificar, enviar ou excluir por você. Quando desativado, ele ainda perguntará antes de enviar e excluir.
               </p>
             </div>
-            <Switch checked={viewOnly} disabled={busy !== null} label="只允许查看" onChange={setViewOnly} />
+            <Switch checked={viewOnly} disabled={busy !== null} label={"Somente visualização"} onChange={setViewOnly} />
           </div>
         )}
 
@@ -328,7 +328,7 @@ export function ManageConnectionSheet({
             style={{ background: "var(--c-fill)" }}
           >
             <RefreshCw className={`h-4 w-4 ${busy === "test" ? "animate-spin" : ""}`} aria-hidden="true" />
-            {busy === "test" ? "正在重新测试…" : "重新测试连接"}
+            {busy === "test" ? "Testando novamente…" : "Testar conexão novamente"}
           </button>
           {preset.required_fields.length > 0 && (
             <button
@@ -337,7 +337,7 @@ export function ManageConnectionSheet({
               className="c-pressable min-h-12 rounded-full text-[15px] font-medium"
               style={{ background: "var(--c-fill)" }}
             >
-              重新填写凭据
+              Preencher credenciais novamente
             </button>
           )}
           <button
@@ -347,7 +347,7 @@ export function ManageConnectionSheet({
             className="c-pressable min-h-12 rounded-full text-[15px] font-medium disabled:opacity-50"
             style={{ background: "var(--c-fill)" }}
           >
-            {busy === "pause" ? "处理中…" : paused ? "恢复使用" : "暂停使用"}
+            {busy === "pause" ? "Processando…" : paused ? "Retomar uso" : "Pausar uso"}
           </button>
           <button
             type="button"
@@ -360,7 +360,7 @@ export function ManageConnectionSheet({
             className="min-h-12 rounded-full text-[15px] font-semibold disabled:opacity-50"
             style={confirmRemove ? { background: "var(--c-danger-fill)", color: "#fff" } : { color: "var(--c-danger)" }}
           >
-            {busy === "remove" ? "断开中…" : confirmRemove ? "确定断开？凭据会一起删除" : "断开连接"}
+            {busy === "remove" ? "Desconectando…" : confirmRemove ? "Confirmar desconexão? As credenciais também serão excluídas" : "Desconectar"}
           </button>
         </div>
       </div>

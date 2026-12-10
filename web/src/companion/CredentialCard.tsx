@@ -28,8 +28,8 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const what = card.kind === "login" ? "登录" : "密钥";
-  const secretLabel = card.kind === "login" ? "密码" : "密钥";
+  const what = card.kind === "login" ? "Entrar" : "Chave";
+  const secretLabel = card.kind === "login" ? "Senha" : "Chave";
   const ready = card.kind === "login" ? Boolean(site.trim() && identifier.trim() && secret) : Boolean(variable.trim() && secret.trim());
 
   const save = async (event: FormEvent) => {
@@ -55,7 +55,7 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
       setSecret("");
       setShowSecret(false);
       setSaved(true);
-      send?.(`${card.service} 的${what}存好了，接着做`);
+      send?.(`${card.service} de${what}Salvo, continue de onde parou`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -66,13 +66,13 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
   return (
     <div className="c-card w-full max-w-[340px] rounded-2xl p-3.5" aria-busy={busy}>
       <p className="flex items-center gap-1.5 text-[15px] font-semibold">
-        <Lock className="h-4 w-4 shrink-0" aria-hidden="true" /> {card.service} 的{what}
+        <Lock className="h-4 w-4 shrink-0" aria-hidden="true" /> {card.service} de{what}
       </p>
       {card.reason && <p className="c-muted mt-0.5 text-[13px] leading-snug">{card.reason}</p>}
       <div className="mt-3">
         {saved ? (
           <p className="flex items-center gap-1.5 text-[14px] font-medium" style={{ color: "var(--c-online)" }}>
-            <Check className="h-4 w-4" aria-hidden="true" /> 已加密保存
+            <Check className="h-4 w-4" aria-hidden="true" /> Salvo criptografado
           </p>
         ) : (
           <form className="flex flex-col gap-2.5" onSubmit={(event) => void save(event)}>
@@ -81,8 +81,8 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
                 <input
                   value={site}
                   onChange={(e) => setSite(e.target.value)}
-                  placeholder="网站地址，比如 github.com"
-                  aria-label="网站地址"
+                  placeholder={"Endereço do site, por exemplo github.com"}
+                  aria-label={"Endereço do site"}
                   inputMode="url"
                   autoComplete="off"
                   className={FIELD_CLASS}
@@ -90,8 +90,8 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
                 <input
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="账号（邮箱、手机号或用户名）"
-                  aria-label="账号"
+                  placeholder={"Conta (e-mail, telefone ou nome de usuário)"}
+                  aria-label={"Conta"}
                   autoComplete="username"
                   className={FIELD_CLASS}
                 />
@@ -101,15 +101,15 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
                 <input
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
-                  placeholder="名称，比如 GitHub"
-                  aria-label="名称"
+                  placeholder={"Nome, por exemplo GitHub"}
+                  aria-label={"Nome"}
                   className={FIELD_CLASS}
                 />
                 <input
                   value={variable}
                   onChange={(e) => setVariable(e.target.value.toUpperCase())}
-                  placeholder="变量名，比如 GITHUB_TOKEN"
-                  aria-label="变量名"
+                  placeholder={"Nome da variável, por exemplo GITHUB_TOKEN"}
+                  aria-label={"Nome da variável"}
                   autoCapitalize="characters"
                   autoComplete="off"
                   className={`${FIELD_CLASS} font-mono`}
@@ -128,7 +128,7 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
               />
               <button
                 type="button"
-                aria-label={showSecret ? `隐藏${secretLabel}` : `显示${secretLabel}`}
+                aria-label={showSecret ? `Ocultar ${secretLabel}` : `Mostrar ${secretLabel}`}
                 aria-pressed={showSecret}
                 onClick={() => setShowSecret((shown) => !shown)}
                 className={`c-muted c-pressable absolute right-0 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-full motion-reduce:transition-none ${FOCUS_RING}`}
@@ -148,9 +148,9 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
               className={`c-primary inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold transition active:scale-[0.98] disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS_RING}`}
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-              {busy ? "保存中…" : "加密保存"}
+              {busy ? "Salvando…" : "Salvar criptografado"}
             </button>
-            <p className="c-muted text-[12px] leading-snug">只存在你的服务器上，加密保存。它只能拿来帮你在对应的网站或服务上用，看不到内容。</p>
+            <p className="c-muted text-[12px] leading-snug">Fica só no seu servidor, salvo criptografado. Só pode ser usado para te ajudar no site ou serviço correspondente, sem que o conteúdo seja visível.</p>
           </form>
         )}
       </div>

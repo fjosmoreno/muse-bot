@@ -122,22 +122,34 @@ def record_health(name: str, ok: bool, error: Optional[str] = None, latency_ms: 
         _write_json(_health_path(), health)
 
 
-def short_error(text: str, name: str) -> str:
-    """A few words on why a model call failed, for the app to show."""
+def short_error(text: str, name: str, base_url: str = "") -> str:
+    """A few words on why a model call failed, for the app to show.
+
+    NVIDIA says 403 "Authorization failed" when the account lacks the «Public API Endpoints»
+    permission — the key is fine, the account cannot call models. Said plainly, with the fix.
+    """
+    flat = " ".join(text.split())
+    lowered = flat.lower()
+    nvidia = "nvidia.com" in (base_url or "").lower()
     match = re.search(r"['\"]code['\"]\s*:\s*['\"]([A-Za-z_.]+)['\"]", text)
     code = match.group(1) if match else ""
     if code == "ModelNotOpen":
-        return f"{name} 在服务商那里还没开通"
-    if code in {"InvalidApiKey", "AuthenticationError", "invalid_api_key"} or " 401" in f" {text[:200]}":
-        return f"{name} 的 API key 无效"
+        return f"{name} ainda não está liberado na empresa"
+    if flat.startswith("403") and "authorization failed" in lowered and nvidia:
+        return (f"{name}: a chave foi aceita, mas a conta NVIDIA não tem a permissão "
+                "«Public API Endpoints». Peça a ativação no fórum de developers da NVIDIA "
+                "(NIM → Access/Accounts) e teste de novo.")
+    if flat.startswith("410") and nvidia:
+        return f"{name} foi descontinuado pela NVIDIA; escolha outro modelo"
+    if code in {"InvalidApiKey", "AuthenticationError", "invalid_api_key"} or " 401" in f" {flat[:200]}":
+        return f"API key de {name} inválida"
     if code:
-        return f"{name} 出错：{code}"
-    flat = " ".join(text.split())
-    return f"{name} 出错：{flat[:40]}" if flat else f"{name} 出错"
+        return f"{name} deu erro: {code}"
+    return f"{name} deu erro: {flat[:60]}" if flat else f"{name} deu erro"
 
 
 def _service(provider: str) -> dict[str, Any]:
-    from muse.config_store import load_config
+    from jhow.config_store import load_config
 
     service = (load_config().get("providers") or {}).get(provider)
     if not isinstance(service, dict) or not service.get("base_url"):
@@ -147,7 +159,7 @@ def _service(provider: str) -> dict[str, Any]:
 
 def _check_signed_in(name: str, preset: dict[str, Any]) -> None:
     """A one-token request through the signed-in provider (the plan's tokens live in auth.json)."""
-    from muse.llm.auxiliary import call_llm
+    from jhow.llm.auxiliary import call_llm
 
     from .oauth_login import keep_signed_in
 
@@ -163,7 +175,7 @@ def _check_signed_in(name: str, preset: dict[str, Any]) -> None:
 
 
 def _is_anthropic_service(service: dict[str, Any]) -> bool:
-    from muse.llm.providers import _is_anthropic_endpoint
+    from jhow.llm.providers import _is_anthropic_endpoint
 
     return _is_anthropic_endpoint(service.get("base_url"), service.get("api_mode"))
 
@@ -180,13 +192,15 @@ async def check_models(names: Optional[list[str]] = None) -> dict[str, Any]:
         if preset.get("auth"):
             await asyncio.to_thread(_check_signed_in, name, preset)
             continue
+        base_url = ""
         try:
-            from muse.config_store import get_env_value
+            from jhow.config_store import get_env_value
 
             service = _service(preset["provider"])
             key_env = str(service.get("key_env") or "")
             key = (get_env_value(key_env) if key_env else None) or str(service.get("api_key") or "")
-            base = str(service["base_url"]).rstrip("/")
+            base_url = str(service.get("base_url") or "")
+            base = base_url.rstrip("/")
             messages = [{"role": "user", "content": "ping"}]
             started = time.monotonic()
             async with httpx.AsyncClient(timeout=_CHECK_TIMEOUT_S) as client:
@@ -216,14 +230,14 @@ async def check_models(names: Optional[list[str]] = None) -> dict[str, Any]:
                             json={"model": preset["model"], "messages": messages, "max_completion_tokens": 16},
                         )
             if response.status_code >= 400:
-                record_health(name, False, short_error(f"{response.status_code} {response.text}", name))
+                record_health(name, False, short_error(f"{response.status_code} {response.text}", name, base_url))
             else:
                 # How long a one-token answer takes: the small calls in front of a reply go to a quick model.
                 record_health(name, True, latency_ms=int((time.monotonic() - started) * 1000))
         except httpx.TimeoutException:
-            record_health(name, False, f"{name} 没有在 {int(_CHECK_TIMEOUT_S)} 秒内回应")
+            record_health(name, False, f"{name} não respondeu em {int(_CHECK_TIMEOUT_S)} segundos")
         except Exception as exc:
-            record_health(name, False, short_error(str(exc), name))
+            record_health(name, False, short_error(str(exc), name, base_url))
     return models_payload()
 
 
@@ -231,7 +245,7 @@ async def check_models(names: Optional[list[str]] = None) -> dict[str, Any]:
 
 
 def _services() -> dict[str, Any]:
-    from muse.config_store import read_raw_config
+    from jhow.config_store import read_raw_config
 
     return {k: v for k, v in (read_raw_config().get("providers") or {}).items()
             if isinstance(v, dict) and not k.startswith(_PROVIDER_PREFIX)}
@@ -239,7 +253,7 @@ def _services() -> dict[str, Any]:
 
 def saved_key_urls() -> set[str]:
     """Addresses whose key is already saved (添加模型 then lets the key field stay empty)."""
-    from muse.config_store import get_env_value
+    from jhow.config_store import get_env_value
 
     return {
         str(entry.get("base_url") or "").rstrip("/")
@@ -448,7 +462,7 @@ def _service_for(base_url: str, api_key: str, key_env: Optional[str]) -> str:
     """The service entry (config.yaml ``providers``) for an address, made on first use; a new key
     replaces the saved one. ``key_env`` names the variable for a new service (the company's usual
     one, like DEEPSEEK_API_KEY); a service already set up keeps its own."""
-    from muse.config_store import read_raw_config, save_config, save_env_value
+    from jhow.config_store import read_raw_config, save_config, save_env_value
 
     config = read_raw_config()
     services = config.setdefault("providers", {})
@@ -477,7 +491,7 @@ def _share_key(service: str, env: str) -> None:
     """Hermes's OpenRouter, xAI, fal and DeepInfra drawing/video backends read their company's usual
     variable (OPENROUTER_API_KEY, XAI_API_KEY, FAL_KEY, DEEPINFRA_API_KEY): make sure it holds the key
     this service uses."""
-    from muse.config_store import get_env_value, read_raw_config, save_env_value
+    from jhow.config_store import get_env_value, read_raw_config, save_env_value
 
     own = str(((read_raw_config().get("providers") or {}).get(service) or {}).get("key_env") or "")
     if own and own != env and (val := get_env_value(own)):
@@ -518,6 +532,15 @@ def add_preset(values: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("服务地址要以 http:// 或 https:// 开头")
     if not model or len(model) > 200:
         raise ValueError("请选一个模型，或填写模型 ID")
+    if kind == "text" and not login and api_key:
+        # Prove the key and the model now: a saved model whose key is refused only shows up at the
+        # first message, and then it is the user's chat that fails.
+        from .model_probe import probe
+
+        verdict = probe(base_url, model, api_key)
+        logger.info("companion: testar chave %s: %s", vendor_id or base_url, verdict.get("code"))
+        if verdict.get("blocked"):
+            raise ValueError(str(verdict.get("message") or "A chave não foi aceita."))
     backend = "openai"
     if kind != "text":
         backend = ((entry or {}).get(kind) or {}).get("backend") or ("openai" if kind == "image" and not entry else "")
@@ -750,7 +773,7 @@ def hermes_settings(data: dict[str, Any], services: dict[str, Any]) -> dict[str,
 def apply_to_hermes(timezone: Optional[str] = None) -> bool:
     """Write the presets (and the companion's other Hermes settings) into config.yaml — only the
     parts the app owns. True if anything changed."""
-    from muse.config_store import read_raw_config, save_config
+    from jhow.config_store import read_raw_config, save_config
 
     config = read_raw_config()
     before = json.dumps(config, sort_keys=True, default=str)
@@ -780,7 +803,7 @@ def apply_to_hermes(timezone: Optional[str] = None) -> bool:
         return False
     save_config(config)
     if timezone:
-        from muse.time_utils import reset_cache
+        from jhow.time_utils import reset_cache
 
         reset_cache()
     return True
@@ -820,7 +843,7 @@ def resolve_session_override(meta: dict[str, Any]) -> Optional[dict[str, Any]]:
     is_oauth = bool(preset.get("auth")) or str(provider).strip().lower() in ("openai-codex", "xai-oauth")
     runtime: dict[str, Any] = {}
     with contextlib.suppress(Exception):
-        from muse.llm.providers import resolve_runtime_provider
+        from jhow.llm.providers import resolve_runtime_provider
 
         runtime = resolve_runtime_provider(
             requested=provider,
@@ -897,7 +920,7 @@ def build_model_meta(
     reasoning_effort: Any = "",
     fallback: bool = False,
 ) -> Optional[dict[str, Any]]:
-    """Construct sanitized ``model_meta`` for stream_end, ChatStore messages, and MuseDB extra_json."""
+    """Construct sanitized ``model_meta`` for stream_end, ChatStore messages, and JhowDB extra_json."""
     clean_model = str(model or "").strip()
     clean_provider = str(provider or "").strip()
     clean_preset = str(model_preset or "").strip()
@@ -1281,9 +1304,9 @@ def _cache_savings(week_period: dict[str, Any], data: dict[str, Any]) -> tuple[f
 
 
 def usage_summary(timezone: Optional[str] = None) -> dict[str, Any]:
-    from muse.db import sync_from_legacy_state_db
-    from muse.paths import get_muse_db_path
-    from muse.runtime import use_shared_db
+    from jhow.db import sync_from_legacy_state_db
+    from jhow.paths import get_jhow_db_path
+    from jhow.runtime import use_shared_db
 
     data = read_models()
     periods = {label: _since(days, timezone) for label, days in (("today", 1), ("week", 7))}
@@ -1292,9 +1315,9 @@ def usage_summary(timezone: Optional[str] = None) -> dict[str, Any]:
     daily_rows: list[tuple[Any, ...]] = []
     try:
         sync_from_legacy_state_db()
-        muse_path = get_muse_db_path()
-        if muse_path.is_file():
-            with use_shared_db(db_path=muse_path) as db:
+        jhow_path = get_jhow_db_path()
+        if jhow_path.is_file():
+            with use_shared_db(db_path=jhow_path) as db:
                 for label, since in periods.items():
                     fetched[label] = db.query_usage_since(since)
                 with db._lock:
@@ -1311,7 +1334,7 @@ def usage_summary(timezone: Optional[str] = None) -> dict[str, Any]:
                         .fetchall()
                     ]
     except (sqlite3.Error, OSError, ValueError) as exc:
-        logger.debug("companion: could not read usage from muse.db (%s)", type(exc).__name__)
+        logger.debug("companion: could not read usage from jhow.db (%s)", type(exc).__name__)
     result: dict[str, Any] = {}
     for label, since in periods.items():
         period = _period(fetched[label], data)

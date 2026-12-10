@@ -88,8 +88,8 @@ final class CompanionStore: ObservableObject {
         draftRevision &+= 1
     }
     var activityLabel: String {
-        if !pendingApprovals.isEmpty { return "等你确认" }
-        return Presentation.currentActivity(messages: messages, streaming: running)?.label ?? (connected ? "在这里陪你" : "等待连接")
+        if !pendingApprovals.isEmpty { return "Aguardando sua confirmação" }
+        return Presentation.currentActivity(messages: messages, streaming: running)?.label ?? (connected ? "在这里陪你" : "Aguardando conexão")
     }
     var animation: String {
         if !connected { return "sleeping" }
@@ -742,22 +742,22 @@ final class CompanionStore: ObservableObject {
 
     /// Native pages share the authenticated client and preserve per-page error states.
     func getResource(_ path: String) async throws -> JSONValue {
-        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("连接后再试一次") }
+        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("Conecte e tente de novo") }
         return try await api.get(path)
     }
 
     func postResource(_ path: String, payload: [String: JSONValue] = [:]) async throws -> JSONValue {
-        guard let api, connected else { throw ServiceError.message("连接后再试一次") }
+        guard let api, connected else { throw ServiceError.message("Conecte e tente de novo") }
         return try await api.post(path, payload: payload)
     }
 
     func computerSocketURL() throws -> URL {
-        guard let api, connected else { throw ServiceError.message("连接后再试一次") }
+        guard let api, connected else { throw ServiceError.message("Conecte e tente de novo") }
         return try api.socketURL(bootstrap: .object(["ws_path": .string("/ws/computer"), "token": .string(api.apiToken)]))
     }
 
     func makeComputerSocketTask() throws -> URLSessionWebSocketTask {
-        guard let api else { throw ServiceError.message("连接后再试一次") }
+        guard let api else { throw ServiceError.message("Conecte e tente de novo") }
         return api.makeWebSocketTask(url: try computerSocketURL(), maximumMessageSize: 8 * 1024 * 1024)
     }
 
@@ -781,7 +781,7 @@ final class CompanionStore: ObservableObject {
     }
 
     func transcribeAudio(dataURL: String, durationMS: Double) async throws -> String {
-        guard connected else { throw ServiceError.message("连接后再试一次") }
+        guard connected else { throw ServiceError.message("Conecte e tente de novo") }
         let id = UUID().uuidString
         let frame: JSONValue = .object(["type": .string("transcribe_audio"), "request_id": .string(id),
                                         "data_url": .string(dataURL), "duration_ms": .number(max(0, durationMS))])
@@ -804,7 +804,7 @@ final class CompanionStore: ObservableObject {
     }
 
     func requestMutation(_ action: String, payload: [String: JSONValue], timeout: Double = 20) async throws -> JSONValue {
-        guard connected else { throw ServiceError.message("连接后再试一次") }
+        guard connected else { throw ServiceError.message("Conecte e tente de novo") }
         let id = UUID().uuidString
         let frame = JSONValue.object(["type": .string("webui_request"), "request_id": .string(id), "action": .string(action), "payload": .object(payload)])
         let result = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<JSONValue, Error>) in
@@ -831,7 +831,7 @@ final class CompanionStore: ObservableObject {
     func write(_ frame: JSONValue) async throws {
         guard connected, let socket else { throw ServiceError.message("连接已断开") }
         let data = try JSONEncoder().encode(frame)
-        guard data.count <= frameLimit else { throw ServiceError.message("消息太长，请分成几条发送") }
+        guard data.count <= frameLimit else { throw ServiceError.message("A mensagem é longa demais; envie em partes.") }
         guard let text = String(data: data, encoding: .utf8) else { throw ServiceError.message("消息编码失败") }
         try await socket.send(.string(text))
     }
@@ -929,7 +929,7 @@ final class CompanionStore: ObservableObject {
     }
 
     func fetchKnowledge(collection: String? = nil, query: String? = nil) async throws -> KnowledgePayload {
-        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("连接后再试一次") }
+        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("Conecte e tente de novo") }
         var items: [URLQueryItem] = []
         if let collection, !collection.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             items.append(URLQueryItem(name: "collection", value: collection))
@@ -941,22 +941,22 @@ final class CompanionStore: ObservableObject {
         return KnowledgePayload(json: raw)
     }
 
-    func uploadKnowledgeFile(data: Data, filename: String, collection: String = "默认", title: String? = nil, listCollection: String? = nil) async throws -> (payload: KnowledgePayload, deduplicated: Bool) {
-        guard let api, connected else { throw ServiceError.message("连接后再试一次") }
+    func uploadKnowledgeFile(data: Data, filename: String, collection: String = "Padrão", title: String? = nil, listCollection: String? = nil) async throws -> (payload: KnowledgePayload, deduplicated: Bool) {
+        guard let api, connected else { throw ServiceError.message("Conecte e tente de novo") }
         let raw = try await api.uploadKnowledge(data: data, filename: filename, collection: collection, title: title, listCollection: listCollection)
         return (KnowledgePayload(json: raw), raw["added"]["deduplicated"].boolValue)
     }
 
     func ingestKnowledgeURL(
         url: String,
-        collection: String = "默认",
+        collection: String = "Padrão",
         title: String? = nil,
         replaceExisting: Bool = true,
         listCollection: String? = nil
     ) async throws -> (payload: KnowledgePayload, addedTitle: String, deduplicated: Bool) {
         let cleanURL = url.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanURL.isEmpty else { throw ServiceError.message("请先粘贴网页链接") }
-        let targetCollection = collection.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "默认" : collection.trimmingCharacters(in: .whitespacesAndNewlines)
+        let targetCollection = collection.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Padrão" : collection.trimmingCharacters(in: .whitespacesAndNewlines)
         var payload: [String: JSONValue] = [
             "action": .string("ingest_url"),
             "url": .string(cleanURL),
@@ -986,7 +986,7 @@ final class CompanionStore: ObservableObject {
         return KnowledgePayload(json: raw)
     }
 
-    func importCreationToKnowledge(creationID: String, collection: String = "默认", replaceExisting: Bool = true, listCollection: String? = nil) async throws -> (payload: KnowledgePayload, deduplicated: Bool) {
+    func importCreationToKnowledge(creationID: String, collection: String = "Padrão", replaceExisting: Bool = true, listCollection: String? = nil) async throws -> (payload: KnowledgePayload, deduplicated: Bool) {
         var payload: [String: JSONValue] = [
             "action": .string("import_creation"),
             "creation_id": .string(creationID),
@@ -1026,7 +1026,7 @@ final class CompanionStore: ObservableObject {
     }
 
     func fetchBookmarks(query: String? = nil, tag: String? = nil, limit: Int = 100) async throws -> BookmarksPayload {
-        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("连接后再试一次") }
+        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("Conecte e tente de novo") }
         var items: [URLQueryItem] = [URLQueryItem(name: "limit", value: String(limit))]
         if let query, !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             items.append(URLQueryItem(name: "q", value: query.trimmingCharacters(in: .whitespacesAndNewlines)))
@@ -1128,7 +1128,7 @@ final class CompanionStore: ObservableObject {
 
     @discardableResult
     func fetchSnippets() async throws -> PromptSnippetsPayload {
-        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("连接后再试一次") }
+        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("Conecte e tente de novo") }
         let raw = try await api.get("/api/webui/companion/snippets")
         let payload = PromptSnippetsPayload(json: raw)
         applySnippetsPayload(payload)
@@ -1154,7 +1154,7 @@ final class CompanionStore: ObservableObject {
     // MARK: - Zero-Secret Profile Export & Import
 
     func exportProfileBackup(sections: [ProfileBackupSection]) async throws -> String {
-        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("连接后再试一次") }
+        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("Conecte e tente de novo") }
         let selected = sections.isEmpty ? ProfileBackupSection.allCases : sections
         let query = [URLQueryItem(name: "sections", value: selected.map(\.rawValue).joined(separator: ","))]
         return try await api.getText("/api/webui/companion/profile/export", query: query)

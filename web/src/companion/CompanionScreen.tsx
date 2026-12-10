@@ -49,29 +49,32 @@ import { formatSpeechRate, useSpeechPlayer } from "./useSpeechPlayer";
 import { fileDraft } from "./fileKinds";
 import { textWithoutCards } from "./replyCards";
 import { GOAL_COMMAND, GoalBanner } from "./GoalBanner";
-import { BrowserFullscreen } from "./muse/BrowserPane";
-import { Avatar } from "./muse/helperPrimitives";
-import { NameLookRow } from "./muse/Identity";
-import { MessengerBar, MessengerEmpty, type ChatApp } from "./muse/Messenger";
-import { MuseHeader, MuseRoundButton } from "./muse/MuseHeader";
-import { MuseSheet } from "./muse/Sheet";
-import { MuseTabBar, StatusSheet, type MuseTab } from "./muse/Shell";
+import { BrowserFullscreen } from "./jhow/BrowserPane";
+import { Avatar } from "./jhow/helperPrimitives";
+import { NameLookRow } from "./jhow/Identity";
+import { MessengerBar, MessengerEmpty, type ChatApp } from "./jhow/Messenger";
+import { JhowHeader, JhowRoundButton } from "./jhow/JhowHeader";
+import { JhowSheet } from "./jhow/Sheet";
+import { JhowTabBar, StatusSheet, type JhowTab } from "./jhow/Shell";
+import { SpecialistSheet } from "./SpecialistSheet";
+import { specialistById } from "./specialists";
 import { PetView } from "./Pet";
+import { JhowRig, isJhowAvatar } from "./JhowRig";
 import { approvalCallIds, awaitingReply, chatItems, currentActivity } from "./presentation";
 import { IdeasView } from "./TabViews";
 import { usePetMood } from "./usePetMood";
 import { usePetScale } from "./appearance";
 import { LazyBoundary, lazyScreen } from "./Screen";
 import { ViewerProvider } from "./Viewer";
-import { ArtifactProvider, useArtifact } from "./muse/ArtifactContext";
+import { ArtifactProvider, useArtifact } from "./jhow/ArtifactContext";
 
-const FeedScreen = lazyScreen(() => import("./muse/Feed").then((m) => ({ default: m.FeedScreen })));
-const FeedSettingsSheet = lazyScreen(() => import("./muse/Feed").then((m) => ({ default: m.FeedSettingsSheet })));
-const GoalsScreen = lazyScreen(() => import("./muse/GoalsScreen").then((m) => ({ default: m.GoalsScreen })));
-const HelpersScreen = lazyScreen(() => import("./muse/Helpers").then((m) => ({ default: m.HelpersScreen })));
-const TeachSheet = lazyScreen(() => import("./muse/TeachSheet").then((m) => ({ default: m.TeachSheet })));
+const FeedScreen = lazyScreen(() => import("./jhow/Feed").then((m) => ({ default: m.FeedScreen })));
+const FeedSettingsSheet = lazyScreen(() => import("./jhow/Feed").then((m) => ({ default: m.FeedSettingsSheet })));
+const GoalsScreen = lazyScreen(() => import("./jhow/GoalsScreen").then((m) => ({ default: m.GoalsScreen })));
+const HelpersScreen = lazyScreen(() => import("./jhow/Helpers").then((m) => ({ default: m.HelpersScreen })));
+const TeachSheet = lazyScreen(() => import("./jhow/TeachSheet").then((m) => ({ default: m.TeachSheet })));
 const CreationsView = lazyScreen(() => import("./Creations").then((m) => ({ default: m.CreationsView })));
-const ArtifactPane = lazyScreen(() => import("./muse/ArtifactPane").then((m) => ({ default: m.ArtifactPane })));
+const ArtifactPane = lazyScreen(() => import("./jhow/ArtifactPane").then((m) => ({ default: m.ArtifactPane })));
 const ChatInstructionsSheet = lazyScreen(() =>
   import("./ChatInstructionsSheet").then((m) => ({ default: m.ChatInstructionsSheet })),
 );
@@ -89,7 +92,7 @@ function ArtifactPaneSlot() {
   );
 }
 
-export type CompanionTab = MuseTab;
+export type CompanionTab = JhowTab;
 
 
 const FEED_SEEN_KEY = "companion.feed-seen-at";
@@ -102,27 +105,27 @@ const STICKY_BOTTOM_PX = 160;
 const RESUME_REFRESH_MS = 15_000;
 const HOME_STARTERS = [
   {
-    label: "帮我理一下今天要做的事",
-    subtitle: "梳理轻重缓急，排一份清晰日程",
-    prompt: "帮我理一下今天最重要的几件事，排个轻重缓急。",
+    label: "Me ajude a organizar as tarefas de hoje",
+    subtitle: "Definir prioridades e montar uma agenda clara",
+    prompt: "Me ajude a organizar as coisas mais importantes de hoje e definir prioridades.",
     icon: "list",
   },
   {
-    label: "看看最近有什么值得关注的新动态",
-    subtitle: "汇总我关心领域的新进展与要点",
-    prompt: "帮我看看最近我关心的领域有什么值得留意的新消息。",
+    label: "Ver as novidades recentes que valem a pena",
+    subtitle: "Resumir os avanços e pontos principais das áreas que me interessam",
+    prompt: "Me mostre as novidades recentes que valem a pena nas áreas que me interessam.",
     icon: "compass",
   },
   {
-    label: "帮我拆解一个近期目标",
-    subtitle: "几轮对话把大想法落成可执行步骤",
-    prompt: "我想定一个近期目标，你先问我几个关键问题，再帮我拆成可执行的步骤。",
+    label: "Me ajude a detalhar uma meta de curto prazo",
+    subtitle: "Transformar grandes ideias em passos executáveis em poucas conversas",
+    prompt: "Quero definir uma meta de curto prazo; primeiro me faça algumas perguntas-chave e depois me ajude a dividi-la em passos executáveis.",
     icon: "target",
   },
   {
-    label: "润色文字或构思新方案",
-    subtitle: "打磨邮件、总结文档或快速起草思路",
-    prompt: "帮我打磨一段文字或构思一份方案，先问问我要写什么主题和对象。",
+    label: "Polir um texto ou criar um novo plano",
+    subtitle: "Aprimorar e-mails, resumir documentos ou esboçar ideias rapidamente",
+    prompt: "Me ajude a polir um texto ou criar um plano; primeiro pergunte sobre o tema e o público.",
     icon: "pen",
   },
 ] as const;
@@ -137,13 +140,13 @@ function useConnectionStatus(): ConnectionStatus {
 function streamErrorText(error: StreamError): string {
   switch (error.kind) {
     case "message_too_big":
-      return "消息太大了，图片少放几张试试";
+      return "A mensagem é muito grande, tente com menos imagens";
     case "model_request_failed":
-      return "模型没有回应，检查一下模型设置或稍后再试";
+      return "O modelo não respondeu, verifique as configurações do modelo ou tente mais tarde";
     case "turn_rejected":
-      return error.detail || "这条消息没有被接受";
+      return error.detail || "esta mensagem não foi aceita";
     default:
-      return "出了点问题，再试一次";
+      return "Algo deu errado, tente novamente";
   }
 }
 
@@ -154,7 +157,7 @@ function buildFeedQuote(post: FeedPost): string {
     .replace(/\s+/g, " ")
     .trim();
   const excerpt = plain.length > 180 ? `${plain.slice(0, 180)}…` : plain;
-  return excerpt ? `动态「${post.title}」：${excerpt}` : `动态「${post.title}」`;
+  return excerpt ? `Dinâmica「${post.title}」：${excerpt}` : `Dinâmica「${post.title}」`;
 }
 
 /** Loads the thread history, then mounts the live screen on top of it. */
@@ -596,6 +599,23 @@ export function LiveScreen({
   const lastAsked = useMemo(() => [...messages].reverse().find((m) => m.role === "user")?.content ?? "", [messages]);
   const activity = currentActivity(messages, isStreaming);
   const typing = awaitingReply(messages, isStreaming);
+  // Warm the settings chunk/endpoints in the background so opening it is instant.
+  useEffect(() => {
+    if (!ready) return;
+    const timer = window.setTimeout(() => {
+      void import("./Settings").then((mod) => mod.prefetchSettings(token)).catch(() => undefined);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [ready, token]);
+  const liveToolEvents = useMemo(() => {
+    let lastUser = -1;
+    for (let i = 0; i < messages.length; i += 1) if (messages[i].role === "user") lastUser = i;
+    return messages.slice(lastUser + 1).flatMap((message) => message.toolEvents ?? []);
+  }, [messages]);
+  const liveStartedAt = useMemo(() => {
+    const lastUser = [...messages].reverse().find((message) => message.role === "user");
+    return lastUser?.createdAt ?? Date.now();
+  }, [messages]);
   const readNext = useRef(false);
   const wasTyping = useRef(false);
   const { play: playSpeech } = speech;
@@ -611,6 +631,7 @@ export function LiveScreen({
   const writing = useMemo(() => (typing ? fileDraft(messages) : null), [typing, messages]);
   const [composerFocused, setComposerFocused] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
+  const [specialistOpen, setSpecialistOpen] = useState(false);
   const [statusInitialPane, setStatusInitialPane] = useState<0 | 1 | 2 | 3 | undefined>(undefined);
   const openMemoryPane = useCallback(() => {
     setStatusInitialPane(3);
@@ -622,7 +643,7 @@ export function LiveScreen({
     setStatusOpen(true);
     onMemoryRequestHandled?.();
   }, [memoryOpenRequest, onMemoryRequestHandled]);
-  const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<MuseTab>>(() => new Set([tab]));
+  const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<JhowTab>>(() => new Set([tab]));
   useEffect(() => {
     setVisitedTabs((prev) => (prev.has(tab) ? prev : new Set(prev).add(tab)));
   }, [tab]);
@@ -865,7 +886,7 @@ export function LiveScreen({
       void regenerateReply(client, chatId, message.turnId, options)
         .catch((err: unknown) => {
           rollback?.();
-          setActionError(`重新生成失败：${err instanceof Error ? err.message : String(err)}`);
+          setActionError(`Falha ao regenerar:${err instanceof Error ? err.message : String(err)}`);
         })
         .finally(() => {
           regeneratingRef.current = false;
@@ -878,7 +899,13 @@ export function LiveScreen({
     (action: MessageAction, message: UIMessage, role: "user" | "reply") => {
       const words = (role === "user" ? parseQuotedUserMessage(message.content).content : textWithoutCards(message.content)).trim();
       if (action === "quote") {
-        setQuote(words.slice(0, 300) || (role === "user" ? "（我发的）" : "（它的回复）"));
+        const speaker =
+          role === "user"
+            ? "Você"
+            : message.source?.kind === "helper"
+              ? message.source.label || sideName || companion.name
+              : sideName || companion.name;
+        setQuote(`${speaker}: ${words}`.slice(0, 300) || (role === "user" ? "Você: (eu enviei)" : `${speaker}: (resposta dele)`));
         setLocalFocusRequest((n) => n + 1);
       } else if (action === "copy") {
         void copyTextToClipboard(words);
@@ -894,7 +921,7 @@ export function LiveScreen({
         });
         const speaker =
           apiRole === "user"
-            ? "我"
+            ? "Eu"
             : message.source?.kind === "helper"
               ? message.source.label || sideName || companion.name
               : sideName || companion.name;
@@ -937,7 +964,7 @@ export function LiveScreen({
             onReload();
           })
           .catch((err: unknown) => {
-            setActionError(`删除消息失败：${err instanceof Error ? err.message : String(err)}`);
+            setActionError(`Falha ao excluir mensagem:${err instanceof Error ? err.message : String(err)}`);
           })
           .finally(() => {
             deletingRef.current = false;
@@ -948,7 +975,7 @@ export function LiveScreen({
   );
   const handleEditMessage = useCallback(
     async (message: UIMessage, nextContent: string) => {
-      if (!message.turnId) throw new Error("该消息暂不支持编辑重发");
+      if (!message.turnId) throw new Error("Esta mensagem ainda não pode ser editada e reenviada");
       invalidateFollowupsCacheFor(chatId);
       await editAndResubmitMessage(client, chatId, message.turnId, nextContent);
       onReload();
@@ -991,7 +1018,7 @@ export function LiveScreen({
         setFeedError(null);
       })
       .catch((e: unknown) => {
-        setFeedError(e instanceof Error ? e.message : "加载动态失败，请稍后重试");
+        setFeedError(e instanceof Error ? e.message : "Falha ao carregar o feed, tente novamente mais tarde");
       });
   }, [token]);
   useEffect(() => {
@@ -1023,7 +1050,7 @@ export function LiveScreen({
 
   const discuss = useCallback(
     (post: FeedPost) => {
-      const prompt = post.prompt || `关于「${post.title}」，`;
+      const prompt = post.prompt || `Sobre「${post.title}」，`;
       const summaryQuote = buildFeedQuote(post);
       setQuote(summaryQuote);
       onDraft(prompt);
@@ -1037,7 +1064,7 @@ export function LiveScreen({
   const discussInSideChat = useCallback(
     (post: FeedPost) => {
       if (!onDiscussInSideChat) return;
-      const prompt = post.prompt || `关于「${post.title}」，我们深入聊聊`;
+      const prompt = post.prompt || `Sobre「${post.title}」，vamos conversar a fundo`;
       const summaryQuote = buildFeedQuote(post);
       void onDiscussInSideChat(post, prompt, summaryQuote);
       changeFeed(client, "discussed", { id: post.id }).then(setFeedData).catch(() => undefined);
@@ -1083,16 +1110,18 @@ export function LiveScreen({
   });
   const status = !connected
     ? connection === "reconnecting" || connection === "error" || connection === "closed"
-      ? "重新连接中…"
-      : "连接中…"
+      ? "Reconectando…"
+      : "Conectando…"
     : handoff
-      ? `需要你来一下：${handoff.reason}`
+      ? `Preciso de você aqui:${handoff.reason}`
       : pendingApprovals
-      ? `${pendingApprovals} 件事等你确认`
+      ? `${pendingApprovals} assunto(s) aguardando sua confirmação`
       : activity
         ? `${activity.label}…`
-        : "在线";
+        : "Online";
   const statusTone = connected && (handoff || pendingApprovals || activity) ? "accent" : "muted";
+  const specialist = specialistById(companion.specialist);
+  const specialistStatus = specialist.id !== "jhow" ? `${specialist.name} · ${status}` : status;
   /** From a goal or a feed post: say it in the chat and show the chat. */
   const sendFromTab = (text: string) => {
     onTab("chat");
@@ -1232,7 +1261,7 @@ export function LiveScreen({
               avatar={companion.avatar}
               face={sideFace}
               hasHeaderPet={!sideFace}
-              hint={side?.startsWith("群聊") ? "说一件事，大家一起做。@ 谁就交给谁，不 @ 就由我来分派。" : undefined}
+              hint={side?.startsWith("群聊") ? "Diga uma tarefa e todos fazem juntos. Marque @ alguém para delegar a essa pessoa; sem @, eu distribuo." : undefined}
               starters={!side ? HOME_STARTERS : undefined}
               onSend={!side ? (text) => void submit(text) : undefined}
             />
@@ -1241,6 +1270,9 @@ export function LiveScreen({
               <ChatThread
                 items={items}
                 typing={typing}
+                active={isStreaming}
+                liveEvents={liveToolEvents}
+                liveStartedAt={liveStartedAt}
                 routes={routes}
                 onDecide={decide}
                 onSend={(text) => void submit(text)}
@@ -1287,7 +1319,7 @@ export function LiveScreen({
           className="pointer-events-none fixed inset-4 z-40 flex items-center justify-center rounded-[28px] border-2 border-dashed bg-black/10 backdrop-blur-[2px]"
           style={{ borderColor: "var(--c-primary)" }}
         >
-          <div className="c-float rounded-full px-5 py-2.5 text-[14px] font-medium">拖放到这里以上传文件或图片</div>
+          <div className="c-float rounded-full px-5 py-2.5 text-[14px] font-medium">Arraste e solte aqui para enviar arquivos ou imagens</div>
         </div>
       )}
       {(["feed", "ideas", "goals", "helpers", "creations"] as const).map((key) =>
@@ -1353,19 +1385,39 @@ export function LiveScreen({
         <MessengerBar
           headerRef={headerRef}
           title={chatApp.title}
-          subtitle={isStreaming ? (activity ? `${activity.label}…` : "正在输入…") : chatApp.subtitle}
+          subtitle={isStreaming ? (activity ? `${activity.label}…` : "Digitando…") : chatApp.subtitle}
           busy={isStreaming}
           onBack={chatApp.onBack}
           onProfile={chatApp.onProfile}
         />
       ) : (
-      <MuseHeader
+      <JhowHeader
         headerRef={headerRef}
         scrim
         className="absolute inset-x-0 top-0 z-20 pb-1"
-        face={sideFace ?? <PetView value={companion.avatar} animation={pet.animation} loop={pet.loop} onDone={pet.onDone} size={petPx(46)} />}
+        face={sideFace ?? (
+          <span
+            className="jhow-face jhow-face-ring relative inline-flex overflow-hidden rounded-[22px] ring-2 shadow-[0_10px_30px_rgba(16,24,40,0.14)]"
+            style={{ borderColor: specialist.id === "jhow" ? "rgba(255,255,255,0.9)" : specialist.color, boxShadow: specialist.id !== "jhow" ? `0 0 0 3px ${specialist.color}55` : undefined }}
+          >
+            {specialist.id !== "jhow" ? (
+              <img
+                src={specialist.image}
+                alt=""
+                width={petPx(72)}
+                height={petPx(72)}
+                className="rounded-[22px] object-contain"
+                draggable={false}
+              />
+            ) : isJhowAvatar(companion.avatar) ? (
+              <JhowRig size={petPx(72)} busy={isStreaming} />
+            ) : (
+              <PetView value={companion.avatar} animation={pet.animation} loop={pet.loop} onDone={pet.onDone} size={petPx(72)} />
+            )}
+          </span>
+        )}
         name={sideName ?? companion.name}
-        statusLine={side && status === "在线" ? side : status}
+        statusLine={side && status === "在线" ? side : specialistStatus}
         statusTone={statusTone}
         spinning={connected && !!activity && !pendingApprovals}
         badge={pendingApprovals + (handoff ? 1 : 0)}
@@ -1374,14 +1426,13 @@ export function LiveScreen({
           if (sideName) {
             onEditSide();
           } else {
-            setStatusInitialPane(undefined);
-            setStatusOpen(true);
+            setSpecialistOpen(true);
           }
         }}
         leading={
-          <MuseRoundButton onClick={onOpenMenu} label="菜单">
+          <JhowRoundButton onClick={onOpenMenu} label={"Menu"}>
             <Menu size={22} />
-          </MuseRoundButton>
+          </JhowRoundButton>
         }
         // Settings are in the sidebar; desktop shows the quick ⌘K palette entry beside any page button.
         trailing={
@@ -1391,12 +1442,12 @@ export function LiveScreen({
                 <button
                   type="button"
                   onClick={onOpenPalette}
-                  aria-label="全局搜索与指令 (⌘K)"
+                  aria-label={"Busca global e comandos (⌘K)"}
                   data-testid="desktop-cmdk-button"
                   className="c-float c-pressable hidden h-11 items-center gap-2 rounded-full px-3.5 text-[13px] text-om-muted transition-transform duration-150 ease-out [@media(hover:hover)]:hover:-translate-y-px hover:text-om-fg active:scale-95 motion-reduce:transition-none sm:inline-flex"
                 >
                   <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>搜索</span>
+                  <span>Buscar</span>
                   <kbd
                     className="rounded-md border px-1.5 py-0.5 font-mono text-[11px] leading-none"
                     style={{ borderColor: "var(--c-border)", background: "var(--c-fill)" }}
@@ -1406,13 +1457,13 @@ export function LiveScreen({
                 </button>
               )}
               {side ? (
-                <MuseRoundButton onClick={onEditSide} label={sideName ? "资料与设置" : "旁聊设置"}>
+                <JhowRoundButton onClick={onEditSide} label={sideName ? "Perfil e configurações" : "Configurações de chat paralelo"}>
                   <Settings2 size={20} />
-                </MuseRoundButton>
+                </JhowRoundButton>
               ) : tab === "feed" ? (
-                <MuseRoundButton onClick={() => setFeedSettings(true)} label="动态版块说明">
+                <JhowRoundButton onClick={() => setFeedSettings(true)} label={"Descrição do feed"}>
                   <SlidersHorizontal size={20} />
-                </MuseRoundButton>
+                </JhowRoundButton>
               ) : null}
             </>
           ) : null
@@ -1432,7 +1483,7 @@ export function LiveScreen({
               <button
                 type="button"
                 onClick={scrollToLatest}
-                aria-label={unreadReplies > 0 ? `回到最新，${unreadReplies} 条新回复` : "回到最新"}
+                aria-label={unreadReplies > 0 ? `Voltar ao mais recente,${unreadReplies} nova(s) resposta(s)` : "Voltar ao mais recente"}
                 className="c-float c-pressable c-rise pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-transform duration-150 ease-out [@media(hover:hover)]:hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none"
                 style={
                   unreadReplies > 0
@@ -1442,7 +1493,7 @@ export function LiveScreen({
               >
                 <ArrowDown className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
                 <span style={unreadReplies > 0 ? { color: "var(--c-primary)" } : undefined}>
-                  {unreadReplies > 0 ? `${unreadReplies} 条新回复` : "回到最新"}
+                  {unreadReplies > 0 ? `${unreadReplies} nova(s) resposta(s)` : "Voltar ao mais recente"}
                 </span>
               </button>
             </div>
@@ -1452,7 +1503,7 @@ export function LiveScreen({
               <span className="flex-1">{streamErrorText(streamError)}</span>
               <button
                 type="button"
-                aria-label="关闭提示"
+                aria-label={"Fechar aviso"}
                 onClick={dismissStreamError}
                 className="c-pressable grid h-11 w-11 place-items-center rounded-full"
               >
@@ -1469,7 +1520,7 @@ export function LiveScreen({
               <span className="flex-1">{actionError}</span>
               <button
                 type="button"
-                aria-label="关闭操作错误提示"
+                aria-label={"Fechar aviso de erro de operação"}
                 onClick={() => setActionError(null)}
                 className="c-pressable grid h-10 w-10 place-items-center rounded-full"
               >
@@ -1480,7 +1531,7 @@ export function LiveScreen({
           {tab === "chat" && speech.status !== "idle" && (
             <div
               role="status"
-              aria-label="语音朗读状态"
+              aria-label={"Status de leitura em voz alta"}
               className="c-float c-rise mx-auto flex max-w-full items-center gap-2 rounded-full py-1 pl-3 pr-1.5 text-[12.5px]"
             >
               {speech.status === "loading" ? (
@@ -1489,14 +1540,14 @@ export function LiveScreen({
                 <Volume2 className="h-3.5 w-3.5 shrink-0 animate-pulse motion-reduce:animate-none" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
               )}
               <span className="max-w-[200px] truncate">
-                {speech.status === "loading" ? "正在合成语音…" : `正在朗读${speech.previewText ? ` · ${speech.previewText}` : ""}`}
+                {speech.status === "loading" ? "Sintetizando voz…" : `Lendo em voz alta${speech.previewText ? ` · ${speech.previewText}` : ""}`}
               </span>
               <button
                 type="button"
                 data-testid="speech-rate-toggle"
                 onClick={speech.cycleRate}
-                aria-label={`朗读倍速 ${formatSpeechRate(speech.rate)}，点击切换`}
-                title="切换朗读倍速"
+                aria-label={`Velocidade de leitura ${formatSpeechRate(speech.rate)}，clique para alternar`}
+                title={"Alternar velocidade de leitura"}
                 className="c-pressable rounded-full px-2 py-1 text-[11.5px] font-semibold tabular-nums"
                 style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
               >
@@ -1505,12 +1556,12 @@ export function LiveScreen({
               <button
                 type="button"
                 onClick={speech.stop}
-                aria-label="停止朗读"
+                aria-label={"Parar leitura"}
                 className="c-pressable flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium"
                 style={{ background: "var(--c-fill)" }}
               >
                 <Square className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-                停止
+                Parar
               </button>
             </div>
           )}
@@ -1536,7 +1587,7 @@ export function LiveScreen({
                 chatApp && groupMembers && groupMembers.length > 0 ? (
                   <div
                     data-testid="group-mention-bar"
-                    aria-label="快捷点名群成员"
+                    aria-label={"Mencionar membros do grupo rapidamente"}
                     className="flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5"
                   >
                     {groupMembers.map((member) => (
@@ -1587,7 +1638,7 @@ export function LiveScreen({
           )}
           {/* Inside a conversation with a helper there is no tab bar, as in a chat app (‹ goes back). */}
           {!(tab === "chat" && composerFocused) && !chatApp && (
-            <MuseTabBar
+            <JhowTabBar
               tab={side && /^(帮手|群聊)/.test(side) ? "helpers" : tab}
               onTab={onTab}
               order={order}
@@ -1597,10 +1648,10 @@ export function LiveScreen({
         </div>
       </div>
 
-      <MuseSheet
+      <JhowSheet
         open={!!asking}
         onClose={() => asking && setLaterIds((ids) => new Set(ids).add(asking.id))}
-        title={`${companion.name} 想先问问你`}
+        title={`${companion.name} Quero te perguntar primeiro`}
       >
         {asking && (
           <ApprovalCard
@@ -1611,7 +1662,7 @@ export function LiveScreen({
             onLater={() => setLaterIds((ids) => new Set(ids).add(asking.id))}
           />
         )}
-      </MuseSheet>
+      </JhowSheet>
 
       {feedSettings && (
         <LazyBoundary onClose={() => setFeedSettings(false)}>
@@ -1628,6 +1679,21 @@ export function LiveScreen({
         </LazyBoundary>
       )}
 
+      <SpecialistSheet
+        open={specialistOpen}
+        onClose={() => setSpecialistOpen(false)}
+        current={specialist.id}
+        onSelect={(id) => {
+          setSpecialistOpen(false);
+          void onUpdateCompanion({ specialist: id });
+        }}
+        onOpenStatus={() => {
+          setSpecialistOpen(false);
+          setStatusInitialPane(undefined);
+          setStatusOpen(true);
+        }}
+      />
+
       <StatusSheet
         open={statusOpen}
         initialPane={statusInitialPane}
@@ -1635,7 +1701,9 @@ export function LiveScreen({
           setStatusOpen(false);
           setStatusInitialPane(undefined);
         }}
-        face={<PetView value={companion.avatar} animation={pet.animation} loop={pet.loop} onDone={pet.onDone} size={72} />}
+        face={isJhowAvatar(companion.avatar)
+          ? <JhowRig size={72} busy={isStreaming} />
+          : <PetView value={companion.avatar} animation={pet.animation} loop={pet.loop} onDone={pet.onDone} size={72} />}
         name={companion.name}
         statusLine={status}
         working={isStreaming}
@@ -1680,7 +1748,7 @@ export function LiveScreen({
           <ChatInstructionsSheet
             open={instructionsOpen}
             chatId={chatId}
-            chatTitle={side ? effectiveSession.title || "旁聊" : companion.name}
+            chatTitle={side ? effectiveSession.title || "Conversa paralela" : companion.name}
             initialInstructions={effectiveInstructions}
             initialPinnedIds={effectivePinnedKnowledgeIds}
             onClose={() => setInstructionsOpen(false)}

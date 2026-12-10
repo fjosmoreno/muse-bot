@@ -120,7 +120,7 @@ struct AttachmentView: View {
             Button(action: open) {
                 RemotePicture(path: item.url, baseURL: baseURL, maxPixel: 2_048)
                     .frame(maxWidth: 280, maxHeight: 300).clipShape(RoundedRectangle(cornerRadius: 20))
-            }.buttonStyle(.plain).accessibilityLabel("打开\(item.name ?? "图片")")
+            }.buttonStyle(.plain).accessibilityLabel("打开\(item.name ?? "Imagem")")
         } else if item.kind == "video" {
             VideoCard(item: item, baseURL: baseURL, open: open)
         } else if AudioCard.plays(item.name ?? item.url) {
@@ -135,7 +135,7 @@ struct AttachmentView: View {
 struct MediaViewer: View {
     enum WebMode: Int, CaseIterable {
         case preview, source
-        var label: String { self == .preview ? "预览" : "源码" }
+        var label: String { self == .preview ? "Pré-visualizar" : "源码" }
     }
 
     private enum ViewerSheet: Identifiable {
@@ -224,7 +224,7 @@ struct MediaViewer: View {
                         ProgressView("正在载入…")
                     }
                 } else if isBitmapImage, let image {
-                    ZoomablePicture(image: image).accessibilityLabel(item.name ?? "图片")
+                    ZoomablePicture(image: image).accessibilityLabel(item.name ?? "Imagem")
                 } else if item.kind == "video", let player {
                     VideoPlayer(player: player).onAppear { player.play() }
                 } else if !isBitmapImage && item.kind != "video", let localURL {
@@ -235,13 +235,13 @@ struct MediaViewer: View {
                         .foregroundStyle(isDarkMediaStage ? Color.white : Color.primary)
                 }
             }
-            .navigationTitle(item.name ?? (isSVG ? "矢量图" : isHTML ? "网页" : isBitmapImage ? "图片" : item.kind == "video" ? "视频" : "文件"))
+            .navigationTitle(item.name ?? (isSVG ? "矢量图" : isHTML ? "Página web" : isBitmapImage ? "Imagem" : item.kind == "video" ? "Vídeo" : "Arquivo"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button("Fechar") { dismiss() }
                         .tint(isDarkMediaStage ? .white : CompanionPalette.primary)
-                        .accessibilityLabel("关闭")
+                        .accessibilityLabel("Fechar")
                 }
                 ToolbarItemGroup(placement: .primaryAction) {
                     viewerToolbarActions
@@ -331,7 +331,7 @@ struct MediaViewer: View {
                 viewerSheetContent(sheet)
             }
             .alert("媒体", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
-                Button("好", role: .cancel) { message = nil }
+                Button("Ok", role: .cancel) { message = nil }
             } message: { Text(message ?? "") }
     }
 
@@ -438,7 +438,7 @@ struct MediaViewer: View {
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let safeExtension = ext.filter { $0.isLetter || $0.isNumber }.prefix(12)
-        let base = item.name.map(FileKinds.safeName) ?? (item.kind == "image" ? "图片" : item.kind == "video" ? "视频" : "文件")
+        let base = item.name.map(FileKinds.safeName) ?? (item.kind == "image" ? "Imagem" : item.kind == "video" ? "Vídeo" : "Arquivo")
         let filename = (base as NSString).pathExtension.isEmpty && !safeExtension.isEmpty ? base + "." + String(safeExtension) : base
         let result = directory.appendingPathComponent(filename)
         if let temporary { try FileManager.default.moveItem(at: temporary, to: result) }
@@ -459,7 +459,7 @@ struct MediaViewer: View {
         do {
             let file = try await download()
             let authorization = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
-            guard authorization == .authorized || authorization == .limited else { message = "请在系统设置里允许 Muse Bot 添加照片。"; return }
+            guard authorization == .authorized || authorization == .limited else { message = "请在系统设置里允许 JHOW BOT 添加照片。"; return }
             let isVideo = item.kind == "video"
             try await PHPhotoLibrary.shared().performChanges {
                 if isVideo { _ = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: file) }

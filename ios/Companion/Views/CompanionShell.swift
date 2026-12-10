@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 enum CompanionTab: String, CaseIterable, Identifiable {
-    case chat = "主要聊天", feed = "动态", ideas = "点子", goals = "目标", helpers = "帮手", library = "资源库"
+    case chat = "Conversa principal", feed = "Feed", ideas = "Ideias", goals = "Objetivos", helpers = "Ajudantes", library = "Acervo"
     var id: String { rawValue }
     var icon: String {
         switch self {
@@ -171,15 +171,15 @@ struct CompanionRootView: View {
         content
             .alert("旁聊设置", isPresented: $editSide) {
                 TextField("旁聊名称", text: $sideName)
-                Button("保存") { Task { await store.renameChat(id: store.currentChatID, title: sideName) } }
+                Button("Salvar") { Task { await store.renameChat(id: store.currentChatID, title: sideName) } }
                 Button("删除旁聊", role: .destructive) { Task { await store.deleteChat(id: store.currentChatID) } }
-                Button("取消", role: .cancel) { }
+                Button("Cancelar", role: .cancel) { }
             }
             .alert("要切换到新的服务器吗？", isPresented: Binding(
                 get: { store.pendingDeepLink != nil },
                 set: { if !$0 { store.cancelPendingDeepLink() } }
             )) {
-                Button("取消", role: .cancel) { store.cancelPendingDeepLink() }
+                Button("Cancelar", role: .cancel) { store.cancelPendingDeepLink() }
                 Button("切换并连接", role: .destructive) {
                     activeSheet = nil; menu = false
                     Task { await store.confirmPendingDeepLink() }
@@ -316,7 +316,7 @@ struct CompanionRootView: View {
                     }.buttonStyle(.plain).accessibilityHidden(true)
                 }.frame(maxWidth: .infinity)
                 HStack(alignment: .top) {
-                    roundButton("line.3.horizontal", "打开菜单") { toggleMenu(true) }
+                    roundButton("line.3.horizontal", "Abrir menu") { toggleMenu(true) }
                     Spacer()
                     if selectedTab == .chat && !store.currentChatID.isEmpty {
                         chatHeaderActions
@@ -404,7 +404,7 @@ struct CompanionRootView: View {
                     if store.currentChatID != store.mainChatID {
                         Divider()
                         Button {
-                            sideName = store.sideChats.first { $0.id == store.currentChatID }?.title ?? "新的旁聊"
+                            sideName = store.sideChats.first { $0.id == store.currentChatID }?.title ?? "Nova conversa paralela"
                             editSide = true
                         } label: {
                             Label("旁聊改名 / 删除", systemImage: "slider.horizontal.3")
@@ -437,7 +437,7 @@ struct CompanionRootView: View {
         if hasInstructions && pinnedCount > 0 { return "会话指令与置顶知识（指令 · 知识 \(pinnedCount)）" }
         if pinnedCount > 0 { return "会话指令与置顶知识（已置顶 \(pinnedCount) 篇）" }
         if hasInstructions { return "会话指令与置顶知识（已设置）" }
-        return "会话指令与置顶知识"
+        return "Instruções da conversa e conhecimento fixado"
     }
 
     private func chatInstructionsBadge(hasInstructions: Bool, pinnedCount: Int) -> some View {
@@ -477,9 +477,9 @@ struct CompanionRootView: View {
     }
     private var statusLine: String {
         if selectedTab == .chat && store.currentChatID != store.mainChatID {
-            return "旁聊 · " + (store.sideChats.first { $0.id == store.currentChatID }?.title ?? "新的旁聊")
+            return "旁聊 · " + (store.sideChats.first { $0.id == store.currentChatID }?.title ?? "Nova conversa paralela")
         }
-        return store.running || !store.pendingApprovals.isEmpty ? store.activityLabel : (store.connected ? "在线" : "等待连接")
+        return store.running || !store.pendingApprovals.isEmpty ? store.activityLabel : (store.connected ? "在线" : "Aguardando conexão")
     }
     private var statusBanner: some View {
         VStack(spacing: 4) {
@@ -487,7 +487,7 @@ struct CompanionRootView: View {
                 HStack {
                     Label(store.connecting ? "正在连接…" : "离线 · 消息等待重新连接后发送", systemImage: "wifi.slash")
                     Spacer(minLength: 0)
-                    if !store.connecting { Button("重试") { Task { await store.foreground() } } }
+                    if !store.connecting { Button("Tentar de novo") { Task { await store.foreground() } } }
                 }.font(.caption).padding(10).background(CompanionPalette.elevated, in: Capsule())
             }
             if let error = store.errorMessage, !error.isEmpty {
@@ -495,7 +495,7 @@ struct CompanionRootView: View {
                     Text(error).font(.caption).foregroundStyle(.red)
                     Spacer(minLength: 0)
                     if selectedTab == .chat {
-                        Button("重试") { Task { await store.changeChat(store.currentChatID, forceHistory: true) } }.font(.caption).frame(minHeight: 44)
+                        Button("Tentar de novo") { Task { await store.changeChat(store.currentChatID, forceHistory: true) } }.font(.caption).frame(minHeight: 44)
                     }
                     Button { store.errorMessage = nil } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("关闭提示")
                 }.padding(.leading, 12).background(CompanionPalette.surface, in: RoundedRectangle(cornerRadius: 16))

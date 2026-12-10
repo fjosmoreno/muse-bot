@@ -61,7 +61,7 @@ def _install_fake_cron():
 
 class PlansTriggersAndAutomationsTest(unittest.TestCase):
     def setUp(self):
-        import muse.cron.jobs as cron_jobs
+        import jhow.cron.jobs as cron_jobs
 
         self.folder, (
             self.companion_state,
@@ -230,7 +230,7 @@ class CapabilitiesAndLocalizedErrorsTest(unittest.TestCase):
                     bad = ws.receive_json()
                     self.assertFalse(bad["ok"])
                     self.assertEqual(bad["error"]["status"], 400)
-                    self.assertIn("语气格式不正确", bad["error"]["message"])
+                    self.assertIn("formato inválido", bad["error"]["message"])
 
                     ws.send_json(
                         {

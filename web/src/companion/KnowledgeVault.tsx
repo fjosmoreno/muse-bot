@@ -40,7 +40,7 @@ import {
   type KnowledgeSearchHit,
 } from "./companion-api";
 import { fileBadge, fileSize } from "./fileKinds";
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 import { dayLabel } from "./presentation";
 
 const ACCEPTED_FILE_TYPES =
@@ -128,14 +128,14 @@ function formatSourceLinkLabel(href: string): string {
 }
 
 function originLabel(origin: string): string {
-  if (origin === "url" || origin === "web") return "网页抓取";
-  if (origin === "creation" || origin.startsWith("creation:")) return "作品导入";
-  if (origin === "local") return "本地导入";
-  return "手动上传";
+  if (origin === "url" || origin === "web") return "Captura de página web";
+  if (origin === "creation" || origin.startsWith("creation:")) return "Importar obra";
+  if (origin === "local") return "Importação local";
+  return "Envio manual";
 }
 
 function formatKnowledgeQuote(title: string, heading: string, content: string): string {
-  const header = heading ? `[知识库 · ${title} / ${heading}]` : `[知识库 · ${title}]`;
+  const header = heading ? `[Base de conhecimento · ${title} / ${heading}]` : `[Base de conhecimento · ${title}]`;
   return `${header}\n${content.trim().slice(0, 600)}`;
 }
 
@@ -329,8 +329,8 @@ export function KnowledgeVault({
           const file = files[i];
           setUploadStatus(
             files.length > 1
-              ? `正在上传并切分索引 (${i + 1}/${files.length})：${file.name}…`
-              : `正在上传并切分索引：${file.name}…`,
+              ? `Fazendo upload e dividindo o índice (${i + 1}/${files.length})：${file.name}…`
+              : `Fazendo upload e dividindo o índice:${file.name}…`,
           );
           const result = await uploadKnowledgeFile(token, file, {
             collection: targetCol,
@@ -339,10 +339,10 @@ export function KnowledgeVault({
           const { added } = result;
           applyListUpdate(result, added.collection);
           lastSummary = added.deduplicated
-            ? `已存在相同内容，已更新「${added.title}」`
-            : `已导入「${added.title}」（${added.chunk_count} 个分块）`;
+            ? `Já existe conteúdo idêntico, atualizado「${added.title}」`
+            : `Importado「${added.title}」（${added.chunk_count} blocos)`;
         }
-        setUploadStatus(files.length > 1 ? `已完成 ${files.length} 个文档入库 · ${lastSummary}` : lastSummary);
+        setUploadStatus(files.length > 1 ? `Concluído ${files.length} documentos indexados · ${lastSummary}` : lastSummary);
       } catch (err: unknown) {
         setUploadStatus(null);
         setUploadError(err instanceof Error ? err.message : String(err));
@@ -361,12 +361,12 @@ export function KnowledgeVault({
       const safeUrl = safeExternalHttpUrl(urlInput);
       if (!safeUrl) {
         setUploadStatus(null);
-        setUploadError("请输入以 http:// 或 https:// 开头的有效网页链接");
+        setUploadError("Insira um link de página web válido começando com http:// ou https://");
         return;
       }
       setIngestingUrl(true);
       setUploadError(null);
-      setUploadStatus(`正在抓取并解析网页：${formatSourceLinkLabel(safeUrl)}…`);
+      setUploadStatus(`Capturando e analisando a página:${formatSourceLinkLabel(safeUrl)}…`);
       const targetCol = uploadCollection.trim() || collection || undefined;
       try {
         const result = await ingestKnowledgeUrl(client, safeUrl, {
@@ -378,7 +378,7 @@ export function KnowledgeVault({
         applyListUpdate(result, result.added.collection);
         setUrlInput("");
         setUrlTitle("");
-        setUploadStatus(`已抓取「${result.added.title}」（${result.added.chunk_count} 个分块）`);
+        setUploadStatus(`Capturado「${result.added.title}」（${result.added.chunk_count} blocos)`);
       } catch (err: unknown) {
         setUploadStatus(null);
         setUploadError(err instanceof Error ? err.message : String(err));
@@ -395,7 +395,7 @@ export function KnowledgeVault({
       if (!safeUrl || refreshingId) return;
       setRefreshingId(doc.id);
       setUploadError(null);
-      setUploadStatus(`正在重新抓取「${doc.title}」…`);
+      setUploadStatus(`Recapturando「${doc.title}」…`);
       try {
         const result = await ingestKnowledgeUrl(client, safeUrl, {
           title: doc.title,
@@ -404,7 +404,7 @@ export function KnowledgeVault({
           listCollection: collection || undefined,
         });
         applyListUpdate(result, result.added.collection);
-        setUploadStatus(`已同步最新网页内容：「${result.added.title}」（${result.added.chunk_count} 个分块）`);
+        setUploadStatus(`Conteúdo mais recente da página sincronizado:「${result.added.title}」（${result.added.chunk_count} blocos)`);
         if (readerDoc?.id === doc.id) {
           void openDocumentReader(result.added);
         }
@@ -505,7 +505,7 @@ export function KnowledgeVault({
     if (!readerDoc || savingContent) return;
     const nextBody = contentBodyDraft.trim();
     if (!nextBody) {
-      setContentEditError("正文内容不能为空");
+      setContentEditError("O conteúdo do corpo não pode ficar vazio");
       return;
     }
     const seq = ++readerSeqRef.current;
@@ -566,7 +566,7 @@ export function KnowledgeVault({
       }
       if (seq === readerSeqRef.current) {
         setEditingContent(false);
-        setContentSavedNotice("已保存修改并重新分块索引");
+        setContentSavedNotice("Alterações salvas e índice de fragmentos refeito");
       }
     } catch (err: unknown) {
       if (seq === readerSeqRef.current) {
@@ -594,10 +594,10 @@ export function KnowledgeVault({
   return (
     <div className="flex flex-col gap-4 px-4 pb-4" data-testid="knowledge-vault">
       {/* Stats Bento */}
-      <div className="grid grid-cols-3 gap-2" aria-label="知识库统计" data-testid="knowledge-stats-bento">
-        <StatCard icon={FileText} label="文档数" value={String(payload?.stats.doc_count ?? 0)} />
-        <StatCard icon={Layers} label="知识分块" value={String(payload?.stats.chunk_count ?? 0)} />
-        <StatCard icon={HardDrive} label="总大小" value={fileSize(payload?.stats.total_bytes ?? 0)} />
+      <div className="grid grid-cols-3 gap-2" aria-label={"Estatísticas da base de conhecimento"} data-testid="knowledge-stats-bento">
+        <StatCard icon={FileText} label={"Número de documentos"} value={String(payload?.stats.doc_count ?? 0)} />
+        <StatCard icon={Layers} label={"Fragmentos de conhecimento"} value={String(payload?.stats.chunk_count ?? 0)} />
+        <StatCard icon={HardDrive} label={"Tamanho total"} value={fileSize(payload?.stats.total_bytes ?? 0)} />
       </div>
 
       {/* Live FTS5 Search Box */}
@@ -613,8 +613,8 @@ export function KnowledgeVault({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="检索知识库"
-          placeholder="实时检索知识片段、标题或关键词…"
+          aria-label={"Pesquisar na base de conhecimento"}
+          placeholder={"Pesquise em tempo real por trechos, títulos ou palavras-chave…"}
           className="c-card min-h-11 w-full rounded-full pl-10 pr-10 text-[14px] outline-none placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-[color:var(--c-primary)]"
         />
         {searching ? (
@@ -626,7 +626,7 @@ export function KnowledgeVault({
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="清空检索"
+            aria-label={"Limpar pesquisa"}
             className="c-muted absolute right-1.5 grid h-8 w-8 place-items-center rounded-full hover:opacity-80"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -636,7 +636,7 @@ export function KnowledgeVault({
 
       {/* Collection Filter Capsules */}
       {payload && payload.collections.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-0.5" role="tablist" aria-label="按分组筛选">
+        <div className="flex gap-2 overflow-x-auto pb-0.5" role="tablist" aria-label={"Filtrar por grupo"}>
           <button
             type="button"
             role="tab"
@@ -649,7 +649,7 @@ export function KnowledgeVault({
                 : { background: "var(--c-segment)", color: "var(--c-text)" }
             }
           >
-            全部分组
+            Todos os grupos
             {totalDocsAll > 0 && <span className="ml-1 opacity-60">{totalDocsAll}</span>}
           </button>
           {payload.collections.map((col) => {
@@ -721,8 +721,8 @@ export function KnowledgeVault({
             </span>
             <p className="c-muted min-w-0 flex-1 pt-0.5 text-[12px] leading-snug">
               {dragging
-                ? "松开即可将文件导入知识库"
-                : "支持拖拽或点击上传 Markdown、PDF、Word、Excel、PPT、HTML 及常见代码文本（单文件上限 20 MB）"}
+                ? "Solte para importar o arquivo para a base de conhecimento"
+                : "Suporta arrastar ou clicar para enviar Markdown, PDF, Word, Excel, PPT, HTML e textos de código comuns (limite de 20 MB por arquivo)"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -737,7 +737,7 @@ export function KnowledgeVault({
               ) : (
                 <Upload className="h-4 w-4" aria-hidden="true" />
               )}
-              {uploading ? "上传中…" : "上传文档入库"}
+              {uploading ? "Enviando…" : "Enviar documento para a base"}
             </button>
 
             <input
@@ -745,13 +745,13 @@ export function KnowledgeVault({
               value={uploadCollection}
               onChange={(e) => setUploadCollection(e.target.value)}
               list="kb-collection-suggestions"
-              aria-label="目标分组"
-              placeholder={collection ? `分组：${collection}` : "分组（默认）"}
+              aria-label={"Grupo de destino"}
+              placeholder={collection ? `Grupo:${collection}` : "Grupo (padrão)"}
               className="min-h-10 min-w-[120px] flex-1 rounded-full px-3.5 text-[13px] outline-none placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-[color:var(--c-primary)]"
               style={{ background: "var(--c-fill)" }}
             />
             <datalist id="kb-collection-suggestions">
-              {(payload?.collections ?? ["默认"]).map((col) => (
+              {(payload?.collections ?? ["Padrão"]).map((col) => (
                 <option key={col} value={col} />
               ))}
             </datalist>
@@ -761,7 +761,7 @@ export function KnowledgeVault({
               type="file"
               multiple
               accept={ACCEPTED_FILE_TYPES}
-              aria-label="选择要上传的知识库文档"
+              aria-label={"Selecione o documento da base de conhecimento para enviar"}
               className="hidden"
               onChange={(e) => {
                 if (e.target.files?.length) void handleFilesUpload(e.target.files);
@@ -778,8 +778,8 @@ export function KnowledgeVault({
         >
           <div className="flex items-center gap-1.5 text-[12.5px] font-semibold">
             <Globe className="h-3.5 w-3.5" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
-            <span>网页一键抓取</span>
-            <span className="c-muted text-[11.5px] font-normal">· 自动解析正文并切分索引</span>
+            <span>Captura rápida de página web</span>
+            <span className="c-muted text-[11.5px] font-normal">· Analisa automaticamente o conteúdo e divide em índices</span>
           </div>
           <form
             onSubmit={(e) => void handleUrlIngest(e)}
@@ -798,8 +798,8 @@ export function KnowledgeVault({
                     if (uploadError) setUploadError(null);
                   }}
                   disabled={ingestingUrl}
-                  aria-label="粘贴网页链接入库"
-                  placeholder="粘贴网页链接 https://… 一键抓取入库"
+                  aria-label={"Cole o link da página para importar"}
+                  placeholder={"Cole o link da página https://… para capturar e importar com um clique"}
                   className="min-h-10 w-full rounded-full pl-8 pr-3 text-[13px] outline-none ring-1 ring-inset ring-[color:var(--c-border)] placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-[color:var(--c-primary)]"
                   style={{ background: "var(--c-surface)" }}
                 />
@@ -809,8 +809,8 @@ export function KnowledgeVault({
                 value={urlTitle}
                 onChange={(e) => setUrlTitle(e.target.value)}
                 disabled={ingestingUrl}
-                aria-label="网页自定义标题"
-                placeholder="自定义标题（可选）"
+                aria-label={"Título personalizado da página"}
+                placeholder={"Título personalizado (opcional)"}
                 className="min-h-10 min-w-[130px] flex-1 rounded-full px-3.5 text-[13px] outline-none ring-1 ring-inset ring-[color:var(--c-border)] placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-[color:var(--c-primary)]"
                 style={{ background: "var(--c-surface)" }}
               />
@@ -825,7 +825,7 @@ export function KnowledgeVault({
                 ) : (
                   <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                {ingestingUrl ? "抓取中…" : "抓取网页"}
+                {ingestingUrl ? "Capturando…" : "Capturar página web"}
               </button>
             </div>
           </form>
@@ -860,27 +860,27 @@ export function KnowledgeVault({
             className="c-pressable rounded-full px-3 py-1 text-[12.5px] font-semibold"
             style={{ background: "var(--c-fill)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       )}
 
       {/* Search Hits Section */}
       {trimmedQuery && (
-        <section aria-label="检索命中片段" className="flex flex-col gap-2">
+        <section aria-label={"Trechos encontrados na busca"} className="flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
             <h3 className="c-muted text-[13px] font-medium">
-              命中片段{hits ? `（${hits.length}）` : ""}
+              Trechos encontrados{hits ? `（${hits.length}）` : ""}
             </h3>
           </div>
           {searching && !hits ? (
             <div className="c-card flex items-center justify-center gap-2 rounded-2xl py-6 text-[13px] c-muted" role="status">
               <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-              正在检索知识库…
+              Buscando na base de conhecimento…
             </div>
           ) : !hits || hits.length === 0 ? (
             <div className="c-card rounded-2xl px-4 py-6 text-center text-[13.5px] c-muted">
-              没有找到与「{trimmedQuery}」相关的知识片段
+              Nenhum trecho de conhecimento relacionado a 「{trimmedQuery}」 foi encontrado
             </div>
           ) : (
             <ul className="flex flex-col gap-2">
@@ -900,7 +900,7 @@ export function KnowledgeVault({
                         ? () =>
                             onQuoteToAsk(
                               formatKnowledgeQuote(hit.title, hit.heading, hit.content || hit.snippet),
-                              `结合「${hit.title}」的这段内容，`,
+                              `Combinar com este trecho de «${hit.title}»`,
                             )
                         : undefined
                     }
@@ -913,15 +913,15 @@ export function KnowledgeVault({
       )}
 
       {/* Document List */}
-      <section aria-label="知识库文档列表" className="flex flex-col gap-2">
+      <section aria-label={"Lista de documentos da base de conhecimento"} className="flex flex-col gap-2">
         <h3 className="c-muted px-1 text-[13px] font-medium">
-          {collection ? `分组「${collection}」` : "全部文档"}
+          {collection ? `Grupo「${collection}」` : "Todos os documentos"}
         </h3>
 
         {loading && !payload ? (
           <div className="c-card flex items-center justify-center gap-2 rounded-2xl py-8 text-[13.5px] c-muted" role="status">
             <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            正在读取知识库…
+            Lendo a base de conhecimento…
           </div>
         ) : !payload || payload.documents.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-8 text-center" data-testid="knowledge-empty-state">
@@ -932,9 +932,9 @@ export function KnowledgeVault({
             >
               <BookOpen className="h-7 w-7" />
             </span>
-            <p className="mt-3 text-[15.5px] font-medium">知识库还没有文档</p>
+            <p className="mt-3 text-[15.5px] font-medium">A base de conhecimento ainda não tem documentos</p>
             <p className="c-muted mt-1 max-w-xs text-[13px] leading-relaxed">
-              上传常用文档、笔记或代码，或者从「作品归档」一键导入，聊天时伙伴会自动检索参考。
+              Envie documentos, notas ou códigos frequentes, ou importe com um clique de 「Arquivo de obras」; o parceiro buscará automaticamente como referência durante o chat.
             </p>
           </div>
         ) : (
@@ -955,25 +955,25 @@ export function KnowledgeVault({
                     <form onSubmit={(e) => void submitEdit(e, doc.id)} className="flex flex-col gap-2">
                       <div className="flex flex-col gap-2 sm:flex-row">
                         <label className="flex min-w-0 flex-[1.5] flex-col gap-1">
-                          <span className="c-muted text-[11.5px]">文档标题</span>
+                          <span className="c-muted text-[11.5px]">Título do documento</span>
                           <input
                             type="text"
                             value={editTitle}
                             onChange={(e) => setEditTitle(e.target.value)}
-                            aria-label="编辑文档标题"
+                            aria-label={"Editar título do documento"}
                             required
                             className="min-h-9 rounded-xl px-3 text-[13.5px] outline-none"
                             style={{ background: "var(--c-fill)" }}
                           />
                         </label>
                         <label className="flex min-w-0 flex-1 flex-col gap-1">
-                          <span className="c-muted text-[11.5px]">分组</span>
+                          <span className="c-muted text-[11.5px]">Grupo</span>
                           <input
                             type="text"
                             value={editCollection}
                             onChange={(e) => setEditCollection(e.target.value)}
                             list="kb-collection-suggestions"
-                            aria-label="编辑文档分组"
+                            aria-label={"Editar grupo do documento"}
                             required
                             className="min-h-9 rounded-xl px-3 text-[13.5px] outline-none"
                             style={{ background: "var(--c-fill)" }}
@@ -992,14 +992,14 @@ export function KnowledgeVault({
                           className="c-pressable min-h-8 rounded-full px-3 text-[12.5px]"
                           style={{ background: "var(--c-fill)" }}
                         >
-                          取消
+                          Cancelar
                         </button>
                         <button
                           type="submit"
                           disabled={savingEdit || !editTitle.trim() || !editCollection.trim()}
                           className="c-primary min-h-8 rounded-full px-3.5 text-[12.5px] font-semibold disabled:opacity-50"
                         >
-                          {savingEdit ? "保存中…" : "保存"}
+                          {savingEdit ? "Salvando…" : "Salvar"}
                         </button>
                       </div>
                     </form>
@@ -1015,7 +1015,7 @@ export function KnowledgeVault({
                               <button
                                 type="button"
                                 onClick={() => void openDocumentReader(doc)}
-                                aria-label={`阅读「${doc.title}」全部章节分块`}
+                                aria-label={`Ler「${doc.title}」todos os capítulos em blocos`}
                                 className="c-pressable flex w-full min-w-0 items-start gap-3 rounded-xl text-left"
                               >
                                 <span
@@ -1041,12 +1041,12 @@ export function KnowledgeVault({
                                         style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
                                       >
                                         <Globe className="h-3 w-3" aria-hidden="true" />
-                                        网页抓取
+                                        Captura de página web
                                       </span>
                                     )}
                                   </div>
                                   <p className="c-muted mt-0.5 truncate text-[12px]">
-                                    {doc.filename} · {doc.chunk_count} 分块 · {fileSize(doc.size_bytes)} · {originLabel(doc.origin)} ·{" "}
+                                    {doc.filename} · {doc.chunk_count} Bloco · {fileSize(doc.size_bytes)} · {originLabel(doc.origin)} ·{" "}
                                     {dayLabel(Math.round(doc.updated_at * 1000))}
                                   </p>
                                 </div>
@@ -1075,7 +1075,7 @@ export function KnowledgeVault({
                                   className="c-pressable min-h-10 rounded-full px-3 text-[12px]"
                                   style={{ background: "var(--c-fill)" }}
                                 >
-                                  取消
+                                  Cancelar
                                 </button>
                                 <button
                                   type="button"
@@ -1084,7 +1084,7 @@ export function KnowledgeVault({
                                   className="min-h-10 rounded-full px-3.5 text-[12px] font-semibold text-white disabled:opacity-50"
                                   style={{ background: "var(--c-danger-fill)" }}
                                 >
-                                  {isDeleting ? "删除中…" : "确认删除"}
+                                  {isDeleting ? "Excluindo…" : "Confirmar exclusão"}
                                 </button>
                               </div>
                             ) : (
@@ -1094,8 +1094,8 @@ export function KnowledgeVault({
                                     type="button"
                                     disabled={refreshingId !== null}
                                     onClick={() => void handleRefreshWebDoc(doc)}
-                                    aria-label={`重新抓取「${doc.title}」`}
-                                    title="重新抓取同步最新网页内容"
+                                    aria-label={`Recapturar「${doc.title}」`}
+                                    title={"Recapturar e sincronizar o conteúdo mais recente da página"}
                                     className="c-pressable c-muted grid h-10 w-10 place-items-center rounded-full hover:text-om-fg disabled:opacity-50"
                                   >
                                     <RefreshCw
@@ -1107,8 +1107,8 @@ export function KnowledgeVault({
                                 <button
                                   type="button"
                                   onClick={() => startEdit(doc)}
-                                  aria-label={`编辑「${doc.title}」`}
-                                  title="编辑标题与分组"
+                                  aria-label={`Editar「${doc.title}」`}
+                                  title={"Editar título e grupo"}
                                   className="c-pressable c-muted grid h-10 w-10 place-items-center rounded-full hover:text-om-fg"
                                 >
                                   <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -1119,8 +1119,8 @@ export function KnowledgeVault({
                                     setConfirmDeleteId(doc.id);
                                     setEditingId(null);
                                   }}
-                                  aria-label={`删除「${doc.title}」`}
-                                  title="删除文档"
+                                  aria-label={`Excluir「${doc.title}」`}
+                                  title={"Excluir documento"}
                                   className="c-pressable c-muted grid h-10 w-10 place-items-center rounded-full hover:c-danger"
                                 >
                                   <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -1139,10 +1139,10 @@ export function KnowledgeVault({
         )}
       </section>
 
-      <MuseSheet
+      <JhowSheet
         open={readerDoc !== null}
         onClose={closeDocumentReader}
-        title={readerDoc?.title ?? "知识库文档"}
+        title={readerDoc?.title ?? "Documento da base de conhecimento"}
       >
         {readerDoc && (
           <div className="flex flex-col gap-3 pb-3" data-testid="knowledge-reader-sheet">
@@ -1156,11 +1156,11 @@ export function KnowledgeVault({
                   style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
                 >
                   <Globe className="h-3 w-3" aria-hidden="true" />
-                  网页抓取
+                  Captura de página web
                 </span>
               )}
               <span>{readerDoc.filename}</span>
-              <span>· {readerDetail?.chunks.length ?? readerDoc.chunk_count} 个分块</span>
+              <span>· {readerDetail?.chunks.length ?? readerDoc.chunk_count} fragmentos</span>
               <span>· {fileSize(readerDoc.size_bytes)}</span>
               {!readerLoading && !readerError && readerIsEditable && !editingContent && (
                 <button
@@ -1171,7 +1171,7 @@ export function KnowledgeVault({
                   style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
                 >
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  编辑正文
+                  Editar conteúdo
                 </button>
               )}
             </div>
@@ -1199,7 +1199,7 @@ export function KnowledgeVault({
                     style={{ background: "var(--c-fill)", color: "var(--c-primary)" }}
                   >
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">查看原文</span>
+                    <span className="truncate">Ver original</span>
                   </a>
                   <button
                     type="button"
@@ -1212,7 +1212,7 @@ export function KnowledgeVault({
                       className={`h-3.5 w-3.5 ${refreshingId === readerDoc.id ? "animate-spin motion-reduce:animate-none" : ""}`}
                       aria-hidden="true"
                     />
-                    {refreshingId === readerDoc.id ? "同步中…" : "重新抓取"}
+                    {refreshingId === readerDoc.id ? "Sincronizando…" : "Recapturar"}
                   </button>
                 </div>
               );
@@ -1226,26 +1226,26 @@ export function KnowledgeVault({
               >
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <label className="flex min-w-0 flex-[1.5] flex-col gap-1">
-                    <span className="c-muted text-[11.5px]">文档标题</span>
+                    <span className="c-muted text-[11.5px]">Título do documento</span>
                     <input
                       type="text"
                       value={contentTitleDraft}
                       onChange={(e) => setContentTitleDraft(e.target.value)}
                       disabled={savingContent}
-                      aria-label="编辑知识库正文标题"
+                      aria-label={"Editar título do conteúdo da base de conhecimento"}
                       className="min-h-9 rounded-xl px-3 text-[13.5px] outline-none"
                       style={{ background: "var(--c-fill)" }}
                     />
                   </label>
                   <label className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="c-muted text-[11.5px]">分组</span>
+                    <span className="c-muted text-[11.5px]">Grupo</span>
                     <input
                       type="text"
                       value={contentCollectionDraft}
                       onChange={(e) => setContentCollectionDraft(e.target.value)}
                       disabled={savingContent}
                       list="kb-collection-suggestions"
-                      aria-label="编辑知识库正文分组"
+                      aria-label={"Editar grupo do conteúdo da base de conhecimento"}
                       className="min-h-9 rounded-xl px-3 text-[13.5px] outline-none"
                       style={{ background: "var(--c-fill)" }}
                     />
@@ -1253,8 +1253,8 @@ export function KnowledgeVault({
                 </div>
                 <label className="flex flex-col gap-1">
                   <div className="flex items-center justify-between">
-                    <span className="c-muted text-[11.5px]">文档正文（保存后自动重切分并更新全文检索）</span>
-                    <span className="c-muted text-[11px] tabular-nums">{contentBodyDraft.length} 字</span>
+                    <span className="c-muted text-[11.5px]">Corpo do documento (após salvar, recorta automaticamente e atualiza a busca de texto completo)</span>
+                    <span className="c-muted text-[11px] tabular-nums">{contentBodyDraft.length} caracteres</span>
                   </div>
                   <textarea
                     value={contentBodyDraft}
@@ -1264,7 +1264,7 @@ export function KnowledgeVault({
                     }}
                     rows={12}
                     disabled={savingContent}
-                    aria-label="编辑知识库文档正文"
+                    aria-label={"Editar corpo do documento da base de conhecimento"}
                     data-testid="knowledge-content-textarea"
                     className="c-card w-full resize-y rounded-2xl px-3.5 py-3 font-mono text-[13px] leading-relaxed outline-none ring-1 ring-[var(--c-border)] focus:ring-2 focus:ring-[var(--c-primary)]"
                   />
@@ -1286,7 +1286,7 @@ export function KnowledgeVault({
                     className="c-pressable min-h-9 rounded-full px-4 text-[13px]"
                     style={{ background: "var(--c-fill)" }}
                   >
-                    取消
+                    Cancelar
                   </button>
                   <button
                     type="submit"
@@ -1295,30 +1295,30 @@ export function KnowledgeVault({
                     className="c-primary inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold disabled:opacity-50"
                   >
                     {savingContent && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-                    {savingContent ? "保存并索引中…" : "保存并重索引"}
+                    {savingContent ? "Salvando e indexando…" : "Salvar e reindexar"}
                   </button>
                 </div>
               </form>
             ) : readerLoading ? (
               <div className="flex items-center justify-center gap-2 py-10 text-[13.5px] c-muted" role="status">
                 <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                正在加载全文分块…
+                Carregando blocos de texto completo…
               </div>
             ) : readerError ? (
               <div className="c-card flex items-center gap-2 rounded-2xl p-3.5 text-[13px] c-danger" role="alert">
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 flex-1">读取分块失败：{readerError}</span>
+                <span className="min-w-0 flex-1">Falha ao ler blocos:{readerError}</span>
                 <button
                   type="button"
                   onClick={() => void openDocumentReader(readerDoc)}
                   className="c-pressable rounded-full px-3 py-1 text-[12px] font-semibold"
                   style={{ background: "var(--c-fill)", color: "var(--c-text)" }}
                 >
-                  重试
+                  Tentar novamente
                 </button>
               </div>
             ) : !readerDetail || readerDetail.chunks.length === 0 ? (
-              <p className="c-muted py-8 text-center text-[13.5px]">该文档暂无可读分块</p>
+              <p className="c-muted py-8 text-center text-[13.5px]">Este documento não tem blocos legíveis no momento</p>
             ) : (
               <ul className="flex flex-col gap-2.5">
                 {readerDetail.chunks.map((chunk) => {
@@ -1332,10 +1332,10 @@ export function KnowledgeVault({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="min-w-0 truncate text-[13px] font-semibold">
-                          {chunk.heading || `第 ${chunk.chunk_index + 1} 段`}
+                          {chunk.heading || `Parágrafo ${chunk.chunk_index + 1} segmento`}
                         </span>
                         <span className="c-muted shrink-0 text-[11px] tabular-nums">
-                          分块 #{chunk.chunk_index + 1}
+                          Fragmento #{chunk.chunk_index + 1}
                         </span>
                       </div>
                       <p className="whitespace-pre-wrap break-words text-[13.5px] leading-relaxed">
@@ -1353,7 +1353,7 @@ export function KnowledgeVault({
                           ) : (
                             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           )}
-                          {isCopied ? "已复制" : "复制片段"}
+                          {isCopied ? "Copiado" : "Copiar trecho"}
                         </button>
                         {onQuoteToAsk && (
                           <button
@@ -1361,12 +1361,12 @@ export function KnowledgeVault({
                             onClick={() => {
                               const quote = formatKnowledgeQuote(readerDoc.title, chunk.heading, chunk.content);
                               closeDocumentReader();
-                              onQuoteToAsk(quote, `结合「${readerDoc.title}」的这段内容，`);
+                              onQuoteToAsk(quote, `Combinar com este trecho de «${readerDoc.title}»`);
                             }}
                             className="c-primary inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-[12px] font-semibold"
                           >
                             <MessageSquareQuote className="h-3.5 w-3.5" aria-hidden="true" />
-                            引用去提问
+                            Citar para perguntar
                           </button>
                         )}
                       </div>
@@ -1377,7 +1377,7 @@ export function KnowledgeVault({
             )}
           </div>
         )}
-      </MuseSheet>
+      </JhowSheet>
     </div>
   );
 }
@@ -1433,7 +1433,7 @@ function KnowledgeHitCard({
           {hit.collection}
         </span>
         {hit.heading && <span className="c-muted truncate text-[11.5px]">· {hit.heading}</span>}
-        <span className="c-muted ml-auto text-[11px] tabular-nums">片段 #{hit.chunk_index + 1}</span>
+        <span className="c-muted ml-auto text-[11px] tabular-nums">Trecho #{hit.chunk_index + 1}</span>
       </div>
 
       <p className="text-[13.5px] leading-relaxed" data-testid="knowledge-hit-snippet">
@@ -1464,12 +1464,12 @@ function KnowledgeHitCard({
             {expanded ? (
               <>
                 <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                收起原文
+                Recolher original
               </>
             ) : (
               <>
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                展开完整分块
+                Expandir bloco completo
               </>
             )}
           </button>
@@ -1492,7 +1492,7 @@ function KnowledgeHitCard({
           style={{ background: "var(--c-fill)" }}
         >
           {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-          {copied ? "已复制" : "复制片段"}
+          {copied ? "Copiado" : "Copiar trecho"}
         </button>
         {onQuoteToAsk && (
           <button
@@ -1502,7 +1502,7 @@ function KnowledgeHitCard({
             style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
           >
             <MessageSquareQuote className="h-3.5 w-3.5" aria-hidden="true" />
-            引用去提问
+            Citar para perguntar
           </button>
         )}
       </div>

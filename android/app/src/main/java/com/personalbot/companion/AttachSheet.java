@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * ＋ in the composer, as the iPhone app (and Muse) has it: 资源库 with 查看全部, a strip with the
+ * ＋ in the composer, as the iPhone app (and Jhow) has it: 资源库 with 查看全部, a strip with the
  * camera and the phone's latest photos and videos (a tap attaches one), then 添加文件 and 添加视频.
  */
 final class AttachSheet {
@@ -206,11 +206,11 @@ final class AttachSheet {
         LinearLayout header = new LinearLayout(activity);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(22), 0, dp(18), dp(6));
-        TextView title = label("资源库", 20, text());
+        TextView title = label("Acervo", 20, text());
         title.setTypeface(Typeface.DEFAULT_BOLD);
         header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        TextView all = label("查看全部", 14, accent());
+        TextView all = label("Ver tudo", 14, accent());
         all.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         all.setPadding(dp(14), dp(7), dp(14), dp(7));
         GradientDrawable allPill = new GradientDrawable();
@@ -240,7 +240,7 @@ final class AttachSheet {
         rows.setBackground(group);
         rows.setClipToOutline(true);
         rows.addView(row(
-                "添加文件",
+                "Adicionar arquivo",
                 R.drawable.ic_attach,
                 accent(),
                 dark ? 0x26ED8642 : 0x1FBD5A02,
@@ -252,7 +252,7 @@ final class AttachSheet {
         line.rightMargin = dp(16);
         rows.addView(divider, line);
         rows.addView(row(
-                "添加视频",
+                "Adicionar vídeo",
                 R.drawable.ic_play_circle,
                 dark ? 0xFFA89CFF : 0xFF564CE0,
                 dark ? 0x2B8B7BFF : 0x1C635BFF,
@@ -374,10 +374,10 @@ final class AttachSheet {
         if (strip == null) return;
         final int run = ++generation;
         strip.removeAllViews();
-        strip.addView(iconTile(R.drawable.ic_camera, "拍照", () -> listener.onCamera(false)), tileAt(dp(TILE_DP)));
-        strip.addView(iconTile(R.drawable.ic_videocam, "录像", () -> listener.onCamera(true)), tileAt(dp(TILE_DP)));
+        strip.addView(iconTile(R.drawable.ic_camera, "Tirar foto", () -> listener.onCamera(false)), tileAt(dp(TILE_DP)));
+        strip.addView(iconTile(R.drawable.ic_videocam, "Gravar vídeo", () -> listener.onCamera(true)), tileAt(dp(TILE_DP)));
         if (!canRead) {
-            TextView ask = label("允许访问照片后，\n最近的照片会出现在这里", 13, secondary());
+            TextView ask = label("Depois de permitir o acesso às fotos,\n suas fotos recentes aparecem aqui", 13, secondary());
             ask.setGravity(Gravity.CENTER);
             ask.setPadding(dp(16), 0, dp(16), 0);
             ask.setBackground(tileShape(18, true));
@@ -410,7 +410,7 @@ final class AttachSheet {
         tile.setClipToOutline(true);
         tile.setClickable(true);
         tile.setForeground(activity.getDrawable(pressable()));
-        tile.setContentDescription(item.video ? "最近的视频" : "最近的照片");
+        tile.setContentDescription(item.video ? "Vídeos recentes" : "Fotos recentes");
         tile.setOnClickListener(v -> choose(() -> listener.onRecent(item.uri)));
         ImageView image = new ImageView(activity);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);

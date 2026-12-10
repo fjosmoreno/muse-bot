@@ -21,9 +21,9 @@ _KEEP = 30
 
 
 def _jobs_file() -> Path:
-    from muse.paths import get_muse_home
+    from jhow.paths import get_jhow_home
 
-    return get_muse_home() / "cron" / "jobs.json"
+    return get_jhow_home() / "cron" / "jobs.json"
 
 
 def snapshot(source: Optional[Path] = None, folder: Optional[Path] = None, keep: int = _KEEP) -> Optional[Path]:

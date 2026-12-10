@@ -62,7 +62,7 @@ export default {
         prominent: "var(--radius-prominent)",
       },
       colors: {
-        // nanoMuse's palette names (vendor/nanomuse-web), resolved to the companion's own colors.
+        // nanoJhow's palette names (vendor/nanojhow-web), resolved to the companion's own colors.
         om: {
           bg: "var(--om-bg)",
           surface: "var(--om-surface)",

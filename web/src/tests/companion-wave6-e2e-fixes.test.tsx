@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { VendorLogo } from "@/companion/AddModelSheet";
 import type { FeedPayload, FeedPost } from "@/companion/companion-api";
 import { ServiceLogo } from "@/companion/ConnectSheet";
-import { ago, feedDayGroup, feedPostQuote, FeedScreen } from "@/companion/muse/Feed";
-import { Avatar } from "@/companion/muse/helperPrimitives";
+import { ago, feedDayGroup, feedPostQuote, FeedScreen } from "@/companion/jhow/Feed";
+import { Avatar } from "@/companion/jhow/helperPrimitives";
 import MarkdownTextRenderer from "@/components/MarkdownTextRenderer";
 import { __clearLogoFallbackCacheForTests } from "@/hooks/useLogoFallback";
 import type { NanobotClient } from "@/lib/nanobot-client";
@@ -75,7 +75,7 @@ describe("Wave 6: Feed crash resilience, timestamp fallbacks, search input CSS, 
       </ClientProvider>,
     );
 
-    const searchInput = screen.getByRole("searchbox", { name: "搜索动态" });
+    const searchInput = screen.getByRole("searchbox", { name: "Pesquisar publicações" });
     fireEvent.change(searchInput, { target: { value: "AI" } });
     expect(screen.getByText("推理加速突破")).toBeInTheDocument();
 
@@ -83,7 +83,7 @@ describe("Wave 6: Feed crash resilience, timestamp fallbacks, search input CSS, 
     expect(screen.getByText("推理加速突破")).toBeInTheDocument();
 
     fireEvent.change(searchInput, { target: { value: "不存在的关键词" } });
-    expect(screen.getByText("没有符合条件的动态")).toBeInTheDocument();
+    expect(screen.getByText("Nenhuma publicação corresponde aos filtros")).toBeInTheDocument();
     expect(container.textContent).not.toContain("NaN");
   });
 
@@ -93,17 +93,17 @@ describe("Wave 6: Feed crash resilience, timestamp fallbacks, search input CSS, 
     const fiveMinAgoSec = Math.floor((nowMs - 5 * 60_000) / 1000);
     const yesterdaySec = Math.floor((nowMs - 86_400_000) / 1000);
 
-    // Invalid timestamps fall back safely to 刚刚 / 近期
+    // Invalid timestamps fall back safely to Agora mesmo / Recentes
     for (const bad of [undefined, null, Number.NaN, Number.POSITIVE_INFINITY, 0, -100, "", "not-a-date"]) {
-      expect(ago(bad, nowMs)).toBe("刚刚");
-      expect(feedDayGroup(bad, now)).toEqual({ key: "recent", label: "近期" });
+      expect(ago(bad, nowMs)).toBe("Agora mesmo");
+      expect(feedDayGroup(bad, now)).toEqual({ key: "recent", label: "Recentes" });
     }
 
     // Seconds vs milliseconds compatibility
-    expect(ago(fiveMinAgoSec, nowMs)).toBe("5分钟");
-    expect(ago(nowMs - 5 * 60_000, nowMs)).toBe("5分钟");
-    expect(feedDayGroup(fiveMinAgoSec, now).label).toBe("今天");
-    expect(feedDayGroup(yesterdaySec, now).label).toBe("昨天");
+    expect(ago(fiveMinAgoSec, nowMs)).toBe("5minutos");
+    expect(ago(nowMs - 5 * 60_000, nowMs)).toBe("5minutos");
+    expect(feedDayGroup(fiveMinAgoSec, now).label).toBe("Hoje");
+    expect(feedDayGroup(yesterdaySec, now).label).toBe("Ontem");
 
     const data: FeedPayload = {
       instructions: "每日精选",
@@ -132,12 +132,12 @@ describe("Wave 6: Feed crash resilience, timestamp fallbacks, search input CSS, 
     );
 
     const headings = screen.getAllByTestId("feed-day-heading").map((el) => el.textContent);
-    expect(headings).toContain("近期");
-    expect(headings).toContain("今天");
+    expect(headings).toContain("Recentes");
+    expect(headings).toContain("Hoje");
     expect(container.textContent).not.toContain("NaN");
 
     // Info sheet for invalid timestamp must not render "Invalid Date"
-    fireEvent.click(screen.getAllByRole("button", { name: "关于这条动态" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Sobre esta atualização" })[0]);
     expect(screen.getByRole("dialog", { name: "历史异常时间动态" }).textContent).not.toContain("Invalid Date");
   });
 

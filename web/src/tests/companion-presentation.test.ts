@@ -28,10 +28,10 @@ describe("chunkReply", () => {
   });
 
   it("keeps code fences, lists, and headings with their body intact", () => {
-    const reply = "步骤如下：\n\n1. 打开设置\n\n2. 选择模型\n\n```bash\necho a\n\necho b\n```";
+    const reply = "步骤如下：\n\n1. 打开设置\n\n2. Selecionar modelo\n\n```bash\necho a\n\necho b\n```";
     expect(chunkReply(reply)).toEqual([
       "步骤如下：",
-      "1. 打开设置\n\n2. 选择模型",
+      "1. 打开设置\n\n2. Selecionar modelo",
       "```bash\necho a\n\necho b\n```",
     ]);
     expect(chunkReply("## 标题\n\n正文")).toEqual(["## 标题\n\n正文"]);
@@ -57,7 +57,7 @@ describe("generated media links", () => {
   const image = "https://cdn.example.com/img/cat.jpeg";
 
   it("shows linked videos and images as media instead of bare-link bubbles", () => {
-    const reply = `视频做好了：\n\n${video}\n\n[看图](${image})。\n\n还要再改吗？`;
+    const reply = `视频做好了：\n\n${video}\n\n[Ver imagem](${image})。\n\n还要再改吗？`;
     expect(chunkReply(reply)).toEqual(["视频做好了：", "还要再改吗？"]);
     expect(linkedMedia(reply)).toEqual([
       { kind: "video", url: video },
@@ -66,7 +66,7 @@ describe("generated media links", () => {
   });
 
   it("keeps links inside sentences, ignores pages and Markdown images, and stops at Chinese text", () => {
-    const reply = `我放在这里了${video}，有效期一天。参考 https://example.com/page 和 ![预览](${image})`;
+    const reply = `我放在这里了${video}，有效期一天。参考 https://example.com/page 和 ![Pré-visualizar](${image})`;
     expect(chunkReply(reply)).toEqual([reply]);
     expect(linkedMedia(reply)).toEqual([{ kind: "video", url: video }]);
   });
@@ -94,10 +94,10 @@ describe("currentActivity", () => {
       kind: "trace",
       toolEvents: [{ call_id: "1", name: "web_search", phase: "end" }, { call_id: "2", name: "mcp_mail_send", phase: "start" }],
     });
-    expect(currentActivity([user, trace], true)?.label).toBe("正在使用 mail");
-    expect(toolActivity("mcp__github__create_issue").label).toBe("正在使用 github");
-    expect(toolActivity("mcp__email__get_thread").label).toBe("正在查看邮箱");
-    expect(toolActivity("mcp__browser__browser_navigate").label).toBe("正在打开网页");
+    expect(currentActivity([user, trace], true)?.label).toBe("Em uso mail");
+    expect(toolActivity("mcp__github__create_issue").label).toBe("Em uso github");
+    expect(toolActivity("mcp__email__get_thread").label).toBe("Verificando caixa de entrada");
+    expect(toolActivity("mcp__browser__browser_navigate").label).toBe("Abrindo página da web");
     expect(approvalAction("mcp__icloud-calendar__delete_event")).toBe("delete_event");
     expect(approvalAction("mcp__icloud-calendar__update_event")).toBeNull();
     expect(rawToolName("mcp__icloud-calendar__list_events", "icloud-calendar")).toBe("list_events");
@@ -108,7 +108,7 @@ describe("currentActivity", () => {
 
   it("reports typing once reply text streams, thinking otherwise", () => {
     expect(currentActivity([user], true)?.kind).toBe("thinking");
-    const streaming = msg({ id: "a", role: "assistant", content: "今天", isStreaming: true });
+    const streaming = msg({ id: "a", role: "assistant", content: "Hoje", isStreaming: true });
     expect(currentActivity([user, streaming], true)?.kind).toBe("typing");
   });
 });
@@ -118,15 +118,15 @@ describe("chatItems and feed", () => {
   const messages = [
     msg({ id: "u1", role: "user", content: "早", createdAt: now - 3 * 3600_000 }),
     msg({ id: "t1", role: "assistant", kind: "trace", createdAt: now - 3 * 3600_000 }),
-    msg({ id: "a1", role: "assistant", content: "早上好\n\n要喝水哦", createdAt: now - 3 * 3600_000 + 5_000 }),
+    msg({ id: "a1", role: "assistant", content: "Bom dia\n\n要喝水哦", createdAt: now - 3 * 3600_000 + 5_000 }),
     msg({ id: "c1", role: "assistant", content: "提醒：该喝水了", source: { kind: "cron", label: "喝水提醒" }, createdAt: now }),
   ];
 
   it("hides activity rows, chunks replies and inserts time separators after gaps", () => {
     const items = chatItems(messages, now);
     expect(items.map((item) => item.type)).toEqual(["day", "user", "reply", "day", "reply"]);
-    expect(items[2]).toMatchObject({ bubbles: ["早上好", "要喝水哦"] });
-    expect(items[3]).toMatchObject({ label: "今天 12:00" });
+    expect(items[2]).toMatchObject({ bubbles: ["Bom dia", "要喝水哦"] });
+    expect(items[3]).toMatchObject({ label: "Hoje 12:00" });
   });
 
   it("keeps between-tool narration out of the thread", () => {
@@ -166,7 +166,7 @@ describe("approvals", () => {
 
   it("places a card where the companion asked, and keeps unplaced pending ones visible", () => {
     const items = chatItems(
-      [msg({ id: "u", role: "user", content: "给 a 发邮件" }), ask, reply],
+      [msg({ id: "u", role: "user", content: "给 a Enviar e-mail" }), ask, reply],
       0,
       [approval("apv_1", "call-1", "pending"), approval("apv_2", "gone", "pending"), approval("apv_3", "old", "executed")],
     );
@@ -178,7 +178,7 @@ describe("approvals", () => {
     ]);
   });
 
-  it("lists no tool steps in the thread: the header says them live, 做过的事 keeps them", () => {
+  it("lists no tool steps in the thread: the header says them live, O que já foi feito keeps them", () => {
     const work = msg({
       id: "w",
       role: "assistant",
@@ -229,7 +229,7 @@ describe("approvals", () => {
       kind: "trace",
       createdAt: 5,
       toolEvents: [
-        { call_id: "c-held", name: "mcp_browser_browser_click", phase: "end", arguments: { element: "提交订单" }, result: "[等待用户确认] 这个操作没有执行" },
+        { call_id: "c-held", name: "mcp_browser_browser_click", phase: "end", arguments: { element: "提交订单" }, result: "[Aguardando confirmação do usuário] Este comando não foi executado" },
         { call_id: "c-done", name: "mcp_browser_browser_click", phase: "end", arguments: { element: "下一页" }, result: "### Page" },
       ],
     });
@@ -238,13 +238,13 @@ describe("approvals", () => {
 
     const held = { ...approval("apv_9", "c-held", "pending"), tool_name: "mcp_browser_browser_click", arguments: { element: "提交订单" }, action: "browser_submit" };
     expect(approvalKind(held)).toBe("browser_submit");
-    expect(activityLog([held], []).map((entry) => entry.title)).toEqual(["在网页上点按钮 「提交订单」"]);
+    expect(activityLog([held], []).map((entry) => entry.title)).toEqual(["Clicar no botão na página 「提交订单」"]);
     const said = { ...held, context: { browser: { host: "a.cn", page: "", target: "提交订单", paying: true, summary: "要在 a.cn 上点「提交订单」。点了可能就下单或付款了。" } } };
     expect(activityLog([said], []).map((entry) => entry.title)).toEqual(["要在 a.cn 上点「提交订单」"]);
   });
 
   it("shows approval receipts as ordinary replies, not as something it brought up on its own", () => {
-    const receipt = msg({ id: "r", role: "assistant", content: "发好了", source: { kind: "local_trigger", label: "审批回执" } });
+    const receipt = msg({ id: "r", role: "assistant", content: "发好了", source: { kind: "local_trigger", label: "Recibo de aprovação" } });
     expect(isProactive(receipt)).toBe(false);
   });
 });
@@ -262,11 +262,11 @@ describe("activityLog", () => {
       decided_at_ms: 300,
       result: "ok",
     };
-    const job = { id: "j1", name: "早报", state: { run_history: [{ run_at_ms: 200, status: "ok" }, { run_at_ms: 400, status: "error" }] } };
+    const job = { id: "j1", name: "Boletim matinal", state: { run_history: [{ run_at_ms: 200, status: "ok" }, { run_at_ms: 400, status: "error" }] } };
     expect(activityLog([approval], [job]).map((entry) => [entry.title, entry.status])).toEqual([
-      ["早报", "出错了"],
-      ["发邮件 给 sarah@example.com 「周六爬山」", "已完成"],
-      ["早报", "已运行"],
+      ["Boletim matinal", "Ocorreu um erro"],
+      ["Enviar e-mail 给 sarah@example.com 「周六爬山」", "Concluído"],
+      ["Boletim matinal", "Executado"],
     ]);
 
     const currentSchemaJob = {
@@ -285,9 +285,9 @@ describe("activityLog", () => {
       decided_at_ms: 550,
     };
     expect(activityLog([toStringApproval], [currentSchemaJob]).map((entry) => [entry.title, entry.status])).toEqual([
-      ["晚报", "跳过了"],
-      ["发邮件 给 a@example.com、b@example.com 「提醒」", "已完成"],
-      ["晚报", "已运行"],
+      ["晚报", "Ignorado"],
+      ["Enviar e-mail 给 a@example.com、b@example.com 「提醒」", "Concluído"],
+      ["晚报", "Executado"],
     ]);
   });
 
@@ -307,7 +307,7 @@ describe("activityLog", () => {
       ]),
     ];
     expect(activityLog([], [], messages).map((entry) => [entry.title, entry.status, entry.activity])).toEqual([
-      ["看了网页 jma.go.jp", "", "read"],
+      ["Visualizou a página jma.go.jp", "", "read"],
       ["添加了日程「爬山」", "", "app"],
       ["搜索了「东京 十月 天气」", "", "search"],
     ]);
@@ -317,9 +317,9 @@ describe("activityLog", () => {
 describe("dayLabel", () => {
   it("names past and upcoming days", () => {
     const now = new Date(2026, 9, 20, 20, 58).getTime();
-    expect(dayLabel(new Date(2026, 9, 20, 9, 5).getTime(), now)).toBe("今天 09:05");
-    expect(dayLabel(new Date(2026, 9, 19, 20, 43).getTime(), now)).toBe("昨天 20:43");
-    expect(dayLabel(new Date(2026, 9, 21, 8, 30).getTime(), now)).toBe("明天 08:30");
+    expect(dayLabel(new Date(2026, 9, 20, 9, 5).getTime(), now)).toBe("Hoje 09:05");
+    expect(dayLabel(new Date(2026, 9, 19, 20, 43).getTime(), now)).toBe("Ontem 20:43");
+    expect(dayLabel(new Date(2026, 9, 21, 8, 30).getTime(), now)).toBe("Amanhã 08:30");
     expect(dayLabel(new Date(2026, 9, 23, 8, 30).getTime(), now)).toBe("10月23日 08:30");
   });
 });

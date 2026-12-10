@@ -1,7 +1,8 @@
-# Muse Bot: only source goes in. Everything below is either your own data (keys, chats, memory),
+# JHOW BOT: only source goes in. Everything below is either your own data (keys, chats, memory),
 # something downloaded, or something built.
 
 # --- Your server's data: API keys (.env), chats, memory, paired devices, browser logins -------------
+jhow-home/
 muse-home/
 hermes-home/
 data/
@@ -11,6 +12,8 @@ data/
 !.env.example
 .config.lock
 .env.lock
+jhow.db
+jhow.db-*
 muse.db
 muse.db-*
 state.db
@@ -20,7 +23,7 @@ knowledge.db-*
 bookmarks.db
 bookmarks.db-*
 
-# --- Legacy v1.x local checkouts (ignored until cleaned via `musebot doctor --clean-legacy`) --------
+# --- Legacy v1.x local checkouts (ignored until cleaned via `jhow doctor --clean-legacy`) --------
 hermes/
 hermes-env/
 
@@ -34,7 +37,7 @@ tools/pet-runs/
 tools/icon-runs/*
 !tools/icon-runs/chosen/
 tools/icon-runs/chosen/*
-!tools/icon-runs/chosen/muse-bot-icon.png
+!tools/icon-runs/chosen/jhow-bot-icon.png
 !tools/icon-runs/contact_sheet.py
 
 # --- Built output -----------------------------------------------------------------------------------
@@ -45,6 +48,8 @@ android/build/
 android/dist/
 deploy/dist/
 *.tgz
+# Navegação do agente (logs e capturas de tela): são dados de execução, não código.
+.playwright-mcp/
 
 # --- Signing keys: the Android key signs your updates; keep it, never publish it ---------------------
 android/signing/

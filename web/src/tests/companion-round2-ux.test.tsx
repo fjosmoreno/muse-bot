@@ -16,12 +16,12 @@ import { LazyBoundary, lazyScreen, PageSheet } from "@/companion/Screen";
 import { IdeasView } from "@/companion/TabViews";
 import { Viewer } from "@/companion/Viewer";
 import type { ApprovalRecord, CompanionState, Goal, ModelsPayload } from "@/companion/companion-api";
-import { BrowserFullscreen } from "@/companion/muse/BrowserPane";
-import { SwipeRow } from "@/companion/muse/Drawer";
-import { GoalsScreen } from "@/companion/muse/GoalsScreen";
-import { SoulMemoryPane } from "@/companion/muse/Identity";
-import { MuseSheet } from "@/companion/muse/Sheet";
-import { StatusSheet } from "@/companion/muse/Shell";
+import { BrowserFullscreen } from "@/companion/jhow/BrowserPane";
+import { SwipeRow } from "@/companion/jhow/Drawer";
+import { GoalsScreen } from "@/companion/jhow/GoalsScreen";
+import { SoulMemoryPane } from "@/companion/jhow/Identity";
+import { JhowSheet } from "@/companion/jhow/Sheet";
+import { StatusSheet } from "@/companion/jhow/Shell";
 
 const {
   requestMutation,
@@ -125,17 +125,17 @@ afterEach(() => {
 });
 
 describe("Unified overlay Escape / Android Back stack", () => {
-  it("closes a nested MuseSheet first before closing the underlying PageSheet", () => {
+  it("closes a nested JhowSheet first before closing the underlying PageSheet", () => {
     const closePage = vi.fn();
     const closeSheet = vi.fn();
     const { rerender } = render(
       <>
-        <PageSheet title="设置" onBack={closePage} onClose={closePage}>
+        <PageSheet title="um dispositivo já conectado abra Configurações" onBack={closePage} onClose={closePage}>
           <p>设置内容</p>
         </PageSheet>
-        <MuseSheet open onClose={closeSheet} title="添加模型">
+        <JhowSheet open onClose={closeSheet} title="添加模型">
           <p>弹窗内容</p>
-        </MuseSheet>
+        </JhowSheet>
       </>,
     );
 
@@ -145,12 +145,12 @@ describe("Unified overlay Escape / Android Back stack", () => {
 
     rerender(
       <>
-        <PageSheet title="设置" onBack={closePage} onClose={closePage}>
+        <PageSheet title="um dispositivo já conectado abra Configurações" onBack={closePage} onClose={closePage}>
           <p>设置内容</p>
         </PageSheet>
-        <MuseSheet open={false} onClose={closeSheet} title="添加模型">
+        <JhowSheet open={false} onClose={closeSheet} title="添加模型">
           <p>弹窗内容</p>
-        </MuseSheet>
+        </JhowSheet>
       </>,
     );
 
@@ -203,11 +203,11 @@ describe("GoalsScreen inline confirmation & proposal error feedback", () => {
     );
 
     fireEvent.click(await screen.findByText("每周跑步三次"));
-    fireEvent.click(screen.getByRole("button", { name: "删除目标" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir meta" }));
     expect(confirmSpy).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "取消" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.goals.change", { id: "g1", action: "remove" }),
     );
@@ -226,7 +226,7 @@ describe("GoalsScreen inline confirmation & proposal error feedback", () => {
       session_key: "websocket:c1",
       tool: "goals",
       action: "goal_plan",
-      arguments: { reason: "雨天改室内", steps: ["室内跳绳 20 分钟"] },
+      arguments: { reason: "雨天改室内", steps: ["室内跳绳 20 minutos"] },
       context: { goal: { title: "每周跑步三次", steps: [{ text: "买跑鞋", status: "done" }] } },
       status: "pending",
       created_at_ms: 1_000,
@@ -273,17 +273,17 @@ describe("SoulMemoryPane race guard, dirty-edit prompt, and tidyMemory", () => {
     expect(screen.getByRole("textbox", { name: "MEMORY.md" })).toHaveValue("【喜好】喜欢乌龙茶");
 
     // Tidy memory action
-    fireEvent.click(screen.getByRole("button", { name: "整理一下" }));
+    fireEvent.click(screen.getByRole("button", { name: "Organizar" }));
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("companion.memory.tidy", {}, 180_000));
-    expect(await screen.findByText("整理了 2 处")).toBeInTheDocument();
+    expect(await screen.findByText("Organizou 2 处")).toBeInTheDocument();
 
     // Dirty edit guard when switching tabs
     fireEvent.change(screen.getByRole("textbox", { name: "MEMORY.md" }), {
       target: { value: "【喜好】喜欢乌龙茶\n\n【习惯】早起" },
     });
     fireEvent.click(screen.getByRole("button", { name: /SOUL\.md/ }));
-    expect(screen.getByRole("alert")).toHaveTextContent("还有没保存的修改，要放弃吗？");
-    fireEvent.click(screen.getByRole("button", { name: "继续编辑" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Há alterações não salvas, deseja descartá-las?");
+    fireEvent.click(screen.getByRole("button", { name: "Continuar editando" }));
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByRole("textbox", { name: "MEMORY.md" })).toHaveValue("【喜好】喜欢乌龙茶\n\n【习惯】早起");
   });
@@ -307,7 +307,7 @@ describe("AddModelSheet, PermissionLevels, DevicesPanel, and NotificationsAction
     render(<AddModelSheet open kind="text" onClose={vi.fn()} onAdded={vi.fn()} />);
 
     fireEvent.click(await screen.findByRole("button", { name: /OpenAI/ }));
-    fireEvent.click(screen.getByRole("button", { name: "换一个服务商" }));
+    fireEvent.click(screen.getByRole("button", { name: "Trocar de provedor" }));
     fireEvent.click(await screen.findByRole("button", { name: /DeepSeek/ }));
 
     expect(await screen.findByText("DeepSeek V3")).toBeInTheDocument();
@@ -324,7 +324,7 @@ describe("AddModelSheet, PermissionLevels, DevicesPanel, and NotificationsAction
       kinds: [
         {
           key: "run_command",
-          label: "运行命令",
+          label: "Executar comando",
           detail: "在服务器上执行终端命令",
           level: "ask",
           levels: ["deny", "ask", "allow"],
@@ -341,21 +341,21 @@ describe("AddModelSheet, PermissionLevels, DevicesPanel, and NotificationsAction
     );
 
     const trigger = await screen.findByRole("button", { name: "运行命令：询问我" });
-    expect(trigger).toHaveTextContent("询问我");
+    expect(trigger).toHaveTextContent("Pergunte-me");
 
     fireEvent.click(trigger);
-    expect(screen.getByRole("listbox", { name: "运行命令" })).toBeInTheDocument();
+    expect(screen.getByRole("listbox", { name: "Executar comando" })).toBeInTheDocument();
 
     // Escape dismisses dropdown only, not PageSheet.
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("listbox", { name: "运行命令" })).toBeNull();
+    expect(screen.queryByRole("listbox", { name: "Executar comando" })).toBeNull();
     expect(closePage).not.toHaveBeenCalled();
 
     // Optimistic update rolls back when mutation rejects.
     fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole("option", { name: "允许" }));
+    fireEvent.click(screen.getByRole("option", { name: "Permitir" }));
     expect(await screen.findByText("保存权限失败")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "运行命令：询问我" })).toHaveTextContent("询问我");
+    expect(screen.getByRole("button", { name: "运行命令：询问我" })).toHaveTextContent("Pergunte-me");
   });
 
   it("shows explicit error & retry in DevicesPanel when fetchDevices fails instead of claiming localhost", async () => {
@@ -365,10 +365,10 @@ describe("AddModelSheet, PermissionLevels, DevicesPanel, and NotificationsAction
 
     render(<DevicesPanel onDisconnect={vi.fn()} />);
 
-    expect(await screen.findByText("设备列表没读出来，检查一下网络")).toBeInTheDocument();
-    expect(screen.queryByText("这台是服务器本机，不需要配对。")).toBeNull();
+    expect(await screen.findByText("Não foi possível ler a lista de dispositivos, verifique a rede")).toBeInTheDocument();
+    expect(screen.queryByText("Este é o próprio servidor, não precisa de pareamento.")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByText("我的手机")).toBeInTheDocument();
   });
 
@@ -402,7 +402,7 @@ describe("AddModelSheet, PermissionLevels, DevicesPanel, and NotificationsAction
 
     try {
       render(<Probe />);
-      expect(screen.getByText("检查中")).toBeInTheDocument();
+      expect(screen.getByText("Verificando")).toBeInTheDocument();
       await act(async () => {
         vi.advanceTimersByTime(4_100);
       });
@@ -447,15 +447,15 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
 
     render(<ModelPanel active onOpenModel={vi.fn()} />);
 
-    expect(await screen.findByText("还没有对话模型")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "添加对话模型" })).toBeInTheDocument();
+    expect(await screen.findByText("Ainda não há modelo de conversa")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Adicionar modelo de conversa" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("radio", { name: /图像/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Imagem/ }));
     expect(await screen.findByText("flux-schnell")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "检测价格" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Verificar preço" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "删除" }));
-    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir chave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.models.remove", { name: "flux-schnell" }),
     );
@@ -477,9 +477,9 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
 
     render(<ApprovalCard approval={expiredPayment} onDecide={vi.fn()} />);
 
-    expect(screen.getByText("付款或下单")).toBeInTheDocument();
+    expect(screen.getByText("Pagar ou fazer pedido")).toBeInTheDocument();
     expect(screen.getByText(/checkout\.example\.com/)).toBeInTheDocument();
-    const expiredBtn = screen.getByRole("button", { name: "已超时失效" });
+    const expiredBtn = screen.getByRole("button", { name: "Expirou" });
     expect(expiredBtn).toBeDisabled();
   });
 
@@ -513,7 +513,7 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
   it("renders IdeasView empty state when ideas list is empty", async () => {
     fetchIdeasMock.mockResolvedValue({ ideas: [], updated_at: null });
     render(<IdeasView active onDo={vi.fn()} />);
-    expect(await screen.findByText("暂时还没有新点子")).toBeInTheDocument();
+    expect(await screen.findByText("Ainda não há novas ideias")).toBeInTheDocument();
   });
 
   it("inserts model step in Onboarding when no models are configured and offers notification permission prompt", async () => {
@@ -527,19 +527,19 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
 
     try {
       render(<Onboarding companion={baseCompanion} onDone={vi.fn()} />);
-      await waitFor(() => expect(screen.getByLabelText("第 1 步，共 6 步")).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByLabelText("第 1 passos, total 6 步")).toBeInTheDocument());
 
-      const next = () => fireEvent.click(screen.getByRole("button", { name: /开始|下一步/ }));
+      const next = () => fireEvent.click(screen.getByRole("button", { name: /Iniciar|Próximo/ }));
       next(); // look
       next(); // personality
       next(); // model
       expect(screen.getByText("先给小糯配一个对话模型")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "选择并添加模型" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Selecionar e adicionar modelo" })).toBeInTheDocument();
 
       next(); // proactive
-      fireEvent.click(screen.getByRole("button", { name: "开启通知" }));
+      fireEvent.click(screen.getByRole("button", { name: "Ativar notificações" }));
       await waitFor(() => expect(requestPermission).toHaveBeenCalled());
-      expect(await screen.findByText("已开启通知提醒")).toBeInTheDocument();
+      expect(await screen.findByText("Lembretes de notificação ativados")).toBeInTheDocument();
     } finally {
       Object.defineProperty(window, "Notification", { configurable: true, value: originalNotif });
     }
@@ -576,7 +576,7 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
         onClose={vi.fn()}
         face={<span>🙂</span>}
         name="小糯"
-        statusLine="1 件事等你确认"
+        statusLine="1 assunto(s) aguardando sua confirmação"
         working={false}
         onStop={vi.fn()}
         approvals={[bgApproval]}
@@ -587,7 +587,7 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
         onTaught={vi.fn()}
       />,
     );
-    expect(await screen.findByText("来自后台任务")).toBeInTheDocument();
+    expect(await screen.findByText("De tarefas em segundo plano")).toBeInTheDocument();
     expect(screen.getByText("ls -la")).toBeInTheDocument();
     cleanup();
 
@@ -600,7 +600,7 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
         onClose={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("link", { name: /用其他应用打开/ }));
+    fireEvent.click(screen.getByRole("link", { name: /Abrir com outro app/ }));
     expect(openFile).toHaveBeenCalledWith(expect.stringContaining("/api/media/s/report.pdf"), "report.pdf");
   });
 
@@ -630,12 +630,12 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
     );
     const messageBox = screen.getByText("一条回复").parentElement!;
     fireEvent.keyDown(messageBox, { key: "ContextMenu" });
-    expect(screen.getByRole("menu", { name: "这条消息" })).toBeInTheDocument();
+    expect(screen.getByRole("menu", { name: "Esta mensagem" })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("keeps BrowserFullscreen on top of MuseSheet on Escape while typing and sends done when leaving", async () => {
+  it("keeps BrowserFullscreen on top of JhowSheet on Escape while typing and sends done when leaving", async () => {
     const sent: Record<string, unknown>[] = [];
     let latestWs: { onmessage: ((ev: { data: string }) => void) | null } | null = null;
     const OriginalWS = globalThis.WebSocket;
@@ -660,24 +660,24 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
     const closeBrowser = vi.fn();
     try {
       render(
-        <MuseSheet open onClose={closeSheet} title="状态">
+        <JhowSheet open onClose={closeSheet} title="状态">
           <BrowserFullscreen name="小糯" take onClose={closeBrowser} />
-        </MuseSheet>,
+        </JhowSheet>,
       );
 
       act(() => {
         latestWs?.onmessage?.({ data: JSON.stringify({ type: "hold", hold: "user" }) });
         latestWs?.onmessage?.({ data: JSON.stringify({ type: "focus", editable: true }) });
       });
-      expect(screen.getByText("直接打字，就会输进网页")).toBeInTheDocument();
+      expect(screen.getByText("Digite diretamente e o texto vai para a página da web")).toBeInTheDocument();
 
-      // First Escape exits typing mode and forwards Escape to browser without closing BrowserFullscreen or MuseSheet.
+      // First Escape exits typing mode and forwards Escape to browser without closing BrowserFullscreen or JhowSheet.
       fireEvent.keyDown(document, { key: "Escape" });
       expect(closeBrowser).not.toHaveBeenCalled();
       expect(closeSheet).not.toHaveBeenCalled();
       expect(sent).toContainEqual({ type: "key", key: "Escape" });
 
-      // Second Escape leaves BrowserFullscreen and sends {"type":"done"} without closing underlying MuseSheet.
+      // Second Escape leaves BrowserFullscreen and sends {"type":"done"} without closing underlying JhowSheet.
       fireEvent.keyDown(document, { key: "Escape" });
       expect(closeBrowser).toHaveBeenCalledTimes(1);
       expect(closeSheet).not.toHaveBeenCalled();
@@ -699,14 +699,14 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
     };
 
     render(<Onboarding companion={baseCompanion} onDone={vi.fn()} />);
-    const next = () => fireEvent.click(screen.getByRole("button", { name: /开始|下一步/ }));
+    const next = () => fireEvent.click(screen.getByRole("button", { name: /Iniciar|Próximo/ }));
     next(); // look
     next(); // personality
     next(); // proactive
 
-    fireEvent.click(await screen.findByRole("button", { name: "开启通知" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ativar notificações" }));
     await waitFor(() => expect(setRemindersEnabled).toHaveBeenCalledWith(true));
-    expect(await screen.findByText("已开启通知提醒")).toBeInTheDocument();
+    expect(await screen.findByText("Lembretes de notificação ativados")).toBeInTheDocument();
   });
 
   it("refreshes Composer / learned skills when reopened without refetching on every keystroke", async () => {
@@ -715,7 +715,7 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
       .mockResolvedValueOnce({
         learned: [
           { name: "周报汇总", description: "整理本周工作", category: "办公" },
-          { name: "报销贴票", description: "自动归类发票", category: "财务" },
+          { name: "报销贴票", description: "自动归类发票", category: "Finanças" },
         ],
         builtin: [],
       });
@@ -798,7 +798,7 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
       expect(screen.getByText("主聊天保持正常")).toBeInTheDocument();
 
       shouldFail = false;
-      fireEvent.click(screen.getByRole("button", { name: "重试" }));
+      fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
       expect(await screen.findByText("动态页面加载成功")).toBeInTheDocument();
       expect(screen.getByText("主聊天保持正常")).toBeInTheDocument();
     } finally {

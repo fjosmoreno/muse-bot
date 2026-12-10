@@ -27,22 +27,48 @@ import { GOAL_COMMAND } from "./GoalBanner";
  * or a request it fills in for the user to finish. ``text`` replaces the box.
  */
 export const SLASH_PRESETS: { key: string; label: string; detail: string; text: string }[] = [
-  { key: "goal", label: "长任务", detail: "一直做到完成，中途不用你盯着", text: GOAL_COMMAND },
-  { key: "compact", label: "整理上下文", detail: "聊得太长时压缩一下，更快也更省", text: "/compact" },
-  { key: "draw", label: "画一张图", detail: "用生图模型画出来", text: "画一张图：" },
-  { key: "search", label: "联网查", detail: "搜最新的信息，给出处", text: "联网查一下：" },
-  { key: "routine", label: "设个例行", detail: "定时帮你做一件事", text: "帮我设一个定时任务：" },
+  { key: "goal", label: "Tarefa longa", detail: "Continue até concluir, sem você precisar acompanhar", text: GOAL_COMMAND },
+  { key: "compact", label: "Organizar contexto", detail: "Compacte quando a conversa estiver longa, mais rápido e econômico", text: "/compact" },
+  { key: "draw", label: "Desenhar uma imagem", detail: "Gerar com modelo de imagem", text: "Desenhar uma imagem:" },
+  { key: "search", label: "Pesquisar na web", detail: "Buscar as informações mais recentes e citar fontes", text: "Pesquisar na web:" },
+  { key: "routine", label: "Definir rotina", detail: "Agendar uma tarefa para você", text: "Crie uma tarefa agendada para mim:" },
+];
+
+
+/** AAA effects exposed directly in the "/" menu, one stable ID per option. */
+export const MOTION_EFFECTS: { id: string; name: string; category: string }[] = [
+  { id: "aaa-webgl-chrome", name: "Esfera cromada WebGL", category: "webgl" },
+  { id: "aaa-cinematic-device", name: "Device cinematográfico 3D", category: "hero" },
+  { id: "aaa-aurora-shader", name: "Aurora shader", category: "background" },
+  { id: "aaa-liquid-metal", name: "Texto metal líquido", category: "text" },
+  { id: "aaa-editorial-split", name: "Hero editorial", category: "hero" },
+  { id: "aaa-film-grain", name: "Filme e grão", category: "overlay" },
+  { id: "aaa-kinetic-marquee", name: "Marquee gigante", category: "text" },
+  { id: "aaa-bento-reveal", name: "Bento grid", category: "layout" },
+  { id: "aaa-horizontal-story", name: "Story horizontal", category: "scroll" },
+  { id: "aaa-image-mask", name: "Imagem com máscara", category: "image" },
+  { id: "aaa-cursor-blend", name: "Cursor blend", category: "interaction" },
+  { id: "aaa-testimonial-carousel", name: "Carrossel de depoimentos", category: "social" },
+  { id: "aaa-scroll-progress", name: "Progresso de leitura", category: "navigation" },
+  { id: "aaa-video-hero", name: "Hero com vídeo", category: "hero" },
+  { id: "aaa-pricing-toggle", name: "Preço animado", category: "sales" },
+  { id: "aaa-hotspots", name: "Produto com hotspots", category: "product" },
+  { id: "aaa-diagonal-sections", name: "Seções diagonais", category: "transitions" },
+  { id: "aaa-mesh-gradient", name: "Mesh gradient", category: "background" },
+  { id: "aaa-portfolio-hover", name: "Portfólio com preview", category: "interaction" },
+  { id: "aaa-canvas-wave", name: "Ondas canvas", category: "canvas" },
+  { id: "aaa-page-reveal", name: "Transição de página", category: "transitions" },
 ];
 
 const VOICE_ERRORS: Record<VoiceRecorderErrorKey, string> = {
-  failed: "语音识别失败，再试一次",
-  insecureContext: "需要 HTTPS 才能用语音",
-  noDevice: "没有找到麦克风",
-  notConfigured: "还没开启语音识别，先打字跟我说吧",
-  permission: "没有麦克风权限",
-  tooLong: "说得太久了，分几段说吧",
-  tooShort: "多说一会儿再松开",
-  unsupported: "这个浏览器不支持语音输入",
+  failed: "Falha no reconhecimento de voz, tente novamente",
+  insecureContext: "É necessário HTTPS para usar voz",
+  noDevice: "Nenhum microfone encontrado",
+  notConfigured: "O reconhecimento de voz ainda não está ativado, digite para mim primeiro",
+  permission: "Sem permissão de microfone",
+  tooLong: "Falou por muito tempo, divida em partes",
+  tooShort: "Fale mais um pouco antes de soltar",
+  unsupported: "Este navegador não suporta entrada de voz",
 };
 
 const MAX_TEXTAREA_PX = 132;
@@ -75,7 +101,7 @@ const MAIN_ONLY_PRESET_KEYS = new Set(["goal", "compact"]);
 
 interface SlashOption {
   id: string;
-  kind: "snippet" | "preset" | "skill";
+  kind: "snippet" | "preset" | "skill" | "effect";
   key: string;
   label: string;
   detail: string;
@@ -279,10 +305,18 @@ export function Composer({
         kind: "skill",
         key: s.name,
         label: s.name,
-        detail: s.description || "学会的技能",
-        text: `用「${s.name}」技能帮我：`,
+        detail: s.description || "Habilidade aprendida",
+        text: `Usar a habilidade «${s.name}» para me ajudar:`,
       }));
-    return [...snippetItems, ...presetItems, ...skillItems];
+    const effectItems: SlashOption[] = MOTION_EFFECTS.map((e) => ({
+      id: `effect:${e.id}`,
+      kind: "effect",
+      key: e.id,
+      label: e.name,
+      detail: `Efeito AAA · ${e.category} · ${e.id}`,
+      text: `Use exatamente o efeito «${e.id}» da motion_library na criação. Consulte com action=get id="${e.id}" e use o HTML/CSS/JS como base.`,
+    }));
+    return [...snippetItems, ...presetItems, ...skillItems, ...effectItems];
   }, [isHelperChat, skills, snippets]);
 
   const pickable = useMemo(() => {
@@ -552,7 +586,7 @@ export function Composer({
         }
       }
       if (file.size > MAX_FILE_BYTES) {
-        setNotice(`「${file.name}」超过 20 MB，发不了`);
+        setNotice(`「${file.name}» excede 20 MB, não é possível enviar`);
         continue;
       }
       try {
@@ -561,10 +595,10 @@ export function Composer({
         const typed = dataUrl.startsWith("data:;") ? dataUrl.replace("data:;", "data:application/octet-stream;") : dataUrl;
         encoded.push({ media: { data_url: typed, name: file.name }, preview: { kind: "file", url: typed, name: file.name } });
       } catch {
-        setNotice(`「${file.name}」读不了，换一个试试`);
+        setNotice(`「${file.name}» não pode ser lido, tente outro`);
       }
     }
-    if (files.length > room) setNotice(`一次最多 ${MAX_FILES} 个文件`);
+    if (files.length > room) setNotice(`Máximo de ${MAX_FILES} arquivos por vez`);
     setImages((current) => [...current, ...encoded]);
   };
 
@@ -588,7 +622,7 @@ export function Composer({
         }),
       )
         .then((files) => addFilesRef.current(files))
-        .catch(() => setNotice("这个文件读不了，换一个试试"));
+        .catch(() => setNotice("Não é possível ler este arquivo, tente outro"));
     };
     window.addEventListener("companion:attach", take);
     return () => window.removeEventListener("companion:attach", take);
@@ -692,7 +726,7 @@ export function Composer({
             background: "color-mix(in oklab, var(--c-surface) 88%, transparent)",
           }}
         >
-          松开即可上传图片或文件
+          Solte para enviar imagem ou arquivo
         </div>
       )}
       {notice && (
@@ -707,7 +741,7 @@ export function Composer({
             className="c-muted flex items-center justify-between gap-2 border-b px-3.5 py-2 text-[11.5px]"
             style={{ borderColor: "var(--c-border)" }}
           >
-            <span className="font-medium">快捷指令</span>
+            <span className="font-medium">Comandos rápidos</span>
             <span className="hidden items-center gap-1.5 sm:inline-flex" aria-hidden="true">
               <kbd
                 className="rounded border px-1 py-0.5 font-mono text-[10.5px] leading-none"
@@ -715,7 +749,7 @@ export function Composer({
               >
                 ↑↓
               </kbd>
-              <span>选择</span>
+              <span>Selecionar</span>
               <span className="opacity-45">·</span>
               <kbd
                 className="rounded border px-1 py-0.5 font-mono text-[10.5px] leading-none"
@@ -723,10 +757,10 @@ export function Composer({
               >
                 Enter
               </kbd>
-              <span>确认</span>
+              <span>Confirmar</span>
             </span>
           </div>
-          <ul ref={slashListRef} className="max-h-[38vh] overflow-y-auto p-1.5" aria-label="快捷指令">
+          <ul ref={slashListRef} className="max-h-[38vh] overflow-y-auto p-1.5" aria-label={"Comandos rápidos"}>
             {pickable.map((preset, index) => {
               const active = index === slashIndex;
               return (
@@ -774,7 +808,7 @@ export function Composer({
             className="c-muted flex items-center justify-between gap-2 border-b px-3.5 py-2 text-[11.5px]"
             style={{ borderColor: "var(--c-border)" }}
           >
-            <span className="font-medium">提及帮手</span>
+            <span className="font-medium">Mencionar assistente</span>
             <span className="hidden items-center gap-1.5 sm:inline-flex" aria-hidden="true">
               <kbd
                 className="rounded border px-1 py-0.5 font-mono text-[10.5px] leading-none"
@@ -782,7 +816,7 @@ export function Composer({
               >
                 ↑↓
               </kbd>
-              <span>选择</span>
+              <span>Selecionar</span>
               <span className="opacity-45">·</span>
               <kbd
                 className="rounded border px-1 py-0.5 font-mono text-[10.5px] leading-none"
@@ -790,10 +824,10 @@ export function Composer({
               >
                 Enter
               </kbd>
-              <span>确认</span>
+              <span>Confirmar</span>
             </span>
           </div>
-          <ul ref={mentionListRef} className="max-h-[38vh] overflow-y-auto p-1.5" aria-label="叫哪个帮手">
+          <ul ref={mentionListRef} className="max-h-[38vh] overflow-y-auto p-1.5" aria-label={"Qual assistente chamar"}>
             {mentionable.map((helper, index) => {
               const active = index === mentionIndex;
               return (
@@ -845,7 +879,7 @@ export function Composer({
               <span className="c-muted min-w-0 flex-1 truncate text-[13px]">{quote}</span>
               <button
                 type="button"
-                aria-label="不引用了"
+                aria-label={"Não citar mais"}
                 onPointerDown={keepFocus}
                 onClick={onClearQuote}
                 className="c-pressable grid h-7 w-7 shrink-0 place-items-center rounded-full"
@@ -862,7 +896,7 @@ export function Composer({
                 {image.preview.kind === "image" ? (
                   <img
                     src={image.preview.url}
-                    alt={image.preview.name ?? "图片"}
+                    alt={image.preview.name ?? "Imagem"}
                     className="h-16 w-16 rounded-2xl border object-cover"
                     style={{ borderColor: "var(--c-border)" }}
                   />
@@ -877,8 +911,8 @@ export function Composer({
                 )}
                 <button
                   type="button"
-                  aria-label="移除"
-                  title={image.preview.name ? `移除 ${image.preview.name}` : "移除"}
+                  aria-label={"Remover"}
+                  title={image.preview.name ? `Remover ${image.preview.name}` : "Remover"}
                   onClick={() => setImages((current) => current.filter((_, i) => i !== index))}
                   className="c-float absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full transition-transform active:scale-90 after:absolute after:-inset-2 after:content-[''] motion-reduce:transition-none"
                 >
@@ -892,7 +926,7 @@ export function Composer({
           {recording ? (
             <p className="c-danger flex min-h-[36px] items-center gap-2 text-[15px]" role="status">
               <span className="c-dot h-2 w-2 rounded-full bg-current" aria-hidden="true" />
-              正在听… {voice.elapsedLabel}
+              Ouvindo… {voice.elapsedLabel}
             </p>
           ) : (
             <textarea
@@ -918,8 +952,8 @@ export function Composer({
               onBlur={() => {
                 blurTimerRef.current = window.setTimeout(() => onFocusChange?.(false), BLUR_SETTLE_MS);
               }}
-              placeholder={transcribing ? "正在转成文字…" : value.startsWith(GOAL_COMMAND) ? "想达成什么？说得越具体越好" : "发消息"}
-              aria-label="发消息"
+              placeholder={transcribing ? "Convertendo em texto…" : value.startsWith(GOAL_COMMAND) ? "O que você quer alcançar? Quanto mais específico, melhor" : "Enviar mensagem"}
+              aria-label={"Enviar mensagem"}
               // 16px keeps iOS from zooming into the field on focus.
               className="min-h-[36px] w-full resize-none bg-transparent py-1 text-[16px] leading-[24px] outline-none placeholder:text-[color:var(--c-text-muted)]"
             />
@@ -929,7 +963,7 @@ export function Composer({
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             <button
               type="button"
-              aria-label="添加文件"
+              aria-label={"Adicionar arquivo"}
               onClick={pickFiles}
               disabled={!connected}
               className="c-pressable grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-colors active:scale-95 disabled:opacity-40 motion-reduce:transition-none"
@@ -955,7 +989,7 @@ export function Composer({
           <div className="flex shrink-0 items-center gap-2">
             {value.length > CHAR_COUNT_THRESHOLD && !recording ? (
               <span data-testid="composer-char-count" className="c-muted text-[11px] tabular-nums">
-                {value.length.toLocaleString()} 字
+                {value.length.toLocaleString()} caracteres
               </span>
             ) : !recording && !streaming ? (
               <span
@@ -968,13 +1002,13 @@ export function Composer({
                 >
                   Enter
                 </kbd>
-                <span>发送</span>
+                <span>Enviar</span>
               </span>
             ) : null}
             {streaming ? (
               <button
                 type="button"
-                aria-label="停止"
+                aria-label={"Parar"}
                 onPointerDown={keepFocus}
                 onClick={() => {
                   tapHaptic(10);
@@ -992,7 +1026,7 @@ export function Composer({
             ) : canSend ? (
               <button
                 type="button"
-                aria-label="发送"
+                aria-label={"Enviar"}
                 onPointerDown={keepFocus}
                 onClick={submit}
                 className="c-pressable group grid h-9 w-9 shrink-0 place-items-center rounded-full"
@@ -1004,7 +1038,7 @@ export function Composer({
             ) : voiceEnabled ? (
               <button
                 type="button"
-                aria-label={recording ? "停止录音" : "语音输入"}
+                aria-label={recording ? "Parar gravação" : "Entrada de voz"}
                 onPointerDown={keepFocus}
                 aria-pressed={recording}
                 onClick={voice.handleClick}

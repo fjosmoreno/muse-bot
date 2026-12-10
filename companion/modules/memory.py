@@ -130,7 +130,7 @@ def pin_memory(file: str, line: str, pinned: bool | None = None) -> dict[str, An
 
 
 def _store():
-    from muse.tools.memory_store import load_on_disk_store
+    from jhow.tools.memory_store import load_on_disk_store
 
     store = load_on_disk_store()
     store.load_from_disk()
@@ -223,7 +223,7 @@ def undo_change(change_id: str) -> dict[str, Any]:
 
 
 # ── MEMORY.md as one document ─────────────────────────────────────────────────────────────────────
-# The app edits memory as text, as Muse's Memory.md: what it knows about the user under a heading
+# The app edits memory as text, as Jhow's Memory.md: what it knows about the user under a heading
 # per section (an entry's 【section】 prefix, see memory_learn.SECTIONS), then its own notes; one
 # entry per paragraph. Saving turns the text back into entries and applies the difference through
 # Hermes's store, so its size limits and the safety scan on new entries still apply.
@@ -265,7 +265,7 @@ def read_memory_doc() -> dict[str, Any]:
 
 def _updated_at() -> int | None:
     """When USER.md or MEMORY.md last changed (ms), for the card's date."""
-    from muse.tools.memory_store import get_memory_dir
+    from jhow.tools.memory_store import get_memory_dir
 
     times = []
     for name in _TARGETS:

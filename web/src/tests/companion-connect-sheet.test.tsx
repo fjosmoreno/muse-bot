@@ -43,7 +43,7 @@ describe("ConnectSheet", () => {
     const onClose = vi.fn();
     render(<ConnectSheet preset={calendar} onClose={onClose} onChanged={() => {}} />);
 
-    const submit = screen.getByRole("button", { name: "连接" });
+    const submit = screen.getByRole("button", { name: "Conectar" });
     fill("Apple 账户", " me@icloud.com ");
     expect(submit).toBeDisabled();
     fill("App 专用密码", "abcd-efgh-ijkl-mnop");
@@ -64,7 +64,7 @@ describe("ConnectSheet", () => {
 
     fill("Apple 账户", "me@icloud.com");
     fill("App 专用密码", "wrong");
-    fireEvent.click(screen.getByRole("button", { name: "连接" }));
+    fireEvent.click(screen.getByRole("button", { name: "Conectar" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("认证失败");
     expect(onClose).not.toHaveBeenCalled();

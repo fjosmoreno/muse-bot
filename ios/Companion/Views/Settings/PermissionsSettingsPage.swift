@@ -30,7 +30,7 @@ struct PermissionsSettingsPage: View {
                     }.padding(.vertical, 6)
                 }
             }
-        }.settingsStyle("权限").task { await resource.load(store) }.refreshable { await resource.load(store) }
+        }.settingsStyle("Permissões").task { await resource.load(store) }.refreshable { await resource.load(store) }
     }
     private func levelName(_ key: String) -> String { ["deny": "禁止", "ask": "询问我", "allow": "允许"][key] ?? "询问我" }
 }

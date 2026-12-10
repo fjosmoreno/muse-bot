@@ -114,7 +114,7 @@ struct FeedScreen: View {
         let list = filteredPosts
         let likes = effectiveLiked
         return LazyVStack(alignment: .leading, spacing: 0) {
-            ScreenHeading(title: "动态", action: edit, icon: "slider.horizontal.3")
+            ScreenHeading(title: "Feed", action: edit, icon: "slider.horizontal.3")
             Button(action: edit) {
                 Text(resource.payload["instructions"].nonemptyString ?? "设置动态版块说明")
                     .lineLimit(1).font(.system(size: 16)).foregroundStyle(.secondary)
@@ -131,7 +131,7 @@ struct FeedScreen: View {
             }
             // Only the first load shows it: a refresh must not shift the page.
             if writing || (resource.busy && !resource.hasLoaded) {
-                ProgressView(writing ? "正在写…" : "正在读取…").padding(20).frame(maxWidth: .infinity)
+                ProgressView(writing ? "正在写…" : "Lendo…").padding(20).frame(maxWidth: .infinity)
             }
             if resource.hasLoaded && allPosts.isEmpty {
                 emptyFeedView
@@ -173,7 +173,7 @@ struct FeedScreen: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    filterPill(title: "全部", active: filter == .all) {
+                    filterPill(title: "Tudo", active: filter == .all) {
                         filter = .all
                         Haptics.selection()
                     }
@@ -185,7 +185,7 @@ struct FeedScreen: View {
                         Haptics.selection()
                     }
                     ForEach(availableAreas, id: \.self) { area in
-                        let label = Self.areaLabel[area] ?? "其他"
+                        let label = Self.areaLabel[area] ?? "Outros"
                         let emoji = Self.areaEmoji[area] ?? "📝"
                         filterPill(title: "\(emoji) \(label)", active: filter == .area(area)) {
                             filter = .area(area)
@@ -286,7 +286,7 @@ struct FeedScreen: View {
     /// 无配图时：话题彩色胶囊眉标（颜色按话题稳定哈希）。
     private func topicEyebrow(_ area: String) -> some View {
         let color = Color(hue: GlassTokens.hue(for: area), saturation: 0.55, brightness: 0.78)
-        let label = Self.areaLabel[area] ?? "其他"
+        let label = Self.areaLabel[area] ?? "Outros"
         let emoji = Self.areaEmoji[area] ?? "📝"
         return Text("\(emoji) \(label)")
             .font(.system(size: 12, weight: .semibold))
@@ -323,7 +323,7 @@ struct FeedScreen: View {
                     LabeledContent("话题") {
                         HStack(spacing: 6) {
                             EmojiIcon(emoji: Self.areaEmoji[post["area"].stringValue] ?? "📝", size: 22)
-                            Text(Self.areaLabel[post["area"].stringValue] ?? "其他")
+                            Text(Self.areaLabel[post["area"].stringValue] ?? "Outros")
                         }
                     }
                     LabeledContent("写于", value: post["ts"].doubleValue.map { Date(timeIntervalSince1970: $0 / 1000).formatted(date: .abbreviated, time: .shortened) } ?? "")
@@ -331,16 +331,16 @@ struct FeedScreen: View {
                 }
                 Button("不想看这条，删掉", role: .destructive) { Task { await react(post, action: "delete"); info = nil } }
             }.navigationTitle("关于这条动态").navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("关闭") { info = nil } } }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { info = nil } } }
         }.presentationDetents([.medium, .large])
     }
 
     private var settingsSheet: some View {
         NavigationStack {
             Form {
-                Section("动态版块说明") {
+                Section("Descrição do feed") {
                     Text("你的编辑将应用于今后的动态帖子。").foregroundStyle(.secondary)
-                    TextEditor(text: $instructions).frame(minHeight: 130).accessibilityLabel("动态版块说明")
+                    TextEditor(text: $instructions).frame(minHeight: 130).accessibilityLabel("Descrição do feed")
                 }
                 Section {
                     Toggle("每天自动更新", isOn: $daily)
@@ -351,11 +351,11 @@ struct FeedScreen: View {
                     Button("现在就写一期") { Task { await writeNow(); settings = false } }.disabled(resource.busy)
                 }
                 if let error = resource.error { Text(error).foregroundStyle(.red) }
-            }.navigationTitle("动态版块说明").navigationBarTitleDisplayMode(.inline)
+            }.navigationTitle("Descrição do feed").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("取消") { settings = false } }
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { settings = false } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("保存") { Task {
+                        Button("Salvar") { Task {
                             // Not updating daily: keep whatever time was stored; updating daily: it must be a real HH:MM.
                             let sendTime = ClockTime.normalized(time) ?? resource.payload["time"].nonemptyString ?? "08:00"
                             if await resource.change("companion.feed.change", payload: ["action": .string("update"), "changes": .object(["instructions": .string(String(instructions.prefix(500))), "daily": .bool(daily), "time": .string(sendTime)])], store: store) { settings = false }
@@ -431,6 +431,6 @@ struct FeedScreen: View {
     // Each post's topic, drawn as the web draws it.
     nonisolated static let areaEmoji = ["tech": "💻", "ai": "🤖", "finance": "📈", "news": "📰", "health": "🌿", "food": "🍳", "travel": "✈️", "learning": "📚",
                                         "entertainment": "🎬", "sports": "⚽", "home": "🏠", "people": "👥", "goals": "🎯", "other": "📝"]
-    nonisolated static let areaLabel = ["tech": "科技", "ai": "AI", "finance": "财经", "news": "新闻", "health": "健康", "food": "美食", "travel": "出行", "learning": "学习",
-                                        "entertainment": "娱乐", "sports": "体育", "home": "家居", "people": "人物", "goals": "目标", "other": "其他"]
+    nonisolated static let areaLabel = ["tech": "科技", "ai": "AI", "finance": "财经", "news": "新闻", "health": "健康", "food": "美食", "travel": "Viagem", "learning": "学习",
+                                        "entertainment": "娱乐", "sports": "体育", "home": "家居", "people": "人物", "goals": "Objetivos", "other": "Outros"]
 }

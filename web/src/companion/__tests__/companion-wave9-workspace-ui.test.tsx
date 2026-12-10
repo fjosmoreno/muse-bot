@@ -3,17 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CommandPalette } from "@/companion/CommandPalette";
 import type { FeedPayload, Goal, IdeasPayload } from "@/companion/companion-api";
-import { ArtifactProvider, useArtifact } from "@/companion/muse/ArtifactContext";
+import { ArtifactProvider, useArtifact } from "@/companion/jhow/ArtifactContext";
 import {
   ArtifactPane,
   ARTIFACT_WIDTH_MAX_PCT,
   ARTIFACT_WIDTH_MIN_PCT,
   ARTIFACT_WIDTH_STORAGE_KEY,
-} from "@/companion/muse/ArtifactPane";
-import { MuseDrawer } from "@/companion/muse/Drawer";
-import { FeedScreen } from "@/companion/muse/Feed";
-import { GoalsScreen } from "@/companion/muse/GoalsScreen";
-import { MuseTabBar } from "@/companion/muse/Shell";
+} from "@/companion/jhow/ArtifactPane";
+import { JhowDrawer } from "@/companion/jhow/Drawer";
+import { FeedScreen } from "@/companion/jhow/Feed";
+import { GoalsScreen } from "@/companion/jhow/GoalsScreen";
+import { JhowTabBar } from "@/companion/jhow/Shell";
 import { IdeasView } from "@/companion/TabViews";
 import type { ChatSummary } from "@/lib/types";
 
@@ -115,7 +115,7 @@ describe("Wave 9 ArtifactPane: draggable / keyboard-resizable split canvas", () 
     expect(handle.parentElement).toBe(wrapper);
     expect(handle.getAttribute("role")).toBe("separator");
     expect(handle.getAttribute("aria-orientation")).toBe("vertical");
-    expect(handle.getAttribute("aria-label")).toBe("调整画布宽度");
+    expect(handle.getAttribute("aria-label")).toBe("Ajustar largura da tela");
     expect(handle.getAttribute("aria-valuemin")).toBe(String(ARTIFACT_WIDTH_MIN_PCT));
     expect(handle.getAttribute("aria-valuemax")).toBe(String(ARTIFACT_WIDTH_MAX_PCT));
     expect(handle.getAttribute("tabindex")).toBe("0");
@@ -213,9 +213,9 @@ describe("Wave 9 ArtifactPane: draggable / keyboard-resizable split canvas", () 
     // Header: colored file-type badge and refined segmented control; footer keeps exact names + ⌘S hint
     expect(within(pane).getByTestId("artifact-type-badge").textContent).toBe("Markdown");
     expect(within(pane).getByTestId("artifact-mode-switch").getAttribute("role")).toBe("tablist");
-    expect(within(pane).getByRole("button", { name: "存入资源库" })).toBeTruthy();
+    expect(within(pane).getByRole("button", { name: "Salvar na biblioteca de recursos" })).toBeTruthy();
     expect(within(pane).getByTestId("artifact-save-shortcut").getAttribute("aria-hidden")).toBe("true");
-    expect(within(pane).getByRole("button", { name: "让伙伴继续完善" })).toBeTruthy();
+    expect(within(pane).getByRole("button", { name: "Deixar o parceiro continuar aprimorando" })).toBeTruthy();
 
     cleanup();
     stubDesktop(false);
@@ -230,30 +230,30 @@ describe("Wave 9 ArtifactPane: draggable / keyboard-resizable split canvas", () 
     expect(screen.queryByTestId("artifact-resize-handle")).toBeNull();
   });
 
-  it("marks unsaved edits with the warm 已修改 badge", async () => {
+  it("marks unsaved edits with the warm Modificado badge", async () => {
     const pane = await openPane();
-    fireEvent.click(within(pane).getByRole("tab", { name: "编辑" }));
+    fireEvent.click(within(pane).getByRole("tab", { name: "Editar" }));
     fireEvent.change(within(pane).getByTestId("artifact-code-editor"), { target: { value: "<h1>改过</h1>" } });
-    expect(within(pane).getByTestId("artifact-dirty-badge").textContent).toContain("已修改");
+    expect(within(pane).getByTestId("artifact-dirty-badge").textContent).toContain("Modificado");
   });
 });
 
 describe("Wave 9 navigation: tab pills, frosted drawer and command palette", () => {
-  it("keeps the single-row 主导航 contract while adding desktop short labels", () => {
+  it("keeps the single-row Navegação principal contract while adding desktop short labels", () => {
     const onTab = vi.fn();
-    render(<MuseTabBar tab="feed" onTab={onTab} badges={{ goals: 2 }} />);
-    const nav = screen.getByRole("navigation", { name: "主导航" });
+    render(<JhowTabBar tab="feed" onTab={onTab} badges={{ goals: 2 }} />);
+    const nav = screen.getByRole("navigation", { name: "Navegação principal" });
     const buttons = within(nav).getAllByRole("button");
     expect(buttons).toHaveLength(6);
-    for (const prefix of ["动态", "点子", "目标", "帮手", "资源库"]) {
+    for (const prefix of ["Atualizações", "Ideias", "Objetivo", "Assistente", "Biblioteca de recursos"]) {
       expect(nav.querySelector(`button[aria-label^="${prefix}"]`)).not.toBeNull();
     }
     expect(within(nav).getByRole("button", { name: "目标（2）" })).toBeTruthy();
-    expect(within(nav).getByRole("button", { name: "动态" }).getAttribute("aria-current")).toBe("page");
+    expect(within(nav).getByRole("button", { name: "Atualizações" }).getAttribute("aria-current")).toBe("page");
     const labels = within(nav).getAllByTestId("tabbar-label");
-    expect(labels.map((el) => el.textContent)).toEqual(["聊天", "动态", "点子", "目标", "帮手", "资源库"]);
+    expect(labels.map((el) => el.textContent)).toEqual(["Conversar", "Atualizações", "Ideias", "Objetivo", "Assistente", "Biblioteca de recursos"]);
     expect(labels.every((el) => el.getAttribute("aria-hidden") === "true")).toBe(true);
-    fireEvent.click(within(nav).getByRole("button", { name: "点子" }));
+    fireEvent.click(within(nav).getByRole("button", { name: "Ideias" }));
     expect(onTab).toHaveBeenCalledWith("ideas");
   });
 
@@ -262,7 +262,7 @@ describe("Wave 9 navigation: tab pills, frosted drawer and command palette", () 
       { key: "websocket:a", channel: "websocket", chatId: "a", createdAt: null, updatedAt: null, title: "饮食记录", preview: "" },
     ];
     render(
-      <MuseDrawer
+      <JhowDrawer
         open
         onClose={vi.fn()}
         name="Adam"
@@ -280,12 +280,12 @@ describe("Wave 9 navigation: tab pills, frosted drawer and command palette", () 
         onExportCurrentChat={vi.fn()}
       />,
     );
-    const aside = screen.getByRole("complementary", { name: "侧栏" });
+    const aside = screen.getByRole("complementary", { name: "Barra lateral" });
     expect(aside.className).toContain("c-glass-panel");
-    const tabs = within(aside).getByRole("list", { name: "选项卡" });
+    const tabs = within(aside).getByRole("list", { name: "Abas" });
     const bars = within(tabs).getAllByTestId("drawer-tab-active-bar");
     expect(bars).toHaveLength(1);
-    expect(bars[0].closest("button")?.textContent).toContain("目标");
+    expect(bars[0].closest("button")?.textContent).toContain("Objetivo");
     expect(within(aside).getByTestId("drawer-export-trigger")).toBeTruthy();
     expect(within(aside).getByRole("button", { name: "饮食记录" })).toBeTruthy();
   });
@@ -297,7 +297,7 @@ describe("Wave 9 navigation: tab pills, frosted drawer and command palette", () 
       <CommandPalette
         token=""
         activeChatId="main"
-        activeChatTitle="主要聊天"
+        activeChatTitle="Chat"
         sideChats={[]}
         helpers={[]}
         snippets={[]}
@@ -312,14 +312,14 @@ describe("Wave 9 navigation: tab pills, frosted drawer and command palette", () 
         onJumpToHit={vi.fn()}
       />,
     );
-    const dialog = screen.getByRole("dialog", { name: "全局指令面板" });
+    const dialog = screen.getByRole("dialog", { name: "Painel de comandos global" });
     expect(dialog.className).toContain("c-glass-panel");
     expect(within(dialog).getByTestId("command-palette-shortcut").textContent).toMatch(/⇧O/);
     const hints = within(dialog).getByTestId("command-palette-hints");
-    expect(hints.textContent).toContain("移动");
-    expect(hints.textContent).toContain("执行");
-    expect(hints.textContent).toContain("关闭");
-    const newSide = within(dialog).getByRole("option", { name: /新建旁聊/ });
+    expect(hints.textContent).toContain("Mover");
+    expect(hints.textContent).toContain("Executar");
+    expect(hints.textContent).toContain("Desativado");
+    const newSide = within(dialog).getByRole("option", { name: /Nova conversa paralela/ });
     expect(newSide.querySelector("kbd")?.textContent).toMatch(/⇧O/);
     fireEvent.click(newSide);
     expect(onNewSideChat).toHaveBeenCalled();
@@ -347,11 +347,11 @@ describe("Wave 9 Bento workspace pages", () => {
     const cards = screen.getAllByTestId("feed-post-card");
     expect(cards).toHaveLength(2);
     expect(cards[0].className).toContain("c-card");
-    expect(within(cards[0]).getByTestId("feed-topic-pill").textContent).toContain("科技");
-    expect(within(cards[1]).getByTestId("feed-topic-pill").textContent).toContain("美食");
+    expect(within(cards[0]).getByTestId("feed-topic-pill").textContent).toContain("Tecnologia");
+    expect(within(cards[1]).getByTestId("feed-topic-pill").textContent).toContain("Gastronomia");
     expect(cards[0].closest("ul")?.className).not.toContain("divide-y");
-    expect(screen.getAllByRole("button", { name: "喜欢" })).toHaveLength(2);
-    expect(screen.getAllByTestId("feed-day-heading").map((el) => el.textContent)).toEqual(["今天"]);
+    expect(screen.getAllByRole("button", { name: "Curtir" })).toHaveLength(2);
+    expect(screen.getAllByTestId("feed-day-heading").map((el) => el.textContent)).toEqual(["Hoje"]);
   });
 
   it("lays ideas out as a numbered 2-column Bento wall", async () => {
@@ -370,7 +370,7 @@ describe("Wave 9 Bento workspace pages", () => {
     const cards = within(grid).getAllByTestId("idea-card");
     expect(cards).toHaveLength(2);
     expect(within(grid).getAllByTestId("idea-card-index").map((el) => el.textContent)).toEqual(["01", "02"]);
-    expect(within(cards[0]).getByRole("button", { name: "定为目标" })).toBeTruthy();
+    expect(within(cards[0]).getByRole("button", { name: "Definir como meta" })).toBeTruthy();
   });
 
   it("shows the goals stats bento, progress cards and the 3×3 life-area tiles", async () => {
@@ -409,7 +409,7 @@ describe("Wave 9 Bento workspace pages", () => {
     expect(screen.getAllByRole("button", { name: /整理 MacBook 选购建议/ })[0].closest('[data-testid="goal-card"]')).toBeTruthy();
     const tiles = within(screen.getByTestId("goal-category-grid")).getAllByRole("button");
     expect(tiles).toHaveLength(9);
-    expect(screen.getByRole("button", { name: "新目标" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Novo objetivo" })).toBeTruthy();
     await act(async () => {
       await Promise.resolve();
     });

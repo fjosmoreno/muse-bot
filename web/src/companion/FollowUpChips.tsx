@@ -105,13 +105,13 @@ export function FollowUpChips({
   if (!enabled || !turnId || suggestions.length === 0) return null;
 
   return (
-    <div className="c-rise mt-2.5 flex flex-wrap items-center gap-2 px-4 pb-2" aria-label="继续追问">
+    <div className="c-rise mt-2.5 flex flex-wrap items-center gap-2 px-4 pb-2" aria-label={"Continuar perguntando"}>
       {suggestions.map((item) => (
         <button
           key={item}
           type="button"
           onClick={() => onSelect(item)}
-          className="c-card c-card-interactive c-pressable group inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-left text-[13px] leading-snug"
+          className="c-card c-card-interactive c-pressable group inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-left text-[13px] leading-snug"
         >
           <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
           <span>{item}</span>

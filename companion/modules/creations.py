@@ -32,8 +32,10 @@ from .paths import get_webui_dir
 
 logger = logging.getLogger(__name__)
 
-CREATIONS_DIR = "创意"
-KIND_DIRS = {"image": "图片", "video": "视频", "document": "文档", "audio": "音频"}
+CREATIONS_DIR = "criacoes"
+_LEGACY_CREATIONS_DIR = "创意"
+KIND_DIRS = {"image": "imagens", "video": "videos", "document": "documentos", "audio": "audio"}
+_LEGACY_KIND_DIRS = {"图片": "imagens", "视频": "videos", "文档": "documentos", "音频": "audio"}
 _DIR_KINDS = {folder: kind for kind, folder in KIND_DIRS.items()}
 _IMAGE = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic", ".bmp", ".svg"}
 _VIDEO = {".mp4", ".mov", ".webm", ".m4v"}
@@ -83,7 +85,37 @@ _ARTIFACT_FORMATS: dict[str, str] = {
 
 
 def creations_root() -> Path:
-    return get_webui_dir() / CREATIONS_DIR
+    """Raiz das criações, migrando de uma instalação antiga (nomes em chinês) na primeira vez."""
+    base = get_webui_dir()
+    root, legacy = base / CREATIONS_DIR, base / _LEGACY_CREATIONS_DIR
+    if not root.exists() and legacy.is_dir():
+        with contextlib.suppress(OSError):
+            legacy.rename(root)
+    if root.is_dir():
+        for old, new in _LEGACY_KIND_DIRS.items():
+            src, dst = root / old, root / new
+            if src.is_dir() and not dst.exists():
+                with contextlib.suppress(OSError):
+                    src.rename(dst)
+        with contextlib.suppress(Exception):
+            _migrate_layout(root)
+    return root
+
+
+def _migrate_layout(root: Path) -> None:
+    """Reescreve os caminhos gravados no índice (``图片/…`` → ``imagens/…``)."""
+    data = _read_index(root)
+
+    def remap(rel: str) -> str:
+        head, sep, tail = str(rel).partition("/")
+        new = _LEGACY_KIND_DIRS.get(head)
+        return f"{new}/{tail}" if new and sep else rel
+
+    entries = {remap(k): v for k, v in data.get("entries", {}).items()}
+    imported = {k: remap(v) for k, v in data.get("imported", {}).items()}
+    if entries != data.get("entries") or imported != data.get("imported"):
+        data["entries"], data["imported"] = entries, imported
+        _write_index(root, data)
 
 
 def kind_of(name: str) -> str:
@@ -121,7 +153,7 @@ def _write_index(root: Path, data: dict[str, Any]) -> None:
 
 def safe_title(text: str, limit: int = 40) -> str:
     title = re.sub(r"[\\/:*?\"<>|\r\n\t]+", " ", text).strip(" .")
-    return title[:limit].strip() or "未命名"
+    return title[:limit].strip() or "Sem título"
 
 
 def _display_title(stem: str) -> str:
@@ -180,7 +212,7 @@ def save_artifact(
     creation_id: str | None = None,
 ) -> str:
     """Save (or atomically update when ``creation_id`` is given) a canvas/code artifact under ``创意``."""
-    from muse.interceptors import scrub_url_secrets
+    from jhow.interceptors import scrub_url_secrets
     from .fs_atomic import atomic_write_bytes, atomic_write_text
 
     norm_fmt = str(fmt or "md").strip().lower().lstrip(".")
@@ -406,7 +438,7 @@ def read_version(creation_id: str, version_id: str) -> dict[str, Any]:
 
 def restore_version(creation_id: str, version_id: str) -> dict[str, Any]:
     """Snapshot current live file into `.history/` (so rollback is undoable), then atomically restore ``version_id``."""
-    from muse.interceptors import scrub_url_secrets
+    from jhow.interceptors import scrub_url_secrets
     from .fs_atomic import atomic_write_bytes, atomic_write_text
 
     root = creations_root()

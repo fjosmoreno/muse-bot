@@ -61,8 +61,8 @@ enum Presentation {
     private static let browser: [String: String] = [
         "browser_navigate": "正在打开网页", "browser_navigate_back": "正在返回上一页",
         "browser_snapshot": "正在看网页", "browser_take_screenshot": "正在截图",
-        "browser_click": "正在点网页", "browser_type": "正在填写网页",
-        "browser_fill_form": "正在填写网页", "browser_select_option": "正在填写网页",
+        "browser_click": "Clicando na página", "browser_type": "Preenchendo a página",
+        "browser_fill_form": "Preenchendo a página", "browser_select_option": "Preenchendo a página",
         "browser_press_key": "正在操作网页", "browser_wait_for": "正在等网页加载",
         "browser_tabs": "正在切换网页", "browser_back": "正在返回上一页",
         "browser_press": "正在操作网页", "browser_scroll": "正在翻网页",
@@ -126,10 +126,10 @@ enum Presentation {
                 return Activity(kind: "read", label: browser[mcp.tool] ?? "正在操作浏览器")
             }
             if gatedCalendarActions.contains(mcp.tool) {
-                return Activity(kind: "send", label: "正在准备删除日程")
+                return Activity(kind: "send", label: "Preparando a exclusão do evento")
             }
             if gatedEmailActions.contains(mcp.tool) {
-                return Activity(kind: "send", label: "正在准备邮件")
+                return Activity(kind: "send", label: "Preparando o e-mail")
             }
             if mcp.server == "email" {
                 return Activity(kind: "read", label: "正在查看邮箱")

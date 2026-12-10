@@ -133,7 +133,7 @@ private final class ComputerStream: ObservableObject {
     var pageName: String {
         if !title.isEmpty { return title }
         if let host = URL(string: pageURL)?.host { return host }
-        return pageURL.isEmpty ? "浏览器" : pageURL
+        return pageURL.isEmpty ? "Navegador" : pageURL
     }
 }
 
@@ -147,7 +147,7 @@ struct ComputerView: View {
     @StateObject private var stream = ComputerStream()
     /// Opens full screen at once (教它做 from 技能).
     var openAtOnce = false
-    /// As a task in a list (the companion's page, as Muse shows it) instead of the big live card.
+    /// As a task in a list (the companion's page, as Jhow shows it) instead of the big live card.
     var asTask = false
     @State private var fullScreen = false
     @State private var draftGoal = ""
@@ -171,7 +171,7 @@ struct ComputerView: View {
                 HStack {
                     Text(error).font(.footnote).foregroundStyle(.red)
                     Spacer()
-                    Button("重试") { Task { await reconnect() } }.frame(minHeight: 44)
+                    Button("Tentar de novo") { Task { await reconnect() } }.frame(minHeight: 44)
                 }
             }
         }
@@ -226,7 +226,7 @@ struct ComputerView: View {
                 Spacer()
                 Button { fullScreen = true; Haptics.selection() } label: {
                     Image(systemName: "plus").font(.system(size: 18, weight: .medium)).frame(width: 40, height: 40).contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityLabel("打开浏览器")
+                }.buttonStyle(.plain).accessibilityLabel("Abrir o navegador")
             }
             if open {
                 Button { fullScreen = true } label: {
@@ -256,7 +256,7 @@ struct ComputerView: View {
         return store.running ? "进行中" : "任务已完成"
     }
 
-    /// The live picture in a card, with 打开浏览器 ↗ (as Muse shows it).
+    /// The live picture in a card, with 打开浏览器 ↗ (as Jhow shows it).
     private var preview: some View {
         Button { fullScreen = true } label: {
             ZStack(alignment: .bottomTrailing) {
@@ -278,7 +278,7 @@ struct ComputerView: View {
                         }
                     }
                 }.padding(.horizontal, 28).padding(.vertical, 22).frame(maxWidth: .infinity, maxHeight: .infinity)
-                Label("打开浏览器", systemImage: "arrow.up.left.and.arrow.down.right")
+                Label("Abrir o navegador", systemImage: "arrow.up.left.and.arrow.down.right")
                     .labelStyle(TitleThenIcon()).font(.system(size: 13, weight: .semibold))
                     .padding(.horizontal, 12).padding(.vertical, 7)
                     .background(.white.opacity(0.92), in: Capsule()).foregroundStyle(.black)
@@ -286,7 +286,7 @@ struct ComputerView: View {
             }
             .aspectRatio(1.6, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 18))
-        }.buttonStyle(.plain).accessibilityLabel("打开浏览器")
+        }.buttonStyle(.plain).accessibilityLabel("Abrir o navegador")
     }
 
     private var teachingReview: some View {
@@ -308,7 +308,7 @@ struct ComputerView: View {
                 if let localError { Text(localError).foregroundStyle(.red) }
             }
             .navigationTitle("教它做").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("关闭") { reviewing = false } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { reviewing = false } } }
         }.presentationDetents([.large]).tint(CompanionPalette.primary)
     }
 
@@ -316,7 +316,7 @@ struct ComputerView: View {
         guard store.connected else { localError = "连接伙伴后再打开浏览器"; return }
         localError = nil
         stream.connect { [weak store] in
-            guard let store else { throw ServiceError.message("连接后再试一次") }
+            guard let store else { throw ServiceError.message("Conecte e tente de novo") }
             return try store.makeComputerSocketTask()
         }
     }
@@ -394,7 +394,7 @@ private struct BrowserScreen: View {
             else { UIPasteboard.general.string = copied.text; show("已复制到手机"); Haptics.selection() }
         }
         .alert("停止这项任务？", isPresented: $confirmStop) {
-            Button("取消", role: .cancel) {}
+            Button("Cancelar", role: .cancel) {}
             Button("停止任务", role: .destructive) {
                 Task {
                     await store.stopRunning()
@@ -465,15 +465,15 @@ private struct BrowserScreen: View {
             HStack {
                 if stream.controlling {
                     Button { handBack() } label: {
-                        Label("交还控制", systemImage: "arrow.uturn.backward").font(.system(size: 13, weight: .semibold))
+                        Label("Devolver o controle", systemImage: "arrow.uturn.backward").font(.system(size: 13, weight: .semibold))
                             .padding(.horizontal, 12).frame(height: 36).background(Color(white: 0.2), in: Capsule())
-                    }.buttonStyle(.plain).accessibilityLabel("交还控制")
+                    }.buttonStyle(.plain).accessibilityLabel("Devolver o controle")
                 }
                 Spacer()
                 Button { finish() } label: {
                     Image(systemName: "checkmark").font(.system(size: 17, weight: .semibold)).frame(width: 40, height: 40)
                         .background(Color(white: 0.2), in: Circle())
-                }.buttonStyle(.plain).accessibilityLabel("完成")
+                }.buttonStyle(.plain).accessibilityLabel("Concluir")
             }
         }
         .foregroundStyle(.white).padding(.horizontal, 14).frame(height: 60)

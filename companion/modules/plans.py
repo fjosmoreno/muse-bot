@@ -32,7 +32,7 @@ from .paths import get_webui_dir
 
 TOOLSET = "companion"
 STATUSES = ("pending", "doing", "done", "blocked")
-# Life areas, as nanoMuse's goals page groups them (vendor/nanomuse-web/web/src/goals.tsx).
+# Life areas, as nanoJhow's goals page groups them (vendor/nanojhow-web/web/src/goals.tsx).
 CATEGORIES = ("health", "finance", "career", "learning", "relationships", "family", "home", "travel", "creative", "other")
 CHECKIN_JOB_PREFIX = "目标跟进："
 _MAX_STEPS = 12
@@ -120,7 +120,7 @@ def _checkin_prompt(goal: dict[str, Any]) -> str:
 
 def _sync_job(goal: dict[str, Any]) -> None:
     """Keep the goal's check-in job in step with its cadence, updating in place to keep history."""
-    from muse.cron.jobs import create_job, get_job, remove_job, update_job
+    from jhow.cron.jobs import create_job, get_job, remove_job, update_job
 
     if not goal.get("checkin") or goal.get("done"):
         if goal.get("job_id"):
@@ -165,7 +165,7 @@ def _sync_job(goal: dict[str, Any]) -> None:
 
 def ensure_jobs() -> None:
     """Create missing goal check-in cron jobs once ``chat_id`` is populated."""
-    from muse.cron.jobs import get_job
+    from jhow.cron.jobs import get_job
 
     with _LOCK:
         goals = _read()
@@ -204,7 +204,7 @@ def _next_run_ms(job_id: Optional[str]) -> Optional[int]:
     if not job_id:
         return None
     try:
-        from muse.cron.jobs import get_job
+        from jhow.cron.jobs import get_job
 
         job = get_job(job_id) or {}
     except Exception:
@@ -329,7 +329,7 @@ def remove_goal(goal_id: str) -> None:
         goals = _read()
         goal = _find(goals, goal_id)
         if goal.get("job_id"):
-            from muse.cron.jobs import remove_job
+            from jhow.cron.jobs import remove_job
 
             remove_job(goal["job_id"])
         _write([g for g in goals if g is not goal])
@@ -342,7 +342,7 @@ def check_in_now(goal_id: str) -> None:
         raise ValueError("这个目标没有设定跟进时间")
     if goal.get("paused") or goal.get("done"):
         raise ValueError("这个目标已暂停或完成")
-    from muse.cron.jobs import trigger_job
+    from jhow.cron.jobs import trigger_job
 
     trigger_job(goal["job_id"])
 

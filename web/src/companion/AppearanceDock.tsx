@@ -11,8 +11,8 @@ import { setPetSize, setThemeMode, usePetSize, useThemeMode, type PetSize, type 
 import { useBackKey, useDialogFocus } from "./Screen";
 import { useSheetDrag } from "./sheetDrag";
 
-export const MODE_LABEL: Record<ThemeMode, string> = { system: "跟随系统", light: "浅色", dark: "深色" };
-export const SIZE_LABEL: Record<PetSize, string> = { small: "小", medium: "中", large: "大" };
+export const MODE_LABEL: Record<ThemeMode, string> = { system: "Seguir o sistema", light: "Claro", dark: "Escuro" };
+export const SIZE_LABEL: Record<PetSize, string> = { small: "Pequeno", medium: "Médio", large: "Grande" };
 
 const MODE_ICON: Record<ThemeMode, ReactNode> = {
   system: <Monitor className="h-4 w-4 shrink-0" aria-hidden="true" />,
@@ -109,22 +109,22 @@ export function AppearanceDock({ onDone }: { onDone: () => void }) {
         className="fixed inset-x-0 bottom-0 z-40 px-3"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         role="dialog"
-        aria-label="外观"
+        aria-label={"Aparência"}
       >
         <div ref={panel} tabIndex={-1} className="c-float c-sheet relative mx-auto flex max-w-2xl flex-col gap-3 rounded-[26px] p-4 pt-5 outline-none">
           <div className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-om-border" aria-hidden="true" />
           <div data-sheet-grip className="flex items-center">
-            <h2 className="flex-1 text-[17px] font-semibold">外观</h2>
+            <h2 className="flex-1 text-[17px] font-semibold">Aparência</h2>
             <button
               type="button"
               onClick={onDone}
               className={`c-primary min-h-11 rounded-full px-5 text-[14px] font-semibold transition active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS_RING}`}
             >
-              完成
+              Concluir
             </button>
           </div>
           <DockRadioGroup
-            label="模式"
+            label={"Modo"}
             value={mode}
             options={(["system", "light", "dark"] as const).map((value) => ({
               value,
@@ -134,7 +134,7 @@ export function AppearanceDock({ onDone }: { onDone: () => void }) {
             onChange={setThemeMode}
           />
           <DockRadioGroup
-            label="形象大小"
+            label={"Tamanho do avatar"}
             value={size}
             options={(["small", "medium", "large"] as const).map((value) => ({
               value,
@@ -142,7 +142,7 @@ export function AppearanceDock({ onDone }: { onDone: () => void }) {
             }))}
             onChange={setPetSize}
           />
-          <p className="c-muted text-[12px] leading-snug">上面的主聊天就是预览：选了马上能看到效果。</p>
+          <p className="c-muted text-[12px] leading-snug">O chat principal acima é a prévia: escolha e veja o efeito na hora.</p>
         </div>
       </div>
     </>

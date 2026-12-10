@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Goal } from "@/companion/companion-api";
-import { GoalsScreen } from "@/companion/muse/GoalsScreen";
+import { GoalsScreen } from "@/companion/jhow/GoalsScreen";
 
 const session = { client: { requestMutation: vi.fn() }, token: "t" };
 vi.mock("@/providers/ClientProvider", () => ({ useClient: () => session }));
@@ -48,18 +48,18 @@ describe("a goal's work", () => {
         approvals={[]}
         onDecide={vi.fn()}
         onSend={vi.fn()}
-        working={{ label: "正在搜索", asked: "继续推进我的目标「整理一份 MacBook 选购建议」" }}
+        working={{ label: "Pesquisando", asked: "继续推进我的目标「整理一份 MacBook 选购建议」" }}
         computer={null}
         onOpenCreations={onOpenCreations}
       />,
     );
     fireEvent.click(await screen.findByText("整理一份 MacBook 选购建议"));
-    expect(screen.getByText(/Adam正在推进 · 正在搜索/)).toBeInTheDocument();
+    expect(screen.getByText(/AdamEm andamento · Pesquisando/)).toBeInTheDocument();
     const rows = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
     const record = rows.filter((t) => /做出了文件|交给「比价」|做完了第 1 步/.test(t));
     expect(record[0]).toMatch(/做出了文件/);
     expect(record[2]).toMatch(/做完了第 1 步/);
-    fireEvent.click(screen.getByRole("button", { name: /做出了文件：MacBook 选购建议\.md/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Criou o arquivo:MacBook 选购建议\.md/ }));
     expect(onOpenCreations).toHaveBeenCalled();
   });
 });

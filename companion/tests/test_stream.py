@@ -6,13 +6,13 @@ import unittest
 from unittest.mock import patch
 
 from _loader import temp_dir
-from muse.app import NativeCompanionAdapter
-from muse.db import MuseDB, close_all
-from muse.engine import ChatTurnEngine
-from muse.llm.types import StreamDone, TextDelta, ToolCallComplete
-from muse.paths import muse_home_override
-from muse.runtime import close_all_shared_dbs
-from muse.streaming import DraftSegmentStreamer
+from jhow.app import NativeCompanionAdapter
+from jhow.db import JhowDB, close_all
+from jhow.engine import ChatTurnEngine
+from jhow.llm.types import StreamDone, TextDelta, ToolCallComplete
+from jhow.paths import jhow_home_override
+from jhow.runtime import close_all_shared_dbs
+from jhow.streaming import DraftSegmentStreamer
 
 
 class _RecordingSocket:
@@ -74,13 +74,13 @@ class StreamTest(unittest.TestCase):
 
     def test_notices_and_proactive_scheduled_messages_never_close_open_draft(self):
         async def scenario():
-            with MuseDB(self.home / "muse.db") as db:
+            with JhowDB(self.home / "jhow.db") as db:
                 engine = ChatTurnEngine(self.adapter, db=db, stream_llm=lambda **_: (_ for _ in ()))
                 self.adapter._engine = engine
                 self.adapter.source_for_job = lambda _job: {"kind": "checkin", "label": "主动关心"}
                 streamer = DraftSegmentStreamer(self.adapter, self.chat, "t1")
                 await streamer.push_full("正在打开页面")
-                await self.adapter.post_notice(self.chat, "好，按你刚说的调整。")
+                await self.adapter.post_notice(self.chat, "Certo, ajustando conforme você falou。")
                 await engine.deliver_proactive(self.chat, "明天停班停课了", job_id="j1")
                 self.assertIsNotNone(streamer.stream_id)
                 await streamer.close_segment(final_raw="正在打开页面：完成")
@@ -97,7 +97,7 @@ class StreamTest(unittest.TestCase):
 class TurnLifecycleAndSteeringTest(unittest.TestCase):
     def setUp(self):
         self.home = temp_dir("companion-steer-")
-        self.db = MuseDB(self.home / "muse.db")
+        self.db = JhowDB(self.home / "jhow.db")
         self.adapter = NativeCompanionAdapter(home=self.home, start_background_services=False)
         self.chat = self.adapter.store.create()
         self.sock = _RecordingSocket()
@@ -135,7 +135,7 @@ class TurnLifecycleAndSteeringTest(unittest.TestCase):
                 await release_tool.wait()
                 return '{"ok": true}'
 
-            with muse_home_override(self.home), patch("companion.modules.router.prefetch", lambda *a, **k: None):
+            with jhow_home_override(self.home), patch("companion.modules.router.prefetch", lambda *a, **k: None):
                 engine = ChatTurnEngine(self.adapter, db=self.db, stream_llm=fake_stream, execute_tool=fake_tool)
                 self.adapter._engine = engine
                 await self.adapter.submit(self.chat, "帮我查周末天气", "t1")

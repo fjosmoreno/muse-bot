@@ -85,7 +85,7 @@ def _save(vendor_id: str, kind: str, entry: dict[str, Any]) -> None:
 
 
 def _extract(urls: list[str]) -> list[tuple[str, str]]:
-    from muse.tools.web import web_extract_handler
+    from jhow.tools.web import web_extract_handler
 
     try:
         raw = json.loads(web_extract_handler({"urls": urls, "max_chars": _PAGE_CHARS}))
@@ -97,7 +97,7 @@ def _extract(urls: list[str]) -> list[tuple[str, str]]:
 
 
 def _search(entry: dict[str, Any], kind: str) -> list[str]:
-    from muse.tools.web import web_search_handler
+    from jhow.tools.web import web_search_handler
 
     query = f"{entry['name']} API {_KIND_WORDS[kind]} 价格 模型 ID 官方"
     try:
@@ -143,7 +143,7 @@ def _pages(entry: dict[str, Any], kind: str) -> list[tuple[str, str]]:
 
 
 def _ask(pages: list[tuple[str, str]], kind: str) -> list[Any]:
-    from muse.llm.auxiliary import call_llm
+    from jhow.llm.auxiliary import call_llm
 
     from .models import read_models, runtime_provider
 

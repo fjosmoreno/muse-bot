@@ -37,13 +37,14 @@ import { CardPlaceholder, CardView } from "./Cards";
 import type { ApprovalRecord, ApprovalScope, RoutingDecision } from "./companion-api";
 import { goalText, isGoalMessage } from "./GoalBanner";
 import { PetStage, PetView } from "./Pet";
+import { JhowRig, isJhowAvatar } from "./JhowRig";
 import type { PetAnimation } from "./petAnimations";
-import { elapsedWords, isProactive, replyRoute, type ChatItem, type ReplyBlock, type ReplyRoute, type TurnTask } from "./presentation";
+import { elapsedWords, isProactive, replyRoute, toolActivity, type ChatItem, type ReplyBlock, type ReplyRoute, type TurnTask } from "./presentation";
 import { useOpenViewer, type ViewerItem } from "./Viewer";
 
 function hello(now = new Date()): string {
   const hour = now.getHours();
-  return hour < 5 ? "这么晚还没睡？" : hour < 11 ? "早上好" : hour < 14 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
+  return hour < 5 ? "Ainda acordado a esta hora?" : hour < 11 ? "Bom dia" : hour < 14 ? "Boa tarde" : hour < 18 ? "Boa tarde" : "Boa noite";
 }
 
 export type StarterIconName = "list" | "compass" | "target" | "pen" | "sparkles";
@@ -83,7 +84,7 @@ export function EmptyThread({
 }: {
   avatar: string;
   face?: ReactNode;
-  /** When true, the floating MuseHeader already displays the companion pet, so skip a second PetStage. */
+  /** When true, the floating JhowHeader already displays the companion pet, so skip a second PetStage. */
   hasHeaderPet?: boolean;
   hint?: string;
   starters?: ReadonlyArray<EmptyThreadStarter>;
@@ -92,7 +93,7 @@ export function EmptyThread({
   const petPx = usePetScale();
   const showPet = !face && !hasHeaderPet;
   const hasStarters = Boolean(starters && starters.length > 0 && onSend);
-  const subtitle = hint ?? (hasStarters ? "挑一张灵感卡片快速开始，或直接告诉我你想做什么" : undefined);
+  const subtitle = hint ?? (hasStarters ? "Escolha um cartão de inspiração para começar rápido, ou diga-me diretamente o que quer fazer" : undefined);
 
   return (
     <div
@@ -141,6 +142,7 @@ export function EmptyThread({
           ))}
         </div>
       )}
+      {hasStarters && <ConnectionStrip />}
       {hasStarters && (
         <div
           data-testid="empty-shortcut-hints"
@@ -153,7 +155,7 @@ export function EmptyThread({
             >
               /
             </kbd>
-            快捷指令
+            Comandos rápidos
           </span>
           <span className="opacity-45" aria-hidden="true">·</span>
           <span className="inline-flex items-center gap-1.5">
@@ -163,7 +165,7 @@ export function EmptyThread({
             >
               ⌘K
             </kbd>
-            全局面板
+            Painel global
           </span>
         </div>
       )}
@@ -173,7 +175,7 @@ export function EmptyThread({
 
 export function TypingBubble() {
   return (
-    <div className="c-rise flex" role="status" aria-label="正在输入">
+    <div className="c-rise flex" role="status" aria-label={"Digitando"}>
       <div className="c-bubble-agent flex items-center gap-1 rounded-[20px] rounded-bl-[6px] px-4 py-3.5">
         <span className="c-dot h-1.5 w-1.5 rounded-full bg-current opacity-60" />
         <span className="c-dot h-1.5 w-1.5 rounded-full bg-current opacity-60" />
@@ -190,8 +192,8 @@ function viewerItems(media: UIMediaAttachment[]): ViewerItem[] {
           key: `${item.url}-${index}`,
           kind: item.kind === "image" || item.kind === "video" ? item.kind : ("document" as const),
           url: item.url,
-          name: item.name ?? (item.kind === "image" ? "图片.png" : item.kind === "video" ? "视频.mp4" : "文件"),
-          title: item.name ?? (item.kind === "image" ? "图片" : item.kind === "video" ? "视频" : "文件"),
+          name: item.name ?? (item.kind === "image" ? "imagem.png" : item.kind === "video" ? "vídeo.mp4" : "Arquivo"),
+          title: item.name ?? (item.kind === "image" ? "Imagem" : item.kind === "video" ? "Vídeo" : "Arquivo"),
         }]
       : [],
   );
@@ -216,7 +218,7 @@ function MediaCards({ media, align }: { media: UIMediaAttachment[]; align: "star
             <a key={key} href={item.url} target="_blank" rel="noreferrer" onClick={open(item.url)} className="block max-w-[78%]">
               <img
                 src={item.url}
-                alt={item.name ?? "图片"}
+                alt={item.name ?? "Imagem"}
                 loading="lazy"
                 className="max-h-80 w-auto rounded-[20px] object-cover"
               />
@@ -248,8 +250,8 @@ function BookmarkCornerBadge({ align }: { align: "start" | "end" }) {
   return (
     <span
       data-testid="message-bookmark-badge"
-      aria-label="已收藏"
-      title="已收藏"
+      aria-label={"Favoritado"}
+      title={"Favoritado"}
       className={`pointer-events-none absolute -top-1.5 z-10 grid h-5 w-5 place-items-center rounded-full shadow-sm ${
         align === "end" ? "-left-1.5" : "-right-1.5"
       }`}
@@ -297,7 +299,7 @@ function UserTurn({
         {relay.face}
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
           <span className="c-muted px-1 text-[12.5px]">
-            {relay.name} 转来 · {message.sessionMessage.session.name}
+            {relay.name} Encaminhado · {message.sessionMessage.session.name}
           </span>
           <div className="c-bubble-agent c-bubble-text max-w-[85%] whitespace-pre-wrap rounded-[20px] rounded-tl-[6px] px-4 py-2.5">{text}</div>
         </div>
@@ -309,12 +311,12 @@ function UserTurn({
       {goal && (
         <span className="c-muted flex items-center gap-1 px-1 text-xs">
           <Target className="h-3.5 w-3.5" aria-hidden="true" />
-          交给它的目标
+          Objetivo atribuído a ele
         </span>
       )}
       {message.sessionMessage && !relay && (
         // Work another chat handed this helper.
-        <span className="c-muted px-1 text-xs">来自{message.sessionMessage.session.name}</span>
+        <span className="c-muted px-1 text-xs">De{message.sessionMessage.session.name}</span>
       )}
       {media.length > 0 && <MediaCards media={media} align="end" />}
       {parsed.quotedContext && (
@@ -338,7 +340,7 @@ function UserTurn({
             }}
             rows={3}
             autoFocus
-            aria-label="编辑消息内容"
+            aria-label={"Editar conteúdo da mensagem"}
             disabled={editing.busy}
             className="w-full resize-y rounded-xl bg-transparent p-1.5 text-[15px] leading-snug outline-none ring-1 ring-[var(--c-border)] focus:ring-2 focus:ring-[var(--c-primary)]"
           />
@@ -355,7 +357,7 @@ function UserTurn({
               className="c-pressable rounded-full px-3 py-1 text-[13px]"
               style={{ background: "var(--c-fill)" }}
             >
-              取消
+              Cancelar
             </button>
             <button
               type="button"
@@ -363,7 +365,7 @@ function UserTurn({
               onClick={editing.onConfirm}
               className="c-primary rounded-full px-3.5 py-1 text-[13px] font-semibold disabled:opacity-45"
             >
-              {editing.busy ? "重发中…" : "确认并重发"}
+              {editing.busy ? "Reenviando…" : "Confirmar e reenviar"}
             </button>
           </div>
         </div>
@@ -377,7 +379,7 @@ function UserTurn({
           </div>
         )
       )}
-      {failed && <span className="c-danger px-1 text-xs">未发送</span>}
+      {failed && <span className="c-danger px-1 text-xs">Não enviado</span>}
     </div>
   );
   if (!me) return turn;
@@ -397,12 +399,12 @@ export interface Speaker {
 }
 
 const REPLY_EFFORT_LABEL: Record<string, string> = {
-  low: "低思考",
-  medium: "中思考",
-  high: "高思考",
-  xhigh: "极高思考",
-  max: "最高思考",
-  adaptive: "自动思考",
+  low: "Raciocínio baixo",
+  medium: "Raciocínio médio",
+  high: "Raciocínio alto",
+  xhigh: "Raciocínio muito alto",
+  max: "Raciocínio máximo",
+  adaptive: "Raciocínio automático",
 };
 
 /** Restrained model provenance badge under a reply; tapping reveals routing reason or provider/model details. */
@@ -411,8 +413,8 @@ function AnsweredBy({ route }: { route: ReplyRoute }) {
   const effortLabel = route.reasoningEffort ? REPLY_EFFORT_LABEL[route.reasoningEffort] ?? route.reasoningEffort : null;
   const detailParts: string[] = [];
   if (route.why) detailParts.push(route.why);
-  if (route.model && route.model !== route.answeredBy) detailParts.push(`模型：${route.model}`);
-  if (route.provider) detailParts.push(`服务商：${route.provider}`);
+  if (route.model && route.model !== route.answeredBy) detailParts.push(`Modelo:${route.model}`);
+  if (route.provider) detailParts.push(`Provedor:${route.provider}`);
   const hasDetails = detailParts.length > 0;
   return (
     <button
@@ -428,7 +430,7 @@ function AnsweredBy({ route }: { route: ReplyRoute }) {
     >
       <span className="inline-flex flex-wrap items-center gap-1">
         <Cpu className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
-        <span>由 {route.answeredBy} 回答</span>
+        <span>Respondido por {route.answeredBy}</span>
         {effortLabel && <span className="opacity-75">· {effortLabel}</span>}
         {route.fallback && (
           <span
@@ -436,7 +438,7 @@ function AnsweredBy({ route }: { route: ReplyRoute }) {
             className="rounded-full px-1.5 py-0.5 text-[10.5px] font-medium"
             style={{ background: "var(--c-fill)", color: "var(--c-primary)" }}
           >
-            原模型出错，换了备用
+            O modelo original falhou, alternado para o reserva
           </span>
         )}
       </span>
@@ -445,86 +447,20 @@ function AnsweredBy({ route }: { route: ReplyRoute }) {
   );
 }
 
-/** Collapsible Claude-style thinking disclosure rendered above an assistant reply when `message.reasoning` is present. */
-export function ReasoningBlock({
-  reasoning,
-  streaming = false,
-}: {
+/**
+ * Decisão de produto do JHOW: nada de raciocínio interno na tela. O modelo costuma pensar em
+ * inglês ou chinês, e esse texto nunca deve chegar ao usuário — o resumo localizado já aparece
+ * na linha de atividade do turno. A função continua exportada para não quebrar os imports
+ * existentes, mas não renderiza nada.
+ */
+export function ReasoningBlock(_props: {
   reasoning: string;
   streaming?: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const trimmed = reasoning.trim();
-  if (!trimmed) return null;
-
-  const flatPreview = trimmed.replace(/\s+/g, " ");
-  const livePreview = flatPreview.length > 110 ? `…${flatPreview.slice(-110)}` : flatPreview;
-
-  return (
-    <div
-      data-testid="reasoning-block"
-      data-reasoning-streaming={streaming ? "true" : "false"}
-      className="c-card mb-1 flex w-full max-w-[92%] flex-col overflow-hidden rounded-2xl border border-l-[2.5px] text-[12.5px] sm:max-w-[88%]"
-      style={{
-        borderColor: "var(--c-border)",
-        borderLeftColor: "var(--c-primary)",
-        background: "color-mix(in oklab, var(--c-accent-soft) 24%, var(--c-surface))",
-      }}
-    >
-      <button
-        type="button"
-        data-testid="reasoning-toggle"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((prev) => !prev)}
-        className="c-pressable flex w-full items-center gap-2 px-3.5 py-2 text-left"
-      >
-        {streaming ? (
-          <span
-            data-testid="reasoning-pulse"
-            className="h-2 w-2 shrink-0 animate-pulse rounded-full motion-reduce:animate-none"
-            style={{ background: "var(--c-primary)" }}
-            aria-hidden="true"
-          />
-        ) : (
-          <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
-        )}
-        <span className="min-w-0 flex-1 truncate font-medium">
-          {streaming
-            ? "正在深度思考…"
-            : expanded
-              ? "已深度思考 · 点击收起"
-              : "已深度思考 · 点击展开"}
-        </span>
-        <span className="c-muted shrink-0 text-[11px] tabular-nums">{trimmed.length} 字</span>
-        <ChevronDown
-          className={`c-muted h-3.5 w-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
-      </button>
-
-      {streaming && !expanded && (
-        <p
-          data-testid="reasoning-live-preview"
-          className="c-muted line-clamp-2 border-t px-3.5 py-2 text-[12px] leading-relaxed"
-          style={{ borderColor: "var(--c-border)" }}
-        >
-          {livePreview}
-        </p>
-      )}
-
-      <div className="c-disclosure" data-open={expanded ? "true" : "false"}>
-        <div className="c-disclosure-inner" aria-hidden={!expanded}>
-          <div
-            data-testid={expanded ? "reasoning-content" : undefined}
-            className="c-muted max-h-72 overflow-y-auto whitespace-pre-wrap break-words border-t px-3.5 py-2.5 text-[12.5px] leading-relaxed"
-            style={{ borderColor: "var(--c-border)" }}
-          >
-            {trimmed}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  // A props continua aceita para manter a API do componente (o conteúdo nunca é exibido).
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  void _props;
+  return null;
 }
 
 /** Under a reply that took steps: compact summary pill that expands into a structured vertical timeline card. */
@@ -542,8 +478,8 @@ function TaskChip({ task }: { task: TurnTask }) {
       >
         <ListChecks className="h-3.5 w-3.5 shrink-0" style={{ color: failed ? "var(--c-danger)" : "var(--c-primary)" }} aria-hidden="true" />
         <span>
-          做了 {task.steps.length} 步{task.ms >= 1000 ? ` · 用时 ${elapsedWords(task.ms)}` : ""}
-          {failed ? " · 有一步出错" : ""}
+          Executou {task.steps.length} etapas{task.ms >= 1000 ? ` · Tempo ${elapsedWords(task.ms)}` : ""}
+          {failed ? " · uma etapa falhou" : ""}
         </span>
         <ChevronDown
           className={`h-3 w-3 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
@@ -590,7 +526,7 @@ function TaskChip({ task }: { task: TurnTask }) {
                 </span>
                 <span className={`min-w-0 flex-1 pt-0.5 ${step.failed ? "c-danger font-medium" : ""}`}>
                   {step.title}
-                  {step.failed ? "（出错了）" : ""}
+                  {step.failed ? "(falhou)" : ""}
                 </span>
                 <span className="c-muted shrink-0 pt-0.5 font-mono text-[11px] tabular-nums opacity-65">
                   {String(idx + 1).padStart(2, "0")}
@@ -721,7 +657,7 @@ function ReplyTurn({
         proactive && (
           <span className="c-muted flex items-center gap-1 px-1 text-xs">
             <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
-            {message.source?.label || "主动消息"}
+            {message.source?.label || "Mensagem automática"}
           </span>
         )
       )}
@@ -743,7 +679,7 @@ function ReplyTurn({
                 style={{ background: "var(--c-fill)", color: "var(--c-text)" }}
               >
                 <ListTree className="h-3.5 w-3.5" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
-                目录 ({headings.length} 节)
+                Índice ({headings.length} seções)
                 <ChevronDown
                   className={`h-3 w-3 transition-transform ${outlineOpen ? "rotate-180" : ""}`}
                   aria-hidden="true"
@@ -760,19 +696,19 @@ function ReplyTurn({
               {collapsed ? (
                 <>
                   <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  展开全文
+                  Expandir tudo
                 </>
               ) : (
                 <>
                   <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                  收起长文
+                  Recolher texto longo
                 </>
               )}
             </button>
           </div>
           {hasOutline && outlineOpen && (
             <nav
-              aria-label="回复章节目录"
+              aria-label={"Responder ao índice de seções"}
               data-testid="reply-outline-nav"
               className="c-card flex w-full flex-col gap-0.5 rounded-2xl px-2.5 py-2"
             >
@@ -841,7 +777,7 @@ function ReplyTurn({
               style={{ color: "var(--c-primary)" }}
             >
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-              展开全文
+              Expandir tudo
             </button>
           </div>
         )}
@@ -861,6 +797,163 @@ function ReplyTurn({
   );
 }
 
+function LiveWorkBox({ items, events: liveEvents, startedAt: startedAtProp }: {
+  items: ChatItem[];
+  events?: UIMessage["toolEvents"];
+  startedAt?: number;
+}) {
+  const latest = useMemo(() => {
+    for (let i = items.length - 1; i >= 0; i -= 1) {
+      const item = items[i];
+      if (item.type === "reply") return item;
+    }
+    return undefined;
+  }, [items]);
+  const events = liveEvents?.length ? liveEvents : (latest?.message.toolEvents ?? []);
+  const active = new Map<string, NonNullable<UIMessage["toolEvents"]>[number]>();
+  for (const event of events) {
+    const id = String(event.call_id || event.name || "");
+    if (event.phase === "start") active.set(id, event);
+    else if (event.phase === "end" || event.phase === "error") active.delete(id);
+  }
+  const running = [...active.values()];
+  const completed = events.filter((event) => event.phase === "end" || event.phase === "error");
+  const current = running.at(-1);
+  const currentLabel = current?.name ? toolActivity(String(current.name)).label : "Processando resposta";
+  const recent = useMemo(() => {
+    const seen = new Set<string>();
+    return [...events].reverse().filter((event) => {
+      const name = String(event.name || "");
+      if (!name || seen.has(name)) return false;
+      seen.add(name);
+      return true;
+    }).slice(0, 4).reverse().map((event) => ({
+      name: String(event.name || ""),
+      label: toolActivity(String(event.name || "")).label,
+      phase: String(event.phase || ""),
+    }));
+  }, [events]);
+  const [now, setNow] = useState(() => Date.now());
+  const startedAt = startedAtProp ?? latest?.message.createdAt ?? now;
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
+  return (
+    <div className="c-card c-rise mb-1 rounded-2xl px-4 py-3" role="status" aria-live="polite">
+      <div className="flex items-center gap-2">
+        <Cpu className="h-4 w-4 shrink-0 animate-pulse" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
+        <span className="text-[13.5px] font-semibold">Jhow está trabalhando</span>
+        <span className="c-muted ml-auto text-[12px]">{seconds}s</span>
+      </div>
+      <div className="c-muted mt-1 text-[12.5px]">{currentLabel}…</div>
+      <div className="c-muted mt-1 text-[11.5px]">
+        {completed.length} etapa(s) concluída(s){running.length ? ` · ${running.length} em andamento` : ""}
+      </div>
+      {recent.length > 0 && (
+        <div className="mt-2 flex flex-col gap-1 border-t pt-2" style={{ borderColor: "var(--c-border)" }}>
+          {recent.map((step, index) => (
+            <div key={`${step.name}-${index}`} className="c-muted flex items-center gap-1.5 text-[11.5px]">
+              <Check className={`h-3 w-3 shrink-0 ${step.phase === "error" ? "text-red-500" : ""}`} aria-hidden="true" />
+              <span className="truncate">{step.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+/** Brand shortcuts shown on the empty home: nativo, MCP ou via navegador. */
+const JHOW_CONNECTIONS: { slug: string; name: string; mode: "nativo" | "mcp" | "navegador"; color: string }[] = [
+  { slug: "gmail", name: "Gmail", mode: "nativo", color: "EA4335" },
+  { slug: "googlecalendar", name: "Agenda", mode: "nativo", color: "4285F4" },
+  { slug: "googledrive", name: "Drive", mode: "nativo", color: "0F9D58" },
+  { slug: "googledocs", name: "Docs", mode: "nativo", color: "4285F4" },
+  { slug: "googlesheets", name: "Sheets", mode: "nativo", color: "0F9D58" },
+  { slug: "googletasks", name: "Tasks", mode: "nativo", color: "4285F4" },
+  { slug: "notion", name: "Notion", mode: "mcp", color: "111111" },
+  { slug: "trello", name: "Trello", mode: "mcp", color: "0052CC" },
+  { slug: "github", name: "GitHub", mode: "mcp", color: "181717" },
+  { slug: "wordpress", name: "WordPress", mode: "mcp", color: "21759B" },
+  { slug: "n8n", name: "n8n", mode: "mcp", color: "EA4B71" },
+  { slug: "telegram", name: "Telegram", mode: "mcp", color: "26A5E4" },
+  { slug: "whatsapp", name: "WhatsApp", mode: "navegador", color: "25D366" },
+  { slug: "instagram", name: "Instagram", mode: "navegador", color: "E4405F" },
+  { slug: "facebook", name: "Facebook", mode: "navegador", color: "0866FF" },
+  { slug: "youtube", name: "YouTube", mode: "navegador", color: "FF0000" },
+  { slug: "linkedin", name: "LinkedIn", mode: "navegador", color: "0A66C2" },
+  { slug: "canva", name: "Canva", mode: "navegador", color: "00C4CC" },
+  { slug: "figma", name: "Figma", mode: "navegador", color: "F24E1E" },
+  { slug: "shopify", name: "Shopify", mode: "navegador", color: "7AB55C" },
+  { slug: "stripe", name: "Stripe", mode: "navegador", color: "635BFF" },
+  { slug: "discord", name: "Discord", mode: "navegador", color: "5865F2" },
+  { slug: "zoom", name: "Zoom", mode: "navegador", color: "2D8CFF" },
+  { slug: "dropbox", name: "Dropbox", mode: "navegador", color: "0061FF" },
+  { slug: "microsoft", name: "Microsoft 365", mode: "navegador", color: "5E5E5E" },
+  { slug: "slack", name: "Slack", mode: "navegador", color: "4A154B" },
+  { slug: "airtable", name: "Airtable", mode: "navegador", color: "18BFFF" },
+  { slug: "hubspot", name: "HubSpot", mode: "navegador", color: "FF7A59" },
+  { slug: "zendesk", name: "Zendesk", mode: "navegador", color: "03363D" },
+  { slug: "salesforce", name: "Salesforce", mode: "navegador", color: "00A1E0" },
+  { slug: "tiktok", name: "TikTok", mode: "navegador", color: "000000" },
+  { slug: "x", name: "X", mode: "navegador", color: "000000" },
+];
+
+function ConnectionIcon({ item }: { item: (typeof JHOW_CONNECTIONS)[number] }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="jhow-connection" title={`${item.name} · ${item.mode}`}>
+      <span className="jhow-connection__tile" style={{ color: `#${item.color}` }}>
+        {failed ? (
+          <b aria-hidden="true">{item.name.slice(0, 1)}</b>
+        ) : (
+          <img
+            src={`https://cdn.simpleicons.org/${item.slug}/${item.color}`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => setFailed(true)}
+          />
+        )}
+      </span>
+      <small>{item.name}</small>
+    </span>
+  );
+}
+
+function ConnectionStrip() {
+  const row = [...JHOW_CONNECTIONS, ...JHOW_CONNECTIONS];
+  return (
+    <section className="jhow-connections" aria-label="Conexões do JHOW">
+      <header>
+        <div>
+          <span className="jhow-connections__eyebrow">CONEXÕES</span>
+          <h3>Conecte o JHOW ao que você já usa.</h3>
+        </div>
+        <p><b>Google</b> é nativo. <b>Notion, Trello, GitHub, WordPress, n8n e Telegram</b> entram por MCP. <b>WhatsApp, Instagram, Facebook, YouTube</b> e outros sites via navegador/agente local.</p>
+      </header>
+      <div className="jhow-connections__viewport">
+        <div className="jhow-connections__row">
+          {row.map((item, index) => <ConnectionIcon key={`${item.slug}-${index}`} item={item} />)}
+        </div>
+        <div className="jhow-connections__row jhow-connections__row--reverse">
+          {row.map((item, index) => <ConnectionIcon key={`r-${item.slug}-${index}`} item={item} />)}
+        </div>
+      </div>
+      <footer>
+        <span><i className="dot dot--native" /> Nativo</span>
+        <span><i className="dot dot--mcp" /> MCP</span>
+        <span><i className="dot dot--browser" /> Navegador</span>
+        <span>Suas chaves ficam no seu tenant.</span>
+      </footer>
+    </section>
+  );
+}
+
 /** While it works on a reply: the pet acting out the current step, and what that step is. */
 export interface WorkingPet {
   avatar: string | null;
@@ -876,8 +969,10 @@ export interface WorkingPet {
 function WorkingRow({ avatar, animation, loop, onDone, label, face }: WorkingPet) {
   const petPx = usePetScale();
   return (
-    <div className="c-rise flex items-end gap-2" role="status" aria-label={label ?? "正在输入"}>
-      {face ?? <PetView value={avatar} animation={animation} loop={loop} onDone={onDone} size={petPx(72)} />}
+    <div className="c-rise flex items-end gap-2" role="status" aria-label={label ?? "Digitando"}>
+      {face ?? (isJhowAvatar(avatar)
+        ? <JhowRig size={petPx(72)} busy />
+        : <PetView value={avatar} animation={animation} loop={loop} onDone={onDone} size={petPx(72)} />)}
       <div className={`c-bubble-agent flex min-h-10 items-center gap-1 rounded-[20px] px-4 py-2 text-[14px] ${face ? "self-start rounded-tl-[6px]" : "mb-2"}`}>
         {label ?? (
           <>
@@ -894,6 +989,9 @@ function WorkingRow({ avatar, animation, loop, onDone, label, face }: WorkingPet
 export const ChatThread = memo(function ChatThread({
   items,
   typing,
+  active,
+  liveEvents,
+  liveStartedAt,
   routes,
   onDecide,
   working,
@@ -915,6 +1013,11 @@ export const ChatThread = memo(function ChatThread({
 }: {
   items: ChatItem[];
   typing: boolean;
+  /** The whole turn is running, even when no reply bubble is pending. */
+  active?: boolean;
+  /** Raw tool events from the live stream (including internal trace messages). */
+  liveEvents?: UIMessage["toolEvents"];
+  liveStartedAt?: number;
   /** A document it is writing now, shown as it will look before it is sent. */
   draft?: FileDraft | null;
   /** Names the companion's reply right after a helper's, so the two aren't read as one. */
@@ -955,6 +1058,10 @@ export const ChatThread = memo(function ChatThread({
   onOpenMemory?: () => void;
 }) {
   const indent = messenger ? "pl-11" : "";
+  const historyRef = useRef(items);
+  if (items.length > 0) historyRef.current = items;
+  // A live turn can briefly publish an empty projection while reconnecting; never blank the thread.
+  const sourceItems = items.length > 0 || !(typing || active) ? items : historyRef.current;
   const threadRef = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState<{
     messageId: string;
@@ -970,6 +1077,11 @@ export const ChatThread = memo(function ChatThread({
     left: number;
     positioned: boolean;
   } | null>(null);
+  // A long conversation renders hundreds of Markdown replies and cards. Keeping the
+  // newest page in the DOM keeps typing responsive; older pages load on demand.
+  const HISTORY_PAGE = 60;
+  const [historyLimit, setHistoryLimit] = useState(HISTORY_PAGE);
+  const firstVisible = Math.max(0, sourceItems.length - historyLimit);
 
   useEffect(() => {
     if (!onQuoteSelection) {
@@ -1034,7 +1146,7 @@ export const ChatThread = memo(function ChatThread({
       await onEditMessage?.(editing.message, nextContent);
       setEditing(null);
     } catch (error) {
-      const msg = error instanceof Error ? error.message : "编辑重发失败";
+      const msg = error instanceof Error ? error.message : "Falha ao editar e reenviar";
       setEditing((prev) => (prev ? { ...prev, busy: false, error: msg } : null));
     }
   };
@@ -1061,7 +1173,7 @@ export const ChatThread = memo(function ChatThread({
     if (!latestReplyItem) return;
     const plain = spokenText(latestReplyItem.message.content).trim();
     if (!plain) return;
-    const speakerPrefix = companionName ? `${companionName}回复：` : "新回复：";
+    const speakerPrefix = companionName ? `${companionName}: Resposta:` : "Nova resposta:";
     setSrAnnouncement(`${speakerPrefix}${plain.slice(0, 200)}`);
   }, [replyBusy, latestReplyItem, companionName]);
 
@@ -1096,7 +1208,17 @@ export const ChatThread = memo(function ChatThread({
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {srAnnouncement}
       </div>
-      {items.map((item, itemIndex) => {
+      {firstVisible > 0 && (
+        <button
+          type="button"
+          onClick={() => setHistoryLimit((value) => value + HISTORY_PAGE)}
+          className="c-card c-pressable mx-auto rounded-full px-3 py-1.5 text-[12px] font-medium"
+        >
+          Carregar mensagens anteriores ({firstVisible})
+        </button>
+      )}
+      {sourceItems.slice(firstVisible).map((item, index) => {
+        const itemIndex = firstVisible + index;
         if (item.type === "day") {
           return (
             <p key={item.id} className="c-muted pt-2 text-center text-xs">
@@ -1112,7 +1234,7 @@ export const ChatThread = memo(function ChatThread({
                   key={item.id}
                   type="button"
                   onClick={onOpenMemory}
-                  aria-label={`${item.text}，查看记忆`}
+                  aria-label={`${item.text}，ver memória`}
                   className="c-card c-pressable c-rise mx-auto inline-flex max-w-[88%] items-center gap-1.5 self-center rounded-full px-3 py-1.5 text-left text-[12.5px] leading-snug transition-transform active:scale-[0.98] motion-reduce:transition-none"
                 >
                   <Brain className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
@@ -1165,6 +1287,7 @@ export const ChatThread = memo(function ChatThread({
                 timestamp={item.message.createdAt}
                 extra={userExtra}
                 bookmarked={userBookmarked}
+                onReply={onMessageAction ? () => onMessageAction("quote", item.message, "user") : undefined}
                 onAction={
                   isEditing || !userHasActions
                     ? undefined
@@ -1230,6 +1353,7 @@ export const ChatThread = memo(function ChatThread({
               timestamp={item.message.createdAt}
               extra={replyExtra}
               bookmarked={replyBookmarked}
+              onReply={onMessageAction ? () => onMessageAction("quote", item.message, "reply") : undefined}
               speaking={isSpeakingTarget && speechStatus === "playing"}
               speechLoading={isSpeakingTarget && speechStatus === "loading"}
               regenerateModels={itemIndex === regenerable ? regenerateModels : undefined}
@@ -1270,6 +1394,7 @@ export const ChatThread = memo(function ChatThread({
         );
       })}
       {typing && draft && <DraftCard key={draft.id} draft={draft} />}
+      {(typing || active) && <LiveWorkBox items={sourceItems} events={liveEvents} startedAt={liveStartedAt} />}
       {typing && (working ? <WorkingRow {...working} /> : <TypingBubble />)}
       {selectionQuote && onQuoteSelection && (
         <div
@@ -1298,10 +1423,24 @@ export const ChatThread = memo(function ChatThread({
             className="c-float c-primary pointer-events-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium shadow-lg"
           >
             <Quote className="h-3.5 w-3.5" aria-hidden="true" />
-            引用追问
+            Pergunta de acompanhamento com citação
           </button>
         </div>
       )}
     </div>
   );
-});
+}, (prev, next) => (
+  prev.items === next.items
+  && prev.typing === next.typing
+  && prev.active === next.active
+  && prev.liveEvents === next.liveEvents
+  && prev.liveStartedAt === next.liveStartedAt
+  && prev.routes === next.routes
+  && prev.draft?.id === next.draft?.id
+  && prev.working?.label === next.working?.label
+  && prev.working?.animation === next.working?.animation
+  && prev.highlightedTurnId === next.highlightedTurnId
+  && prev.bookmarkedKeys === next.bookmarkedKeys
+  && prev.speakingMessageId === next.speakingMessageId
+  && prev.speechStatus === next.speechStatus
+));

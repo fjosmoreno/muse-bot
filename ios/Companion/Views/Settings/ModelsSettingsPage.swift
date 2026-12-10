@@ -21,7 +21,7 @@ struct ModelsSettingsPage: View {
     private var names: [String] { presets.compactMap { $0["name"].nonemptyString } }
     private var automatic: Bool { resource.value["settings"]["enabled"].boolValue }
     private var defaultName: String { resource.value["default"].stringValue }
-    static let kindLabels = ["text": "对话", "image": "图像", "video": "视频"]
+    static let kindLabels = ["text": "Conversa", "image": "图像", "video": "Vídeo"]
 
     var body: some View {
         Form {
@@ -38,7 +38,7 @@ struct ModelsSettingsPage: View {
                 if kind == "text" { textSections } else { mediaSections(kind) }
             }
         }
-        .settingsStyle("模型")
+        .settingsStyle("Modelos")
         .task { await resource.load(store) }
         .task { await catalog.load(store) }
         .refreshable { await resource.load(store) }
@@ -64,7 +64,7 @@ struct ModelsSettingsPage: View {
             } else {
                 Picker(selection: Binding(get: { resource.value["settings"]["fixed"].stringValue },
                                           set: { save(["fixed": $0.isEmpty ? .null : .string($0)]) })) {
-                    Text(defaultName.isEmpty ? "默认" : "默认（\(defaultName)）").tag("")
+                    Text(defaultName.isEmpty ? "Padrão" : "默认（\(defaultName)）").tag("")
                     ForEach(names, id: \.self) { Text($0).tag($0) }
                 } label: { Label("一直使用", systemImage: "sparkles") }.disabled(resource.busy)
             }
@@ -132,9 +132,9 @@ struct ModelsSettingsPage: View {
         return parts.joined(separator: " · ")
     }
 
-    static let efforts: [(value: String, label: String)] = [("default", "默认"), ("none", "关闭"), ("low", "低"), ("medium", "中"), ("high", "高"), ("max", "最高")]
+    static let efforts: [(value: String, label: String)] = [("default", "Padrão"), ("none", "Fechar"), ("low", "低"), ("medium", "中"), ("high", "高"), ("max", "最高")]
     static func effortLabel(_ effort: String?) -> String {
-        guard let effort else { return "默认" }
+        guard let effort else { return "Padrão" }
         return efforts.first { $0.value == effort }?.label ?? effort
     }
 
@@ -198,7 +198,7 @@ struct ModelsSettingsPage: View {
             if inUse {
                 Image(systemName: "checkmark").font(.footnote.weight(.semibold)).foregroundStyle(CompanionPalette.primary).accessibilityLabel("正在用")
             } else if !canPrice {
-                Button(confirmDelete == name ? "确认删除" : "删除") {
+                Button(confirmDelete == name ? "确认删除" : "Excluir") {
                     if confirmDelete == name { confirmDelete = nil; Task { await resource.change(store, "companion.models.remove", ["name": .string(name)]) } }
                     else { confirmDelete = name }
                 }.font(.footnote).foregroundStyle(.red).buttonStyle(.plain).disabled(resource.busy)

@@ -27,6 +27,11 @@ EXPECTED_HTTP_AND_WS_ROUTES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("/", ("GET",)),
     ("/ws/computer", ("WS",)),
     ("/api/webui/companion/computer", ("GET",)),
+    # Rotas próprias do JHOW (máquinas, equipe, login assistido e frame do navegador remoto).
+    ("/api/webui/live/frame", ("GET",)),
+    ("/api/webui/team/tasks", ("GET",)),
+    ("/api/webui/machines", ("GET", "POST")),
+    ("/api/webui/browser/login", ("POST",)),
     ("/webui/bootstrap", ("GET",)),
     ("/api/pair", ("POST",)),
     ("/api/pair/code", ("POST",)),
@@ -192,7 +197,7 @@ FORBIDDEN_LEGACY_IMPORTS: frozenset[str] = frozenset({
 })
 
 ALLOWED_EXTERNAL_TOP_MODULES: frozenset[str] = frozenset({
-    "muse",
+    "jhow",
     "companion",
     "_loader",
     "test_auth_devices",
@@ -241,7 +246,7 @@ def _make_stub_adapter(folder: Path, *, with_web_dist: bool = False):
     web_dist = folder / "web-dist"
     if with_web_dist:
         web_dist.mkdir(parents=True, exist_ok=True)
-        (web_dist / "companion.html").write_text("<!doctype html><title>Muse Bot</title>\n", encoding="utf-8")
+        (web_dist / "companion.html").write_text("<!doctype html><title>JHOW BOT</title>\n", encoding="utf-8")
 
     class StubAdapter:
         def __init__(self):
@@ -353,14 +358,14 @@ class WireAndSeamContractTest(unittest.TestCase):
             )
             self.assertEqual(cached.status_code, 304)
 
-    def test_ast_zero_hermes_imports_across_muse_companion_and_tools(self):
+    def test_ast_zero_hermes_imports_across_jhow_companion_and_tools(self):
         import sys
 
         repo_root = ROOT.parent
         stdlib = sys.stdlib_module_names
         violations: list[str] = []
         py_files: list[Path] = []
-        for top_dir in ("muse", "companion", "tools"):
+        for top_dir in ("jhow", "companion", "tools"):
             py_files.extend(sorted((repo_root / top_dir).rglob("*.py")))
         self.assertGreater(len(py_files), 80)
 
@@ -395,12 +400,12 @@ class WireAndSeamContractTest(unittest.TestCase):
         self.assertEqual(
             violations,
             [],
-            "Forbidden or unapproved imports found in muse/, companion/, or tools/:\n" + "\n".join(violations),
+            "Forbidden or unapproved imports found in jhow/, companion/, or tools/:\n" + "\n".join(violations),
         )
 
-    def test_muse_core_sloc_budget_and_removed_legacy_artifacts(self):
+    def test_jhow_core_sloc_budget_and_removed_legacy_artifacts(self):
         repo_root = ROOT.parent
-        muse_root = repo_root / "muse"
+        jhow_root = repo_root / "jhow"
 
         def count_sloc(path: Path) -> int:
             return sum(
@@ -409,33 +414,33 @@ class WireAndSeamContractTest(unittest.TestCase):
                 if line.strip() and not line.lstrip().startswith("#")
             )
 
-        # 1) muse/ core kernel (top-level muse/*.py) must stay strictly under 7,750 SLOC (Wave 8 slimming).
-        kernel_files = sorted(muse_root.glob("*.py"))
+        # 1) jhow/ core kernel (top-level jhow/*.py) must stay strictly under 7,750 SLOC (Wave 8 slimming).
+        kernel_files = sorted(jhow_root.glob("*.py"))
         self.assertGreaterEqual(len(kernel_files), 15)
         kernel_sloc = sum(count_sloc(p) for p in kernel_files)
-        self.assertLess(kernel_sloc, 7750, f"muse/ core kernel SLOC ({kernel_sloc}) exceeds 7,750 budget")
+        self.assertLess(kernel_sloc, 7750, f"jhow/ core kernel SLOC ({kernel_sloc}) exceeds 7,750 budget")
         for p in kernel_files:
             self.assertLess(count_sloc(p), 980, f"{p.name} exceeds 980 SLOC kernel file budget")
         for sub in ("security/__init__.py", "security/log_privacy.py", "turn/__init__.py", "turn/helpers.py"):
-            self.assertTrue((muse_root / sub).is_file(), f"missing muse/{sub}")
+            self.assertTrue((jhow_root / sub).is_file(), f"missing jhow/{sub}")
 
-        # 2) Every production module across muse/ must stay strictly under 1,000 SLOC.
+        # 2) Every production module across jhow/ must stay strictly under 1,000 SLOC.
         oversized: list[str] = []
-        for py_file in sorted(muse_root.rglob("*.py")):
+        for py_file in sorted(jhow_root.rglob("*.py")):
             if "tests" in py_file.parts:
                 continue
             sloc = count_sloc(py_file)
             if sloc >= 1000:
                 oversized.append(f"{py_file.relative_to(repo_root).as_posix()} ({sloc} SLOC)")
-        self.assertEqual(oversized, [], "Oversized muse/ modules (>= 1,000 SLOC):\n" + "\n".join(oversized))
+        self.assertEqual(oversized, [], "Oversized jhow/ modules (>= 1,000 SLOC):\n" + "\n".join(oversized))
 
         # 3) Legacy Hermes bootstrap/plugin files must be removed in v2.0.
         for removed_rel in ("companion/plugin.yaml", "tools/fetch-hermes.sh", "tools/hermes-config.example.yaml"):
             self.assertFalse((repo_root / removed_rel).exists(), f"Legacy file should be deleted: {removed_rel}")
 
-    def test_persona_notices_stay_in_sync_with_muse_notices(self):
+    def test_persona_notices_stay_in_sync_with_jhow_notices(self):
         from _loader import load
-        from muse import notices
+        from jhow import notices
 
         _, (persona,) = load("persona")
         self.assertEqual(set(persona._COMPANION_ZH.keys()), set(notices.NOTICE_KEYS))

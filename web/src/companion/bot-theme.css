@@ -1,0 +1,428 @@
+/* JHOW BOT — street-paper theme over the companion UI.
+   Same language as the landing: cream paper, ink, lime, orange, hard shadows. */
+
+.companion,
+.dark .companion {
+  --c-bg: #f2e9d6;
+  --c-surface: #fffaf0;
+  --c-surface-elevated: #fffdf4;
+  --c-surface-pressed: #e6dbc2;
+  --c-glass: rgb(255 250 240 / 0.9);
+  --c-glass-soft: rgb(255 253 244 / 0.94);
+  --c-rim: rgb(255 255 255 / 0.7);
+  --c-rim-soft: rgb(255 255 255 / 0.45);
+  --c-sheen: none;
+  --c-wash: radial-gradient(90% 46% at 12% 0%, rgb(200 255 61 / 0.22), transparent 62%),
+    radial-gradient(70% 40% at 100% 0%, rgb(255 106 26 / 0.1), transparent 60%);
+  --c-text: #0b0b0b;
+  --c-text-muted: #5c574b;
+  --c-border: rgb(11 11 11 / 0.2);
+  --c-border-strong: rgb(11 11 11 / 0.42);
+  --c-hairline: rgb(11 11 11 / 0.14);
+  --c-bubble-agent: #fffdf4;
+  --c-bubble-user: #c8ff3d;
+  --c-bubble-user-text: #0b0b0b;
+  --c-primary: #0b0b0b;
+  --c-primary-text: #f2e9d6;
+  /* Alias usado por painéis que pintam ícone sobre o acento. */
+  --c-primary-fg: var(--c-primary-text);
+  --c-accent: #c8ff3d;
+  --c-accent-soft: #e6ffb0;
+  --c-fill: #e6dbc2;
+  --c-tab-selected: #0b0b0b;
+  --c-segment: #e6dbc2;
+  --c-segment-on: #fffdf4;
+  --c-danger: #a52c19;
+  --c-danger-fill: #ff6a1a;
+  --c-online: #256b2e;
+  --c-shadow: 4px 4px 0 #0b0b0b;
+  --c-card-shadow: 4px 4px 0 #0b0b0b;
+  --c-card-shadow-hover: 6px 6px 0 #0b0b0b;
+  --c-composer-shadow: 6px 6px 0 #0b0b0b;
+  --c-scrim: rgb(11 11 11 / 0.45);
+  --font-display: "Anton", Impact, "Arial Black", sans-serif;
+  --om-bg: var(--c-bg);
+  --om-surface: var(--c-surface);
+  --om-surface-2: var(--c-fill);
+  --om-border: var(--c-border);
+  --om-fg: var(--c-text);
+  --om-muted: var(--c-text-muted);
+  --om-accent: #c8ff3d;
+  --om-accent-fg: #0b0b0b;
+  --om-accent-soft: var(--c-accent-soft);
+  --om-ink: #0b0b0b;
+  --om-ink-fg: #f2e9d6;
+  --om-danger: #ff6a1a;
+  background: var(--c-wash), var(--c-bg);
+  background-attachment: fixed;
+  color: var(--c-text);
+  font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+}
+
+/* paper grain over the canvas, never intercepting clicks */
+.companion::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+}
+
+.companion h1, .companion h2, .companion h3,
+.companion .c-title {
+  font-family: "Anton", Impact, "Arial Black", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* header: mascot ring + black stickers */
+.companion .c-fade-top::before {
+  background: linear-gradient(to bottom, #f2e9d6 0%, rgb(242 233 214 / 0.86) 58%, rgb(242 233 214 / 0.42) 82%, transparent 100%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.companion .jhow-face-ring {
+  background: #c8ff3d;
+  border: 3px solid #0b0b0b;
+  box-shadow: 6px 6px 0 #0b0b0b !important;
+  padding: 3px;
+}
+.companion header .c-float {
+  background: #0b0b0b !important;
+  border: 2px solid #0b0b0b;
+  box-shadow: 3px 3px 0 #c8ff3d !important;
+  color: #f2e9d6;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.companion header .c-float .text-om-fg {
+  color: #c8ff3d;
+  font-family: "Anton", Impact, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.companion header .c-float .text-om-muted {
+  color: #f2e9d6;
+  opacity: 0.72;
+}
+.companion header .c-float svg { color: #f2e9d6; }
+
+/* bubbles: paper reply, lime user, ink outline */
+.companion .c-bubble-agent {
+  background: #fffdf4 !important;
+  color: #0b0b0b !important;
+  border: 2px solid #0b0b0b;
+  box-shadow: 5px 5px 0 #0b0b0b !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.companion .c-bubble-user {
+  background: #c8ff3d !important;
+  color: #0b0b0b !important;
+  border: 2px solid #0b0b0b;
+  box-shadow: 5px 5px 0 #0b0b0b !important;
+}
+.companion .c-bubble-text {
+  font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.companion .c-bubble-text h1,
+.companion .c-bubble-text h2,
+.companion .c-bubble-text h3 { font-family: "Anton", Impact, sans-serif; text-transform: uppercase; }
+.companion .c-bubble-text a { color: #c2410c; text-decoration-thickness: 2px; }
+.companion .c-bubble-text code {
+  background: #e6dbc2;
+  border: 1px solid rgb(11 11 11 / 0.3);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+/* cards, chips and suggestion rows: sticker paper */
+.companion .c-card,
+.companion .c-card-interactive {
+  background: #fffdf4 !important;
+  border: 2px solid #0b0b0b !important;
+  box-shadow: 3px 3px 0 #0b0b0b !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.companion .c-card-interactive:hover {
+  box-shadow: 5px 5px 0 #0b0b0b !important;
+}
+.companion .c-glass-panel {
+  background: #f2e9d6 !important;
+  border: 2px solid #0b0b0b !important;
+  box-shadow: 8px 8px 0 #0b0b0b !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* composer: a cream sticker */
+.companion .c-composer-shell {
+  background: #fffdf4 !important;
+  border: 2px solid #0b0b0b !important;
+  border-radius: 14px !important;
+  box-shadow: 6px 6px 0 #0b0b0b !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.companion .c-composer-shell:focus-within {
+  box-shadow: 6px 6px 0 #0b0b0b, 0 0 0 3px #c8ff3d !important;
+}
+.companion .c-composer-shell textarea { color: #0b0b0b; }
+.companion .c-composer-shell textarea::placeholder { color: #6b6458; }
+
+/* bottom nav: black bar, lime active */
+.companion nav[aria-label="Navegação principal"] .c-float {
+  background: #0b0b0b !important;
+  border: 2px solid #0b0b0b !important;
+  box-shadow: 5px 5px 0 #c8ff3d !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.companion nav[aria-label="Navegação principal"] button {
+  color: #f2e9d6;
+}
+.companion nav[aria-label="Navegação principal"] button[aria-current="page"] {
+  background: #c8ff3d !important;
+  color: #0b0b0b !important;
+  box-shadow: none !important;
+}
+.companion nav[aria-label="Navegação principal"] button[aria-current="page"] svg { color: #0b0b0b; }
+
+/* menus and sheets: ink on paper */
+.companion .c-field,
+.companion input:not([type="checkbox"]):not([type="radio"]),
+.companion select,
+.companion textarea:not(.c-bubble-text) {
+  background: #fffdf4;
+  border: 2px solid #0b0b0b;
+  border-radius: 10px;
+  color: #0b0b0b;
+  box-shadow: 2px 2px 0 #0b0b0b;
+}
+.companion .c-muted { color: #5c574b !important; }
+.companion .c-divider { border-color: rgb(11 11 11 / 0.18) !important; }
+
+/* actions / status chips */
+.companion .c-bubble-text + * { color: #5c574b; }
+.companion [class*="tracking"] { letter-spacing: 0.08em; }
+
+/* The app's runtime accent theme injects its own tokens after this file; keep the street palette. */
+.companion,
+.dark .companion {
+  --c-bg: #f2e9d6 !important;
+  --c-surface: #fffaf0 !important;
+  --c-surface-elevated: #fffdf4 !important;
+  --c-surface-pressed: #e6dbc2 !important;
+  --c-glass: rgb(255 250 240 / 0.9) !important;
+  --c-glass-soft: rgb(255 253 244 / 0.94) !important;
+  --c-sheen: none !important;
+  --c-wash: radial-gradient(90% 46% at 12% 0%, rgb(200 255 61 / 0.22), transparent 62%),
+    radial-gradient(70% 40% at 100% 0%, rgb(255 106 26 / 0.1), transparent 60%) !important;
+  --c-text: #0b0b0b !important;
+  --c-text-muted: #5c574b !important;
+  --c-border: rgb(11 11 11 / 0.2) !important;
+  --c-border-strong: rgb(11 11 11 / 0.42) !important;
+  --c-hairline: rgb(11 11 11 / 0.14) !important;
+  --c-bubble-agent: #fffdf4 !important;
+  --c-bubble-user: #c8ff3d !important;
+  --c-bubble-user-text: #0b0b0b !important;
+  --c-primary: #0b0b0b !important;
+  --c-primary-text: #f2e9d6 !important;
+  --c-accent: #c8ff3d !important;
+  --c-accent-soft: #e6ffb0 !important;
+  --c-fill: #e6dbc2 !important;
+  --c-tab-selected: #0b0b0b !important;
+  --c-segment: #e6dbc2 !important;
+  --c-segment-on: #fffdf4 !important;
+  --c-danger: #b7321c !important;
+  --c-danger-fill: #ff6a1a !important;
+  --c-online: #2d7a36 !important;
+  --c-shadow: 4px 4px 0 #0b0b0b !important;
+  --c-card-shadow: 4px 4px 0 #0b0b0b !important;
+  --c-card-shadow-hover: 6px 6px 0 #0b0b0b !important;
+  --c-composer-shadow: 6px 6px 0 #0b0b0b !important;
+  --c-scrim: rgb(11 11 11 / 0.45) !important;
+  --font-display: "Anton", Impact, "Arial Black", sans-serif !important;
+  --om-bg: #f2e9d6 !important;
+  --om-surface: #fffaf0 !important;
+  --om-surface-2: #e6dbc2 !important;
+  --om-fg: #0b0b0b !important;
+  --om-muted: #5c574b !important;
+  --om-accent: #c8ff3d !important;
+  --om-accent-fg: #0b0b0b !important;
+  --om-ink: #0b0b0b !important;
+  --om-ink-fg: #f2e9d6 !important;
+  background: var(--c-wash), var(--c-bg) !important;
+  color: var(--c-text) !important;
+}
+html.dark body,
+body {
+  background: #f2e9d6 !important;
+  color: #0b0b0b !important;
+}
+.companion nav[aria-label="Navegação principal"] button[aria-current="page"],
+.companion nav[aria-label="Navegação principal"] button[aria-current="page"] * {
+  color: #0b0b0b !important;
+}
+.companion .c-composer-shell textarea {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* active tab: the inner pill paints ink over the lime button; let the button show through */
+.companion nav[aria-label="Navegação principal"] button[aria-current="page"] > span,
+.companion nav[aria-label="Navegação principal"] button[aria-current="page"] > span * {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #0b0b0b !important;
+}
+
+/* dark appearance: black street canvas, paper stickers */
+.dark .companion {
+  --c-bg: #0b0b0b !important;
+  --c-surface: #151510 !important;
+  --c-surface-elevated: #1d1a13 !important;
+  --c-surface-pressed: #242016 !important;
+  --c-glass: rgb(21 21 16 / 0.82) !important;
+  --c-glass-soft: rgb(29 26 19 / 0.9) !important;
+  --c-wash: radial-gradient(80% 46% at 14% 0%, rgb(200 255 61 / 0.1), transparent 62%),
+    radial-gradient(60% 36% at 100% 0%, rgb(255 106 26 / 0.12), transparent 60%) !important;
+  --c-text: #f2e9d6 !important;
+  --c-text-muted: #b8ae9a !important;
+  --c-border: rgb(242 233 214 / 0.22) !important;
+  --c-border-strong: rgb(242 233 214 / 0.45) !important;
+  --c-hairline: rgb(242 233 214 / 0.16) !important;
+  --c-primary: #c8ff3d !important;
+  --c-primary-text: #0b0b0b !important;
+  --c-fill: #242016 !important;
+  --c-segment: #1a1711 !important;
+  --c-segment-on: #2a251b !important;
+  --c-online: #c8ff3d !important;
+  --om-bg: #0b0b0b !important;
+  --om-surface: #151510 !important;
+  --om-surface-2: #242016 !important;
+  --om-fg: #f2e9d6 !important;
+  --om-muted: #b8ae9a !important;
+  --om-ink: #c8ff3d !important;
+  --om-ink-fg: #0b0b0b !important;
+  background: var(--c-wash), var(--c-bg) !important;
+  color: var(--c-text) !important;
+}
+html.dark body { background: #0b0b0b !important; color: #f2e9d6 !important; }
+.dark .companion .c-fade-top::before {
+  background: linear-gradient(to bottom, #0b0b0b 0 52%, rgb(11 11 11 / 0.88) 74%, rgb(11 11 11 / 0.42) 92%, transparent 100%) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.dark .companion header .c-float { border-color: #f2e9d6; }
+.dark .companion .c-card,
+.dark .companion .c-glass-panel {
+  color: #0b0b0b !important;
+}
+.dark .companion .c-bubble-user { color: #0b0b0b !important; }
+
+/* Composer: papel creme nas duas aparências, mas sem apagar as cores semânticas.
+   Antes, o `*` forçava tinta no botão de enviar (tinta sobre tinta = 1:1) e no "Enter". */
+.companion .c-composer-shell {
+  color: #0b0b0b !important;
+}
+.companion .c-composer-shell .c-primary,
+.companion .c-composer-shell .c-primary * {
+  color: var(--c-primary-text) !important;
+}
+.companion .c-composer-shell kbd {
+  color: var(--c-text) !important;
+}
+
+/* dark: muted text must be light on the black canvas, but ink on cream panels */
+.dark .companion .c-muted { color: #b8ae9a !important; }
+.dark .companion .c-glass-panel .c-muted,
+.dark .companion .c-card .c-muted,
+.dark .companion .c-card-interactive .c-muted { color: #5c574b !important; }
+
+/* dark: cream sticker cards use ink by inheritance; regras por elemento vencem o !important
+   e apagavam cores de estado (o "Salvo" verde virava preto). */
+.dark .companion .c-card {
+  color: #0b0b0b !important;
+}
+
+/* chat content: editorial sans, not the heavy display face */
+.companion .c-bubble-text :is(h1, h2, h3, h4) {
+  font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif !important;
+  text-transform: none !important;
+  letter-spacing: -0.012em !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+.companion .c-bubble-text :is(h1) { font-size: 1.4em !important; }
+.companion .c-bubble-text :is(h2) { font-size: 1.22em !important; }
+.companion .c-bubble-text :is(h3) { font-size: 1.08em !important; }
+.companion .c-bubble-text :is(h4) { font-size: 1em !important; }
+.companion .c-bubble-text strong,
+.companion .c-bubble-text b { font-weight: 600 !important; }
+
+/* Apple-grade finish — loaded last so it wins over the sticker theme */
+.companion .c-composer-shell {
+  background: rgb(255 254 252 / .86) !important;
+  border: .5px solid rgb(30 24 20 / .14) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 1px 1px rgb(30 24 20 / .04), 0 12px 28px -14px rgb(30 24 20 / .30), 0 32px 70px -30px rgb(30 24 20 / .22) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.45);
+  backdrop-filter: blur(28px) saturate(1.45);
+}
+.companion .c-composer-shell:focus-within {
+  border-color: rgb(139 255 60 / .62) !important;
+  box-shadow: 0 0 0 3px rgb(139 255 60 / .16), 0 12px 28px -14px rgb(30 24 20 / .30) !important;
+}
+.companion .c-bubble-agent {
+  background: rgb(255 254 252 / .93) !important;
+  border: .5px solid rgb(30 24 20 / .09) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 1px 1px rgb(30 24 20 / .03), 0 8px 26px -14px rgb(30 24 20 / .28) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+.companion .c-bubble-user {
+  background: #c8ff3d !important;
+  color: #0b0b0b !important;
+  border: .5px solid rgb(11 11 11 / .18) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 1px 1px rgb(30 24 20 / .06), 0 10px 24px -14px rgb(30 24 20 / .5) !important;
+}
+.companion .c-card {
+  border: .5px solid rgb(30 24 20 / .07) !important;
+  border-radius: 18px !important;
+  background: rgb(255 254 252 / .88) !important;
+  box-shadow: 0 1px 2px rgb(30 24 20 / .04), 0 10px 28px -18px rgb(30 24 20 / .28) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+.companion .c-glass-panel {
+  background: rgb(255 254 252 / .80) !important;
+  border: .5px solid rgb(30 24 20 / .10) !important;
+  box-shadow: 0 18px 48px -22px rgb(30 24 20 / .35) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
+}
+.companion .c-bubble-text { font-size: 15.5px !important; line-height: 1.55 !important; letter-spacing: -.006em; }
+.companion textarea { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif !important; }
+
+/* Performance: opaque surfaces are plenty; blur on every bubble was killing typing. */
+.companion .c-bubble-agent,
+.companion .c-card,
+.companion .c-glass-panel,
+.companion .c-composer-shell {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.companion .c-bubble-agent { background: #fffefd !important; }
+.companion .c-card { background: #fffefd !important; }
+.companion .c-glass-panel { background: #fffdfa !important; }
+.companion .c-composer-shell { background: #fffefd !important; }

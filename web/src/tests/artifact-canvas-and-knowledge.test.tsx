@@ -34,8 +34,8 @@ import {
   isMermaidLanguage,
   isPreviewableArtifactLanguage,
   useArtifact,
-} from "@/companion/muse/ArtifactContext";
-import { ArtifactPane } from "@/companion/muse/ArtifactPane";
+} from "@/companion/jhow/ArtifactContext";
+import { ArtifactPane } from "@/companion/jhow/ArtifactPane";
 import { Viewer } from "@/companion/Viewer";
 import { CodeBlock } from "@/components/CodeBlock";
 import MermaidDiagram from "@/components/MermaidDiagram";
@@ -69,7 +69,7 @@ const sampleDoc2: KnowledgeDocument = {
   id: "doc-2",
   title: "Q4 会议纪要",
   filename: "meeting.pdf",
-  collection: "默认",
+  collection: "Padrão",
   mime: "application/pdf",
   size_bytes: 120 * 1024,
   char_count: 5400,
@@ -84,7 +84,7 @@ const sampleDoc3: KnowledgeDocument = {
   id: "doc-3",
   title: "本地笔记",
   filename: "local.txt",
-  collection: "默认",
+  collection: "Padrão",
   mime: "text/plain",
   size_bytes: 512,
   char_count: 200,
@@ -97,8 +97,8 @@ const sampleDoc3: KnowledgeDocument = {
 
 const sampleKnowledgePayload: KnowledgePayload = {
   documents: [sampleDoc1, sampleDoc2, sampleDoc3],
-  collections: ["默认", "研发资料"],
-  collection_counts: { 默认: 2, 研发资料: 1 },
+  collections: ["Padrão", "研发资料"],
+  collection_counts: { Padrão: 2, 研发资料: 1 },
   stats: { doc_count: 3, chunk_count: 11, total_bytes: 4096 + 120 * 1024 + 512 },
 };
 
@@ -281,22 +281,22 @@ describe("ArtifactContext, ArtifactPane, and MermaidDiagram", () => {
 
     expect(inferArtifactTitle("<html><head><title>销售看板</title></head></html>", "html")).toBe("销售看板");
     expect(inferArtifactTitle("<h1>快速原型</h1>", "html")).toBe("快速原型");
-    expect(inferArtifactTitle("<p>hi</p>", "html")).toBe("网页预览");
+    expect(inferArtifactTitle("<p>hi</p>", "html")).toBe("Pré-visualização da página");
     expect(inferArtifactTitle("<svg><title>系统拓扑</title></svg>", "svg")).toBe("系统拓扑");
     expect(inferArtifactTitle("<svg><circle r='5'/></svg>", "svg")).toBe("SVG 图形");
-    expect(inferArtifactTitle("%% comment\nsequenceDiagram\nA->>B: hi", "mermaid")).toBe("时序图");
-    expect(inferArtifactTitle("flowchart TD\nA-->B", "mermaid")).toBe("流程图");
-    expect(inferArtifactTitle("classDiagram\nA <|-- B", "mermaid")).toBe("类图");
+    expect(inferArtifactTitle("%% comment\nsequenceDiagram\nA->>B: hi", "mermaid")).toBe("Diagrama de sequência");
+    expect(inferArtifactTitle("flowchart TD\nA-->B", "mermaid")).toBe("Fluxograma");
+    expect(inferArtifactTitle("classDiagram\nA <|-- B", "mermaid")).toBe("Diagrama de classes");
     expect(inferArtifactTitle("erDiagram\nA ||--o{ B : has", "mermaid")).toBe("ER 关系图");
-    expect(inferArtifactTitle("gantt\ntitle Plan", "mermaid")).toBe("甘特图");
-    expect(inferArtifactTitle("pie\n\"A\": 10", "mermaid")).toBe("饼图");
-    expect(inferArtifactTitle("mindmap\n  root", "mermaid")).toBe("思维导图");
-    expect(inferArtifactTitle("stateDiagram-v2\n[*] --> Idle", "mermaid")).toBe("状态图");
-    expect(inferArtifactTitle("journey\ntitle Day", "mermaid")).toBe("Mermaid 图表");
+    expect(inferArtifactTitle("gantt\ntitle Plan", "mermaid")).toBe("Gráfico de Gantt");
+    expect(inferArtifactTitle("pie\n\"A\": 10", "mermaid")).toBe("Gráfico de pizza");
+    expect(inferArtifactTitle("mindmap\n  root", "mermaid")).toBe("Mapa mental");
+    expect(inferArtifactTitle("stateDiagram-v2\n[*] --> Idle", "mermaid")).toBe("Diagrama de estados");
+    expect(inferArtifactTitle("journey\ntitle Day", "mermaid")).toBe("Mermaid Gráfico");
     expect(inferArtifactTitle("# 项目周报\n内容", "markdown")).toBe("项目周报");
-    expect(inferArtifactTitle("普通段落", "markdown")).toBe("Markdown 文档");
-    expect(inferArtifactTitle("print(1)", "code", "py")).toBe("PY 代码");
-    expect(inferArtifactTitle("plain", "code", "")).toBe("代码画布");
+    expect(inferArtifactTitle("普通段落", "markdown")).toBe("Markdown conhecimento");
+    expect(inferArtifactTitle("print(1)", "code", "py")).toBe("PY código");
+    expect(inferArtifactTitle("plain", "code", "")).toBe("Tela de código");
   });
 
   it("opens desktop side-pane from CodeBlock preview, toggles source, downloads, copies, saves to creations, and refines", async () => {
@@ -306,7 +306,7 @@ describe("ArtifactContext, ArtifactPane, and MermaidDiagram", () => {
     requestMutation.mockResolvedValueOnce({
       items: [],
       counts: { image: 0, video: 0, document: 1, audio: 0 },
-      saved_id: "文档/2026-11-26 交互卡片.html",
+      saved_id: "conhecimento/2026-11-26 交互卡片.html",
     });
 
     try {
@@ -317,7 +317,7 @@ describe("ArtifactContext, ArtifactPane, and MermaidDiagram", () => {
         </ArtifactProvider>,
       );
 
-      fireEvent.click(screen.getByRole("button", { name: "在画布中预览" }));
+      fireEvent.click(screen.getByRole("button", { name: "Visualizar no canvas" }));
       const pane = await screen.findByTestId("artifact-pane-desktop");
       expect(pane).toHaveAttribute("role", "complementary");
       expect(within(pane).getByText("交互卡片")).toBeInTheDocument();
@@ -327,27 +327,27 @@ describe("ArtifactContext, ArtifactPane, and MermaidDiagram", () => {
       expect(iframe.getAttribute("srcdoc")).toContain("Content-Security-Policy");
 
       // Toggle to Edit tab, toggle wrap, and back to Preview tab
-      fireEvent.click(within(pane).getByRole("tab", { name: "编辑" }));
+      fireEvent.click(within(pane).getByRole("tab", { name: "Editar" }));
       expect(within(pane).getByText("交互卡片.html")).toBeInTheDocument();
-      const wrapBtn = within(pane).getByRole("button", { name: "自动换行" });
+      const wrapBtn = within(pane).getByRole("button", { name: "Quebra automática de linha" });
       expect(wrapBtn).toHaveAttribute("aria-pressed", "false");
       expect(within(pane).getByTestId("artifact-line-numbers")).toBeInTheDocument();
       fireEvent.click(wrapBtn);
       expect(wrapBtn).toHaveAttribute("aria-pressed", "true");
       expect(within(pane).queryByTestId("artifact-line-numbers")).toBeNull();
-      fireEvent.click(within(pane).getByRole("tab", { name: "预览" }));
+      fireEvent.click(within(pane).getByRole("tab", { name: "Pré-visualizar" }));
       expect(within(pane).getByTitle("HTML 预览：交互卡片")).toBeInTheDocument();
 
       // Copy source
-      fireEvent.click(within(pane).getByRole("button", { name: "复制源码" }));
-      await waitFor(() => expect(within(pane).getByRole("button", { name: "已复制" })).toBeInTheDocument());
+      fireEvent.click(within(pane).getByRole("button", { name: "Copiar código-fonte" }));
+      await waitFor(() => expect(within(pane).getByRole("button", { name: "Copiado" })).toBeInTheDocument());
 
       // Download file
-      fireEvent.click(within(pane).getByRole("button", { name: "下载" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Baixar" }));
       expect(dl.downloadedNames).toEqual(["交互卡片.html"]);
 
       // Save to creations
-      fireEvent.click(within(pane).getByRole("button", { name: "存入资源库" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Salvar na biblioteca de recursos" }));
       await waitFor(() =>
         expect(requestMutation).toHaveBeenCalledWith("companion.creations.save", {
           title: "交互卡片",
@@ -355,14 +355,14 @@ describe("ArtifactContext, ArtifactPane, and MermaidDiagram", () => {
           format: "html",
         }),
       );
-      expect(await within(pane).findByRole("button", { name: "已存入资源库" })).toBeInTheDocument();
+      expect(await within(pane).findByRole("button", { name: "Salvo na biblioteca de recursos" })).toBeInTheDocument();
 
       // Refine in chat
-      fireEvent.click(within(pane).getByRole("button", { name: "让伙伴继续完善" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Deixar o parceiro continuar aprimorando" }));
       expect(onRefine).toHaveBeenCalledWith("请帮我继续完善「交互卡片」：");
 
       // Close pane
-      fireEvent.click(within(pane).getByRole("button", { name: "关闭画布" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Fechar tela" }));
       expect(screen.queryByTestId("artifact-pane-desktop")).not.toBeInTheDocument();
     } finally {
       dl.restore();
@@ -398,7 +398,7 @@ describe("ArtifactContext, ArtifactPane, and MermaidDiagram", () => {
           </button>
           <button
             type="button"
-            onClick={() => ctx?.openArtifact({ language: "md", code: "# 计划\n- 第一步" })}
+            onClick={() => ctx?.openArtifact({ language: "md", code: "# Plano\n- 第一步" })}
           >
             open-md
           </button>
@@ -426,10 +426,10 @@ describe("ArtifactContext, ArtifactPane, and MermaidDiagram", () => {
       expect(sheet).toHaveAttribute("role", "dialog");
       const svgFrame = within(sheet).getByTitle("SVG 预览：徽标");
       expect(svgFrame).toHaveAttribute("sandbox", "");
-      fireEvent.click(within(sheet).getByRole("button", { name: "下载" }));
+      fireEvent.click(within(sheet).getByRole("button", { name: "Baixar" }));
 
       // Save failure alert
-      fireEvent.click(within(sheet).getByRole("button", { name: "存入资源库" }));
+      fireEvent.click(within(sheet).getByRole("button", { name: "Salvar na biblioteca de recursos" }));
       expect(await within(sheet).findByRole("alert")).toHaveTextContent("作品内容超过限制");
 
       // Mermaid preview inside pane
@@ -438,17 +438,17 @@ describe("ArtifactContext, ArtifactPane, and MermaidDiagram", () => {
 
       // Code artifact (source-only)
       fireEvent.click(screen.getByRole("button", { name: "open-code" }));
-      expect(within(sheet).queryByRole("tablist", { name: "画布视图切换" })).toBeNull();
-      fireEvent.click(within(sheet).getByRole("button", { name: "下载" }));
+      expect(within(sheet).queryByRole("tablist", { name: "Alternar visualização da tela" })).toBeNull();
+      fireEvent.click(within(sheet).getByRole("button", { name: "Baixar" }));
 
       // Markdown preview inside pane + download
       fireEvent.click(screen.getByRole("button", { name: "open-md" }));
-      await waitFor(() => expect(within(sheet).getByText("计划")).toBeInTheDocument());
-      fireEvent.click(within(sheet).getByRole("button", { name: "下载" }));
-      expect(dl.downloadedNames).toEqual(["徽标.svg", "PY-代码.py", "计划.md"]);
+      await waitFor(() => expect(within(sheet).getByText("Plano")).toBeInTheDocument());
+      fireEvent.click(within(sheet).getByRole("button", { name: "Baixar" }));
+      expect(dl.downloadedNames).toEqual(["徽标.svg", "PY-código.py", "Plano.md"]);
 
       // Mobile refine closes sheet
-      fireEvent.click(within(sheet).getByRole("button", { name: "让伙伴继续完善" }));
+      fireEvent.click(within(sheet).getByRole("button", { name: "Deixar o parceiro continuar aprimorando" }));
       expect(onRefine).toHaveBeenCalledWith("请帮我继续完善「计划」：");
       expect(screen.queryByTestId("artifact-pane-sheet")).not.toBeInTheDocument();
     } finally {
@@ -457,53 +457,53 @@ describe("ArtifactContext, ArtifactPane, and MermaidDiagram", () => {
   });
 
   it("renders MermaidDiagram offline for flowchart/sequence/state/pie/mindmap/class/er/gantt with zoom, XSS escaping, and error fallback", async () => {
-    const { rerender } = render(<MermaidDiagram code={"flowchart TD\nA[开始] -->|确认| B{通过?}\nB -.-> C((结束))\nB ==> D[(数据库)]\nD --> D"} interactive />);
+    const { rerender } = render(<MermaidDiagram code={"flowchart TD\nA[Iniciar] -->|Confirmar| B{通过?}\nB -.-> C((结束))\nB ==> D[(数据库)]\nD --> D"} interactive />);
 
     const stage = await screen.findByTestId("mermaid-svg-stage");
     expect(stage.querySelector("svg")).not.toBeNull();
-    expect(stage.textContent).toContain("开始");
+    expect(stage.textContent).toContain("Iniciar");
     expect(stage.textContent).toContain("通过?");
     expect(stage).toHaveAttribute("data-fit", "true");
 
-    fireEvent.click(screen.getByRole("button", { name: "放大图表" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ampliar gráfico" }));
     expect(stage).toHaveAttribute("data-fit", "false");
     expect(stage).toHaveAttribute("data-zoom", "1.25");
 
-    fireEvent.click(screen.getByRole("button", { name: "缩小图表" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reduzir gráfico" }));
     expect(stage).toHaveAttribute("data-zoom", "1");
 
-    fireEvent.click(screen.getByRole("button", { name: "适应窗口" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajustar à janela" }));
     expect(stage).toHaveAttribute("data-fit", "true");
 
     // Non-interactive mode hides toolbar & supports horizontal LR chained edges
-    rerender(<MermaidDiagram code={"graph LR\nX([输入]) --> Y[处理] --> Z[输出]"} interactive={false} />);
-    expect(screen.queryByRole("toolbar", { name: "图表缩放" })).toBeNull();
+    rerender(<MermaidDiagram code={"graph LR\nX([Entrada]) --> Y[处理] --> Z[Saída]"} interactive={false} />);
+    expect(screen.queryByRole("toolbar", { name: "Zoom do gráfico" })).toBeNull();
     expect(await screen.findByTestId("mermaid-svg-stage")).toHaveTextContent("处理");
 
     // Unsupported diagram header error fallback
     rerender(<MermaidDiagram code="unknownDiagram\nA-->B" interactive />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("暂不支持该 Mermaid 图表类型");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Este tipo de gráfico Mermaid 图表类型");
 
     // Blank source
     rerender(<MermaidDiagram code="   " interactive />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("图表源码为空");
+    expect(await screen.findByRole("alert")).toHaveTextContent("O código-fonte do gráfico está vazio");
 
     // Direct engine checks across all diagram families + XSS escaping + dark theme
     const seq = renderMermaidToSvg(
-      "sequenceDiagram\nparticipant U as 用户\nparticipant S as 服务\nU->>S: 请求\nS-->>U: 响应\nS->>S: 自检\nNote over U,S: 完成",
+      "sequenceDiagram\nparticipant U as 用户\nparticipant S as 服务\nU->>S: 请求\nS-->>U: Resposta\nS->>S: 自检\nNote over U,S: Concluir",
       { dark: true, id: "seq1" },
     );
     expect(seq.diagramType).toBe("sequence");
     expect(seq.svg).toContain("用户");
-    expect(seq.svg).toContain("完成");
+    expect(seq.svg).toContain("Concluir");
 
-    const state = renderMermaidToSvg('stateDiagram-v2\nstate "运行中" as Run\n[*] --> Idle\nIdle --> Run : 启动\nRun --> [*]');
+    const state = renderMermaidToSvg('stateDiagram-v2\nstate "Em execução" as Run\n[*] --> Idle\nIdle --> Run : 启动\nRun --> [*]');
     expect(state.diagramType).toBe("state");
-    expect(state.svg).toContain("运行中");
+    expect(state.svg).toContain("Em execução");
 
-    const pie = renderMermaidToSvg('pie title 占比\n"代码" : 60\n"文档" : 40');
+    const pie = renderMermaidToSvg('pie title 占比\n"código" : 60\n"conhecimento" : 40');
     expect(pie.diagramType).toBe("pie");
-    expect(pie.svg).toContain("代码 (60%)");
+    expect(pie.svg).toContain("código (60%)");
     expect(renderMermaidToSvg('pie\n"唯一" : 100').svg).toContain("<circle");
 
     const mm = renderMermaidToSvg("mindmap\n  root((核心))\n    分支A\n      叶子1\n    分支B");
@@ -537,51 +537,51 @@ describe("CodeBlock toolbar upgrades", () => {
       const { rerender } = render(
         <CodeBlock language="mermaid" code={"graph TD\nA-->B"} highlight={false} showLineNumbers />,
       );
-      // Without ArtifactProvider or onPreview, clicking 预览 on mermaid opens inline diagram
-      fireEvent.click(screen.getByRole("button", { name: "在画布中预览" }));
+      // Without ArtifactProvider or onPreview, clicking Pré-visualizar on mermaid opens inline diagram
+      fireEvent.click(screen.getByRole("button", { name: "Visualizar no canvas" }));
       expect(await screen.findByTestId("mermaid-svg-stage")).toBeInTheDocument();
 
       // Toggle collapse inline diagram
-      fireEvent.click(screen.getByRole("button", { name: "收起内联图表" }));
+      fireEvent.click(screen.getByRole("button", { name: "Recolher gráfico embutido" }));
       expect(screen.queryByTestId("mermaid-svg-stage")).toBeNull();
 
       // Re-open via inline toggle
-      fireEvent.click(screen.getByRole("button", { name: "展开内联图表" }));
+      fireEvent.click(screen.getByRole("button", { name: "Expandir gráfico embutido" }));
       expect(await screen.findByTestId("mermaid-svg-stage")).toBeInTheDocument();
 
       // Toggle wrap off and on
-      const wrapBtn = screen.getByRole("button", { name: "关闭自动换行" });
+      const wrapBtn = screen.getByRole("button", { name: "Desativar quebra automática de linha" });
       expect(wrapBtn).toHaveAttribute("aria-pressed", "true");
       fireEvent.click(wrapBtn);
-      expect(screen.getByRole("button", { name: "开启自动换行" })).toHaveAttribute("aria-pressed", "false");
+      expect(screen.getByRole("button", { name: "Ativar quebra automática de linha" })).toHaveAttribute("aria-pressed", "false");
 
       // Copy code
       fireEvent.click(screen.getByRole("button", { name: /copy/i }));
-      await waitFor(() => expect(screen.getByText("已复制")).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText("Copiado")).toBeInTheDocument());
 
       // Download mermaid -> .mmd
-      fireEvent.click(screen.getByRole("button", { name: "下载文件" }));
+      fireEvent.click(screen.getByRole("button", { name: "Baixar arquivo" }));
       expect(dl.downloadedNames).toEqual(["diagram.mmd"]);
 
       // Custom onPreview callback for HTML
       rerender(<CodeBlock language="html" code="<p>Hi</p>" highlight={false} onPreview={onPreview} />);
-      fireEvent.click(screen.getByRole("button", { name: "在画布中预览" }));
+      fireEvent.click(screen.getByRole("button", { name: "Visualizar no canvas" }));
       expect(onPreview).toHaveBeenCalledWith({ language: "html", code: "<p>Hi</p>" });
 
       // Python block: no preview button, downloads as .py
       rerender(<CodeBlock language="python" code="print('hello')" highlight={false} />);
-      expect(screen.queryByRole("button", { name: "在画布中预览" })).toBeNull();
-      fireEvent.click(screen.getByRole("button", { name: "下载文件" }));
+      expect(screen.queryByRole("button", { name: "Visualizar no canvas" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Baixar arquivo" }));
 
       // SQL block -> .sql
       rerender(<CodeBlock language="sql" code="SELECT * FROM kb_documents;" highlight={false} />);
-      fireEvent.click(screen.getByRole("button", { name: "下载文件" }));
+      fireEvent.click(screen.getByRole("button", { name: "Baixar arquivo" }));
       expect(dl.downloadedNames).toEqual(["diagram.mmd", "snippet.py", "snippet.sql"]);
 
       // ANSI output rendering & chrome="none"
       rerender(<CodeBlock language="ansi" code={"\u001b[32mPASS\u001b[0m\nline2"} showLineNumbers chrome="none" />);
       expect(screen.getByTestId("ansi-code")).toHaveTextContent("PASS");
-      expect(screen.queryByRole("toolbar", { name: "代码块工具栏" })).toBeNull();
+      expect(screen.queryByRole("toolbar", { name: "Barra de ferramentas do bloco de código" })).toBeNull();
     } finally {
       dl.restore();
     }
@@ -611,11 +611,11 @@ describe("Viewer full-format document previews", () => {
     );
     const htmlFrame = await screen.findByTitle("预览：示例网页");
     expect(htmlFrame).toHaveAttribute("sandbox", "allow-scripts");
-    fireEvent.click(screen.getByRole("tab", { name: "源码" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Código-fonte" }));
     expect(screen.getByTestId("viewer-code-body")).toHaveTextContent("<h1>页面标题</h1>");
-    fireEvent.click(screen.getByRole("button", { name: "自动换行" }));
+    fireEvent.click(screen.getByRole("button", { name: "Quebra automática de linha" }));
     expect(screen.getByTestId("viewer-code-body")).toHaveAttribute("data-wrapped", "false");
-    fireEvent.click(screen.getByRole("tab", { name: "预览" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Pré-visualizar" }));
     expect(screen.getByTitle("预览：示例网页")).toBeInTheDocument();
 
     // 2. SVG document
@@ -632,7 +632,7 @@ describe("Viewer full-format document previews", () => {
     // 3. Mermaid document
     rerender(
       <Viewer
-        items={[{ key: "m1", kind: "document", url: "/f/flow.mmd", name: "flow.mmd", title: "流程图" }]}
+        items={[{ key: "m1", kind: "document", url: "/f/flow.mmd", name: "flow.mmd", title: "Fluxograma" }]}
         start={0}
         onClose={vi.fn()}
       />,
@@ -642,13 +642,13 @@ describe("Viewer full-format document previews", () => {
     // 4. Markdown document with preview & source toggle
     rerender(
       <Viewer
-        items={[{ key: "md1", kind: "document", url: "/f/doc.md", name: "doc.md", title: "文档" }]}
+        items={[{ key: "md1", kind: "document", url: "/f/doc.md", name: "doc.md", title: "conhecimento" }]}
         start={0}
         onClose={vi.fn()}
       />,
     );
     expect(await screen.findByText(/正文段落/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "源码" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Código-fonte" }));
     expect(screen.getByTestId("viewer-code-body")).toHaveTextContent("# 标题");
 
     // 5. Python code document with monospace body & copy
@@ -662,8 +662,8 @@ describe("Viewer full-format document previews", () => {
     const codeBody = await screen.findByTestId("viewer-code-body");
     expect(codeBody).toHaveTextContent("def greet():");
     expect(screen.queryByText(/暂不支持页内直接预览/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "复制" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "已复制" })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Copiar" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Copiado" })).toBeInTheDocument());
 
     // 6. CSV table document
     rerender(
@@ -675,7 +675,7 @@ describe("Viewer full-format document previews", () => {
     );
     expect(await screen.findByText("小明")).toBeInTheDocument();
     expect(screen.getByText("98")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "源码" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Código-fonte" }));
     expect(screen.getByTestId("viewer-code-body")).toHaveTextContent("姓名,分数");
 
     // 7. Multi-item navigation: video error recovery -> audio -> unsupported zip
@@ -684,7 +684,7 @@ describe("Viewer full-format document previews", () => {
         items={[
           { key: "v1", kind: "video", url: "/f/clip.mp4", name: "clip.mp4", title: "短片" },
           { key: "a1", kind: "audio", url: "/f/voice.mp3", name: "voice.mp3", title: "语音" },
-          { key: "z1", kind: "document", url: "/f/pack.zip", name: "pack.zip", title: "压缩包" },
+          { key: "z1", kind: "document", url: "/f/pack.zip", name: "pack.zip", title: "Arquivo compactado" },
         ]}
         start={0}
         onClose={vi.fn()}
@@ -692,17 +692,17 @@ describe("Viewer full-format document previews", () => {
     );
     const videoEl = document.querySelector("video")!;
     fireEvent.error(videoEl);
-    expect(screen.getByRole("alert")).toHaveTextContent("视频无法播放");
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("O vídeo não pode ser reproduzido");
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(document.querySelector("video")).not.toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "下一个" }));
+    fireEvent.click(screen.getByRole("button", { name: "Próximo" }));
     expect(document.querySelector("audio")).not.toBeNull();
 
     fireEvent.keyDown(document, { key: "ArrowRight" });
     expect(screen.getByText(/当前格式暂不支持页内直接预览/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "上一个" }));
+    fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
     expect(document.querySelector("audio")).not.toBeNull();
   });
 });
@@ -740,8 +740,8 @@ describe("KnowledgeVault & CreationsView integration", () => {
         return new Response(
           JSON.stringify({
             documents: dedup ? [addedDoc, sampleDoc2] : [addedDoc, sampleDoc1, sampleDoc2],
-            collections: ["默认", "研发资料", "工作资料"],
-            collection_counts: { 默认: 1, 研发资料: 1, 工作资料: 1 },
+            collections: ["Padrão", "研发资料", "工作资料"],
+            collection_counts: { Padrão: 1, 研发资料: 1, 工作资料: 1 },
             stats: { doc_count: dedup ? 2 : 3, chunk_count: 14, total_bytes: 130_000 },
             added: addedDoc,
           }),
@@ -777,8 +777,8 @@ describe("KnowledgeVault & CreationsView integration", () => {
         return new Response(
           JSON.stringify({
             documents: [sampleDoc1],
-            collections: ["默认", "研发资料"],
-            collection_counts: { 默认: 2, 研发资料: 1 },
+            collections: ["Padrão", "研发资料"],
+            collection_counts: { Padrão: 2, 研发资料: 1 },
             stats: { doc_count: 1, chunk_count: 3, total_bytes: 4096 },
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },
@@ -796,16 +796,16 @@ describe("KnowledgeVault & CreationsView integration", () => {
     expect(await screen.findByText("架构设计笔记")).toBeInTheDocument();
     expect(screen.getByText("Q4 会议纪要")).toBeInTheDocument();
     expect(screen.getByText("本地笔记")).toBeInTheDocument();
-    expect(screen.getByLabelText("知识库统计")).toHaveTextContent("11");
+    expect(screen.getByLabelText("Estatísticas da base de conhecimento")).toHaveTextContent("11");
 
     // Collection filter capsule
     fireEvent.click(screen.getByRole("tab", { name: /研发资料/ }));
     await waitFor(() => expect(screen.queryByText("Q4 会议纪要")).toBeNull());
-    fireEvent.click(screen.getByRole("tab", { name: /全部分组/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Todos os grupos/ }));
     expect(await screen.findByText("Q4 会议纪要")).toBeInTheDocument();
 
     // Live FTS5 search with match highlights and chunk expand/collapse
-    const searchBox = screen.getByRole("searchbox", { name: "检索知识库" });
+    const searchBox = screen.getByRole("searchbox", { name: "Pesquisar na base de conhecimento" });
     fireEvent.change(searchBox, { target: { value: "SQLite" } });
     fireEvent.submit(searchBox.closest("form")!);
 
@@ -815,35 +815,35 @@ describe("KnowledgeVault & CreationsView integration", () => {
     expect(marks[0]).toHaveTextContent("SQLite");
     expect(marks[1]).toHaveTextContent("FTS5");
 
-    fireEvent.click(screen.getByRole("button", { name: "展开完整分块" }));
+    fireEvent.click(screen.getByRole("button", { name: "Expandir bloco completo" }));
     expect(screen.getByText(/完全离线运行/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "收起原文" }));
+    fireEvent.click(screen.getByRole("button", { name: "Recolher original" }));
     expect(screen.queryByText(/完全离线运行/)).toBeNull();
 
     // Empty search hit state
     fireEvent.change(searchBox, { target: { value: "NO_MATCH" } });
     fireEvent.submit(searchBox.closest("form")!);
     expect(await screen.findByText(/没有找到与「NO_MATCH」相关的知识片段/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "清空检索" }));
+    fireEvent.click(screen.getByRole("button", { name: "Limpar pesquisa" }));
 
     // Upload via drag-and-drop (enter -> leave -> over -> drop)
-    fireEvent.change(screen.getByLabelText("目标分组"), { target: { value: "工作资料" } });
+    fireEvent.change(screen.getByLabelText("Grupo de destino"), { target: { value: "工作资料" } });
     const dropzone = screen.getByTestId("knowledge-dropzone");
     fireEvent.dragEnter(dropzone);
-    expect(screen.getByText("松开即可将文件导入知识库")).toBeInTheDocument();
+    expect(screen.getByText("Solte para importar o arquivo para a base de conhecimento")).toBeInTheDocument();
     fireEvent.dragLeave(dropzone);
     fireEvent.dragOver(dropzone);
     const file = new File(["# 新指南\n内容"], "guide.md", { type: "text/markdown" });
     fireEvent.drop(dropzone, { dataTransfer: { files: [file] } });
 
-    expect(await screen.findByText(/已导入「新指南」（4 个分块）/)).toBeInTheDocument();
+    expect(await screen.findByText(/已导入「新指南」（4 blocos)/)).toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/webui/companion/knowledge/upload",
       expect.objectContaining({ method: "POST" }),
     );
 
     // Upload via file input: deduplicated + error paths
-    const fileInput = screen.getByLabelText("选择要上传的知识库文档") as HTMLInputElement;
+    const fileInput = screen.getByLabelText("Selecione o documento da base de conhecimento para enviar") as HTMLInputElement;
     fireEvent.change(fileInput, { target: { files: [new File(["same"], "dup.md")] } });
     expect(await screen.findByText(/已存在相同内容，已更新「架构设计笔记」/)).toBeInTheDocument();
 
@@ -852,23 +852,23 @@ describe("KnowledgeVault & CreationsView integration", () => {
 
     // Inline edit: cancel, error, and success
     fireEvent.click(screen.getByRole("button", { name: "编辑「架构设计笔记」" }));
-    fireEvent.click(screen.getByRole("button", { name: "取消" }));
-    expect(screen.queryByLabelText("编辑文档标题")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByLabelText("Editar título do documento")).toBeNull();
 
     requestMutation.mockRejectedValueOnce(new Error("分组中已存在相同内容的文档")).mockResolvedValueOnce({
       documents: [{ ...sampleDoc1, title: "架构总览 v2", collection: "核心文档" }, sampleDoc2],
-      collections: ["默认", "核心文档"],
-      collection_counts: { 默认: 1, 核心文档: 1 },
+      collections: ["Padrão", "核心文档"],
+      collection_counts: { Padrão: 1, 核心文档: 1 },
       stats: sampleKnowledgePayload.stats,
       document: { ...sampleDoc1, title: "架构总览 v2", collection: "核心文档" },
     });
     fireEvent.click(screen.getByRole("button", { name: "编辑「架构设计笔记」" }));
-    fireEvent.change(screen.getByLabelText("编辑文档标题"), { target: { value: "架构总览 v2" } });
-    fireEvent.change(screen.getByLabelText("编辑文档分组"), { target: { value: "核心文档" } });
-    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+    fireEvent.change(screen.getByLabelText("Editar título do documento"), { target: { value: "架构总览 v2" } });
+    fireEvent.change(screen.getByLabelText("Editar grupo do documento"), { target: { value: "核心文档" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(await screen.findByText("分组中已存在相同内容的文档")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.knowledge.change", {
         action: "update",
@@ -881,17 +881,17 @@ describe("KnowledgeVault & CreationsView integration", () => {
 
     // Two-step delete confirmation: cancel first, then confirm
     fireEvent.click(screen.getByRole("button", { name: "删除「架构总览 v2」" }));
-    fireEvent.click(screen.getByRole("button", { name: "取消" }));
-    expect(screen.queryByRole("button", { name: "确认删除" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("button", { name: "Confirmar exclusão" })).toBeNull();
 
     requestMutation.mockResolvedValueOnce({
       documents: [sampleDoc2],
-      collections: ["默认"],
-      collection_counts: { 默认: 1 },
+      collections: ["Padrão"],
+      collection_counts: { Padrão: 1 },
       stats: { doc_count: 1, chunk_count: 7, total_bytes: 120 * 1024 },
     });
     fireEvent.click(screen.getByRole("button", { name: "删除「架构总览 v2」" }));
-    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.knowledge.change", {
         action: "delete",
@@ -918,11 +918,11 @@ describe("KnowledgeVault & CreationsView integration", () => {
 
     render(<KnowledgeVault active />);
     expect(await screen.findByRole("alert")).toHaveTextContent("数据库暂不可用");
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
-    expect(await screen.findByText("知识库还没有文档")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("A base de conhecimento ainda não tem documentos")).toBeInTheDocument();
   });
 
-  it("integrates 作品归档 | 知识库 switcher and one-click 加入知识库 button inside CreationsView", async () => {
+  it("integrates Arquivo de obras | Base de conhecimento switcher and one-click Adicionar à base de conhecimento button inside CreationsView", async () => {
     expect(formatSize(500)).toBe("500 B");
     expect(formatSize(2048)).toBe("2 KB");
     expect(formatSize(3 * 1024 * 1024)).toBe("3.0 MB");
@@ -930,7 +930,7 @@ describe("KnowledgeVault & CreationsView integration", () => {
     const creationsPayload: CreationsPayload = {
       items: [
         {
-          id: "文档/方案.md",
+          id: "conhecimento/方案.md",
           kind: "document",
           name: "方案.md",
           title: "产品方案",
@@ -938,7 +938,7 @@ describe("KnowledgeVault & CreationsView integration", () => {
           prompt: null,
           size: 1024,
           created_at: new Date().toISOString(),
-          url: "/f/文档/方案.md",
+          url: "/f/conhecimento/方案.md",
         },
       ],
       counts: { image: 0, video: 0, document: 1, audio: 0 },
@@ -960,30 +960,30 @@ describe("KnowledgeVault & CreationsView integration", () => {
       });
 
     render(<CreationsView active />);
-    expect(screen.getByRole("tab", { name: "作品归档" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Arquivo de obras" })).toHaveAttribute("aria-selected", "true");
     expect(await screen.findByText("产品方案")).toBeInTheDocument();
 
     // First import fails -> alert shown
     fireEvent.click(screen.getByRole("button", { name: "将「产品方案」加入知识库" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("导入知识库失败：导入失败");
 
-    // Retry succeeds -> notice + 去查看
+    // Retry succeeds -> notice + Ir ver
     fireEvent.click(screen.getByRole("button", { name: "将「产品方案」加入知识库" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.knowledge.change", {
         action: "import_creation",
-        creation_id: "文档/方案.md",
+        creation_id: "conhecimento/方案.md",
       }),
     );
-    expect(await screen.findByText(/已将「产品方案」加入知识库（2 个分块）/)).toBeInTheDocument();
+    expect(await screen.findByText(/已将「产品方案」加入知识库（2 blocos)/)).toBeInTheDocument();
 
-    // Jump straight to 知识库 tab via 去查看, then back to 作品归档
-    fireEvent.click(screen.getByRole("button", { name: "去查看" }));
-    expect(screen.getByRole("tab", { name: "知识库" })).toHaveAttribute("aria-selected", "true");
+    // Jump straight to Base de conhecimento tab via Ir ver, then back to Arquivo de obras
+    fireEvent.click(screen.getByRole("button", { name: "Ir ver" }));
+    expect(screen.getByRole("tab", { name: "Base de conhecimento" })).toHaveAttribute("aria-selected", "true");
     expect(await screen.findByTestId("knowledge-vault")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "作品归档" }));
-    expect(screen.getByRole("tab", { name: "作品归档" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("tab", { name: "Arquivo de obras" }));
+    expect(screen.getByRole("tab", { name: "Arquivo de obras" })).toHaveAttribute("aria-selected", "true");
   });
 });
 
@@ -1009,26 +1009,26 @@ describe("companion-api artifact and knowledge client functions", () => {
       list_collection: "研发",
     });
 
-    await deleteKnowledgeDocument(fakeClient, "d1", "默认");
+    await deleteKnowledgeDocument(fakeClient, "d1", "Padrão");
     expect(requestMutation).toHaveBeenCalledWith("companion.knowledge.change", {
       action: "delete",
       id: "d1",
-      list_collection: "默认",
+      list_collection: "Padrão",
     });
 
-    await importCreationToKnowledge(fakeClient, "文档/a.md", { collection: "技术", listCollection: "技术" });
+    await importCreationToKnowledge(fakeClient, "conhecimento/a.md", { collection: "技术", listCollection: "技术" });
     expect(requestMutation).toHaveBeenCalledWith("companion.knowledge.change", {
       action: "import_creation",
-      creation_id: "文档/a.md",
+      creation_id: "conhecimento/a.md",
       collection: "技术",
       list_collection: "技术",
     });
 
-    await searchKnowledge(fakeClient, "FTS5", { collection: "默认", limit: 8 });
+    await searchKnowledge(fakeClient, "FTS5", { collection: "Padrão", limit: 8 });
     expect(requestMutation).toHaveBeenCalledWith("companion.knowledge.change", {
       action: "search",
       query: "FTS5",
-      collection: "默认",
+      collection: "Padrão",
       limit: 8,
     });
 
@@ -1041,7 +1041,7 @@ describe("companion-api artifact and knowledge client functions", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(JSON.stringify({ detail: "unauthorized" }), { status: 401 }),
     );
-    await expect(fetchKnowledge("bad-tok", { query: "abc", collection: "默认" })).rejects.toThrow("unauthorized");
+    await expect(fetchKnowledge("bad-tok", { query: "abc", collection: "Padrão" })).rejects.toThrow("unauthorized");
 
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("plain error", { status: 500 }));
     await expect(fetchKnowledge("tok")).rejects.toThrow("plain error");

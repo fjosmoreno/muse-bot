@@ -4,7 +4,7 @@ import type { McpPresetInfo, McpPresetsPayload } from "@/lib/types";
 import { useClient } from "@/providers/ClientProvider";
 
 import { addService, type NewService } from "./companion-api";
-import { connectTitle, isConnected, RECOMMENDED_GROUPS, ServiceLogo } from "./ConnectSheet";
+import { connectTitle, GOOGLE_OAUTH_PRESETS, isConnected, RECOMMENDED_GROUPS, ServiceLogo } from "./ConnectSheet";
 import { Segmented } from "./Menu";
 import { Sheet } from "./Sheet";
 
@@ -41,12 +41,14 @@ export function MoreServicesSheet({
   }, [open]);
   const catalog = useMemo(() => {
     const words = query.trim().toLowerCase();
+    const googleConnected = (presets ?? []).some((preset) => preset.name === "google-workspace" && isConnected(preset));
     return (presets ?? []).filter(
       (preset) =>
         preset.source !== "custom" &&
         preset.install_supported &&
         !isConnected(preset) &&
         !SUGGESTED.has(preset.name) &&
+        !(googleConnected && GOOGLE_OAUTH_PRESETS.has(preset.name)) &&
         (!words || `${preset.display_name} ${preset.name} ${preset.description}`.toLowerCase().includes(words)),
     );
   }, [presets, query]);
@@ -55,8 +57,8 @@ export function MoreServicesSheet({
     <Sheet
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={adding ? "自己添加一个服务" : "添加其他服务"}
-      description={adding ? "填它的网址，或者在服务器上启动它的命令（MCP 服务）。" : "Notion、GitHub、飞书等更多服务，或者自己添加一个。"}
+      title={adding ? "Adicionar um serviço você mesmo" : "Adicionar outro serviço"}
+      description={adding ? "Preencha o URL dele, ou o comando para iniciá-lo no servidor (serviço MCP)." : "Notion, GitHub, n8n e outros serviços, ou adicione um você mesmo."}
     >
       {adding ? (
         <CustomServiceForm
@@ -73,8 +75,8 @@ export function MoreServicesSheet({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索服务"
-            aria-label="搜索服务"
+            placeholder={"Pesquisar serviços"}
+            aria-label={"Pesquisar serviços"}
             className={`${FIELD} min-h-11`}
           />
           <ul className="flex max-h-[50vh] flex-col overflow-y-auto">
@@ -91,11 +93,11 @@ export function MoreServicesSheet({
                   className="c-primary min-h-11 shrink-0 rounded-full px-4 text-[13.5px] font-semibold"
                   aria-label={connectTitle(preset)}
                 >
-                  连接
+                  Conectar
                 </button>
               </li>
             ))}
-            {catalog.length === 0 && <li className="c-muted py-6 text-center text-[14px]">没有找到，可以自己添加一个。</li>}
+            {catalog.length === 0 && <li className="c-muted py-6 text-center text-[14px]">Não encontrado, você pode adicionar um você mesmo.</li>}
           </ul>
           <button
             type="button"
@@ -103,7 +105,7 @@ export function MoreServicesSheet({
             className="c-pressable min-h-11 rounded-full text-[15px] font-medium"
             style={{ background: "var(--c-fill)" }}
           >
-            自己添加一个
+            Adicionar um você mesmo
           </button>
         </div>
       )}
@@ -142,7 +144,7 @@ function CustomServiceForm({
       const payload = await addService(client, values);
       if (payload.hot_reload?.ok === false) {
         onSynced(payload);
-        setError(`已添加，但${payload.hot_reload.message}`);
+        setError(`Adicionado, mas ${payload.hot_reload.message}`);
       } else {
         onAdded(payload);
       }
@@ -156,30 +158,30 @@ function CustomServiceForm({
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Segmented
-        label="怎么连"
+        label={"Como conectar"}
         value={kind}
         options={[
-          { value: "url", label: "网址" },
-          { value: "command", label: "命令" },
+          { value: "url", label: "URL" },
+          { value: "command", label: "Comando" },
         ]}
         onChange={setKind}
       />
       <label className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-medium">名称</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="比如：notes" autoComplete="off"
+        <span className="text-[14px] font-medium">Nome</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={"Por exemplo: notes"} autoComplete="off"
           spellCheck={false} className={`${FIELD} min-h-11`} />
-        <span className="c-muted px-1 text-[12px]">小写英文字母、数字和横线</span>
+        <span className="c-muted px-1 text-[12px]">letras minúsculas, números e hífen</span>
       </label>
       {kind === "url" ? (
         <>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-medium">网址</span>
+            <span className="text-[14px] font-medium">URL</span>
             <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/mcp"
               autoComplete="off" spellCheck={false} className={`${FIELD} min-h-11`} />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-[14px] font-medium">
-              密钥<span className="c-muted font-normal">（可选）</span>
+              Chave<span className="c-muted font-normal">(Opcional)</span>
             </span>
             <input value={token} onChange={(e) => setToken(e.target.value)} type="password" autoComplete="off"
               className={`${FIELD} min-h-11`} />
@@ -188,13 +190,13 @@ function CustomServiceForm({
       ) : (
         <>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-medium">启动命令</span>
+            <span className="text-[14px] font-medium">Comando de inicialização</span>
             <input value={command} onChange={(e) => setCommand(e.target.value)} placeholder="npx -y some-mcp-server"
               autoComplete="off" spellCheck={false} className={`${FIELD} min-h-11`} />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-[14px] font-medium">
-              设置<span className="c-muted font-normal">（可选，每行一个 名字=值）</span>
+              Configurações<span className="c-muted font-normal">(opcional, um nome=valor por linha)</span>
             </span>
             <textarea value={env} onChange={(e) => setEnv(e.target.value)} rows={3} placeholder="API_KEY=..."
               spellCheck={false} className={`${FIELD} py-2.5`} />
@@ -209,11 +211,11 @@ function CustomServiceForm({
       <div className="flex gap-2">
         <button type="button" onClick={onBack} className="c-pressable min-h-11 flex-1 rounded-full text-[15px]"
           style={{ background: "var(--c-fill)" }}>
-          返回
+          Voltar
         </button>
         <button type="submit" disabled={missing || busy}
           className="c-primary min-h-11 flex-1 rounded-full text-[15px] font-semibold disabled:opacity-50">
-          {busy ? "连接中…" : "添加"}
+          {busy ? "Conectando…" : "Adicionar"}
         </button>
       </div>
     </form>

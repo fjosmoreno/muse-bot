@@ -12,7 +12,7 @@ final class Wave8FeatureTests: XCTestCase {
     func testFolderDecodingKeepsOrderDropsInvalidAndDuplicates() throws {
         let payload = try json("""
         {"sessions": [], "folders": [
-          {"id": "f-b", "name": "工作", "color": "#4F8CFF", "order": 1},
+          {"id": "f-b", "name": "Trabalho", "color": "#4F8CFF", "order": 1},
           {"id": "f-a", "name": "生活", "color": "#34C759", "order": 0},
           {"id": "f-a", "name": "重复", "color": "", "order": 5},
           {"id": "", "name": "无 id", "order": 2},
@@ -35,7 +35,7 @@ final class Wave8FeatureTests: XCTestCase {
     }
 
     func testSessionsCarryFolderIdIntoSummaryAndSideChat() throws {
-        let row = try json(#"{"key": "websocket:abc", "title": "周报", "preview": "hi", "folder_id": "f-a"}"#)
+        let row = try json(#"{"key": "websocket:abc", "title": "Relatório semanal", "preview": "hi", "folder_id": "f-a"}"#)
         let summary = ChatSummary(json: row)
         XCTAssertEqual(summary.folderId, "f-a")
         XCTAssertNil(ChatSummary(json: try json(#"{"key": "websocket:x", "folder_id": "  "}"#)).folderId)
@@ -43,14 +43,14 @@ final class Wave8FeatureTests: XCTestCase {
         let decoded = try JSONDecoder().decode(ChatSummary.self, from: Data(#"{"key": "websocket:abc", "folder_id": "f-a"}"#.utf8))
         XCTAssertEqual(decoded.folderId, "f-a")
 
-        let chat = try JSONDecoder().decode(SideChat.self, from: Data(#"{"id": "abc", "title": "周报", "preview": "", "folder_id": "f-a"}"#.utf8))
+        let chat = try JSONDecoder().decode(SideChat.self, from: Data(#"{"id": "abc", "title": "Relatório semanal", "preview": "", "folder_id": "f-a"}"#.utf8))
         XCTAssertEqual(chat.folderID, "f-a")
     }
 
     func testSideChatGroupsPlacesChatsAndHonoursArchivedInPrunableCount() {
-        let folders = [ChatFolder(id: "f1", name: "工作", order: 0), ChatFolder(id: "f2", name: "空文件夹", order: 1)]
+        let folders = [ChatFolder(id: "f1", name: "Trabalho", order: 0), ChatFolder(id: "f2", name: "空文件夹", order: 1)]
         let chats = [
-            SideChat(id: "a", title: "置顶", preview: "x", pinned: true),
+            SideChat(id: "a", title: "Fixar", preview: "x", pinned: true),
             SideChat(id: "b", title: "组内普通", preview: "x", folderID: "f1"),
             SideChat(id: "c", title: "组内置顶", preview: "x", pinned: true, folderID: "f1"),
             SideChat(id: "d", title: "未知文件夹", preview: "x", folderID: "gone"),
@@ -130,7 +130,7 @@ final class Wave8FeatureTests: XCTestCase {
 
     func testKnowledgeReadDecodesContentAndEditableFromEitherShape() throws {
         let nested = KnowledgeDocumentDetail(json: try json("""
-        {"document": {"id": "d1", "title": "笔记", "filename": "note.md", "collection": "默认",
+        {"document": {"id": "d1", "title": "笔记", "filename": "note.md", "collection": "Padrão",
                       "content": "# 笔记\\n正文", "editable": true}, "chunks": []}
         """))
         XCTAssertEqual(nested.content, "# 笔记\n正文")
@@ -155,15 +155,15 @@ final class Wave8FeatureTests: XCTestCase {
         XCTAssertNil(rename["collection"])
         XCTAssertNil(rename["content"])
 
-        let body = CompanionStore.knowledgeUpdatePayload(id: "d1", content: "# 正文\n", title: nil, collection: "工作")
+        let body = CompanionStore.knowledgeUpdatePayload(id: "d1", content: "# 正文\n", title: nil, collection: "Trabalho")
         XCTAssertEqual(body["action"]?.stringValue, "update_content")
         XCTAssertEqual(body["content"]?.stringValue, "# 正文\n")
-        XCTAssertEqual(body["collection"]?.stringValue, "工作")
+        XCTAssertEqual(body["collection"]?.stringValue, "Trabalho")
         XCTAssertNil(body["title"])
     }
 
     func testKnowledgeEditDraftDirtyAndValidity() {
-        let doc = KnowledgeDocument(id: "d1", title: "笔记", filename: "note.md", collection: "默认")
+        let doc = KnowledgeDocument(id: "d1", title: "笔记", filename: "note.md", collection: "Padrão")
         var draft = KnowledgeEditDraft(document: doc, content: "原文")
         XCTAssertFalse(draft.isDirty)
         XCTAssertFalse(draft.canSave)
@@ -182,7 +182,7 @@ final class Wave8FeatureTests: XCTestCase {
         XCTAssertEqual(draft.validationMessage, "标题不能为空")
 
         draft.title = " 新标题 "
-        draft.collection = "工作"
+        draft.collection = "Trabalho"
         XCTAssertTrue(draft.titleChanged)
         XCTAssertTrue(draft.collectionChanged)
         XCTAssertFalse(draft.contentChanged)

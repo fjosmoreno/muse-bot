@@ -4,7 +4,7 @@ Security architecture:
 - Strict allowlist collection over user persona, memories, non-bundled skills, helper profiles,
   prompt snippets, long-term goals, cross-session bookmarks, and routine/feed preferences.
 - Physically never reads or writes `.env`, `config.yaml`, `auth.json`, `vault/`, `vault-keys.json`,
-  `devices.json`, `triggers.json`, `approval-grants.json`, `push/`, `media.key`, `muse.db`, or `state.db`.
+  `devices.json`, `triggers.json`, `approval-grants.json`, `push/`, `media.key`, `jhow.db`, or `state.db`.
 - Dual-pass secret scrubbing (`scrub_url_secrets` + 12 high-risk secret/credential patterns) on
   both export and import, plus mandatory `SkillRegistry.save_skill(..., trusted_user=False)` security
   scanning on skill restore to block prompt-injection and secret-exfiltration payloads.
@@ -26,13 +26,13 @@ from collections.abc import Sequence
 from datetime import datetime, timezone
 from typing import Any
 
-from muse.interceptors import _URL_QUERY_SECRET, scrub_url_secrets
-from muse.skills.registry import (
+from jhow.interceptors import _URL_QUERY_SECRET, scrub_url_secrets
+from jhow.skills.registry import (
     SkillRegistry,
     validate_skill_markdown,
     validate_skill_name,
 )
-from muse.skills.scanner import scan_skill_content
+from jhow.skills.scanner import scan_skill_content
 
 from . import (
     bookmarks,
@@ -48,7 +48,7 @@ from . import (
     snippets,
 )
 
-PROFILE_SCHEMA = "musebot.profile.v1"
+PROFILE_SCHEMA = "jhow.profile.v1"
 MAX_IMPORT_BYTES = 5 * 1024 * 1024
 
 SECTIONS: tuple[str, ...] = (
@@ -290,7 +290,7 @@ def _detect_suspicious_keys(node: Any, path: str = "") -> list[str]:
 
 def export_filename(now: datetime | None = None) -> str:
     dt = now or datetime.now()
-    return f"muse-profile-{dt:%Y-%m-%d}.json"
+    return f"jhow-profile-{dt:%Y-%m-%d}.json"
 
 
 def parse_sections(raw: str | Sequence[str] | None, *, allow_empty: bool = False) -> list[str]:
@@ -1134,7 +1134,7 @@ def _preview_or_apply_goals(
     with plans._LOCK:
         existing = plans._read()
         if mode == "replace":
-            from muse.cron.jobs import remove_job
+            from jhow.cron.jobs import remove_job
 
             for old in existing:
                 if old.get("job_id"):

@@ -5,10 +5,10 @@
 #   bash deploy/vps/pack.sh --with-data   # 连同现在的数据一起搬过去（见下）
 #
 # --with-data 会带上：配置（自动转换为服务器路径与浏览器参数）、.env 里的 API 密钥、记忆、SOUL、技能、
-# 对话记录（在线备份 muse.db 与 state.db）、定时任务、伙伴的状态和创作、密码保管箱。不带：日志、缓存、
+# 对话记录（在线备份 jhow.db 与 state.db）、定时任务、伙伴的状态和创作、密码保管箱。不带：日志、缓存、
 # 本机原生动态库、浏览器登录数据、已配对的设备（服务器上重新配对）。包里有密钥，只上传到你自己的服务器，用完删掉本地这份。
 #
-# 输出：deploy/dist/musebot-server-<版本>.tar.gz（版本取 MUSEBOT_VERSION，比如发布流程里的 v2.0.0；没有就用日期）
+# 输出：deploy/dist/jhow-server-<版本>.tar.gz（版本取 JHOWBOT_VERSION，比如发布流程里的 v2.0.0；没有就用日期）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -19,7 +19,7 @@ usage() {
 用法：bash deploy/vps/pack.sh [--with-data]
 
 选项：
-  --with-data   将当前 MUSE_HOME（或 HERMES_HOME）中的记忆、对话、配置与 API 密钥一并打入私有迁移包（权限 0600）
+  --with-data   将当前 JHOW_HOME（或 HERMES_HOME）中的记忆、对话、配置与 API 密钥一并打入私有迁移包（权限 0600）
   -h, --help    显示本帮助并退出
 EOF
 }
@@ -41,7 +41,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-PY="${MUSEBOT_PYTHON:-}"
+PY="${JHOWBOT_PYTHON:-}"
 if [ -z "$PY" ]; then
   for cand in \
     "$ROOT/.venv/bin/python" \
@@ -65,11 +65,11 @@ except ImportError:
   done
 fi
 
-WEB="${MUSEBOT_WEB_DIST:-$ROOT/web/dist}"
-PYPROJECT_FILE="${MUSEBOT_PYPROJECT:-$ROOT/pyproject.toml}"
-UV_LOCK_FILE="${MUSEBOT_UV_LOCK:-$ROOT/uv.lock}"
+WEB="${JHOWBOT_WEB_DIST:-$ROOT/web/dist}"
+PYPROJECT_FILE="${JHOWBOT_PYPROJECT:-$ROOT/pyproject.toml}"
+UV_LOCK_FILE="${JHOWBOT_UV_LOCK:-$ROOT/uv.lock}"
 
-[ -d "$ROOT/muse" ] && [ -d "$ROOT/companion" ] || { echo "找不到 muse/ 或 companion/ 源码目录：$ROOT" >&2; exit 1; }
+[ -d "$ROOT/jhow" ] && [ -d "$ROOT/companion" ] || { echo "找不到 jhow/ 或 companion/ 源码目录：$ROOT" >&2; exit 1; }
 [ -f "$PYPROJECT_FILE" ] && [ -f "$UV_LOCK_FILE" ] || { echo "找不到根 pyproject.toml 或 uv.lock：$PYPROJECT_FILE" >&2; exit 1; }
 [ -f "$WEB/companion.html" ] || { echo "先构建网页：cd web && npm ci && npm run build" >&2; exit 1; }
 
@@ -79,10 +79,10 @@ fi
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-OUT_DIR="${MUSEBOT_OUT_DIR:-$ROOT/deploy/dist}"
+OUT_DIR="${JHOWBOT_OUT_DIR:-$ROOT/deploy/dist}"
 mkdir -p "$OUT_DIR"
-RELEASE="${MUSEBOT_VERSION:-dev-$(date +%Y%m%d-%H%M)}"
-NAME="musebot-server-$RELEASE"
+RELEASE="${JHOWBOT_VERSION:-dev-$(date +%Y%m%d-%H%M)}"
+NAME="jhow-server-$RELEASE"
 B="$STAGE/$NAME"
 mkdir -p "$B/tools"
 
@@ -91,11 +91,11 @@ if tar --version 2>/dev/null | grep -qi "gnu"; then
   TAR_OWNER=(--owner=0 --group=0 --force-local)
 fi
 
-echo "==> Muse 运行时、伙伴服务和网页"
+echo "==> Jhow 运行时、伙伴服务和网页"
 tar -C "$ROOT" -cf - \
   --exclude='__pycache__' --exclude='*.pyc' --exclude='*.pyo' --exclude='.pytest_cache' \
-  --exclude='muse/tests' --exclude='companion/tests' \
-  muse companion | tar -C "$B" -xf -
+  --exclude='jhow/tests' --exclude='companion/tests' \
+  jhow companion | tar -C "$B" -xf -
 cp "$PYPROJECT_FILE" "$B/pyproject.toml"
 cp "$UV_LOCK_FILE" "$B/uv.lock"
 mkdir -p "$B/web" && cp -r "$WEB/." "$B/web/"
@@ -107,18 +107,18 @@ if [ -f "$ROOT/NOTICE" ]; then cp "$ROOT/NOTICE" "$B/NOTICE"; fi
 
 if [ "$WITH_DATA" -eq 1 ]; then
   [ -n "$PY" ] || { echo "找不到 Python 环境：请先运行 python tools/setup.py" >&2; exit 1; }
-  if [ -n "${MUSE_HOME:-}" ]; then
-    H="$MUSE_HOME"
+  if [ -n "${JHOW_HOME:-}" ]; then
+    H="$JHOW_HOME"
   elif [ -n "${HERMES_HOME:-}" ]; then
     H="$HERMES_HOME"
-  elif [ -d "$ROOT/muse-home" ]; then
-    H="$ROOT/muse-home"
+  elif [ -d "$ROOT/jhow-home" ]; then
+    H="$ROOT/jhow-home"
   elif [ -d "$ROOT/hermes-home" ]; then
     H="$ROOT/hermes-home"
   else
-    H="$ROOT/muse-home"
+    H="$ROOT/jhow-home"
   fi
-  [ -d "$H" ] || { echo "找不到数据目录：$H（可通过 MUSE_HOME 或 HERMES_HOME 指定）" >&2; exit 1; }
+  [ -d "$H" ] || { echo "找不到数据目录：$H（可通过 JHOW_HOME 或 HERMES_HOME 指定）" >&2; exit 1; }
   echo "==> 现在的数据（含 API 密钥）"
   D="$B/data"
   mkdir -p "$D"
@@ -143,14 +143,14 @@ if [ "$WITH_DATA" -eq 1 ]; then
   fi
   # 对话与知识库数据库：先拷贝至临时目录（含可能存在的 -wal/-shm）再调用 sqlite3.backup，
   # 绝不触碰源文件字节，且服务运行中也能同时获得一致快照
-  for db_name in muse.db state.db knowledge.db bookmarks.db projects.db; do
+  for db_name in jhow.db state.db knowledge.db bookmarks.db projects.db; do
     if [ -f "$H/$db_name" ]; then
       "$PY" -I - "$H/$db_name" "$D/$db_name" <<'PYEOF'
 import shutil, sqlite3, sys, tempfile
 from pathlib import Path
 src_path = Path(sys.argv[1]).resolve()
 dst_path = Path(sys.argv[2]).resolve()
-with tempfile.TemporaryDirectory(prefix="muse-bk-") as tmp:
+with tempfile.TemporaryDirectory(prefix="jhow-bk-") as tmp:
     stage = Path(tmp) / src_path.name
     shutil.copy2(src_path, stage)
     for suffix in ("-wal", "-shm"):

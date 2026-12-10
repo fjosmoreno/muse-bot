@@ -5,8 +5,8 @@ final class UXParityTests: XCTestCase {
     func testNormalizedServerPreservesSubpathAndDefaultsSchemes() throws {
         XCTAssertEqual(try APIClient.normalizedServer("bot.example.com").absoluteString, "https://bot.example.com")
         XCTAssertEqual(
-            try APIClient.normalizedServer("bot.example.com/muse/companion.html#pair=ABCD-2345").absoluteString,
-            "https://bot.example.com/muse"
+            try APIClient.normalizedServer("bot.example.com/jhow/companion.html#pair=ABCD-2345").absoluteString,
+            "https://bot.example.com/jhow"
         )
         XCTAssertEqual(
             try APIClient.normalizedServer("HTTPS://Bot.Example.com/sub/path/").absoluteString,
@@ -38,15 +38,15 @@ final class UXParityTests: XCTestCase {
 
     @MainActor
     func testSubpathAwareURLResolutionAndWebSocketPaths() throws {
-        let base = try APIClient.normalizedServer("https://bot.example.com/muse/")
+        let base = try APIClient.normalizedServer("https://bot.example.com/jhow/")
         let client = APIClient(baseURL: base)
 
-        XCTAssertEqual(try client.url("/webui/bootstrap").absoluteString, "https://bot.example.com/muse/webui/bootstrap")
+        XCTAssertEqual(try client.url("/webui/bootstrap").absoluteString, "https://bot.example.com/jhow/webui/bootstrap")
         XCTAssertEqual(
             try client.url("/api/sessions", query: [URLQueryItem(name: "limit", value: "20")]).absoluteString,
-            "https://bot.example.com/muse/api/sessions?limit=20"
+            "https://bot.example.com/jhow/api/sessions?limit=20"
         )
-        XCTAssertEqual(try client.url("/muse/api/attachments").absoluteString, "https://bot.example.com/muse/api/attachments")
+        XCTAssertEqual(try client.url("/jhow/api/attachments").absoluteString, "https://bot.example.com/jhow/api/attachments")
 
         XCTAssertThrowsError(try client.url("https://evil.example/api"))
         XCTAssertThrowsError(try client.url("//evil.example/api"))
@@ -56,11 +56,11 @@ final class UXParityTests: XCTestCase {
             "ws_path": .string("/ws"),
             "token": .string("tok-1"),
         ]))
-        XCTAssertEqual(wsURL.absoluteString, "wss://bot.example.com/muse/ws?token=tok-1")
+        XCTAssertEqual(wsURL.absoluteString, "wss://bot.example.com/jhow/ws?token=tok-1")
 
         XCTAssertEqual(
             resolvedURL("/api/media/abc/def", baseURL: base)?.absoluteString,
-            "https://bot.example.com/muse/api/media/abc/def"
+            "https://bot.example.com/jhow/api/media/abc/def"
         )
         XCTAssertEqual(
             resolvedURL("https://cdn.example.com/pic.png", baseURL: base)?.absoluteString,
@@ -69,22 +69,22 @@ final class UXParityTests: XCTestCase {
         XCTAssertNil(resolvedURL("//evil.example/pic.png", baseURL: base))
     }
 
-    func testPairingCodeAndMusebotDeepLinkParsing() throws {
+    func testPairingCodeAndJhowDeepLinkParsing() throws {
         XCTAssertEqual(CompanionStore.pairingCode(in: "http://127.0.0.1:8799/#pair=ABCD-2345"), "ABCD-2345")
         XCTAssertEqual(CompanionStore.pairingCode(in: "https://bot.example.com/companion.html#foo=1&pair=WXYZ-6789"), "WXYZ-6789")
         XCTAssertEqual(CompanionStore.pairingCode(in: "https://bot.example.com/?pair=CODE-1111"), "CODE-1111")
         XCTAssertEqual(CompanionStore.pairingCode(in: "链接：https://bot.example.com/companion.html#pair=ABCD-2345。"), "ABCD-2345")
         XCTAssertNil(CompanionStore.pairingCode(in: "https://bot.example.com/#pair="))
 
-        let deepQuery = APIClient.parseConnectInput("musebot://pair?server=https%3A%2F%2Fbot.example.com%2Fmuse&code=PAIR-9999")
-        XCTAssertEqual(deepQuery.server, "https://bot.example.com/muse")
+        let deepQuery = APIClient.parseConnectInput("jhow://pair?server=https%3A%2F%2Fbot.example.com%2Fjhow&code=PAIR-9999")
+        XCTAssertEqual(deepQuery.server, "https://bot.example.com/jhow")
         XCTAssertEqual(deepQuery.pairingCode, "PAIR-9999")
 
-        let deepHost = APIClient.parseConnectInput("musebot://bot.example.com/muse/companion.html#pair=PAIR-8888")
-        XCTAssertEqual(try APIClient.normalizedServer("musebot://bot.example.com/muse/companion.html#pair=PAIR-8888").absoluteString, "https://bot.example.com/muse")
+        let deepHost = APIClient.parseConnectInput("jhow://bot.example.com/jhow/companion.html#pair=PAIR-8888")
+        XCTAssertEqual(try APIClient.normalizedServer("jhow://bot.example.com/jhow/companion.html#pair=PAIR-8888").absoluteString, "https://bot.example.com/jhow")
         XCTAssertEqual(deepHost.pairingCode, "PAIR-8888")
 
-        let codeOnly = APIClient.parseConnectInput("musebot://pair?code=ONLY-CODE")
+        let codeOnly = APIClient.parseConnectInput("jhow://pair?code=ONLY-CODE")
         XCTAssertNil(codeOnly.server)
         XCTAssertEqual(codeOnly.pairingCode, "ONLY-CODE")
     }
@@ -127,7 +127,7 @@ final class UXParityTests: XCTestCase {
         let allSlash = ComposerAutocomplete.matchingSlashItems(query: "", learnedSkills: learned)
         XCTAssertTrue(allSlash.contains { $0.key == "goal" && $0.text == "/goal " })
         XCTAssertTrue(allSlash.contains { $0.key == "weekly-report" && $0.text == "用「weekly-report」技能：" })
-        XCTAssertEqual(ComposerAutocomplete.matchingSlashItems(query: "周报", learnedSkills: learned).map(\.key), ["weekly-report"])
+        XCTAssertEqual(ComposerAutocomplete.matchingSlashItems(query: "Relatório semanal", learnedSkills: learned).map(\.key), ["weekly-report"])
 
         XCTAssertEqual(ComposerAutocomplete.mentionQuery(in: "@"), "")
         XCTAssertEqual(ComposerAutocomplete.mentionQuery(in: "交给 @记"), "记")
@@ -136,7 +136,7 @@ final class UXParityTests: XCTestCase {
 
         let helpers: [JSONValue] = [
             .object(["id": .string("h1"), "name": .string("记账"), "title": .string("记下每笔收支")]),
-            .object(["id": .string("h2"), "name": .string("翻译"), "title": .string("中英互译")]),
+            .object(["id": .string("h2"), "name": .string("Traduzir"), "title": .string("中英互译")]),
         ]
         XCTAssertEqual(ComposerAutocomplete.matchingHelpers(query: "收支", helpers: helpers).count, 1)
         XCTAssertEqual(ComposerAutocomplete.matchingHelpers(query: "", helpers: helpers).count, 2)
@@ -154,7 +154,7 @@ final class UXParityTests: XCTestCase {
         XCTAssertEqual(parsed["name"]?.stringValue, "记账管家")
         XCTAssertEqual(parsed["emoji"]?.stringValue, "💰")
 
-        XCTAssertEqual(Schedules.cron("30 7 * * 1-5"), "工作日 07:30")
+        XCTAssertEqual(Schedules.cron("30 7 * * 1-5"), "Dias úteis 07:30")
         XCTAssertEqual(
             Schedules.automationRunPath(jobID: "job/1?a=b", runID: "run#2 c"),
             "/api/webui/automations/job%2F1%3Fa%3Db/runs/run%232%20c"
@@ -202,14 +202,14 @@ final class UXParityTests: XCTestCase {
         store.connected = true
 
         // Same-server pairing link is ignored when already connected so active session stays undisturbed.
-        let sameServerURL = try XCTUnwrap(URL(string: "musebot://my.example.com/companion.html#pair=STRAY-1111"))
+        let sameServerURL = try XCTUnwrap(URL(string: "jhow://my.example.com/companion.html#pair=STRAY-1111"))
         await store.handleIncomingURL(sameServerURL)
         XCTAssertNil(store.pendingDeepLink)
         XCTAssertEqual(store.serverAddress, "https://my.example.com")
         XCTAssertFalse(store.needsPairing)
 
         // Different server requires explicit user confirmation instead of silently rebinding.
-        let foreignURL = try XCTUnwrap(URL(string: "musebot://evil.example.com/companion.html#pair=HACK-9999"))
+        let foreignURL = try XCTUnwrap(URL(string: "jhow://evil.example.com/companion.html#pair=HACK-9999"))
         await store.handleIncomingURL(foreignURL)
         XCTAssertEqual(store.serverAddress, "https://my.example.com")
         XCTAssertTrue(store.connected)

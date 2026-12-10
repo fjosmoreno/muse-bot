@@ -74,8 +74,8 @@ struct SideMenu: View {
         content
             .alert("旁聊名称", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("名称", text: $title)
-                Button("取消", role: .cancel) { renaming = nil }
-                Button("保存") {
+                Button("Cancelar", role: .cancel) { renaming = nil }
+                Button("Salvar") {
                     if let chat = renaming { Task { await store.renameChat(id: chat.id, title: title) } }
                     renaming = nil
                 }
@@ -88,7 +88,7 @@ struct SideMenu: View {
                 Button("清理 \(emptyPrunableCount) 个空旁聊", role: .destructive) {
                     Task { await runPruneEmpty() }
                 }
-                Button("取消", role: .cancel) { }
+                Button("Cancelar", role: .cancel) { }
             } message: {
                 Text("仅清理没有消息、未置顶且未归档的空旁聊，主对话、已置顶与已归档旁聊会被保留。")
             }
@@ -115,7 +115,7 @@ struct SideMenu: View {
                 Text(store.companionName)
                     .font(.system(size: 26, weight: .bold, design: .rounded))
                     .lineLimit(1).minimumScaleFactor(0.7)
-                Text(store.connected ? (store.running ? store.activityLabel : "在线") : "等待连接")
+                Text(store.connected ? (store.running ? store.activityLabel : "在线") : "Aguardando conexão")
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -174,7 +174,7 @@ struct SideMenu: View {
             Button(action: onSettings) {
                 Image(systemName: "gearshape").font(.system(size: 23)).frame(width: 48, height: 48).modifier(FloatingPanel(radius: 24))
             }
-            .accessibilityLabel("设置")
+            .accessibilityLabel("Ajustes")
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
                 TextField("搜索", text: $query).accessibilityLabel("搜索旁聊和聊天记录").submitLabel(.search)
@@ -304,7 +304,7 @@ struct SideMenu: View {
             } label: {
                 HStack(spacing: 12) {
                     IconTile(systemName: "bookmark.fill", tint: CompanionPalette.primary, size: 32)
-                    Text("我的收藏夹")
+                    Text("Meus favoritos")
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.primary)
                     Spacer()
@@ -325,7 +325,7 @@ struct SideMenu: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("我的收藏夹")
+            .accessibilityLabel("Meus favoritos")
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
@@ -526,14 +526,14 @@ struct SideMenu: View {
             Haptics.selection()
             Task { await store.togglePinChat(chatId: chat.id, pinned: !chat.isPinned) }
         } label: {
-            Label(chat.isPinned ? "取消置顶" : "置顶", systemImage: chat.isPinned ? "pin.slash" : "pin.fill")
+            Label(chat.isPinned ? "Desafixar" : "Fixar", systemImage: chat.isPinned ? "pin.slash" : "pin.fill")
         }
         .tint(CompanionPalette.primary)
     }
 
     @ViewBuilder
     private func trailingSwipeActions(_ chat: SideChat) -> some View {
-        Button("删除", role: .destructive) { Task { await store.deleteChat(id: chat.id) } }
+        Button("Excluir", role: .destructive) { Task { await store.deleteChat(id: chat.id) } }
         Button(chat.isArchived ? "取消归档" : "归档") {
             Haptics.selection()
             Task { await store.toggleArchiveChat(chatId: chat.id, archived: !chat.isArchived) }
@@ -544,7 +544,7 @@ struct SideMenu: View {
 
     @ViewBuilder
     private func chatContextMenu(_ chat: SideChat) -> some View {
-        Button(chat.isPinned ? "取消置顶" : "置顶旁聊", systemImage: chat.isPinned ? "pin.slash" : "pin") {
+        Button(chat.isPinned ? "Desafixar" : "置顶旁聊", systemImage: chat.isPinned ? "pin.slash" : "pin") {
             Haptics.selection()
             Task { await store.togglePinChat(chatId: chat.id, pinned: !chat.isPinned) }
         }
@@ -572,7 +572,7 @@ struct SideMenu: View {
             Label("导出对话", systemImage: "square.and.arrow.up")
         }
         Button("多选", systemImage: "checkmark.circle") { startSelecting(with: chat.id) }
-        Button("删除", systemImage: "trash", role: .destructive) { Task { await store.deleteChat(id: chat.id) } }
+        Button("Excluir", systemImage: "trash", role: .destructive) { Task { await store.deleteChat(id: chat.id) } }
     }
 
     // MARK: - Folders & multi-select
@@ -687,7 +687,7 @@ struct SideMenu: View {
         let chatTitle = hit["chat_title"].nonemptyString ?? hit["title"].nonemptyString ?? "旁聊"
         return VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Text((hit["role"].stringValue == "user" ? "我" : store.companionName) + " · " + chatTitle)
+                Text((hit["role"].stringValue == "user" ? "Eu" : store.companionName) + " · " + chatTitle)
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
                 Text(when(timestamp)).font(.caption2).foregroundStyle(.tertiary)

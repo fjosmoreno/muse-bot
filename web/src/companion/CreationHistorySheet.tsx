@@ -12,7 +12,7 @@ import {
   type CreationVersionsPayload,
 } from "./companion-api";
 import { fileSize } from "./fileKinds";
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 import { dayLabel } from "./presentation";
 
 export interface DiffChangePart {
@@ -230,10 +230,10 @@ export function CreationHistorySheet({
   };
 
   const versions = listData?.versions ?? [];
-  const headerTitle = `版本历史 · ${listData?.title || title || "作品"}`;
+  const headerTitle = `Histórico de versões · ${listData?.title || title || "Criação"}`;
 
   return (
-    <MuseSheet
+    <JhowSheet
       open={open}
       onClose={() => {
         if (!restoring) onClose();
@@ -244,7 +244,7 @@ export function CreationHistorySheet({
           <div className="flex flex-col gap-2 pb-1">
             {restoreError && (
               <p className="c-danger text-[12.5px]" role="alert">
-                恢复失败：{restoreError}
+                Falha na restauração:{restoreError}
               </p>
             )}
             <div className="flex items-center gap-2">
@@ -255,7 +255,7 @@ export function CreationHistorySheet({
                 className="c-pressable min-h-11 flex-1 rounded-full text-[14.5px] font-medium disabled:opacity-50"
                 style={{ background: "var(--c-fill)" }}
               >
-                关闭
+                Fechar
               </button>
               <button
                 type="button"
@@ -268,7 +268,7 @@ export function CreationHistorySheet({
                 ) : (
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 )}
-                {restoring ? "正在恢复…" : "恢复此版本"}
+                {restoring ? "Restaurando…" : "Restaurar esta versão"}
               </button>
             </div>
           </div>
@@ -279,37 +279,37 @@ export function CreationHistorySheet({
         {listLoading && !listData ? (
           <div className="flex items-center justify-center gap-2 py-10 text-[13.5px] c-muted" role="status">
             <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            正在读取历史版本…
+            Lendo versão histórica…
           </div>
         ) : listError ? (
           <div className="c-card flex items-center gap-2.5 rounded-2xl p-3.5 text-[13px] c-danger" role="alert">
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 flex-1">读取历史版本失败：{listError}</span>
+            <span className="min-w-0 flex-1">Falha ao ler versão histórica:{listError}</span>
             <button
               type="button"
               onClick={() => void loadList()}
               className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold"
               style={{ background: "var(--c-fill)", color: "var(--c-text)" }}
             >
-              重试
+              Tentar novamente
             </button>
           </div>
         ) : versions.length === 0 ? (
           <div className="c-card flex flex-col items-center gap-1.5 rounded-2xl px-4 py-8 text-center">
             <History className="c-muted h-7 w-7 opacity-60" aria-hidden="true" />
-            <p className="text-[14.5px] font-medium">暂无历史版本</p>
-            <p className="c-muted text-[12.5px]">原地保存更新作品时，旧版内容会自动快照并展示在这里。</p>
+            <p className="text-[14.5px] font-medium">Nenhuma versão histórica</p>
+            <p className="c-muted text-[12.5px]">Ao salvar atualizações no local, o conteúdo da versão antiga é automaticamente capturado e exibido aqui.</p>
           </div>
         ) : (
           <>
             {/* Version timeline selector */}
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between px-0.5 text-[12px] c-muted">
-                <span>共保留 {versions.length} 个历史快照（恢复前会自动备份当前版本）</span>
+                <span>Total retido {versions.length} snapshots históricos (o backup da versão atual é feito automaticamente antes da restauração)</span>
               </div>
               <div
                 role="listbox"
-                aria-label="选择历史版本"
+                aria-label={"Selecionar versão histórica"}
                 className="flex gap-2 overflow-x-auto pb-1"
               >
                 {versions.map((ver, idx) => {
@@ -347,7 +347,7 @@ export function CreationHistorySheet({
                         >
                           v{versionNumber}
                         </span>
-                        <span className="max-w-[140px] truncate">{ver.title || "历史快照"}</span>
+                        <span className="max-w-[140px] truncate">{ver.title || "Versão anterior"}</span>
                       </span>
                       <span className="c-muted mt-0.5 text-[11.5px] tabular-nums">
                         {formatVersionSavedAt(ver.saved_at)} · {fileSize(ver.size)}
@@ -362,7 +362,7 @@ export function CreationHistorySheet({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div
                 role="tablist"
-                aria-label="历史版本查看方式"
+                aria-label={"Modo de visualização da versão histórica"}
                 className="inline-flex items-center rounded-full p-0.5"
                 style={{ background: "var(--c-segment)" }}
               >
@@ -375,7 +375,7 @@ export function CreationHistorySheet({
                   style={viewMode === "diff" ? { background: "var(--c-segment-on)", color: "var(--c-text)" } : undefined}
                 >
                   <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
-                  行级对比
+                  Comparação por linha
                 </button>
                 <button
                   type="button"
@@ -386,7 +386,7 @@ export function CreationHistorySheet({
                   style={viewMode === "full" ? { background: "var(--c-segment-on)", color: "var(--c-text)" } : undefined}
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                  旧版全文
+                  Texto completo da versão antiga
                 </button>
               </div>
 
@@ -395,7 +395,7 @@ export function CreationHistorySheet({
                   {diffResult.addedCount === 0 && diffResult.removedCount === 0 ? (
                     <span className="c-muted inline-flex items-center gap-1">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      与当前内容一致
+                      Igual ao conteúdo atual
                     </span>
                   ) : (
                     <>
@@ -415,12 +415,12 @@ export function CreationHistorySheet({
             {readLoading ? (
               <div className="c-card flex items-center justify-center gap-2 rounded-2xl py-10 text-[13px] c-muted" role="status">
                 <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                正在读取所选版本内容…
+                Lendo o conteúdo da versão selecionada…
               </div>
             ) : readError ? (
               <div className="c-card flex items-center gap-2 rounded-2xl p-3.5 text-[13px] c-danger" role="alert">
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 flex-1">读取快照失败：{readError}</span>
+                <span className="min-w-0 flex-1">Falha ao ler snapshot:{readError}</span>
                 {selectedId && (
                   <button
                     type="button"
@@ -428,7 +428,7 @@ export function CreationHistorySheet({
                     className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold"
                     style={{ background: "var(--c-fill)", color: "var(--c-text)" }}
                   >
-                    重试
+                    Tentar novamente
                   </button>
                 )}
               </div>
@@ -442,7 +442,7 @@ export function CreationHistorySheet({
             ) : diffComputing && !diffResult ? (
               <div className="c-card flex items-center justify-center gap-2 rounded-2xl py-10 text-[13px] c-muted" role="status">
                 <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                正在计算行级差异…
+                Calculando diferenças por linha…
               </div>
             ) : diffResult ? (
               <div
@@ -454,7 +454,7 @@ export function CreationHistorySheet({
                   className="c-muted sticky top-0 flex items-center justify-between border-b px-3 py-1.5 text-[11px]"
                   style={{ background: "var(--c-surface)", borderColor: "var(--c-border)" }}
                 >
-                  <span>历史版本（红删）→ 当前版本（绿增）</span>
+                  <span>Versão histórica (exclusões em vermelho) → Versão atual (adições em verde)</span>
                 </div>
                 <div className="divide-y divide-transparent py-1">
                   {diffResult.rows.map((row, index) => (
@@ -489,6 +489,6 @@ export function CreationHistorySheet({
           </>
         )}
       </div>
-    </MuseSheet>
+    </JhowSheet>
   );
 }

@@ -16,7 +16,7 @@ struct AppearanceSettingsPage: View {
             HStack {
                 Text("外观").font(.headline)
                 Spacer()
-                Button("完成") { dismiss() }
+                Button("Concluir") { dismiss() }
                     .font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(minHeight: 34)
                     .background(CompanionPalette.primary, in: Capsule()).foregroundStyle(CompanionPalette.primaryText)
             }

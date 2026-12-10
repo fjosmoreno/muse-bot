@@ -13,7 +13,7 @@ import { useClient } from "@/providers/ClientProvider";
 
 import { deleteSkill, fetchSkills, readSkill, saveSkill, type SkillInfo, type SkillsPayload } from "./companion-api";
 import { MenuGroup } from "./Menu";
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 import { dayLabel } from "./presentation";
 import { SkeletonCard, SkeletonRows } from "./Skeleton";
 
@@ -33,18 +33,18 @@ export function buildSkillTemplate(name = "my-skill"): string {
   return [
     "---",
     `name: ${cleanName}`,
-    "description: 一句话说明什么时候用这个技能",
+    "description: uma frase explicando quando usar esta habilidade",
     "---",
     "",
-    "## 做什么",
-    "简短说明这个技能帮你完成什么任务。",
+    "## O que faz",
+    "Breve descrição do que esta habilidade ajuda você a realizar.",
     "",
-    "## 步骤",
-    "1. 第一步要检查或打开什么",
-    "2. 第二步要整理或输出什么",
+    "## Passos",
+    "1. O que verificar ou abrir na primeira etapa",
+    "2. O que organizar ou gerar na segunda etapa",
     "",
-    "## 注意",
-    "- 涉及发送、付款或删除等敏感操作前，先向用户确认。",
+    "## Atenção",
+    "- Antes de operações sensíveis como envio, pagamento ou exclusão, confirme primeiro com o usuário.",
     "",
   ].join("\n");
 }
@@ -59,8 +59,8 @@ function sanitizeSkillName(raw: string): string {
 }
 
 /** How "用一次" and "定时做" word the message they start. */
-export const skillMessage = (name: string) => `用「${name}」技能：`;
-const scheduleSkillText = (name: string) => `每天早上 9 点用「${name}」技能做一遍`;
+export const skillMessage = (name: string) => `Usar a habilidade «${name}»:`;
+const scheduleSkillText = (name: string) => `Todos os dias às 9h, use a habilidade「${name}」para fazer uma vez`;
 
 function EditPreviewTabs({
   mode,
@@ -72,7 +72,7 @@ function EditPreviewTabs({
   return (
     <div
       role="tablist"
-      aria-label="技能编辑视图"
+      aria-label={"Visualização de edição de habilidade"}
       className="inline-flex self-start rounded-full p-0.5"
       style={{ background: "var(--c-segment)" }}
     >
@@ -85,7 +85,7 @@ function EditPreviewTabs({
         style={mode === "edit" ? { background: "var(--c-segment-on)", color: "var(--c-text)" } : undefined}
       >
         <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-        编辑
+        Editar
       </button>
       <button
         type="button"
@@ -96,7 +96,7 @@ function EditPreviewTabs({
         style={mode === "preview" ? { background: "var(--c-segment-on)", color: "var(--c-text)" } : undefined}
       >
         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-        预览
+        Pré-visualizar
       </button>
     </div>
   );
@@ -178,22 +178,22 @@ function SkillSheet({
   };
 
   return (
-    <MuseSheet open={skill !== null} onClose={requestClose} title={skill ? skillTitle(skill.name) : ""}>
+    <JhowSheet open={skill !== null} onClose={requestClose} title={skill ? skillTitle(skill.name) : ""}>
       {skill && (
         <div className="flex flex-col gap-3 pb-2">
           {skill.description && <p className="c-muted text-[14px] leading-relaxed">{skill.description}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => onDraft(skillMessage(skill.name))} className="c-primary min-h-11 flex-1 rounded-full text-[15px] font-semibold">
-              用一次
+              Usar uma vez
             </button>
             <button type="button" onClick={() => onDraft(scheduleSkillText(skill.name))} className="c-pressable min-h-11 flex-1 rounded-full text-[15px]" style={{ background: "var(--c-fill)" }}>
-              定时做
+              Agendar
             </button>
           </div>
 
           {confirmDiscard && (
             <div className="c-card flex flex-col gap-2 rounded-2xl border p-3" style={{ borderColor: "var(--c-border)" }} role="alert">
-              <p className="text-[13.5px] font-medium">有未保存的改动，确定放弃吗？</p>
+              <p className="text-[13.5px] font-medium">Há alterações não salvas. Tem certeza de que deseja descartar?</p>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -201,7 +201,7 @@ function SkillSheet({
                   className="c-pressable min-h-9 flex-1 rounded-full text-[13.5px] font-medium"
                   style={{ background: "var(--c-fill)" }}
                 >
-                  继续编辑
+                  Continuar editando
                 </button>
                 <button
                   type="button"
@@ -215,13 +215,13 @@ function SkillSheet({
                   className="min-h-9 flex-1 rounded-full text-[13.5px] font-semibold text-white"
                   style={{ background: "var(--c-danger-fill)" }}
                 >
-                  放弃改动
+                  Descartar alterações
                 </button>
               </div>
             </div>
           )}
 
-          {content === null && !error && <SkeletonCard lines={4} label="正在读取技能内容" />}
+          {content === null && !error && <SkeletonCard lines={4} label={"Lendo conteúdo da habilidade"} />}
           {content !== null && !editing && (
             <div className="c-card max-h-[45vh] overflow-y-auto rounded-2xl px-4 py-3 text-[14.5px] leading-relaxed">
               <MarkdownText>{body(content)}</MarkdownText>
@@ -236,7 +236,7 @@ function SkillSheet({
                   onChange={(e) => setDraft(e.target.value)}
                   rows={14}
                   spellCheck={false}
-                  aria-label="技能内容"
+                  aria-label={"Conteúdo da habilidade"}
                   className="c-card c-focus-ring w-full resize-y rounded-2xl px-3.5 py-3 font-mono text-[13.5px] leading-relaxed outline-none"
                 />
               ) : (
@@ -244,7 +244,7 @@ function SkillSheet({
                   data-testid="skill-edit-preview"
                   className="c-card max-h-[45vh] overflow-y-auto rounded-2xl px-4 py-3 text-[14.5px] leading-relaxed"
                 >
-                  <MarkdownText>{body(draft) || "（暂无正文内容）"}</MarkdownText>
+                  <MarkdownText>{body(draft) || "(sem conteúdo)"}</MarkdownText>
                 </div>
               )}
             </>
@@ -259,7 +259,7 @@ function SkillSheet({
                   className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px] font-semibold"
                   style={{ background: "var(--c-fill)" }}
                 >
-                  重试
+                  Tentar novamente
                 </button>
               )}
             </div>
@@ -269,7 +269,7 @@ function SkillSheet({
             editing ? (
               <div className="flex gap-2">
                 <button type="button" onClick={requestCancelEdit} className="c-pressable min-h-11 flex-1 rounded-full text-[15px]" style={{ background: "var(--c-fill)" }}>
-                  取消
+                  Cancelar
                 </button>
                 <button
                   type="button"
@@ -285,7 +285,7 @@ function SkillSheet({
                   }
                   className="c-primary min-h-11 flex-1 rounded-full text-[15px] font-semibold disabled:opacity-40"
                 >
-                  {busy ? "保存中…" : "保存"}
+                  {busy ? "Salvando…" : "Salvar"}
                 </button>
               </div>
             ) : (
@@ -299,7 +299,7 @@ function SkillSheet({
                 className="c-pressable min-h-11 rounded-full text-[15px]"
                 style={{ background: "var(--c-fill)" }}
               >
-                编辑步骤
+                Editar etapas
               </button>
             )
           )}
@@ -307,7 +307,7 @@ function SkillSheet({
             confirmDelete ? (
               <div className="flex gap-2">
                 <button type="button" onClick={() => setConfirmDelete(false)} className="c-pressable min-h-11 flex-1 rounded-full text-[15px]" style={{ background: "var(--c-fill)" }}>
-                  取消
+                  Cancelar
                 </button>
                 <button
                   type="button"
@@ -321,18 +321,18 @@ function SkillSheet({
                   className="min-h-11 flex-1 rounded-full text-[15px] font-semibold text-white"
                   style={{ background: "var(--c-danger-fill)" }}
                 >
-                  删除
+                  Excluir
                 </button>
               </div>
             ) : (
               <button type="button" onClick={() => setConfirmDelete(true)} className="c-danger c-pressable min-h-11 rounded-full px-4 text-[14px]">
-                删除这个技能
+                Excluir esta habilidade
               </button>
             )
           )}
         </div>
       )}
-    </MuseSheet>
+    </JhowSheet>
   );
 }
 
@@ -392,11 +392,11 @@ function NewSkillSheet({
   };
 
   return (
-    <MuseSheet open={open} onClose={requestClose} title="新建技能">
+    <JhowSheet open={open} onClose={requestClose} title={"Nova habilidade"}>
       <div className="flex flex-col gap-3 pb-2" data-testid="new-skill-sheet">
         {confirmDiscard && (
           <div className="c-card flex flex-col gap-2 rounded-2xl border p-3" style={{ borderColor: "var(--c-border)" }} role="alert">
-            <p className="text-[13.5px] font-medium">有未保存的技能草稿，确定放弃吗？</p>
+            <p className="text-[13.5px] font-medium">Há um rascunho de habilidade não salvo. Tem certeza de que deseja descartar?</p>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -404,7 +404,7 @@ function NewSkillSheet({
                 className="c-pressable min-h-9 flex-1 rounded-full text-[13.5px] font-medium"
                 style={{ background: "var(--c-fill)" }}
               >
-                继续编辑
+                Continuar editando
               </button>
               <button
                 type="button"
@@ -415,26 +415,26 @@ function NewSkillSheet({
                 className="min-h-9 flex-1 rounded-full text-[13.5px] font-semibold text-white"
                 style={{ background: "var(--c-danger-fill)" }}
               >
-                放弃改动
+                Descartar alterações
               </button>
             </div>
           </div>
         )}
 
         <label className="flex flex-col gap-1">
-          <span className="c-muted px-1 text-[12.5px]">技能名称（英文小写字母、数字和连字符）</span>
+          <span className="c-muted px-1 text-[12.5px]">Nome da habilidade (letras minúsculas em inglês, números e hífens)</span>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="例如：weekly-report"
-            aria-label="新技能名称"
+            placeholder={"Exemplo: weekly-report"}
+            aria-label={"Nome da nova habilidade"}
             spellCheck={false}
             autoCapitalize="off"
             className="c-card c-focus-ring min-h-11 rounded-2xl px-3.5 font-mono text-[14.5px] outline-none"
           />
           {name.trim() && !cleanName && (
-            <span className="c-danger px-1 text-[12px]">请输入至少一个英文字母或数字作为技能标识</span>
+            <span className="c-danger px-1 text-[12px]">Insira pelo menos uma letra ou número em inglês como identificador da habilidade</span>
           )}
         </label>
 
@@ -446,7 +446,7 @@ function NewSkillSheet({
             onChange={(e) => setDraft(e.target.value)}
             rows={13}
             spellCheck={false}
-            aria-label="新技能内容"
+            aria-label={"Conteúdo da nova habilidade"}
             className="c-card c-focus-ring w-full resize-y rounded-2xl px-3.5 py-3 font-mono text-[13.5px] leading-relaxed outline-none"
           />
         ) : (
@@ -454,7 +454,7 @@ function NewSkillSheet({
             data-testid="new-skill-preview"
             className="c-card max-h-[45vh] overflow-y-auto rounded-2xl px-4 py-3 text-[14.5px] leading-relaxed"
           >
-            <MarkdownText>{body(draft) || "（暂无正文内容）"}</MarkdownText>
+            <MarkdownText>{body(draft) || "(sem conteúdo)"}</MarkdownText>
           </div>
         )}
 
@@ -471,7 +471,7 @@ function NewSkillSheet({
             className="c-pressable min-h-11 flex-1 rounded-full text-[15px]"
             style={{ background: "var(--c-fill)" }}
           >
-            取消
+            Cancelar
           </button>
           <button
             type="button"
@@ -479,11 +479,11 @@ function NewSkillSheet({
             onClick={() => void handleSave()}
             className="c-primary min-h-11 flex-1 rounded-full text-[15px] font-semibold disabled:opacity-40"
           >
-            {busy ? "创建中…" : "保存技能"}
+            {busy ? "Criando…" : "Salvar habilidade"}
           </button>
         </div>
       </div>
-    </MuseSheet>
+    </JhowSheet>
   );
 }
 
@@ -551,15 +551,15 @@ export function SkillsPanel({ onDraft, onTeach }: { onDraft: (text: string) => v
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="搜索技能"
-          placeholder="搜索已学会或自带技能…"
+          aria-label={"Buscar habilidades"}
+          placeholder={"Buscar habilidades aprendidas ou integradas…"}
           className="c-card min-h-11 w-full rounded-full pl-10 pr-10 text-[14px] outline-none placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-[color:var(--c-primary)]"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="清空技能搜索"
+            aria-label={"Limpar busca de habilidades"}
             className="c-muted absolute right-1.5 grid h-8 w-8 place-items-center rounded-full"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -574,8 +574,8 @@ export function SkillsPanel({ onDraft, onTeach }: { onDraft: (text: string) => v
             <GraduationCap className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[16px] font-semibold">教它一个新技能</span>
-            <span className="c-muted block text-[13px] leading-snug">在浏览器里亲手做一遍，它记下步骤，以后照着做</span>
+            <span className="block text-[16px] font-semibold">Ensine uma nova habilidade a ele</span>
+            <span className="c-muted block text-[13px] leading-snug">Faça uma vez no navegador; ele registra as etapas e as repete depois</span>
           </span>
           <ChevronRight className="c-muted h-4 w-4 shrink-0" aria-hidden="true" />
         </button>
@@ -593,8 +593,8 @@ export function SkillsPanel({ onDraft, onTeach }: { onDraft: (text: string) => v
             <Plus className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[16px] font-semibold">新建技能</span>
-            <span className="c-muted block text-[13px] leading-snug">直接用 Markdown 模板手写步骤与注意事项</span>
+            <span className="block text-[16px] font-semibold">Nova habilidade</span>
+            <span className="c-muted block text-[13px] leading-snug">Escreva as etapas e observações manualmente usando um modelo Markdown</span>
           </span>
           <ChevronRight className="c-muted h-4 w-4 shrink-0" aria-hidden="true" />
         </button>
@@ -610,23 +610,23 @@ export function SkillsPanel({ onDraft, onTeach }: { onDraft: (text: string) => v
             className="c-pressable shrink-0 rounded-full px-3.5 py-1 text-[13px] font-semibold"
             style={{ background: "var(--c-fill)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       )}
 
       <section className="flex flex-col gap-1.5">
         <h2 className="c-muted px-3.5 text-[13px]">
-          它学会的{lowered ? `（${filteredLearned.length}）` : ""}
+          O que ele aprendeu{lowered ? `（${filteredLearned.length}）` : ""}
         </h2>
         {!data && !error ? (
-          <SkeletonRows rows={2} withIcon={false} label="正在读取技能" />
+          <SkeletonRows rows={2} withIcon={false} label={"Lendo habilidade"} />
         ) : data && filteredLearned.length === 0 ? (
           <div className="c-card rounded-2xl px-4 py-5">
             <p className="c-muted text-[14px] leading-relaxed">
               {lowered
-                ? `已学会的技能中没有找到「${query.trim()}」。`
-                : "还没有。它把一件事做成后会自己记成技能，你也可以亲手教它或手动新建。"}
+                ? `Não foi encontrada entre as habilidades aprendidas「${query.trim()}」。`
+                : "Ainda não há nenhuma. Quando ele conclui uma tarefa, registra automaticamente como habilidade; você também pode ensiná-lo ou criar manualmente."}
             </p>
           </div>
         ) : (
@@ -648,13 +648,13 @@ export function SkillsPanel({ onDraft, onTeach }: { onDraft: (text: string) => v
             onClick={() => setShowBundled((v) => !v)}
             className="c-muted c-pressable flex min-h-11 items-center gap-1 rounded-xl px-3.5 text-left text-[13px]"
           >
-            {lowered ? `自带的匹配 ${filteredBundled.length} / ${data.bundled.length} 个` : `自带的 ${data.bundled.length} 个`}
+            {lowered ? ` correspondência integrada ${filteredBundled.length} / ${data.bundled.length} ` : ` integrado ${data.bundled.length} `}
             <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", bundledExpanded && "rotate-180")} aria-hidden="true" />
           </button>
           {bundledExpanded && (
             filteredBundled.length === 0 ? (
               <div className="c-card rounded-2xl px-4 py-4">
-                <p className="c-muted text-[13.5px]">自带技能中没有找到「{query.trim()}」。</p>
+                <p className="c-muted text-[13.5px]">Nenhuma habilidade integrada encontrada para "{query.trim()}」。</p>
               </div>
             ) : (
               <MenuGroup>

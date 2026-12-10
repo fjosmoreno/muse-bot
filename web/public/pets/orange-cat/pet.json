@@ -1,6 +1,6 @@
 {
   "id": "orange-cat",
-  "displayName": "橘猫",
+  "displayName": "Gato laranja",
   "description": "A tiny orange tabby cat companion who does your errands.",
   "spritesheetPath": "spritesheet.webp",
   "actionsPath": "actions.webp"

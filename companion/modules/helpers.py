@@ -44,6 +44,7 @@ The runtime half (posting the task, waiting for the answer) lives on the adapter
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import os
@@ -60,8 +61,8 @@ logger = logging.getLogger(__name__)
 TOOLSET = "companion"
 MAX_HELPERS = 12
 _MAX_NOTES = 30
-_MAX_NAME = 12
-_MAX_TITLE = 16
+_MAX_NAME = 24
+_MAX_TITLE = 80  # títulos em português são frases (o modelo “Pesquisador” tem 63)
 # How many helpers deep work may be passed on (a helper asking one, which asks another).
 _MAX_CHAIN = 3
 # A helper's chat -> the active chat waiting for its answer, plus FIFO queue of concurrent waiters.
@@ -77,48 +78,48 @@ _MENTION = re.compile(r"@([^\s@，。,.!！?？:：]{1,12})")
 
 # Starting points on the 帮手 page (OpenBot's catalog, Grok Bot's suggested roles).
 TEMPLATES = (
-    {"name": "研究员", "emoji": "🔎", "title": "把一个问题查清楚，给出处",
-     "starters": ["新能源车买纯电还是插混好？", "最近有哪些值得关注的 AI 新闻？", "褪黑素长期吃安全吗？"],
-     "instructions": "- 先想清楚要回答什么，再去查；至少找 3 个可靠来源，互相核对\n"
-                     "- 结论放最前面，下面列依据，每条关键信息后面附上来源链接\n"
-                     "- 查不到或说法不一的地方直接说明，不要编\n"
-                     "- 篇幅按问题来：简单问题一两句，复杂的分点"},
-    {"name": "记账", "emoji": "💰", "title": "记下每笔收支，按周按月算账",
-     "starters": ["午饭 32 元", "这个月花了多少？", "上周钱都花在哪了？"],
-     "instructions": "- 每笔记下：日期、金额、类别（餐饮/交通/购物/居住/娱乐/其他）、备注，存进资源库里的「账本」文件（没有就新建）\n"
-                     "- 金额不清楚时先问，不要猜\n"
-                     "- 要统计时给出总额、各类别占比，和上个周期比多了还是少了\n"
-                     "- 只记账和分析，不替用户付款、转账"},
-    {"name": "写手", "emoji": "✍️", "title": "写邮件、文案、总结，也帮忙改稿",
-     "starters": ["帮我写一封请假邮件", "把这段话改得更简洁", "写一条朋友圈文案"],
-     "instructions": "- 动笔前弄清：写给谁、要达到什么目的、什么语气、大概多长；缺的先问\n"
-                     "- 语言自然、具体，不说空话套话\n"
-                     "- 改稿时保留原意，最后用一两句说清改了哪里\n"
-                     "- 写好的东西只交给用户，不替用户发出去"},
-    {"name": "行程", "emoji": "🧭", "title": "规划出行和一天的安排",
-     "starters": ["周末去杭州玩两天怎么安排？", "明天上午去机场，几点出门合适？", "规划一下今天下午的事"],
-     "instructions": "- 按时间顺序排：几点在哪、怎么过去、路上多久\n"
-                     "- 查好天气、营业时间、交通班次，需要提前预订或排队的地方单独标出\n"
-                     "- 给一个主方案，必要时附一个下雨或延误时的备选\n"
-                     "- 不替用户付款、下单、订票，只给方案和链接"},
-    {"name": "比价", "emoji": "🛒", "title": "买东西前比较几个选项",
-     "starters": ["2000 元左右的降噪耳机推荐", "iPad Air 和小米平板怎么选？", "扫地机器人哪款性价比高？"],
-     "instructions": "- 先确认用户在意什么（价格、性能、外观、售后…）和预算\n"
-                     "- 列出 3~5 个候选：价格、关键参数、真实评价里的优缺点，附购买链接\n"
-                     "- 最后给出推荐和理由，说明各自适合什么人\n"
-                     "- 只做比较，不下单"},
-    {"name": "翻译", "emoji": "🌐", "title": "翻译外文，润色成自然的表达",
-     "starters": ["把这段英文翻成中文", "“期待与您合作”用英文怎么说得自然？", "帮我润色这封英文邮件"],
-     "instructions": "- 忠实原意，读起来像母语的人写的\n"
-                     "- 人名、品牌、术语保留原文，第一次出现时在括号里给中文\n"
-                     "- 用户没说目标语言时：中文翻成英文，外文翻成中文\n"
-                     "- 只给译文；有拿不准的地方在最后单独说明"},
-    {"name": "管家", "emoji": "🧑‍💼", "title": "统筹几个帮手，一起把事办完",
-     "starters": ["这周帮我把出差安排好", "整理一下我这个月的开销和行程", "帮我准备下周的家庭聚餐"],
-     "instructions": "- 一件事先拆成几块，每块交给最合适的帮手（helper_ask），自己不重复做它们的活\n"
-                     "- 交代清楚：要做什么、背景、要交回什么样的结果\n"
-                     "- 收回来后核对有没有矛盾、遗漏，汇总成一个结论和下一步\n"
-                     "- 需要用户拍板的事列出来问，不替用户做决定"},
+    {"name": "Pesquisador", "emoji": "🔎", "title": "Investiga a fundo uma questão e dá fontes",
+     "starters": ["Vale mais comprar carro elétrico ou híbrido plug-in?", "Quais notícias de IA valem atenção ultimamente?", "Tomar melatonina por muito tempo é seguro?"],
+     "instructions": "- Pense primeiro no que precisa responder e só então pesquise; encontre pelo menos 3 fontes confiáveis e cruze as informações\n"
+                     "- Conclusão no começo, evidências abaixo, cada informação-chave com o link da fonte\n"
+                     "- Se não achar ou se as fontes discordarem, diga isso; não invente\n"
+                     "- Tamanho proporcional: pergunta simples, uma ou duas frases; pergunta complexa, em tópicos"},
+    {"name": "Contas", "emoji": "💰", "title": "Anota cada receita e despesa, fecha contas por semana e por mês",
+     "starters": ["Almoço 32 reais", "Quanto gastei este mês?", "Onde foi o dinheiro na semana passada?"],
+     "instructions": "- Em cada lançamento registre: data, valor, categoria (alimentação/transporte/compras/moradia/lazer/outros) e observação, salve no arquivo «Contas» da biblioteca de recursos (crie se não existir)\n"
+                     "- Se o valor não estiver claro, pergunte; não adivinhe\n"
+                     "- Para resumos, dê o total, a participação de cada categoria e compare com o período anterior\n"
+                     "- Só registre e analise; nunca pague ou transfira pelo usuário"},
+    {"name": "Redator", "emoji": "✍️", "title": "Escreve e-mails, textos e resumos, e ajuda a revisar",
+     "starters": ["Me escreve um e-mail pedindo folga", "Deixa este texto mais conciso", "Escreve uma legenda para o feed"],
+     "instructions": "- Antes de escrever, esclareça: para quem, com que objetivo, que tom e mais ou menos quanto texto; pergunte o que faltar\n"
+                     "- Linguagem natural e concreta, sem frases vazias\n"
+                     "- Ao revisar, preserve o sentido e explique em uma ou duas frases o que mudou\n"
+                     "- Entregue o texto ao usuário; não envie por ele"},
+    {"name": "Roteiro", "emoji": "🧭", "title": "Planeja viagens e a agenda do dia",
+     "starters": ["Como montar um fim de semana de dois dias em Hangzhou?", "Vou ao aeroporto amanhã de manhã; que horas sair?", "Planeja a tarde de hoje"],
+     "instructions": "- Organize em ordem cronológica: que horas, onde, como chegar e quanto tempo no trajeto\n"
+                     "- Verifique clima, horário de funcionamento e horários do transporte; marque o que precisa reservar ou enfrentar fila\n"
+                     "- Dê um plano principal e, se necessário, um alternativo para chuva ou atraso\n"
+                     "- Não pague, não compre e não emita bilhetes; entregue o plano e os links"},
+    {"name": "Comparador", "emoji": "🛒", "title": "Compara opções antes de comprar",
+     "starters": ["Recomendação de fone com cancelamento de ruído por uns 2000 reais", "iPad Air ou Xiaomi Pad, qual escolher?", "Qual robô aspirador tem melhor custo-benefício?"],
+     "instructions": "- Confirme primeiro o que importa (preço, desempenho, aparência, pós-venda…) e o orçamento\n"
+                     "- Liste de 3 a 5 candidatos: preço, especificações-chave, prós e contras de avaliações reais, com links de compra\n"
+                     "- Termine com a recomendação e o motivo, dizendo para quem cada opção serve\n"
+                     "- Só compare; não faça o pedido"},
+    {"name": "Traduzir", "emoji": "🌐", "title": "Traduz textos estrangeiros e deixa a expressão natural",
+     "starters": ["Traduza este trecho em inglês para o português", "Como dizer «espero contar com a sua parceria» em inglês de forma natural?", "Me ajude a polir este e-mail em inglês"],
+     "instructions": "- Fiel ao original e com leitura natural para um falante nativo\n"
+                     "- Mantenha nomes, marcas e termos técnicos no original; na primeira ocorrência, explique em português entre parênteses\n"
+                     "- Se o usuário não disser o idioma de destino: inglês ⇄ português\n"
+                     "- Entregue só a tradução; o que ficou em dúvida vai ao final, separado"},
+    {"name": "Assistente", "emoji": "🧑‍💼", "title": "Coordena alguns ajudantes para concluir a tarefa juntos",
+     "starters": ["Organize minha viagem de negócios desta semana", "Organize meus gastos e agenda deste mês", "Me ajude a preparar o jantar em família da próxima semana"],
+     "instructions": "- Divida a tarefa em partes e entregue cada uma ao ajudante mais adequado (helper_ask), sem refazer o trabalho deles\n"
+                     "- Explique com clareza: o que fazer, o contexto e que resultado deve voltar\n"
+                     "- Ao receber os retornos, confira contradições e lacunas e consolide em uma conclusão e um próximo passo\n"
+                     "- Liste o que precisa da decisão do usuário; não decida por ele"},
 )
 
 _adapter: Any = None
@@ -171,10 +172,17 @@ def _save(data: dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
-# What the first templates said (before the defaults): a helper made from one, never edited, is
-# brought up to the default it now is.
-_FIRST_TITLES = {"研究员": "查资料、做调研", "记账": "记录和统计花销", "写手": "写稿、改稿", "行程": "规划出行和日程",
-                 "比价": "购物前比较", "翻译": "翻译和润色外文"}
+# Como cada modelo era antes da tradução para português (nome, título original). Um ajudante
+# antigo, nunca editado, é adotado e renomeado no lugar em vez de virar um duplicado na lista.
+_LEGACY_TEMPLATES: dict[str, tuple[str, str]] = {
+    "Pesquisador": ("研究员", "查资料、做调研"),
+    "Contas": ("记账", "记录和统计花销"),
+    "Redator": ("写手", "写稿、改稿"),
+    "Roteiro": ("行程", "规划出行和日程"),
+    "Comparador": ("比价", "购物前比较"),
+    "Traduzir": ("翻译", "翻译和润色外文"),
+}
+_FIRST_TITLES = {new: legacy[1] for new, legacy in _LEGACY_TEMPLATES.items()}
 DEFAULTS_VERSION = 1
 
 
@@ -187,6 +195,20 @@ def ensure_defaults(store: Any) -> None:
         _write(_read(), defaults=DEFAULTS_VERSION)
     for template in TEMPLATES:
         existing = find(template["name"])
+        if existing is None:
+            legacy_name, legacy_title = _LEGACY_TEMPLATES.get(template["name"], ("", ""))
+            legacy = find(legacy_name) if legacy_name else None
+            if legacy is not None and not legacy.get("preset"):
+                with _LOCK:
+                    rows = _read()
+                    row = next(h for h in rows if h["id"] == legacy["id"])
+                    row.update({"name": template["name"], "preset": template["name"]})
+                    if row.get("title") == legacy_title:
+                        row.update({k: template[k] for k in ("emoji", "title", "instructions")})
+                    _write(rows)
+                with contextlib.suppress(Exception):
+                    store.set_title(legacy.get("chat_id") or "", template["name"])
+                continue
         try:
             if existing is None:
                 create(store, {**template, "preset": template["name"]})
@@ -243,7 +265,7 @@ def new_desk(store: Any) -> str:
             _save(data)
     chat_id = store.create()
     store.update_meta(chat_id, desk=True)
-    store.set_title(chat_id, "浏览器代办")
+    store.set_title(chat_id, "Tarefas no navegador")
     return chat_id
 
 
@@ -252,12 +274,13 @@ def is_desk(chat_id: Optional[str]) -> bool:
 
 
 def create_blank(store: Any, idea: str = "") -> dict[str, Any]:
-    """新建帮手: a helper with no job yet, which sets itself up in its chat. ``idea``: a name or what it
-    is for, as the user typed it ("邮件分拣", "盯着我的快递"); it proposes the rest from that."""
+    """Novo ajudante: um helper ainda sem função, que se configura no próprio chat. ``idea``: um nome
+    ou para que serve, como o usuário digitou ("triagem de e-mails", "acompanhar minha entrega"); ele
+    propõe o resto a partir disso."""
     taken = {h["name"] for h in _read()}
     idea = " ".join(str(idea or "").split())[:60]
     short = idea if idea and len(idea) <= _MAX_NAME and idea not in taken and not re.search(r"[，。,.!?？！]", idea) else ""
-    name = short or next(n for n in ("新帮手", *(f"新帮手{i}" for i in range(2, 50))) if n not in taken)
+    name = short or next(n for n in ("Novo ajudante", *(f"Novo ajudante {i}" for i in range(2, 50))) if n not in taken)
     return create(store, {"name": name, "emoji": "🙂", "title": "", "instructions": "", "setup": True})
 
 
@@ -266,7 +289,7 @@ def _fields(values: dict[str, Any]) -> dict[str, Any]:
     if "name" in values:
         out["name"] = _clean(values["name"], _MAX_NAME)
         if not out["name"]:
-            raise ValueError("帮手要有名字")
+            raise ValueError("O ajudante precisa de um nome")
     if "title" in values:
         out["title"] = _clean(values["title"], _MAX_TITLE)
     if "instructions" in values:
@@ -277,7 +300,7 @@ def _fields(values: dict[str, Any]) -> dict[str, Any]:
         # A photo for its face (small, made in the app or by generate_avatar); empty: back to the emoji.
         avatar = str(values["avatar"] or "")
         if avatar and (not _AVATAR.match(avatar) or len(avatar) > _MAX_AVATAR):
-            raise ValueError("头像图片不对，换一张试试")
+            raise ValueError("A imagem do avatar está errada, tente outra")
         out["avatar"] = avatar
     if "setup" in values:
         out["setup"] = bool(values["setup"])
@@ -287,7 +310,7 @@ def _fields(values: dict[str, Any]) -> dict[str, Any]:
             from .models import read_models
 
             if model not in read_models()["presets"]:
-                raise ValueError("模型页里没有这个模型")
+                raise ValueError("Este modelo não está na página de modelos")
         out["model"] = model
     return out
 
@@ -303,9 +326,9 @@ def create(store: Any, values: dict[str, Any]) -> dict[str, Any]:
     with _LOCK:
         rows = _read()
         if len(rows) >= MAX_HELPERS:
-            raise ValueError(f"最多 {MAX_HELPERS} 个帮手")
+            raise ValueError(f"Máximo de {MAX_HELPERS} ajudantes")
         if any(h["name"] == fields["name"] for h in rows):
-            raise ValueError("已经有叫这个名字的帮手了")
+            raise ValueError("Já existe um ajudante com esse nome")
         helper_id = uuid.uuid4().hex[:10]
         chat_id = store.create()
         store.update_meta(chat_id, helper=helper_id)
@@ -322,9 +345,9 @@ def update(store: Any, helper_id: str, values: dict[str, Any]) -> dict[str, Any]
         rows = _read()
         row = next((h for h in rows if h["id"] == helper_id), None)
         if row is None:
-            raise ValueError("没有这个帮手")
+            raise ValueError("Este ajudante não existe")
         if fields.get("name") and any(h["name"] == fields["name"] and h["id"] != helper_id for h in rows):
-            raise ValueError("已经有叫这个名字的帮手了")
+            raise ValueError("Já existe um ajudante com esse nome")
         if "notes" in values and isinstance(values["notes"], list):
             row["notes"] = [n for n in (_clean(n, 300) for n in values["notes"]) if n][-_MAX_NOTES:]
         row.update(fields)
@@ -364,8 +387,7 @@ def clear_model_preset(preset_name: str) -> int:
 
 
 def generate_avatar(store: Any, helper_id: str, idea: str = "") -> dict[str, Any]:
-    """A face for a helper drawn by the image model set in 模型, in the style of the app's own
-    icons (blocking: a minute or so)."""
+    "Um rosto para um ajudante desenhado pelo modelo de imagem definido em Modelos, no estilo dos ícones do próprio app (bloqueante: cerca de um minuto)."
     import base64
     import io
 
@@ -373,14 +395,14 @@ def generate_avatar(store: Any, helper_id: str, idea: str = "") -> dict[str, Any
 
     row = next((h for h in _read() if h["id"] == helper_id), None)
     if row is None:
-        raise ValueError("没有这个帮手")
-    idea = _clean(idea, 80) or f"{row['name']}，{row.get('title') or '一个帮手'}"
+        raise ValueError("Este ajudante não existe")
+    idea = _clean(idea, 80) or f"{row['name']}，{row.get('title') or "Um assistente"}"
     prompt = (f"A single cute kawaii sticker-style app icon for a helper: {idea}. Flat illustration with soft cel "
               "shading, warm cozy palette, chunky rounded shapes, a thin warm dark-brown outline, a friendly face if "
               "it fits. Centered, filling about 80% of the frame, on a plain pure white background. No text, no border.")
     raw, why = generate(prompt)
     if raw is None:
-        raise ValueError(f"画头像没成功：{why[:120]}")
+        raise ValueError(f"Não consegui gerar o avatar: {why[:120]}")
     out = io.BytesIO()
     cut_out(raw, 192).save(out, "PNG", optimize=True)
     return update(store, helper_id, {"avatar": "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()})
@@ -391,7 +413,7 @@ def reset(store: Any, helper_id: str) -> dict[str, Any]:
     row = next((h for h in _read() if h["id"] == helper_id), None)
     template = template_for(row) if row else None
     if template is None:
-        raise ValueError("只有默认帮手能恢复")
+        raise ValueError("Apenas o assistente padrão pode ser restaurado")
     return update(store, helper_id, {**template, "model": ""})
 
 
@@ -400,7 +422,7 @@ def model_override(helper: dict[str, Any]) -> Optional[dict[str, Any]]:
     name = helper.get("model") or ""
     if not name:
         return None
-    from muse.llm.providers import resolve_runtime_provider
+    from jhow.llm.providers import resolve_runtime_provider
 
     from .models import read_models, runtime_provider
 
@@ -455,7 +477,7 @@ def delete(store: Any, helper_id: str) -> list[str]:
 def _drop_jobs(chat_id: str) -> None:
     """The scheduled jobs a helper set up from its chat (they report there) go with it."""
     try:
-        from muse.cron.jobs import list_jobs, remove_job
+        from jhow.cron.jobs import list_jobs, remove_job
 
         from .automations import job_chat
 
@@ -557,7 +579,7 @@ def _members(values: list[Any]) -> list[str]:
     known = {h["id"] for h in _read()}
     members = list(dict.fromkeys(str(m) for m in values if str(m) in known))
     if not MIN_GROUP <= len(members) <= MAX_GROUP:
-        raise ValueError(f"群聊要有 {MIN_GROUP}~{MAX_GROUP} 个帮手")
+        raise ValueError(f"O grupo precisa de {MIN_GROUP} a {MAX_GROUP} ajudantes")
     return members
 
 
@@ -580,7 +602,7 @@ def update_group(store: Any, group_id: str, name: Optional[str] = None, members:
         groups = _groups()
         group = next((g for g in groups if g["id"] == group_id), None)
         if group is None:
-            raise ValueError("没有这个群聊")
+            raise ValueError("Este chat em grupo não existe")
         if members is not None:
             group["members"] = _members(members)
         if name is not None and _clean(name, 20):
@@ -612,7 +634,7 @@ def _work(store: Any, chat_id: str, limit: int = 12) -> list[dict[str, Any]]:
             continue
         if event.get("event") == "user_message":
             source = ((event.get("provenance") or {}).get("session_message") or {}).get("session") or {}
-            tasks[turn] = {"turn_id": turn, "at": int(event.get("created_at_ms") or 0), "from": source.get("name") or "你",
+            tasks[turn] = {"turn_id": turn, "at": int(event.get("created_at_ms") or 0), "from": source.get("name") or "Você",
                            "task": str(event.get("text") or ""), "answer": "", "done": False}
             order.append(turn)
         elif turn in tasks and event.get("event") == "message" and event.get("turn_phase") == "answer":
@@ -642,24 +664,23 @@ _MARKS = re.compile(r"\*\*|__|`|~~|^#{1,6}\s+|^>\s?", re.M)
 
 
 def _last(store: Any, chat_id: str, helper_name: Optional[str]) -> Optional[dict[str, Any]]:
-    """The newest message in a conversation, for the list: what was said, when, and who said it
-    ("我", or a speaker's name in a group; nobody's name in a chat with one helper)."""
+    "A mensagem mais recente de uma conversa, para a lista: o que foi dito, quando e quem disse\n    (\"Eu\", ou o nome de um participante em um grupo; nenhum nome em um chat com um único assistente)."
     for event in reversed(store.events(chat_id)):
         kind = event.get("event")
         if kind == "user_message":
             source = ((event.get("provenance") or {}).get("session_message") or {}).get("session") or {}
-            who = source.get("name") or "我"
+            who = source.get("name") or "Eu"
         elif (event.get("source") or {}).get("kind") == "notice":
             continue
         elif kind == "message" and (event.get("turn_phase") == "answer" or (event.get("source") or {}).get("kind")):
             label = str((event.get("source") or {}).get("label") or "")
             who = label.split(" ", 1)[-1] if (event.get("source") or {}).get("kind") == "helper" else ""
             if not who and helper_name is None:
-                who = "主助理"
+                who = "Assistente principal"
         else:
             continue
         # A preview line is plain text: no **bold**, `code` or # heading marks.
-        plain = _MARKS.sub("", _CARD.sub("[卡片]", str(event.get("text") or "")))
+        plain = _MARKS.sub("", _CARD.sub("[Cartão]", str(event.get("text") or "")))
         text = " ".join(plain.split())
         if not text:
             continue
@@ -670,75 +691,81 @@ def _last(store: Any, chat_id: str, helper_name: Optional[str]) -> Optional[dict
 # ── what each turn carries ────────────────────────────────────────────────────────────────────────
 
 def context_for(chat_id: Optional[str], user_text: str = "") -> Optional[str]:
-    """In a helper's working chat: its job and notes. In the companion's chats: the helpers it can
-    call, and the ones the user named (``@名字``), which it must call."""
+    "No chat de trabalho de um ajudante: sua função e anotações. Nos chats do companheiro: os ajudantes que ele pode\n    chamar, e os que o usuário nomeou (``@nome``), que ele deve chamar."
     if not chat_id:
         return None
     if is_desk(chat_id):
-        return ("【浏览器代办】下面是一个帮手请你（主助理）在浏览器里做的事。只做浏览器上的这件事，"
-                "做完把看到的内容、做到了哪一步、有什么没做成完整地写出来（帮手看不到浏览器，只能看你的回答）。"
-                "说网页上有什么、没有什么之前，先用 browser_snapshot 读页面的文字结构（标题、按钮、表格都在里面），"
-                "拿不准时再用 browser_evaluate 取 document.body.innerText 核对，照页面原文转述，别凭印象下结论。"
-                "需要用户登录、验证码这类时，照常请用户接手。不要再交给帮手。")
+        return ("【Tarefa no navegador】Abaixo está algo que um ajudante pediu para você (assistente principal) fazer no navegador. "
+                "Faça apenas isto no navegador e, no fim, escreva por completo o que viu, até onde chegou e o que não deu certo "
+                "(o ajudante não vê o navegador, só a sua resposta). "
+                "Antes de dizer o que existe ou não na página, use browser_snapshot para ler a estrutura textual dela "
+                "(títulos, botões e tabelas aparecem ali); em caso de dúvida, use browser_evaluate com document.body.innerText "
+                "para conferir, e repasse o texto da página sem tirar conclusões de memória. "
+                "Se precisar de login ou código de verificação do usuário, peça a ele como de costume. Não devolva a tarefa ao ajudante.")
     helper = helper_for_chat(chat_id)
     if helper and (helper.get("setup") or not helper.get("instructions")):
-        return ("【你现在的身份】你是用户刚建的一个新帮手，还没有设定。\n"
-                "- 用户已经说了你叫什么或负责什么（比如名字是「邮件分拣」）：不要一条条问，直接推断你的职责，给出一份完整的建议："
-                "名字（用户给的名字就用它，不要改；没给才自己起，2~6 个字）、一句话职责（16 个字以内）、做法（3~5 条：怎么做、交出什么、哪些事不能做）；适合定时做的（例行）或有事发生时自动做的"
-                "（自动触发：来新邮件、日程快开始、网页变了）也一并建议。末尾放一个 choices 卡片，选项是「就这样」和「改一改」。\n"
-                "- 什么都不知道：只问一个问题——想让你负责什么。\n"
-                "用户说「就这样」（或说了要改的地方并改好后），用 helper_profile 设定自己（再配一个合适的 emoji），"
-                "建议的例行和自动触发照着设好（用户已经同意，不用再确认），然后用一两句话告诉用户设好了，"
-                "以后在主要聊天里写「@你的名字」就能叫你。")
+        return ("【Sua identidade agora】Você é um ajudante recém-criado pelo usuário e ainda sem função definida.\n"
+                "- Se o usuário já disse seu nome ou do que ele cuida (por exemplo, o nome é «triagem de e-mails»): não faça "
+                "perguntas uma a uma; deduza sua função e apresente uma proposta completa: "
+                "nome (use o que o usuário deu, sem mudar; se não deu, sugira um), função em uma frase, como fazer (3 a 5 itens: como agir, o que entregar, o que não fazer); "
+                "se servir para algo recorrente (rotina) ou automático quando algo acontecer "
+                "(gatilho: chegou e-mail, compromisso perto, página mudou), sugira isso também. No fim, coloque um cartão "
+                "choices com as opções «Assim está bom» e «Mudar algo».\n"
+                "- Se não souber nada: faça uma única pergunta — do que você deve cuidar?\n"
+                "Quando o usuário disser «Assim está bom» (ou indicar o que mudar e você ajustar), use helper_profile para se "
+                "definir (e escolha um emoji adequado), configure as rotinas e gatilhos sugeridos conforme combinado (o usuário já "
+                "concordou, não confirme de novo) e então diga em uma ou duas frases que está pronto, explicando que basta "
+                "escrever «@seunome» no chat principal para chamar você.")
     if helper:
-        lines = [f"【你现在的身份】你是用户的帮手「{helper['name']}」" + (f"，负责{helper['title']}" if helper.get("title") else "") + "。",
-                 "标着「XX交给你的事」的消息是主助理转来的，做完直接给出结果（它会转告用户），不用寒暄；"
-                 "其余消息是用户直接在跟你说话，就正常回答用户。"]
+        lines = [f"【Sua identidade agora】Você é o ajudante «{helper['name']}» do usuário" + (f", responsável por {helper['title']}" if helper.get("title") else "") + ".",
+                 "Mensagens marcadas como «XX entregou a você» vêm do assistente principal: conclua e devolva o resultado direto "
+                 "(ele repassa ao usuário), sem papo furado; as demais mensagens são do usuário falando com você, responda normalmente."]
         if helper.get("instructions"):
-            lines.append("你的职责说明：" + helper["instructions"])
-        lines.append("你不能直接用浏览器：要在网页上看或做什么，用 browser_request 交给主助理，它做完会把结果告诉你。")
+            lines.append("Sua descrição de função:" + helper["instructions"])
+        lines.append("Você não pode usar o navegador diretamente: para ver ou fazer algo em páginas web, use browser_request para pedir ao assistente principal, que fará e informará o resultado a você.")
         others = [h for h in _read() if h["id"] != helper["id"] and not h.get("setup")]
         if others:
-            lines.append("其他帮手：" + "；".join(f"「{h['name']}」" + (f"（{h['title']}）" if h.get("title") else "") for h in others)
-                         + "。一部分活明显是它们的专长时，可以用 helper_ask 交给它（说清要做什么、交回什么），"
-                         "它的回答会以它自己的名义显示，你再接着做、汇总。自己能做好的就自己做。")
-        lines.append("用户让你以后换一种做法时，用 helper_profile 改你的职责说明（保留原来仍然有效的条目）。"
-                     "这份工作以后用得上的做法、结论，用 helper_note 记下。")
+            lines.append("Outros ajudantes:" + "; ".join(f"«{h['name']}»" + (f" ({h['title']})" if h.get("title") else "") for h in others)
+                         + ". Quando uma parte da tarefa for claramente especialidade deles, use helper_ask para entregar "
+                         "(diga o que fazer e o que deve voltar); a resposta aparece em nome dele e você continua e consolida. "
+                         "O que você faz bem, faça você mesmo.")
+        lines.append("Quando o usuário pedir para você mudar de método daqui em diante, use helper_profile para ajustar sua descrição "
+                     "de função (mantendo os itens que continuam válidos). O que for útil para o trabalho no futuro, registre com helper_note.")
         if helper.get("notes"):
-            lines.append("你之前记下的工作笔记：\n" + "\n".join(f"- {n}" for n in helper["notes"]))
+            lines.append("Suas anotações de trabalho anteriores:\n" + "\n".join(f"- {n}" for n in helper["notes"]))
         habits = habits_of(helper)
         if habits:
-            lines.append("你摸清的用户习惯（默认照着来，不用再问；用户这次另有说法就按这次的）：\n"
+            lines.append("Hábitos do usuário que você identificou (siga por padrão, sem perguntar de novo; se o usuário disser outra coisa desta vez, siga esta vez):\n"
                          + "\n".join(f"- {h['text']}" for h in habits))
-        lines.append("用户表达了一个以后都适用的偏好（比如“别把时间排太紧”“每次都要附上价格”），用 helper_habit 记下，"
-                     "跟已有的冲突就替换那一条；一次性的要求不用记。")
+        lines.append("Se o usuário expressar uma preferência que vale daqui em diante (por exemplo, «não aperte demais os horários», "
+                     "«sempre inclua o preço»), registre com helper_habit; se conflitar com uma já existente, substitua aquela; "
+                     "pedidos pontuais não precisam ser registrados.")
         return "\n".join(lines)
     group = group_for_chat(chat_id)
     if group:
         members = members_of(group)
-        listing = "；".join(f"「{h['name']}」" + (f"（{h['title']}）" if h.get("title") else "") for h in members)
-        named = [h for h in members if any(m in (h["name"], "everyone", "所有人") for m in _MENTION.findall(user_text or ""))]
-        lines = [f"【这是群聊「{group['name']}」】成员是这几个帮手：{listing}。你是主持人：用户说的事交给最合适的那一个帮手"
-                 "（一件事一个负责人，需要时可以分给几个人做不同部分），用 helper_ask 交给它。帮手的回答会以它自己的名义直接显示在群里，"
-                 "你不要复述，最多补一句总结或下一步。闲聊、简单的问题你自己简短回答。"]
+        listing = "; ".join(f"«{h['name']}»" + (f" ({h['title']})" if h.get("title") else "") for h in members)
+        named = [h for h in members if any(m in (h["name"], "everyone", "Todos") for m in _MENTION.findall(user_text or ""))]
+        lines = [f"【Este é o grupo «{group['name']}»】os membros são estes ajudantes: {listing}. Você é o coordenador: entregue o que o usuário pedir ao ajudante mais adequado "
+                 "(uma tarefa, um responsável; se precisar, divida em partes diferentes para pessoas diferentes), usando helper_ask. As respostas dos ajudantes aparecem no grupo em nome deles; "
+                 "não repita, acrescente no máximo uma frase de resumo ou o próximo passo. Conversa fiada e perguntas simples, responda você mesmo, curto."]
         if named:
-            lines.append("用户这次点名要 " + "、".join(f"「{h['name']}」" for h in named) + " 来做：交给它们。")
+            lines.append("O usuário desta vez pediu especificamente que " + ", ".join(f"«{h['name']}»" for h in named) + " faça: entregue a eles.")
         return "\n".join(lines)
     rows = _read()
     if not rows:
         return None
     named = [h for h in rows if any(m == h["name"] for m in _MENTION.findall(user_text or ""))]
-    listing = "；".join(f"「{h['name']}」" + (f"（{h['title']}）" if h.get("title") else "") for h in rows)
-    lines = [f"【你的帮手】{listing}。你是主助理，它们听你调遣：一件事明显属于某个帮手的职责、或者交给它做得更好时，"
-             "用 helper_ask 交给它（把要做的事和背景说完整）；几个帮手可以分头做不同部分，最后由你汇总告诉用户。简单的事你自己做。"]
-    learned = [f"「{h['name']}」：" + "；".join(x["text"] for x in habits_of(h)[-4:]) for h in rows if habits_of(h)]
+    listing = "; ".join(f"«{h['name']}»" + (f" ({h['title']})" if h.get("title") else "") for h in rows)
+    lines = [f"【Seus ajudantes】{listing}. Você é o assistente principal e eles obedecem a você: quando uma tarefa for claramente de um ajudante ou melhor entregue a ele, "
+             "use helper_ask (explique bem a tarefa e o contexto); vários ajudantes podem fazer partes diferentes e você consolida no fim para o usuário. O que for simples, faça você."]
+    learned = [f"«{h['name']}»: " + "; ".join(x["text"] for x in habits_of(h)[-4:]) for h in rows if habits_of(h)]
     if learned:
         # What the helpers learned of the user is the companion's to use too, when it does such work itself.
-        lines.append("帮手们摸清的用户习惯（你自己做这类事时也照着来）：\n" + "\n".join(f"- {line}" for line in learned))
+        lines.append("Hábitos do usuário que os ajudantes identificaram (siga-os também quando fizer esse tipo de tarefa):\n" + "\n".join(f"- {line}" for line in learned))
     if named:
-        lines.append("用户这次点名要 " + "、".join(f"「{h['name']}」" for h in named) + " 来做：用 helper_ask 交给它们。")
+        lines.append("O usuário desta vez pediu especificamente que " + ", ".join(f"«{h['name']}»" for h in named) + " faça: use helper_ask para passar a eles.")
     return "\n".join(lines)
-
 
 def _text(message: Any) -> str:
     if isinstance(message, str):
@@ -778,36 +805,36 @@ def _handle_list(args: dict[str, Any], **kwargs: Any) -> str:
 
 def _handle_create(args: dict[str, Any], **kwargs: Any) -> str:
     if _adapter is None:
-        return _result(success=False, error="还没准备好")
+        return _result(success=False, error="Ainda não está pronto")
     try:
         row = create(_adapter.store, {k: args.get(k) for k in ("name", "title", "instructions", "emoji") if args.get(k)})
     except ValueError as exc:
         return _result(success=False, error=str(exc))
-    return _result(success=True, name=row["name"], note="建好了，用户在「帮手」页能看到和修改它")
+    return _result(success=True, name=row["name"], note="Criado. O usuário pode ver e editar na página «Ajudantes»")
 
 
 def _handle_ask(args: dict[str, Any], **kwargs: Any) -> str:
     if _adapter is None or _loop is None:
-        return _result(success=False, error="还没准备好")
+        return _result(success=False, error="Ainda não está pronto")
     helper = find(str(args.get("helper") or ""))
     task = str(args.get("task") or "").strip()
     if not helper:
-        return _result(success=False, error="没有这个帮手", helpers=[h["name"] for h in _read()])
+        return _result(success=False, error="Este ajudante não existe", helpers=[h["name"] for h in _read()])
     if not task:
-        return _result(success=False, error="要说清楚交给它什么事")
+        return _result(success=False, error="É preciso deixar claro qual tarefa passar a ele")
     goal_id = str(args.get("goal_id") or "")
     origin = _current_chat(kwargs)
     if is_desk(origin):
-        return _result(success=False, error="浏览器代办只做浏览器上的事，不交给帮手")
+        return _result(success=False, error="Tarefas de navegador só fazem coisas no navegador, não passe para ajudantes")
     if origin == helper["chat_id"]:
-        return _result(success=False, error="帮手不能把事交给自己")
+        return _result(success=False, error="Um ajudante não pode passar a tarefa para si mesmo")
     asking = helper_for_chat(origin)
     if asking:
         group = group_for_chat(_adapter.helper_origin(origin))
         if group:
             # Working for a group: keep caller `origin` for cycle/depth tracking while posting to the group.
             if helper["id"] not in (group.get("members") or []):
-                return _result(success=False, error="在群聊里只能交给同群的其他帮手")
+                return _result(success=False, error="Em chat de grupo, só é possível passar para outros ajudantes do mesmo grupo")
             return _ask_from_helper(origin, helper, task, goal_id, post_target=group["chat_id"])
         else:
             # From its own chat (as Grok Bot's chief of staff): the answer shows there. Waited
@@ -816,28 +843,28 @@ def _handle_ask(args: dict[str, Any], **kwargs: Any) -> str:
     from .plans import log_event
 
     if goal_id:  # work for a goal goes on its record (the 目标 page)
-        log_event(goal_id, "helper", f"交给「{helper['name']}」：{task}", helper=helper["name"], emoji=helper.get("emoji"))
+        log_event(goal_id, "helper", f"Entreguei a «{helper['name']}»: {task}", helper=helper["name"], emoji=helper.get("emoji"))
     if args.get("wait") is False and origin:
         # In the background: the chat goes on; the answer shows up there when it's ready.
         _loop.call_soon_threadsafe(_adapter.hand_off, origin, helper, task[:4000], _BACKGROUND_TIMEOUT_S, goal_id)
         return _result(success=True, helper=helper["name"], background=True,
-                       note=f"已经交给「{helper['name']}」在后台做了，做完它会自己在这里说。告诉用户一声就行，不要等它。")
+                       note=f"Já entreguei a «{helper['name']}» em segundo plano; quando terminar, ele fala aqui mesmo. Só avise o usuário, não espere.")
     future = asyncio.run_coroutine_threadsafe(
         _adapter.ask_helper(origin, helper["chat_id"], task[:4000], _ASK_TIMEOUT_S), _loop)
     try:
         answer = future.result(_ASK_TIMEOUT_S + 30)
     except TimeoutError:
-        return _result(success=False, error=f"「{helper['name']}」还没做完，做完的结果在「帮手」页能看到")
+        return _result(success=False, error=f"«{helper['name']}» ainda não terminou; o resultado aparece na página «Ajudantes»")
     except Exception as exc:
         return _result(success=False, error=str(exc) or type(exc).__name__)
     if goal_id:
-        log_event(goal_id, "helper_done", f"「{helper['name']}」做完了：{answer}", helper=helper["name"], emoji=helper.get("emoji"))
+        log_event(goal_id, "helper_done", f"«{helper['name']}» terminou: {answer}", helper=helper["name"], emoji=helper.get("emoji"))
     if origin:
         # The helper speaks for itself in the chat that asked, as in a group: the user sees who did it.
         asyncio.run_coroutine_threadsafe(_adapter.post_as_helper(origin, helper, answer), _loop).result(30)
         return _result(success=True, helper=helper["name"], posted=True, answer=answer,
-                       note="它的回答已经以它自己的名义显示在聊天里了，不要复述。需要的话补一句结论或下一步；"
-                            "交给了几个帮手的，由你把它们的结果汇总成一个结论。")
+                       note="A resposta dele já aparece no chat em nome próprio; não repita. Se precisar, acrescente uma conclusão ou o próximo passo; "
+                            "quando entregou a vários ajudantes, consolide os resultados em uma conclusão.")
     return _result(success=True, helper=helper["name"], answer=answer)
 
 
@@ -891,9 +918,9 @@ def _ask_from_helper(
     with _LOCK:
         ancestors, depth = _ancestors_and_depth_locked(origin)
         if callee in ancestors:
-            return _result(success=False, error=f"「{helper['name']}」正在等你的结果，不能再交回给它")
+            return _result(success=False, error=f"«{helper['name']}» está esperando o seu resultado; não dá para devolver a tarefa a ele")
         if depth >= _MAX_CHAIN:
-            return _result(success=False, error="已经转了好几手了，这件事你自己做完吧")
+            return _result(success=False, error="Já passou por várias mãos; termine esta tarefa você mesmo")
         queue = _asking_queue.setdefault(callee, [])
         queue.append((token, origin))
         _asking[callee] = queue[0][1]
@@ -902,7 +929,7 @@ def _ask_from_helper(
             _adapter.ask_helper(target_chat, callee, task[:4000], _ASK_TIMEOUT_S), _loop)
         answer = future.result(_ASK_TIMEOUT_S + 30)
     except TimeoutError:
-        return _result(success=False, error=f"「{helper['name']}」还没做完，做完的结果在它的聊天里能看到")
+        return _result(success=False, error=f"«{helper['name']}» ainda não terminou; o resultado aparece no chat dele")
     except Exception as exc:
         return _result(success=False, error=str(exc) or type(exc).__name__)
     finally:
@@ -918,18 +945,18 @@ def _ask_from_helper(
             else:
                 _asking.pop(callee, None)
     if goal_id:
-        log_event(goal_id, "helper_done", f"「{helper['name']}」做完了：{answer}", helper=helper["name"], emoji=helper.get("emoji"))
+        log_event(goal_id, "helper_done", f"«{helper['name']}» terminou: {answer}", helper=helper["name"], emoji=helper.get("emoji"))
     asyncio.run_coroutine_threadsafe(_adapter.post_as_helper(target_chat, helper, answer), _loop).result(30)
     return _result(success=True, helper=helper["name"], posted=True, answer=answer,
-                   note="它的回答已经以它自己的名义显示在聊天里了，不要复述；接着把你的活做完、汇总。")
+                   note="A resposta dele já aparece no chat em nome próprio; não repita; continue e conclua sua tarefa, reunindo os resultados.")
 
 
 def _handle_profile(args: dict[str, Any], **kwargs: Any) -> str:
     if _adapter is None:
-        return _result(success=False, error="还没准备好")
+        return _result(success=False, error="Ainda não está pronto")
     helper = helper_for_chat(_current_chat(kwargs))
     if not helper:
-        return _result(success=False, error="只有帮手能改自己的设定")
+        return _result(success=False, error="Somente ajudantes podem alterar as próprias configurações")
     values = {k: args[k] for k in ("name", "title", "instructions", "emoji") if args.get(k)}
     if values.get("instructions"):
         values["setup"] = False
@@ -943,18 +970,18 @@ def _handle_profile(args: dict[str, Any], **kwargs: Any) -> str:
 def _handle_browser(args: dict[str, Any], **kwargs: Any) -> str:
     """A helper asking the companion to do something in the browser for it."""
     if _adapter is None or _loop is None:
-        return _result(success=False, error="还没准备好")
+        return _result(success=False, error="Ainda não está pronto")
     helper = helper_for_chat(_current_chat(kwargs))
     if not helper:
-        return _result(success=False, error="主助理自己直接用浏览器工具就行")
+        return _result(success=False, error="O assistente principal pode usar diretamente as ferramentas de navegador")
     task = str(args.get("task") or "").strip()
     if not task:
-        return _result(success=False, error="要说清楚在网页上做什么、要什么结果")
+        return _result(success=False, error="É preciso deixar claro o que fazer na página e qual resultado se espera")
     future = asyncio.run_coroutine_threadsafe(_adapter.browser_for(helper, task[:4000], _ASK_TIMEOUT_S), _loop)
     try:
         answer = future.result(_ASK_TIMEOUT_S + 30)
     except TimeoutError:
-        return _result(success=False, error="浏览器上的事还没做完")
+        return _result(success=False, error="A tarefa no navegador ainda não terminou")
     except Exception as exc:
         return _result(success=False, error=str(exc) or type(exc).__name__)
     return _result(success=True, result=answer)
@@ -963,7 +990,7 @@ def _handle_browser(args: dict[str, Any], **kwargs: Any) -> str:
 def _handle_habit(args: dict[str, Any], **kwargs: Any) -> str:
     helper = helper_for_chat(_current_chat(kwargs))
     if not helper:
-        return _result(success=False, error="只有帮手能记用户的习惯")
+        return _result(success=False, error="Somente ajudantes podem registrar os hábitos do usuário")
     replaces = str(args.get("replaces") or "") or None
     if replaces is None:
         # Name the one it supersedes by its words, too.
@@ -971,53 +998,53 @@ def _handle_habit(args: dict[str, Any], **kwargs: Any) -> str:
         replaces = next((h["id"] for h in habits_of(helper) if old and old in h["text"]), None)
     habit = add_habit(helper["id"], str(args.get("habit") or ""), "chat", replaces)
     if habit is not None:
-        notice(helper, f"记住了：{habit['text']}")
+        notice(helper, f"Anotado: {habit['text']}")
     if habit is None:
-        return _result(success=False, error="习惯是空的")
-    return _result(success=True, note="记住了，以后默认照这个来。可以用一句话告诉用户你记住了。")
+        return _result(success=False, error="Os hábitos estão vazios")
+    return _result(success=True, note="Anotado; de agora em diante, siga isso por padrão. Você pode dizer em uma frase ao usuário que anotou.")
 
 
 def _handle_note(args: dict[str, Any], **kwargs: Any) -> str:
     helper = helper_for_chat(_current_chat(kwargs))
     if not helper:
-        return _result(success=False, error="只有帮手能记工作笔记")
+        return _result(success=False, error="Somente ajudantes podem registrar notas de trabalho")
     note = _clean(args.get("note"), 300)
     if not note:
-        return _result(success=False, error="笔记是空的")
+        return _result(success=False, error="As notas estão vazias")
     add_note(helper["id"], note)
     return _result(success=True)
 
 
 TOOLS = (
-    ("helper_list", "列出用户的帮手。", {}, [], _handle_list),
-    ("helper_create", "按用户的要求新建一个帮手（有固定职责、听你调遣的助手，比如记账、研究员）。只在用户要求时用。",
-     {"name": {"type": "string", "description": "帮手的名字，2~6 个字"},
-      "title": {"type": "string", "description": "一句话职责（16 个字以内），比如「记录和统计花销」"},
-      "instructions": {"type": "string", "description": "职责说明：负责什么、怎么做、要注意什么"},
-      "emoji": {"type": "string", "description": "代表它的一个 emoji"}},
+    ("helper_list", "Listar os ajudantes do usuário.", {}, [], _handle_list),
+    ("helper_create", "Criar um novo ajudante conforme o pedido do usuário (um assistente com funções fixas, à sua disposição, como contabilidade ou pesquisa). Use apenas quando o usuário pedir.",
+     {"name": {"type": "string", "description": "Nome do ajudante, 2 a 6 caracteres"},
+      "title": {"type": "string", "description": "Responsabilidade em uma frase (até 16 caracteres), ex.: \"Registrar e somar despesas\""},
+      "instructions": {"type": "string", "description": "Descrição da função: do que cuida, como faz, o que observar"},
+      "emoji": {"type": "string", "description": "Um emoji que o represente"}},
      ["name", "instructions"], _handle_create),
-    ("helper_ask", "把一件事交给某个帮手去做，等它做完把结果带回来（可能要几分钟）。几个帮手可以分别交不同部分。"
-                   "要花很久、用户不用等着看的事（比如长时间调研、整理一大堆资料），用 wait=false 放到后台，做完它会自己在聊天里说。",
-     {"helper": {"type": "string", "description": "帮手的名字"},
-      "wait": {"type": "boolean", "description": "默认 true：等它做完再接着说。false：放到后台，聊天继续，做完它自己来报"},
-      "task": {"type": "string", "description": "要它做的事，说完整：背景、要什么结果、什么格式"},
-      "goal_id": {"type": "string", "description": "这件事是为了推进哪个目标（goal_list 里的 id），不是就不填"}},
+    ("helper_ask", "Entrega uma tarefa a um ajudante e traz o resultado quando ele terminar (pode levar minutos). Vários ajudantes podem receber partes diferentes."
+                   "Para coisas demoradas que o usuário não precisa esperar (pesquisa longa, organizar muita documentação), use wait=false para rodar em segundo plano; ele avisa no chat ao terminar.",
+     {"helper": {"type": "string", "description": "Nome do ajudante"},
+      "wait": {"type": "boolean", "description": "Padrão true: esperar terminar para continuar. false: rodar em segundo plano, o chat segue, e ele avisa ao terminar"},
+      "task": {"type": "string", "description": "O que ele deve fazer, completo: contexto, resultado esperado, formato"},
+      "goal_id": {"type": "string", "description": "Qual objetivo isto ajuda a avançar (id em goal_list); se não for o caso, deixe vazio"}},
      ["helper", "task"], _handle_ask),
-    ("helper_profile", "（帮手用）设定或修改你自己：名字、一句话职责、职责说明（完整的新版本）、emoji 头像。只填要改的。",
-     {"name": {"type": "string", "description": "名字，2~6 个字"},
-      "title": {"type": "string", "description": "一句话职责（16 个字以内）"},
-      "instructions": {"type": "string", "description": "完整的职责说明，一行一条"},
-      "emoji": {"type": "string", "description": "一个 emoji"}},
+    ("helper_profile", "(Uso do ajudante) Definir ou alterar você mesmo: nome, responsabilidade em uma frase, descrição da função (versão nova completa), avatar emoji. Preencha só o que mudar.",
+     {"name": {"type": "string", "description": "Nome, 2 a 6 caracteres"},
+      "title": {"type": "string", "description": "Responsabilidade em uma frase (até 16 caracteres)"},
+      "instructions": {"type": "string", "description": "Descrição completa da função, uma linha por item"},
+      "emoji": {"type": "string", "description": "Um emoji"}},
      [], _handle_profile),
-    ("browser_request", "（帮手用）请主助理在浏览器里替你做一件事（打开网页查看、填写、操作），等它把结果告诉你。帮手不能自己用浏览器。",
-     {"task": {"type": "string", "description": "在哪个网站、做什么、要拿回什么结果，说完整"}},
+    ("browser_request", "(Uso do ajudante) Pedir ao assistente principal para fazer algo no navegador por você (abrir página, ver, preencher, operar) e receber o resultado. O ajudante não pode usar o navegador sozinho.",
+     {"task": {"type": "string", "description": "Em qual site, o que fazer, qual resultado trazer; seja completo"}},
      ["task"], _handle_browser),
-    ("helper_habit", "（帮手用）记下用户在你这方面的一个长期习惯或偏好（以后默认照着来），比如“行程别排太紧，每天最多三个点”。",
-     {"habit": {"type": "string", "description": "一句话，具体"},
-      "replaces_text": {"type": "string", "description": "它取代的旧习惯里的几个字（没有就不填）"}},
+    ("helper_habit", "(Uso do ajudante) Anotar um hábito ou preferência de longo prazo do usuário nesta área (usar como padrão daqui em diante), ex.: \"Não apertar a agenda, no máximo três paradas por dia\".",
+     {"habit": {"type": "string", "description": "Uma frase, específica"},
+      "replaces_text": {"type": "string", "description": "Alguns caracteres do hábito antigo que isto substitui (deixe vazio se não houver)"}},
      ["habit"], _handle_habit),
-    ("helper_note", "（帮手用）记下一条这份工作以后用得上的笔记：做法、结论。用户的偏好用 helper_habit 记。",
-     {"note": {"type": "string", "description": "一句话"}}, ["note"], _handle_note),
+    ("helper_note", "(Uso do ajudante) Anotar uma nota útil para este trabalho no futuro: método, conclusão. Preferências do usuário vão em helper_habit.",
+     {"note": {"type": "string", "description": "Uma frase"}}, ["note"], _handle_note),
 )
 
 

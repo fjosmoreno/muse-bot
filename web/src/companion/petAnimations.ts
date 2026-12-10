@@ -79,21 +79,21 @@ export const ACTION_FALLBACK: Record<ActionAnimation, BaseAnimation> = {
 
 /** Names for previews and accessible labels. */
 export const ANIMATION_LABELS: Record<PetAnimation, string> = {
-  idle: "待机",
-  "running-right": "向右走",
-  "running-left": "向左走",
-  waving: "招手",
-  jumping: "跳起来",
-  failed: "沮丧",
-  waiting: "等待",
-  running: "忙碌",
-  review: "思考",
-  typing: "敲电脑",
-  reading: "翻书",
-  drawing: "画画",
-  writing: "写信",
-  sleeping: "睡觉",
-  searching: "拿放大镜",
+  idle: "Em espera",
+  "running-right": "Mover para a direita",
+  "running-left": "Mover para a esquerda",
+  waving: "Acenando",
+  jumping: "Pulando",
+  failed: "Desanimado",
+  waiting: "Aguardando",
+  running: "Ocupado",
+  review: "Pensando",
+  typing: "Digitando no computador",
+  reading: "Folheando um livro",
+  drawing: "Desenhando",
+  writing: "Escrevendo uma carta",
+  sleeping: "Dormindo",
+  searching: "Pegando uma lupa",
 };
 
 /** What it does while working on each kind of step. */

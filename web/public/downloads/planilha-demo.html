@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planilha de Teste — JHOW</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eef2f7; font-family: "Segoe UI", system-ui, sans-serif; color: #17202a; }
+  header { padding: 18px 24px; background: #0f5132; color: #fff; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: .02em; }
+  header span { font-size: 12px; opacity: .8; }
+  main { padding: 18px; }
+  .sheet { background: #fff; border: 1px solid #c8d2df; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(20, 40, 60, .12); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d7dfe9; padding: 10px 12px; font-size: 14px; }
+  th { background: #e8f0ea; text-align: left; font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td[contenteditable="true"] { background: #fbfdff; }
+  td[contenteditable="true"]:focus { outline: 2px solid #198754; outline-offset: -2px; }
+  tfoot td { background: #f4f8f5; font-weight: 700; }
+  .note { margin-top: 14px; font-size: 12px; color: #52616f; }
+</style>
+</head>
+<body>
+<header><h1>Planilha de Teste — JHOW</h1><span>Lovon · web spreadsheet</span></header>
+<main>
+  <div class="sheet">
+    <table>
+      <thead>
+        <tr><th>Produto</th><th>Quantidade</th><th>Preço unitário</th><th>Total</th></tr>
+      </thead>
+      <tbody id="rows">
+        <tr><td>Notebook</td><td class="num" contenteditable="true">2</td><td class="num" contenteditable="true">3500,00</td><td class="num total">0,00</td></tr>
+        <tr><td>Monitor</td><td class="num" contenteditable="true">3</td><td class="num" contenteditable="true">1200,00</td><td class="num total">0,00</td></tr>
+        <tr><td>Teclado</td><td class="num" contenteditable="true">4</td><td class="num" contenteditable="true">250,00</td><td class="num total">0,00</td></tr>
+        <tr><td>Mouse</td><td class="num" contenteditable="true">4</td><td class="num" contenteditable="true">150,00</td><td class="num total">0,00</td></tr>
+        <tr><td>Headset</td><td class="num" contenteditable="true">2</td><td class="num" contenteditable="true">400,00</td><td class="num total">0,00</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">Total geral</td><td class="num" id="grand">0,00</td></tr></tfoot>
+    </table>
+  </div>
+  <p class="note">Edite quantidade e preço; os totais recalculam. Criado pelo JHOW para teste de operações.</p>
+</main>
+<script>
+const brl = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const parse = (s) => Number(String(s).replace(/\./g, '').replace(',', '.')) || 0;
+function recalc() {
+  let grand = 0;
+  document.querySelectorAll('#rows tr').forEach((tr) => {
+    const q = parse(tr.children[1].textContent);
+    const p = parse(tr.children[2].textContent);
+    const total = q * p;
+    tr.querySelector('.total').textContent = brl(total);
+    grand += total;
+  });
+  document.getElementById('grand').textContent = brl(grand);
+}
+document.querySelectorAll('[contenteditable="true"]').forEach((el) => el.addEventListener('input', recalc));
+recalc();
+</script>
+</body>
+</html>

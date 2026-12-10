@@ -1,4 +1,4 @@
-"""Cross-session curated message Bookmarks stored in `<MUSE_HOME>/bookmarks.db` (SQLite WAL + FTS5 hybrid)."""
+"""Cross-session curated message Bookmarks stored in `<JHOW_HOME>/bookmarks.db` (SQLite WAL + FTS5 hybrid)."""
 
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
-from muse.interceptors import scrub_url_secrets
-from muse.paths import get_muse_home
+from jhow.interceptors import scrub_url_secrets
+from jhow.paths import get_jhow_home
 
 from . import companion_state
 
@@ -83,8 +83,8 @@ _DB_LOCKS: dict[str, threading.RLock] = {}
 
 
 def bookmarks_db_path(home: Path | str | None = None) -> Path:
-    """Resolve `<MUSE_HOME>/bookmarks.db` dynamically so `muse_home_override` stays isolated."""
-    base = Path(home).expanduser() if home is not None else get_muse_home()
+    """Resolve `<JHOW_HOME>/bookmarks.db` dynamically so `jhow_home_override` stays isolated."""
+    base = Path(home).expanduser() if home is not None else get_jhow_home()
     return base / "bookmarks.db"
 
 
@@ -404,7 +404,7 @@ def _resolve_message_from_store(
                 raw_t = store.title(chat_id).strip() if hasattr(store, "title") else ""
                 store_title = raw_t or str(meta.get("title") or meta.get("helper") or "").strip()
             if not store_title and main_chat_id and chat_id == main_chat_id:
-                store_title = "主要聊天"
+                store_title = "Chat principal"
 
             first_user_snippet = ""
             matched_parts: list[str] = []
@@ -460,7 +460,7 @@ def _resolve_message_from_store(
     if not eff_text:
         raise ValueError("找不到要收藏的消息内容")
 
-    raw_title = store_title or fallback_title or ("主要聊天" if main_chat_id and chat_id == main_chat_id else "对话")
+    raw_title = store_title or fallback_title or ("Chat principal" if main_chat_id and chat_id == main_chat_id else "对话")
     eff_title = _scrub_utf8(" ".join(str(raw_title).split()))[:MAX_TITLE_CHARS].strip() or "对话"
 
     default_spk = "我" if role == "user" else companion_name
@@ -544,7 +544,7 @@ def list_bookmarks(
     store: Any = None,
     home: Path | str | None = None,
 ) -> dict[str, Any]:
-    """List or hybrid-search bookmarks in `<MUSE_HOME>/bookmarks.db`."""
+    """List or hybrid-search bookmarks in `<JHOW_HOME>/bookmarks.db`."""
     try:
         cap = max(1, min(MAX_BOOKMARK_LIMIT, int(limit if limit is not None else DEFAULT_BOOKMARK_LIMIT)))
     except (TypeError, ValueError):

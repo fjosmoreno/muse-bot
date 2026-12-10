@@ -29,10 +29,10 @@ function loadSw(windows: { url: string; focus: ReturnType<typeof vi.fn> }[] = []
 describe("companion push", () => {
   it("shows the pushed message as a notification that opens the companion", async () => {
     const sw = loadSw();
-    const payload = { title: "伙伴", body: "该喝水了", tag: "cron", url: "/companion.html" };
+    const payload = { title: "Parceiro", body: "该喝水了", tag: "cron", url: "/companion.html" };
     await sw.fire("push", { data: { json: () => payload, text: () => JSON.stringify(payload) } });
     expect(sw.showNotification).toHaveBeenCalledWith(
-      "伙伴",
+      "Parceiro",
       expect.objectContaining({ body: "该喝水了", tag: "cron", data: { url: "/companion.html" } }),
     );
   });
@@ -127,7 +127,7 @@ describe("companion push", () => {
       },
       "_react-vendor-A.js": { file: "assets/react-vendor-A.js" },
       "_ProactivePanel-B.js": { file: "assets/ProactivePanel-B.js" },
-      "src/companion/muse/GoalsScreen.tsx": {
+      "src/companion/jhow/GoalsScreen.tsx": {
         file: "assets/GoalsScreen-C.js",
         imports: ["_react-vendor-A.js", "_ProactivePanel-B.js"],
       },

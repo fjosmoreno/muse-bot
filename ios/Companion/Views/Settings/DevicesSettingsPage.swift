@@ -26,7 +26,7 @@ struct DevicesSettingsPage: View {
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        if !mine { Button("移除", role: .destructive) { removing = device["id"].stringValue }.disabled(resource.busy).frame(minHeight: 44) }
+                        if !mine { Button("Remover", role: .destructive) { removing = device["id"].stringValue }.disabled(resource.busy).frame(minHeight: 44) }
                     }
                 }
                 if resource.value != .null && resource.value["devices"].array.isEmpty { Text("这台是服务器本机，不需要配对。").foregroundStyle(.secondary) }
@@ -69,7 +69,7 @@ struct DevicesSettingsPage: View {
         .task { await resource.load(store) }
         .refreshable { await resource.load(store) }
         .confirmationDialog("移除这台设备？", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
-            Button("移除", role: .destructive) {
+            Button("Remover", role: .destructive) {
                 if let id = removing { Task { await resource.change(store, "companion.devices.remove", ["id": .string(id)]) } }
                 removing = nil
             }

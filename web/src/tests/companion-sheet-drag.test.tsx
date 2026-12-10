@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AppearanceDock } from "@/companion/AppearanceDock";
-import { MuseSheet } from "@/companion/muse/Sheet";
+import { JhowSheet } from "@/companion/jhow/Sheet";
 import { PageSheet, useEdgeSwipe } from "@/companion/Screen";
 
 afterEach(() => {
@@ -23,11 +23,11 @@ describe("pulling a sheet down", () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
     render(
-      <PageSheet title="设置" onBack={onClose} onClose={onClose}>
+      <PageSheet title="um dispositivo já conectado abra Configurações" onBack={onClose} onClose={onClose}>
         <p>内容</p>
       </PageSheet>,
     );
-    const sheet = screen.getByRole("dialog", { name: "设置" });
+    const sheet = screen.getByRole("dialog", { name: "um dispositivo já conectado abra Configurações" });
     pull(screen.getByText("内容"), 300, 340);
     act(() => void vi.advanceTimersByTime(400));
     expect(onClose).not.toHaveBeenCalled();
@@ -42,9 +42,9 @@ describe("pulling a sheet down", () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
     render(
-      <MuseSheet open onClose={onClose} title="伙伴">
+      <JhowSheet open onClose={onClose} title="Parceiro">
         <div data-testid="list">长列表</div>
-      </MuseSheet>,
+      </JhowSheet>,
     );
     const scroller = screen.getByTestId("list").parentElement!;
     Object.defineProperty(scroller, "scrollHeight", { value: 2000 });
@@ -55,10 +55,10 @@ describe("pulling a sheet down", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("closes 设置 with a tap above it", () => {
+  it("closes um dispositivo já conectado abra Configurações with a tap above it", () => {
     const onClose = vi.fn();
     const { container } = render(
-      <PageSheet title="设置" onBack={() => {}} onClose={onClose}>
+      <PageSheet title="um dispositivo já conectado abra Configurações" onBack={() => {}} onClose={onClose}>
         <p>内容</p>
       </PageSheet>,
     );
@@ -66,12 +66,12 @@ describe("pulling a sheet down", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("closes 外观 with a tap anywhere else, without shading the chat", () => {
+  it("closes Aparência with a tap anywhere else, without shading the chat", () => {
     const onDone = vi.fn();
     render(<AppearanceDock onDone={onDone} />);
     const outside = screen.getByTestId("appearance-outside");
     expect(outside.className).not.toMatch(/bg-/);
-    fireEvent.click(screen.getByRole("radio", { name: "深色" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Escuro" }));
     expect(onDone).not.toHaveBeenCalled();
     fireEvent.click(outside);
     expect(onDone).toHaveBeenCalled();
@@ -87,7 +87,7 @@ describe("a swipe in from the left edge", () => {
   it("goes back from the page on top, and only from the very edge", () => {
     const onBack = vi.fn();
     render(
-      <PageSheet title="设置" onBack={onBack} onClose={() => {}}>
+      <PageSheet title="um dispositivo já conectado abra Configurações" onBack={onBack} onClose={() => {}}>
         <p>内容</p>
       </PageSheet>,
     );
@@ -104,13 +104,13 @@ describe("a swipe in from the left edge", () => {
       return (
         <>
           {page && (
-            <PageSheet title="设置" onBack={() => {}} onClose={() => {}}>
+            <PageSheet title="um dispositivo já conectado abra Configurações" onBack={() => {}} onClose={() => {}}>
               <p>内容</p>
             </PageSheet>
           )}
-          <MuseSheet open={!!sheet} onClose={() => {}}>
+          <JhowSheet open={!!sheet} onClose={() => {}}>
             <p>卡片</p>
-          </MuseSheet>
+          </JhowSheet>
         </>
       );
     }

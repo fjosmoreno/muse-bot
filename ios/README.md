@@ -1,6 +1,6 @@
-# Muse Bot · iPhone 原生版
+# JHOW BOT · iPhone 原生版
 
-SwiftUI 原生 iPhone 客户端，最低 iOS 17，直接连接你自己的 Muse Bot 服务器。底部是主要聊天、动态、点子、目标、帮手、资源库六个选项卡；点顶部形象查看状态、审批、服务器浏览器、身份与记忆；左上角打开旁聊抽屉，抽屉左下角是完整设置。
+SwiftUI 原生 iPhone 客户端，最低 iOS 17，直接连接你自己的 JHOW BOT 服务器。底部是主要聊天、动态、点子、目标、帮手、资源库六个选项卡；点顶部形象查看状态、审批、服务器浏览器、身份与记忆；左上角打开旁聊抽屉，抽屉左下角是完整设置。
 
 **没有 Mac 也能装**：GitHub Actions 的云端 Mac 负责编译，你在 Windows 上用 Sideloadly 签名安装。
 
@@ -19,7 +19,7 @@ SwiftUI 原生 iPhone 客户端，最低 iOS 17，直接连接你自己的 Muse 
 3. 数据线连接 iPhone，解锁并点「信任这台电脑」。
 4. 打开 Sideloadly，选中 iPhone，拖入 `Companion-unsigned.ipa`，输入 Apple ID，勾选自动刷新，点 **Start**。
 5. 若提示未开启开发者模式：iPhone **设置 → 隐私与安全性 → 开发者模式**，按提示重启确认（[Apple 说明](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)）。
-6. **设置 → 通用 → VPN 与设备管理** 里信任这个 Apple ID，然后从桌面打开「Muse Bot」。
+6. **设置 → 通用 → VPN 与设备管理** 里信任这个 Apple ID，然后从桌面打开「JHOW BOT」。
 
 免费账号的签名 **7 天**有效，同一台手机最多同时装 **3 个**这类侧载 App；Sideloadly 的自动刷新会在到期前重新签名（见 [Sideloadly FAQ](https://sideloadly.io/faq)）。这一版没有系统推送（免费签名不能用 APNs），提醒到点时由手机自己发本地通知。
 

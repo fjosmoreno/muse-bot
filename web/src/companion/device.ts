@@ -76,11 +76,11 @@ export function deviceName(): string {
   const agent = navigator.userAgent;
   if (/iPhone/.test(agent)) return "iPhone";
   if (/iPad/.test(agent)) return "iPad";
-  if (/PersonalBotAndroid/.test(agent)) return "安卓 App";
-  if (/Android/.test(agent)) return "安卓手机";
+  if (/PersonalBotAndroid/.test(agent)) return "App Android";
+  if (/Android/.test(agent)) return "Celular Android";
   if (/Macintosh/.test(agent)) return "Mac";
-  if (/Windows/.test(agent)) return "Windows 电脑";
-  return "浏览器";
+  if (/Windows/.test(agent)) return "Computador Windows";
+  return "Navegador";
 }
 
 export class PairError extends Error {

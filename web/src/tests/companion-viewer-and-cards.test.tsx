@@ -63,20 +63,20 @@ describe("Viewer zoom controls, keyboard shortcuts, and error/loading recovery",
   it("supports double-click 1x/2x toggle, +/-/reset toolbar buttons, and keyboard shortcuts", () => {
     render(
       <Viewer
-        items={[{ key: "img-1", kind: "image", url: "/media/cat.png", name: "cat.png", title: "橘猫" }]}
+        items={[{ key: "img-1", kind: "image", url: "/media/cat.png", name: "cat.png", title: "JHOW" }]}
         start={0}
         onClose={vi.fn()}
       />,
     );
 
-    const img = screen.getByRole("img", { name: "橘猫" });
-    expect(screen.getByRole("status", { name: "正在加载图片" })).toBeInTheDocument();
+    const img = screen.getByRole("img", { name: "JHOW" });
+    expect(screen.getByRole("status", { name: "Carregando imagem" })).toBeInTheDocument();
     fireEvent.load(img);
-    expect(screen.queryByRole("status", { name: "正在加载图片" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Carregando imagem" })).not.toBeInTheDocument();
 
-    const zoomInBtn = screen.getByRole("button", { name: "放大" });
-    const zoomOutBtn = screen.getByRole("button", { name: "缩小" });
-    const resetBtn = screen.getByRole("button", { name: "重置缩放" });
+    const zoomInBtn = screen.getByRole("button", { name: "Ampliar" });
+    const zoomOutBtn = screen.getByRole("button", { name: "Reduzir" });
+    const resetBtn = screen.getByRole("button", { name: "Redefinir zoom" });
 
     expect(zoomInBtn.className).toContain("min-h-11");
     expect(zoomInBtn.className).toContain("focus-visible:outline");
@@ -117,7 +117,7 @@ describe("Viewer zoom controls, keyboard shortcuts, and error/loading recovery",
     );
 
     fireEvent.error(screen.getByRole("img", { name: "损坏图片" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("图片加载失败");
+    expect(screen.getByRole("alert")).toHaveTextContent("Falha ao carregar a imagem");
 
     // Same key with refreshed URL automatically resets error state without manual retry click
     rerender(
@@ -133,10 +133,10 @@ describe("Viewer zoom controls, keyboard shortcuts, and error/loading recovery",
 
     // Error again -> manual retry button recovers
     fireEvent.error(refreshedImg);
-    expect(screen.getByRole("alert")).toHaveTextContent("图片加载失败");
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Falha ao carregar a imagem");
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     fireEvent.load(screen.getByRole("img", { name: "损坏图片" }));
-    expect(screen.queryByRole("status", { name: "正在加载图片" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Carregando imagem" })).not.toBeInTheDocument();
   });
 
   it("clears the loading spinner immediately for already-cached complete images", () => {
@@ -152,7 +152,7 @@ describe("Viewer zoom controls, keyboard shortcuts, and error/loading recovery",
           onClose={vi.fn()}
         />,
       );
-      expect(screen.queryByRole("status", { name: "正在加载图片" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("status", { name: "Carregando imagem" })).not.toBeInTheDocument();
     } finally {
       if (completeDesc) Object.defineProperty(HTMLImageElement.prototype, "complete", completeDesc);
       if (widthDesc) Object.defineProperty(HTMLImageElement.prototype, "naturalWidth", widthDesc);
@@ -174,7 +174,7 @@ describe("Viewer zoom controls, keyboard shortcuts, and error/loading recovery",
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent("文件预览加载失败");
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByText("恢复后的文档内容")).toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     unmount();
@@ -187,7 +187,7 @@ describe("Viewer zoom controls, keyboard shortcuts, and error/loading recovery",
       />,
     );
     expect(screen.getByText(/PDF 文件暂不支持页内直接预览/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /用其他应用打开/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Abrir com outro app/ })).toBeInTheDocument();
   });
 });
 
@@ -203,8 +203,8 @@ describe("ConnectCard, CredentialCard, and ApprovalCard interactive polish", () 
     render(<ConnectCard service="email" reason="需要查收邮件" send={send} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("网络断开");
 
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
-    fireEvent.click(await screen.findByRole("button", { name: "连接" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Conectar" }));
 
     const secretInput = screen.getByLabelText("授权码") as HTMLInputElement;
     expect(secretInput.type).toBe("password");
@@ -218,12 +218,12 @@ describe("ConnectCard, CredentialCard, and ApprovalCard interactive polish", () 
 
     fireEvent.change(screen.getByLabelText("邮箱账号"), { target: { value: "me@example.com" } });
     fireEvent.change(secretInput, { target: { value: "bad-pass" } });
-    fireEvent.click(screen.getByRole("button", { name: "确认连接" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar conexão" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("授权码无效");
 
-    fireEvent.click(screen.getByRole("button", { name: "确认连接" }));
-    await waitFor(() => expect(send).toHaveBeenCalledWith("通用邮箱 连好了，接着做刚才的事"));
-    expect(screen.getAllByText("已连接").length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar conexão" }));
+    await waitFor(() => expect(send).toHaveBeenCalledWith("通用邮箱 conectado, continue de onde parou"));
+    expect(screen.getAllByText("Conectado").length).toBeGreaterThanOrEqual(1);
   });
 
   it("toggles secret visibility and shows inline errors on CredentialCard", async () => {
@@ -231,7 +231,7 @@ describe("ConnectCard, CredentialCard, and ApprovalCard interactive polish", () 
     const send = vi.fn();
 
     render(<CredentialCard card={{ type: "credential", kind: "api_key", service: "OpenAI", env: "OPENAI_API_KEY" }} send={send} />);
-    const secretInput = screen.getByLabelText("密钥") as HTMLInputElement;
+    const secretInput = screen.getByLabelText("Chave") as HTMLInputElement;
     expect(secretInput.type).toBe("password");
 
     const toggle = screen.getByRole("button", { name: "显示密钥" });
@@ -241,11 +241,11 @@ describe("ConnectCard, CredentialCard, and ApprovalCard interactive polish", () 
     expect(screen.getByRole("button", { name: "隐藏密钥" })).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.change(secretInput, { target: { value: "sk-test-123" } });
-    fireEvent.click(screen.getByRole("button", { name: "加密保存" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar criptografado" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("变量名不合法");
 
-    fireEvent.click(screen.getByRole("button", { name: "加密保存" }));
-    expect(await screen.findByText("已加密保存")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Salvar criptografado" }));
+    expect(await screen.findByText("Salvo criptografado")).toBeInTheDocument();
     expect(send).toHaveBeenCalledWith("OpenAI 的密钥存好了，接着做");
   });
 
@@ -272,14 +272,14 @@ describe("ConnectCard, CredentialCard, and ApprovalCard interactive polish", () 
 
     render(<ApprovalCard approval={approval} onDecide={onDecide} onLater={vi.fn()} />);
 
-    const laterBtn = screen.getByRole("button", { name: "稍后再说" });
+    const laterBtn = screen.getByRole("button", { name: "Depois" });
     expect(laterBtn.className).toContain("min-h-11");
 
-    const approveBtn = screen.getByRole("button", { name: "运行" });
+    const approveBtn = screen.getByRole("button", { name: "Executar" });
     expect(approveBtn.className).toContain("motion-reduce:transition-none");
     fireEvent.click(approveBtn);
 
-    expect(screen.getByRole("button", { name: "运行中…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Em execução…" })).toBeDisabled();
     await act(async () => {
       rejectDecision(new Error("执行超时"));
     });
@@ -291,10 +291,10 @@ describe("AppearanceDock radiogroup accessibility & hit targets", () => {
   it("supports keyboard arrow switching inside radiogroups and 44px touch targets", () => {
     render(<AppearanceDock onDone={vi.fn()} />);
 
-    expect(screen.getByRole("radiogroup", { name: "模式" })).toBeInTheDocument();
-    expect(screen.getByRole("radiogroup", { name: "形象大小" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Modo" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Tamanho do avatar" })).toBeInTheDocument();
 
-    const lightRadio = screen.getByRole("radio", { name: "浅色" });
+    const lightRadio = screen.getByRole("radio", { name: "Claro" });
     expect(lightRadio.className).toContain("min-h-11");
     expect(lightRadio.className).toContain("focus-visible:outline");
 
@@ -303,9 +303,9 @@ describe("AppearanceDock radiogroup accessibility & hit targets", () => {
     expect(lightRadio).toHaveAttribute("tabindex", "0");
 
     fireEvent.keyDown(lightRadio, { key: "ArrowRight" });
-    expect(screen.getByRole("radio", { name: "深色" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Escuro" })).toHaveAttribute("aria-checked", "true");
 
-    const doneBtn = screen.getByRole("button", { name: "完成" });
+    const doneBtn = screen.getByRole("button", { name: "Concluir" });
     expect(doneBtn.className).toContain("min-h-11");
   });
 });

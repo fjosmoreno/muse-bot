@@ -1,6 +1,6 @@
 """查找聊天记录 v2: FTS5-accelerated cross-session search with ChatStore fallback and match offsets.
 
-Combines `MuseDB.search_messages(...)` (FTS5 trigram BM25 + CJK `LIKE`) with `ChatStore` transcript
+Combines `JhowDB.search_messages(...)` (FTS5 trigram BM25 + CJK `LIKE`) with `ChatStore` transcript
 scanning so pure `ChatStore` fixtures and indexed SQLite transcripts are seamlessly merged and
 deduplicated by `(chat_id, turn_id, role)`. Cards and UI blocks are stripped before matching so
 internal widget markup never leaks into results. Hidden `desk` and `cron` chats are always excluded.
@@ -121,7 +121,7 @@ def _eligible_chats(
 
 def _chat_title(cid: str, meta: dict[str, Any], main_chat_id: str | None) -> str:
     if main_chat_id and cid == main_chat_id:
-        return "主要聊天"
+        return "Chat principal"
     return str(meta.get("title") or meta.get("helper") or "旁聊")
 
 
@@ -167,7 +167,7 @@ def _dedup_key(cid: str, turn_id: Any, role: str, at_ms: int, snippet: str) -> t
 
 
 def _collect_db_chat_stats(conn_db: Any, target_chat_id: str | None) -> dict[str, tuple[float, str]] | None:
-    """Return ``{chat_id: (max_created_at_s, latest_plain_content)}`` for chats indexed in ``MuseDB``."""
+    """Return ``{chat_id: (max_created_at_s, latest_plain_content)}`` for chats indexed in ``JhowDB``."""
     lock = getattr(conn_db, "_lock", None)
     require_conn = getattr(conn_db, "_require_conn", None)
     if lock is None or not callable(require_conn):
@@ -225,7 +225,7 @@ def _needs_store_scan(cid: str, meta: dict[str, Any], db_stats: dict[str, tuple[
     return False
 
 
-def _search_musedb(
+def _search_jhowdb(
     *,
     query: str,
     allowed: dict[str, dict[str, Any]],
@@ -260,10 +260,10 @@ def _search_musedb(
         if db is not None:
             rows, db_stats = _run_query(db)
         else:
-            from muse.paths import get_muse_db_path
-            from muse.runtime import peek_shared_db, use_shared_db
+            from jhow.paths import get_jhow_db_path
+            from jhow.runtime import peek_shared_db, use_shared_db
 
-            if peek_shared_db() is not None or get_muse_db_path().is_file():
+            if peek_shared_db() is not None or get_jhow_db_path().is_file():
                 with use_shared_db() as shared_db:
                     rows, db_stats = _run_query(shared_db)
     except Exception:
@@ -317,7 +317,7 @@ def search(
     limit: int = _DEFAULT_LIMIT,
     db: Any = None,
 ) -> dict[str, Any]:
-    """Search messages across chats via MuseDB FTS5 + ChatStore fallback with filters & match spans."""
+    """Search messages across chats via JhowDB FTS5 + ChatStore fallback with filters & match spans."""
     words = " ".join(str(query or "").split())
     if not words:
         return {"query": "", "hits": [], "more": False}
@@ -347,8 +347,8 @@ def search(
 
     merged: dict[tuple[str, str, str], dict[str, Any]] = {}
 
-    # 1) MuseDB FTS5 trigram BM25 + CJK LIKE lookup
-    db_hits, db_stats = _search_musedb(
+    # 1) JhowDB FTS5 trigram BM25 + CJK LIKE lookup
+    db_hits, db_stats = _search_jhowdb(
         query=words,
         allowed=allowed,
         main_chat_id=eff_main,
@@ -365,7 +365,7 @@ def search(
         if key not in merged:
             merged[key] = hit
 
-    # 2) Incremental ChatStore scan fallback (only for chats missing/newer than MuseDB)
+    # 2) Incremental ChatStore scan fallback (only for chats missing/newer than JhowDB)
     for cid, meta in allowed.items():
         if not _needs_store_scan(cid, meta, db_stats):
             continue

@@ -17,7 +17,7 @@ vi.mock("@/lib/api", async (original) => ({
 }));
 
 const companion: CompanionState = {
-  name: "伙伴",
+  name: "Parceiro",
   avatar: "mochi:cream",
   chat_id: "c1",
   tone: "warm",
@@ -49,7 +49,7 @@ describe("Onboarding", () => {
     const onDone = vi.fn();
     render(<Onboarding companion={companion} onDone={onDone} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "跳过" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pular" }));
 
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const [[action, changes]] = calls();
@@ -58,20 +58,20 @@ describe("Onboarding", () => {
     expect(changes).not.toHaveProperty("name");
   });
 
-  it("saves the persona and the chosen routines on 完成", async () => {
+  it("saves the persona and the chosen routines on Concluir", async () => {
     respond();
     const onDone = vi.fn();
     render(<Onboarding companion={companion} onDone={onDone} />);
-    const next = () => fireEvent.click(screen.getByRole("button", { name: /开始|下一步|完成/ }));
+    const next = () => fireEvent.click(screen.getByRole("button", { name: /Iniciar|Próximo|Concluir/ }));
 
     next();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "小糯" } });
     next();
-    fireEvent.click(screen.getByRole("radio", { name: /简洁干脆/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Conciso e direto/ }));
     next();
-    fireEvent.click(screen.getByRole("switch", { name: "主动关心" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Cuidado proativo" }));
     next();
-    await screen.findByText("完成");
+    await screen.findByText("Concluir");
     next();
 
     await waitFor(() => expect(onDone).toHaveBeenCalled());

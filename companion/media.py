@@ -92,7 +92,10 @@ class MediaStore:
             return None
         source = Path(path).expanduser()
         if secrets_guard.is_secret_path(source) or not source.is_file():
-            logger.warning("companion: media file not found or blocked")
+            logger.warning(
+                "companion: media file not found or blocked path=%r exists=%s secret=%s cwd=%s",
+                str(source), source.is_file(), secrets_guard.is_secret_path(source), os.getcwd(),
+            )
             return None
         display = name or source.name
         target = self._target(display)

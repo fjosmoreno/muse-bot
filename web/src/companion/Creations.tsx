@@ -37,19 +37,19 @@ type Filter = "all" | CreationKind;
 type VaultSection = "creations" | "knowledge";
 
 const FILTERS: { key: Filter; label: string }[] = [
-  { key: "all", label: "全部" },
-  { key: "image", label: "图片" },
-  { key: "video", label: "视频" },
-  { key: "document", label: "文档" },
-  { key: "audio", label: "音频" },
+  { key: "all", label: "Todos" },
+  { key: "image", label: "Imagem" },
+  { key: "video", label: "Vídeo" },
+  { key: "document", label: "Documento" },
+  { key: "audio", label: "Áudio" },
 ];
 
 const EMPTY_TEXT: Record<Filter, string> = {
-  all: "做好的图片、视频和文档都在这里",
-  image: "还没有图片",
-  video: "还没有视频",
-  document: "还没有文档",
-  audio: "还没有音频",
+  all: "Imagens, vídeos e documentos prontos ficam aqui",
+  image: "Ainda não há imagens",
+  video: "Ainda não há vídeos",
+  document: "Ainda não há documentos",
+  audio: "Ainda não há áudios",
 };
 
 export function formatSize(bytes: number): string {
@@ -64,15 +64,15 @@ export function creationDay(iso: string, now = new Date()): string {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
   const dayMs = 24 * 60 * 60 * 1000;
-  if (date.getTime() >= start.getTime()) return "今天";
-  if (date.getTime() >= start.getTime() - dayMs) return "昨天";
-  const label = `${date.getMonth() + 1}月${date.getDate()}日`;
-  return date.getFullYear() === now.getFullYear() ? label : `${date.getFullYear()}年${label}`;
+  if (date.getTime() >= start.getTime()) return "Hoje";
+  if (date.getTime() >= start.getTime() - dayMs) return "Ontem";
+  const label = `${date.getDate()}/${date.getMonth() + 1}`;
+  return date.getFullYear() === now.getFullYear() ? label : `${date.getFullYear()}ano${label}`;
 }
 
 function extensionLabel(name: string): string {
   const dot = name.lastIndexOf(".");
-  return dot > 0 ? name.slice(dot + 1).toUpperCase() : "文件";
+  return dot > 0 ? name.slice(dot + 1).toUpperCase() : "Arquivo";
 }
 
 /** 文件行图标的柔和类型色：低饱和底色 + 同色相图标，亮/暗两种主题下都清晰可辨。 */
@@ -248,10 +248,10 @@ export function CreationsView({
         setImportedIds((prev) => new Set(prev).add(item.id));
         setImportNotice(
           alreadyImported
-            ? `已覆盖更新知识库中的「${res.added.title}」（${res.added.chunk_count} 个分块）`
+            ? `Base de conhecimento atualizada com «${res.added.title}」（${res.added.chunk_count} blocos)`
             : res.added.deduplicated
-              ? `「${res.added.title}」已在知识库中，已同步更新`
-              : `已将「${res.added.title}」加入知识库（${res.added.chunk_count} 个分块）`,
+              ? `「${res.added.title}» já está na base de conhecimento, sincronizado e atualizado`
+              : `«${res.added.title}» adicionado à base de conhecimento (${res.added.chunk_count} blocos)`,
         );
       } catch (e: unknown) {
         setImportError(e instanceof Error ? e.message : String(e));
@@ -264,21 +264,21 @@ export function CreationsView({
 
   return (
     <div>
-      <PageTitle title="资源库" />
+      <PageTitle title={"Biblioteca de recursos"} />
 
       {/* Top Segmented Switch: 作品归档 | 知识库 */}
       <div className="px-4 pb-3.5">
         <div
           role="tablist"
-          aria-label="资源库视图"
+          aria-label={"Visualização da biblioteca de recursos"}
           data-testid="creations-section-tabs"
           className="grid grid-cols-2 gap-1 rounded-2xl p-1 shadow-[inset_0_1px_2px_rgb(0_0_0/0.06)]"
           style={{ background: "var(--c-segment)" }}
         >
           {(
             [
-              { key: "creations", label: "作品归档" },
-              { key: "knowledge", label: "知识库" },
+              { key: "creations", label: "Arquivo de obras" },
+              { key: "knowledge", label: "Base de conhecimento" },
             ] as const
           ).map(({ key, label }) => {
             const selected = section === key;
@@ -310,7 +310,7 @@ export function CreationsView({
         <KnowledgeVault active={active && section === "knowledge"} onQuoteToAsk={onQuoteToAsk} />
       ) : (
         <>
-          <div className="flex gap-2 overflow-x-auto px-4 pb-4" role="tablist" aria-label="按类型查看">
+          <div className="flex gap-2 overflow-x-auto px-4 pb-4" role="tablist" aria-label={"Ver por tipo"}>
             {filters.map(({ key, label }) => {
               const count = key === "all" ? total : payload?.counts[key] ?? 0;
               const selected = filter === key;
@@ -348,7 +348,7 @@ export function CreationsView({
                 className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold"
                 style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
               >
-                去查看
+                Ir ver
               </button>
             </div>
           )}
@@ -359,25 +359,25 @@ export function CreationsView({
               className="c-card mx-4 mb-3 flex items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[13px] c-danger"
             >
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1">导入知识库失败：{importError}</span>
+              <span className="min-w-0 flex-1">Falha ao importar para a base de conhecimento:{importError}</span>
             </div>
           )}
 
           {error && !payload ? (
             <div className="c-card mx-4 flex items-center gap-3 rounded-2xl px-4 py-3" role="alert">
               <AlertCircle className="c-danger h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="c-danger min-w-0 flex-1 text-sm">没能读取：{error}</span>
+              <span className="c-danger min-w-0 flex-1 text-sm">Não foi possível ler:{error}</span>
               <button
                 type="button"
                 onClick={load}
                 className="c-pressable shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold"
                 style={{ background: "var(--c-fill)" }}
               >
-                重试
+                Tentar novamente
               </button>
             </div>
           ) : !payload ? (
-            <SkeletonGrid count={6} variant="media" label="正在读取作品" className="px-4" />
+            <SkeletonGrid count={6} variant="media" label={"Lendo obra"} className="px-4" />
           ) : shown.length === 0 ? (
             <div className="flex flex-col items-center px-8 pt-10 text-center" data-testid="creations-empty-state">
               <span
@@ -387,7 +387,7 @@ export function CreationsView({
               >
                 <FolderOpen className="h-7 w-7" />
               </span>
-              <p className="mt-4 text-[16px] font-medium">还没有作品</p>
+              <p className="mt-4 text-[16px] font-medium">Ainda não há obras</p>
               <p className="c-muted mt-1 text-[14px]">{EMPTY_TEXT[filter]}</p>
             </div>
           ) : (
@@ -453,7 +453,7 @@ function MediaTile({ item, onOpen }: { item: Creation; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${isVideo ? "视频" : "图片"}：${item.title}`}
+      aria-label={`${isVideo ? "Vídeo" : "Imagem"}：${item.title}`}
       data-testid="creations-media-tile"
       className="c-pressable group relative block aspect-square w-full overflow-hidden rounded-[14px] shadow-[0_1px_2px_rgb(0_0_0/0.06)] outline-none ring-1 ring-inset ring-[color:var(--c-border)] focus-visible:ring-2 focus-visible:ring-[color:var(--c-primary)]"
       style={{ background: "var(--c-segment)" }}
@@ -562,7 +562,7 @@ function FileRow({
           type="button"
           disabled={importing}
           onClick={onImport}
-          aria-label={imported ? `重新导入并覆盖「${item.title}」到知识库` : `将「${item.title}」加入知识库`}
+          aria-label={imported ? `Reimportar e substituir «${item.title}» na base de conhecimento` : `Adicionar «${item.title}» à base de conhecimento`}
           className="c-pressable inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-medium disabled:opacity-50"
           style={
             imported
@@ -577,7 +577,7 @@ function FileRow({
           ) : (
             <BookPlus className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          {importing ? "导入中…" : imported ? "更新入库" : "加入知识库"}
+          {importing ? "Importando…" : imported ? "Atualizar e armazenar" : "Adicionar à base de conhecimento"}
         </button>
       )}
     </div>

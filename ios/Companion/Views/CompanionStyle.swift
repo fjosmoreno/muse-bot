@@ -188,7 +188,7 @@ struct ResourceErrorView: View {
     var body: some View {
         VStack(spacing: 12) {
             Label(message, systemImage: "exclamationmark.circle").font(.subheadline).multilineTextAlignment(.center)
-            Button("重试", action: retry).buttonStyle(.bordered).frame(minHeight: 44)
+            Button("Tentar de novo", action: retry).buttonStyle(.bordered).frame(minHeight: 44)
         }.padding(24).frame(maxWidth: .infinity).accessibilityElement(children: .contain)
     }
 }

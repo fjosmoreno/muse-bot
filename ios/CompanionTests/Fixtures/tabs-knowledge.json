@@ -2,8 +2,8 @@
   "documents": [
     {
       "id": "kb_doc_001",
-      "title": "Muse 架构白皮书",
-      "filename": "muse-architecture.pdf",
+      "title": "Jhow 架构白皮书",
+      "filename": "jhow-architecture.pdf",
       "collection": "工作资料",
       "mime": "application/pdf",
       "size_bytes": 428190,
@@ -45,8 +45,8 @@
   "hits": [
     {
       "doc_id": "kb_doc_001",
-      "title": "Muse 架构白皮书",
-      "filename": "muse-architecture.pdf",
+      "title": "Jhow 架构白皮书",
+      "filename": "jhow-architecture.pdf",
       "collection": "工作资料",
       "chunk_index": 3,
       "heading": "[Page 4] / 混合检索设计",

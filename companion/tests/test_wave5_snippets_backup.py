@@ -19,8 +19,8 @@ from pathlib import Path
 from starlette.testclient import TestClient
 
 from _loader import chat_store, temp_dir
-from muse.paths import muse_home_override
-from muse.skills import SkillRegistry
+from jhow.paths import jhow_home_override
+from jhow.skills import SkillRegistry
 from test_auth_devices import _companion_pkg
 
 
@@ -32,7 +32,7 @@ def _make_stub_adapter(folder: Path):
     server_mod = importlib.import_module(f"{pkg}.server")
     web_dist = folder / "web-dist"
     web_dist.mkdir(parents=True, exist_ok=True)
-    (web_dist / "companion.html").write_text("<!doctype html><title>Muse Bot</title>\n", encoding="utf-8")
+    (web_dist / "companion.html").write_text("<!doctype html><title>JHOW BOT</title>\n", encoding="utf-8")
 
     class StubAdapter:
         def __init__(self) -> None:
@@ -86,7 +86,7 @@ def _ws_mutation(ws, action: str, payload: dict, req_id: str = "r1") -> dict:
 
 class SnippetsModuleAndWireTest(unittest.TestCase):
     def test_seed_defaults_validation_uniqueness_no_resurrection_and_reset(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             from companion.modules import snippets
 
             initial = snippets.list_snippets()
@@ -179,7 +179,7 @@ class SnippetsModuleAndWireTest(unittest.TestCase):
 
     def test_concurrent_mutations_and_http_ws_routes(self) -> None:
         folder = temp_dir("companion-snippets-ws-")
-        with muse_home_override(folder):
+        with jhow_home_override(folder):
             server_mod, adapter = _make_stub_adapter(folder)
             app = server_mod.build_app(adapter)
 
@@ -271,7 +271,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
     def test_physical_secret_store_isolation_and_12_rule_dual_scrubbing(self) -> None:
         fake = _build_dynamic_fake_secrets()
 
-        with tempfile.TemporaryDirectory() as src_tmp, muse_home_override(src_tmp):
+        with tempfile.TemporaryDirectory() as src_tmp, jhow_home_override(src_tmp):
             src_home = Path(src_tmp)
             comp_dir = src_home / "companion"
             comp_dir.mkdir(parents=True, exist_ok=True)
@@ -281,7 +281,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
                 ".env": "OPENAI_API_KEY=CANARY_DOT_ENV_MARKER_9911\n",
                 "config.yaml": "providers:\n  custom:\n    api_key: CANARY_CONFIG_YAML_PROVIDER_KEY_8822\n",
                 "auth.json": '{"access_token": "CANARY_OAUTH_TOKEN_STORE_7733"}\n',
-                "muse.db": "CANARY_MUSE_SQLITE_DB_6644",
+                "jhow.db": "CANARY_JHOW_SQLITE_DB_6644",
                 "state.db": "CANARY_STATE_SQLITE_DB_5555",
                 "vault/secrets.json": "CANARY_VAULT_PASSWORD_4466",
                 "companion/vault-keys.json": "CANARY_VAULT_KEYS_3377",
@@ -399,10 +399,10 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
                 turn_id="turn_01",
                 role="assistant",
                 text="零密钥物理隔离备份设计要点总结。",
-                chat_title="主要聊天",
+                chat_title="Chat principal",
                 speaker="星辰",
                 note="核心架构参考",
-                tags=["安全", "备份"],
+                tags=["Segurança", "备份"],
             )
 
             # 8) Routines & feed preferences (including Wave 5 custom quiet hours & check-in interval)
@@ -420,7 +420,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
             serialized = json.dumps(exported, ensure_ascii=False)
 
             # Verify top-level schema, counts, and security metadata
-            self.assertEqual(exported["schema"], "musebot.profile.v1")
+            self.assertEqual(exported["schema"], "jhow.profile.v1")
             self.assertTrue(exported["security"]["zero_secrets_verified"])
             self.assertGreaterEqual(exported["security"]["scrubbed_count"], 12)
             self.assertEqual(
@@ -443,7 +443,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
                 "CANARY_DOT_ENV_MARKER_9911",
                 "CANARY_CONFIG_YAML_PROVIDER_KEY_8822",
                 "CANARY_OAUTH_TOKEN_STORE_7733",
-                "CANARY_MUSE_SQLITE_DB_6644",
+                "CANARY_JHOW_SQLITE_DB_6644",
                 "CANARY_STATE_SQLITE_DB_5555",
                 "CANARY_VAULT_PASSWORD_4466",
                 "CANARY_VAULT_KEYS_3377",
@@ -488,7 +488,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
             self.assertNotIn("job_id", goal_sec)
 
         # ── Restore onto a clean destination machine ──────────────────────────────────────────────
-        with tempfile.TemporaryDirectory() as dst_tmp, muse_home_override(dst_tmp):
+        with tempfile.TemporaryDirectory() as dst_tmp, jhow_home_override(dst_tmp):
             dst_home = Path(dst_tmp)
             server_mod, dst_adapter = _make_stub_adapter(dst_home)
             sync_calls: list[int] = []
@@ -535,7 +535,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
                 )
                 self.assertEqual(dl_resp.status_code, 200)
                 self.assertEqual(dl_resp.headers.get("cache-control"), "no-store")
-                self.assertIn("attachment; filename=\"muse-profile-", dl_resp.headers.get("content-disposition", ""))
+                self.assertIn("attachment; filename=\"jhow-profile-", dl_resp.headers.get("content-disposition", ""))
                 dl_json = dl_resp.json()
                 self.assertEqual(set(dl_json["sections"].keys()), {"companion", "snippets"})
 
@@ -580,7 +580,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
                     )
 
                     # Confirm dry-run left destination untouched
-                    self.assertEqual(dst_cs.read_companion_state()["name"], "伙伴")
+                    self.assertEqual(dst_cs.read_companion_state()["name"], "JHOW")
                     self.assertIsNone(SkillRegistry().find_skill("weekly-review"))
                     self.assertEqual(dst_bookmarks.list_bookmarks()["count"], 0)
 
@@ -648,7 +648,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
             self.assertEqual(dst_feed.payload()["time"], "09:15")
 
     def test_replace_mode_and_5mb_size_limit(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             from companion.modules import profile_backup, snippets
 
             # Add an extra local snippet that `replace` mode should overwrite
@@ -656,7 +656,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
 
             # Oversized payload (> 5 MB) -> 413
             huge_str = json.dumps({
-                "schema": "musebot.profile.v1",
+                "schema": "jhow.profile.v1",
                 "sections": {"companion": {"soul": "x" * (5 * 1024 * 1024 + 1024)}},
             })
             with self.assertRaises(profile_backup.ProfileBackupError) as ctx_413:
@@ -665,7 +665,7 @@ class ProfileBackupIsolationAndRestoreTest(unittest.TestCase):
 
             # Replace mode with a single snippet replaces the entire snippet list
             minimal_backup = {
-                "schema": "musebot.profile.v1",
+                "schema": "jhow.profile.v1",
                 "sections": {
                     "snippets": [
                         {

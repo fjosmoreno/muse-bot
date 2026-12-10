@@ -8,10 +8,10 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-const musebot = require("../npm/bin/musebot.js");
+const jhow = require("../npm/bin/jhow.js");
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
-const CLI_PATH = path.join(REPO_ROOT, "deploy", "npm", "bin", "musebot.js");
+const CLI_PATH = path.join(REPO_ROOT, "deploy", "npm", "bin", "jhow.js");
 const PKG_VERSION = require("../npm/package.json").version;
 
 function findGitBash() {
@@ -30,9 +30,9 @@ function findGitBash() {
 }
 
 function findPython() {
-  if (process.env.MUSEBOT_PYTHON) {
-    assert.equal(fs.existsSync(process.env.MUSEBOT_PYTHON), true, `MUSEBOT_PYTHON does not exist: ${process.env.MUSEBOT_PYTHON}`);
-    return process.env.MUSEBOT_PYTHON;
+  if (process.env.JHOWBOT_PYTHON) {
+    assert.equal(fs.existsSync(process.env.JHOWBOT_PYTHON), true, `JHOWBOT_PYTHON does not exist: ${process.env.JHOWBOT_PYTHON}`);
+    return process.env.JHOWBOT_PYTHON;
   }
   const candidates = [
     path.join(REPO_ROOT, ".venv", "bin", "python"),
@@ -64,7 +64,7 @@ function runCli(args, extraEnv = {}) {
   });
 }
 
-function makeTempDir(prefix = "musebot-test-") {
+function makeTempDir(prefix = "jhow-test-") {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
@@ -89,24 +89,24 @@ function buildTarGz(stageDir, topFolder, archivePath) {
 }
 
 const VALID_BUNDLE_FILES = {
-  "musebot-server-v2.0.0/install.sh": "#!/usr/bin/env bash\necho ok\n",
-  "musebot-server-v2.0.0/uninstall.sh": "#!/usr/bin/env bash\necho ok\n",
-  "musebot-server-v2.0.0/Dockerfile": "FROM debian:13-slim\n",
-  "musebot-server-v2.0.0/LICENSE": "MIT\n",
-  "musebot-server-v2.0.0/NOTICE": "Muse Bot\n",
-  "musebot-server-v2.0.0/pyproject.toml": "[project]\nname='muse-bot'\n",
-  "musebot-server-v2.0.0/uv.lock": "version = 1\n",
-  "musebot-server-v2.0.0/muse/__init__.py": "__version__ = '2.0.0'\n",
-  "musebot-server-v2.0.0/muse/.env.example": "OPENAI_API_KEY=\n",
-  "musebot-server-v2.0.0/muse/.envrc": "dotenv_if_exists\n",
-  "musebot-server-v2.0.0/muse/tools/data/readme.txt": "nested data folder inside muse source\n",
-  "musebot-server-v2.0.0/companion/server.py": "app = None\n",
-  "musebot-server-v2.0.0/web/companion.html": "<!doctype html><title>Muse Bot</title>\n",
-  "musebot-server-v2.0.0/tools/companion-pair.py": "print('pair')\n",
+  "jhow-server-v2.0.0/install.sh": "#!/usr/bin/env bash\necho ok\n",
+  "jhow-server-v2.0.0/uninstall.sh": "#!/usr/bin/env bash\necho ok\n",
+  "jhow-server-v2.0.0/Dockerfile": "FROM debian:13-slim\n",
+  "jhow-server-v2.0.0/LICENSE": "MIT\n",
+  "jhow-server-v2.0.0/NOTICE": "JHOW BOT\n",
+  "jhow-server-v2.0.0/pyproject.toml": "[project]\nname='jhow-bot'\n",
+  "jhow-server-v2.0.0/uv.lock": "version = 1\n",
+  "jhow-server-v2.0.0/jhow/__init__.py": "__version__ = '2.0.0'\n",
+  "jhow-server-v2.0.0/jhow/.env.example": "OPENAI_API_KEY=\n",
+  "jhow-server-v2.0.0/jhow/.envrc": "dotenv_if_exists\n",
+  "jhow-server-v2.0.0/jhow/tools/data/readme.txt": "nested data folder inside jhow source\n",
+  "jhow-server-v2.0.0/companion/server.py": "app = None\n",
+  "jhow-server-v2.0.0/web/companion.html": "<!doctype html><title>JHOW BOT</title>\n",
+  "jhow-server-v2.0.0/tools/companion-pair.py": "print('pair')\n",
 };
 
 test("CLI --help and -h are non-destructive across every subcommand", (t) => {
-  const fakeApp = makeTempDir("musebot-app-");
+  const fakeApp = makeTempDir("jhow-app-");
   t.after(() => fs.rmSync(fakeApp, { recursive: true, force: true }));
 
   const marker = path.join(fakeApp, "ran-uninstall");
@@ -137,9 +137,9 @@ test("CLI --help and -h are non-destructive across every subcommand", (t) => {
   ];
 
   for (const args of subcommands) {
-    const res = runCli(args, { MUSEBOT_APP_DIR: fakeApp });
+    const res = runCli(args, { JHOWBOT_APP_DIR: fakeApp });
     assert.equal(res.status, 0, `Expected exit 0 for ${args.join(" ")}: ${res.stderr}`);
-    assert.match(res.stdout, /Muse Bot 服务器/);
+    assert.match(res.stdout, /JHOW BOT 服务器/);
     assert.equal(fs.existsSync(marker), false, `Subcommand ${args.join(" ")} must not run side effects`);
   }
 });
@@ -163,44 +163,44 @@ test("CLI rejects unknown commands and unknown flags cleanly", () => {
 });
 
 test("CLI version prints installer version and optional installed server VERSION", (t) => {
-  const emptyApp = makeTempDir("musebot-ver-empty-");
-  const installedApp = makeTempDir("musebot-ver-srv-");
+  const emptyApp = makeTempDir("jhow-ver-empty-");
+  const installedApp = makeTempDir("jhow-ver-srv-");
   t.after(() => {
     fs.rmSync(emptyApp, { recursive: true, force: true });
     fs.rmSync(installedApp, { recursive: true, force: true });
   });
 
-  const plain = runCli(["version"], { MUSEBOT_APP_DIR: emptyApp });
+  const plain = runCli(["version"], { JHOWBOT_APP_DIR: emptyApp });
   assert.equal(plain.status, 0);
   assert.equal(plain.stdout.trim(), PKG_VERSION);
 
   fs.writeFileSync(path.join(installedApp, "VERSION"), "v2.0.0\n", "utf8");
-  const withServer = runCli(["--version"], { MUSEBOT_APP_DIR: installedApp });
+  const withServer = runCli(["--version"], { JHOWBOT_APP_DIR: installedApp });
   assert.equal(withServer.status, 0);
-  assert.equal(withServer.stdout.trim(), `musebot-server ${PKG_VERSION} (server: v2.0.0)`);
+  assert.equal(withServer.stdout.trim(), `jhow-server ${PKG_VERSION} (server: v2.0.0)`);
 });
 
 test("check-bundle accepts clean v2.0 bundle and rejects secrets, DBs, homes, or missing files", (t) => {
-  const tmp = makeTempDir("musebot-bundle-");
+  const tmp = makeTempDir("jhow-bundle-");
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   writeFiles(tmp, VALID_BUNDLE_FILES);
   const cleanArchive = path.join(tmp, "clean.tar.gz");
-  buildTarGz(tmp, "musebot-server-v2.0.0", cleanArchive);
+  buildTarGz(tmp, "jhow-server-v2.0.0", cleanArchive);
 
   const okRes = runCli(["check-bundle", cleanArchive]);
   assert.equal(okRes.status, 0, okRes.stderr);
   assert.match(okRes.stdout, /安装包齐全，没有数据和密钥/);
 
   // Missing required v2.0 files must fail
-  for (const requiredRel of ["LICENSE", "pyproject.toml", "uv.lock", "muse/__init__.py", "companion/server.py"]) {
-    const missingDir = makeTempDir("musebot-missing-");
+  for (const requiredRel of ["LICENSE", "pyproject.toml", "uv.lock", "jhow/__init__.py", "companion/server.py"]) {
+    const missingDir = makeTempDir("jhow-missing-");
     t.after(() => fs.rmSync(missingDir, { recursive: true, force: true }));
     const withoutFile = { ...VALID_BUNDLE_FILES };
-    delete withoutFile[`musebot-server-v2.0.0/${requiredRel}`];
+    delete withoutFile[`jhow-server-v2.0.0/${requiredRel}`];
     writeFiles(missingDir, withoutFile);
     const missingArchive = path.join(missingDir, "missing.tar.gz");
-    buildTarGz(missingDir, "musebot-server-v2.0.0", missingArchive);
+    buildTarGz(missingDir, "jhow-server-v2.0.0", missingArchive);
     const missingRes = runCli(["check-bundle", missingArchive]);
     assert.equal(missingRes.status, 1, `Expected check-bundle to fail when missing ${requiredRel}`);
     assert.match(missingRes.stderr, new RegExp(`缺 ${requiredRel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
@@ -208,55 +208,55 @@ test("check-bundle accepts clean v2.0 bundle and rejects secrets, DBs, homes, or
 
   // Forbidden secret, DB, and home paths
   const forbiddenCases = [
-    "musebot-server-v2.0.0/data/config.yaml",
-    "musebot-server-v2.0.0/muse-home/config.yaml",
-    "musebot-server-v2.0.0/hermes-home/config.yaml",
-    "musebot-server-v2.0.0/.env",
-    "musebot-server-v2.0.0/companion/.env.local",
-    "musebot-server-v2.0.0/muse/.env-prod",
-    "musebot-server-v2.0.0/vault/items.json",
-    "musebot-server-v2.0.0/companion/media.key",
-    "musebot-server-v2.0.0/companion/vapid_private.pem",
-    "musebot-server-v2.0.0/muse.db",
-    "musebot-server-v2.0.0/muse.db-wal",
-    "musebot-server-v2.0.0/muse.db-shm",
-    "musebot-server-v2.0.0/state.db",
-    "musebot-server-v2.0.0/state.db-wal",
-    "musebot-server-v2.0.0/state.db-shm",
-    "musebot-server-v2.0.0/knowledge.db",
-    "musebot-server-v2.0.0/knowledge.db-wal",
-    "musebot-server-v2.0.0/knowledge.db-shm",
-    "musebot-server-v2.0.0/bookmarks.db",
-    "musebot-server-v2.0.0/bookmarks.db-wal",
-    "musebot-server-v2.0.0/bookmarks.db-shm",
-    "musebot-server-v2.0.0/projects.db",
-    "musebot-server-v2.0.0/signing/companion.jks",
-    "musebot-server-v2.0.0/signing/keystore-password.txt",
+    "jhow-server-v2.0.0/data/config.yaml",
+    "jhow-server-v2.0.0/jhow-home/config.yaml",
+    "jhow-server-v2.0.0/hermes-home/config.yaml",
+    "jhow-server-v2.0.0/.env",
+    "jhow-server-v2.0.0/companion/.env.local",
+    "jhow-server-v2.0.0/jhow/.env-prod",
+    "jhow-server-v2.0.0/vault/items.json",
+    "jhow-server-v2.0.0/companion/media.key",
+    "jhow-server-v2.0.0/companion/vapid_private.pem",
+    "jhow-server-v2.0.0/jhow.db",
+    "jhow-server-v2.0.0/jhow.db-wal",
+    "jhow-server-v2.0.0/jhow.db-shm",
+    "jhow-server-v2.0.0/state.db",
+    "jhow-server-v2.0.0/state.db-wal",
+    "jhow-server-v2.0.0/state.db-shm",
+    "jhow-server-v2.0.0/knowledge.db",
+    "jhow-server-v2.0.0/knowledge.db-wal",
+    "jhow-server-v2.0.0/knowledge.db-shm",
+    "jhow-server-v2.0.0/bookmarks.db",
+    "jhow-server-v2.0.0/bookmarks.db-wal",
+    "jhow-server-v2.0.0/bookmarks.db-shm",
+    "jhow-server-v2.0.0/projects.db",
+    "jhow-server-v2.0.0/signing/companion.jks",
+    "jhow-server-v2.0.0/signing/keystore-password.txt",
   ];
   for (const badPath of forbiddenCases) {
     const rel = badPath.replace(/^[^/]+\//, "");
-    assert.equal(musebot.isForbiddenBundlePath(rel), true, `Expected forbidden: ${rel}`);
+    assert.equal(jhow.isForbiddenBundlePath(rel), true, `Expected forbidden: ${rel}`);
   }
-  assert.equal(musebot.isForbiddenBundlePath("muse/.env.example"), false);
-  assert.equal(musebot.isForbiddenBundlePath("muse/.envrc"), false);
-  assert.equal(musebot.isForbiddenBundlePath("muse/tools/data/readme.txt"), false);
-  assert.equal(musebot.isForbiddenBundlePath("muse/db.py"), false);
+  assert.equal(jhow.isForbiddenBundlePath("jhow/.env.example"), false);
+  assert.equal(jhow.isForbiddenBundlePath("jhow/.envrc"), false);
+  assert.equal(jhow.isForbiddenBundlePath("jhow/tools/data/readme.txt"), false);
+  assert.equal(jhow.isForbiddenBundlePath("jhow/db.py"), false);
 
   for (const leakyEntry of [
-    "musebot-server-v2.0.0/companion/.env.production",
-    "musebot-server-v2.0.0/muse.db-wal",
-    "musebot-server-v2.0.0/knowledge.db",
-    "musebot-server-v2.0.0/bookmarks.db-wal",
-    "musebot-server-v2.0.0/muse-home/auth.json",
+    "jhow-server-v2.0.0/companion/.env.production",
+    "jhow-server-v2.0.0/jhow.db-wal",
+    "jhow-server-v2.0.0/knowledge.db",
+    "jhow-server-v2.0.0/bookmarks.db-wal",
+    "jhow-server-v2.0.0/jhow-home/auth.json",
   ]) {
-    const leakyDir = makeTempDir("musebot-leaky-");
+    const leakyDir = makeTempDir("jhow-leaky-");
     t.after(() => fs.rmSync(leakyDir, { recursive: true, force: true }));
     writeFiles(leakyDir, {
       ...VALID_BUNDLE_FILES,
       [leakyEntry]: "SECRET=1\n",
     });
     const leakyArchive = path.join(leakyDir, "leaky.tar.gz");
-    buildTarGz(leakyDir, "musebot-server-v2.0.0", leakyArchive);
+    buildTarGz(leakyDir, "jhow-server-v2.0.0", leakyArchive);
     const leakyRes = runCli(["check-bundle", leakyArchive]);
     assert.equal(leakyRes.status, 1, `Expected check-bundle to reject ${leakyEntry}`);
     assert.match(leakyRes.stderr, /不该公开的文件/);
@@ -264,26 +264,26 @@ test("check-bundle accepts clean v2.0 bundle and rejects secrets, DBs, homes, or
 });
 
 test("Path traversal & SHA-256 checksum helpers enforce strict integrity", (t) => {
-  assert.equal(musebot.isUnsafeArchiveEntry("../etc/passwd"), true);
-  assert.equal(musebot.isUnsafeArchiveEntry("musebot/../../etc/shadow"), true);
-  assert.equal(musebot.isUnsafeArchiveEntry("/etc/passwd"), true);
-  assert.equal(musebot.isUnsafeArchiveEntry("C:/Windows/win.ini"), true);
-  assert.equal(musebot.isUnsafeArchiveEntry("musebot-server-v2.0.0/install.sh"), false);
+  assert.equal(jhow.isUnsafeArchiveEntry("../etc/passwd"), true);
+  assert.equal(jhow.isUnsafeArchiveEntry("jhow/../../etc/shadow"), true);
+  assert.equal(jhow.isUnsafeArchiveEntry("/etc/passwd"), true);
+  assert.equal(jhow.isUnsafeArchiveEntry("C:/Windows/win.ini"), true);
+  assert.equal(jhow.isUnsafeArchiveEntry("jhow-server-v2.0.0/install.sh"), false);
 
-  const tmp = makeTempDir("musebot-sha-");
+  const tmp = makeTempDir("jhow-sha-");
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
-  const sample = path.join(tmp, "musebot-server.tar.gz");
-  fs.writeFileSync(sample, "hello musebot release payload", "utf8");
-  const expected = crypto.createHash("sha256").update("hello musebot release payload").digest("hex");
+  const sample = path.join(tmp, "jhow-server.tar.gz");
+  fs.writeFileSync(sample, "hello jhow release payload", "utf8");
+  const expected = crypto.createHash("sha256").update("hello jhow release payload").digest("hex");
 
-  assert.equal(musebot.computeFileSha256(sample), expected);
+  assert.equal(jhow.computeFileSha256(sample), expected);
   assert.equal(
-    musebot.parseSha256Text(`${"0".repeat(64)}  other.tar.gz\n${expected}  musebot-server.tar.gz\n`, "musebot-server.tar.gz"),
+    jhow.parseSha256Text(`${"0".repeat(64)}  other.tar.gz\n${expected}  jhow-server.tar.gz\n`, "jhow-server.tar.gz"),
     expected
   );
-  assert.equal(musebot.parseSha256Text(`${expected} *musebot-server.tar.gz\n`, "musebot-server.tar.gz"), expected);
-  assert.equal(musebot.parseSha256Text("not-a-valid-sha256", "musebot-server.tar.gz"), null);
-  assert.doesNotThrow(() => musebot.verifyArchiveSha256(sample, `${expected}  musebot-server.tar.gz\n`));
+  assert.equal(jhow.parseSha256Text(`${expected} *jhow-server.tar.gz\n`, "jhow-server.tar.gz"), expected);
+  assert.equal(jhow.parseSha256Text("not-a-valid-sha256", "jhow-server.tar.gz"), null);
+  assert.doesNotThrow(() => jhow.verifyArchiveSha256(sample, `${expected}  jhow-server.tar.gz\n`));
 });
 
 test("Dockerfile, VPS shell scripts, and host companion-pair.py enforce v2.0 invariants", () => {
@@ -304,18 +304,18 @@ test("Dockerfile, VPS shell scripts, and host companion-pair.py enforce v2.0 inv
   assert.match(dockerfile, /sqlite_version_info >= \(3, 51, 3\)/);
   assert.match(dockerfile, /tokenize=['"]?trigram/);
   assert.match(dockerfile, /\/usr\/local\/bin\/gateway/);
-  assert.match(dockerfile, /exec \/opt\/venv\/bin\/musebot serve "\$@"/);
-  assert.match(dockerfile, /MUSE_HOME=\/opt\/data/);
+  assert.match(dockerfile, /exec \/opt\/venv\/bin\/jhow serve "\$@"/);
+  assert.match(dockerfile, /JHOW_HOME=\/opt\/data/);
   assert.match(dockerfile, /HERMES_HOME=\/opt\/data/);
-  assert.match(dockerfile, /CMD \["musebot", "serve"\]/);
+  assert.match(dockerfile, /CMD \["jhow", "serve"\]/);
 
-  // install.sh invariants (v2.0 runtime + dual .prev rollback + muse.db 0600)
-  assert.match(installSh, /command: \["musebot", "serve"\]/);
+  // install.sh invariants (v2.0 runtime + dual .prev rollback + jhow.db 0600)
+  assert.match(installSh, /command: \["jhow", "serve"\]/);
   assert.match(installSh, /docker build -t companion-hermes:next/);
   assert.match(installSh, /rollback_upgrade/);
   assert.match(installSh, /docker-compose\.yml\.prev/);
   assert.match(installSh, /plugins\/companion\.prev/);
-  assert.match(installSh, /chmod 600 "\$DATA\/muse\.db"/);
+  assert.match(installSh, /chmod 600 "\$DATA\/jhow\.db"/);
   assert.match(installSh, /"\$DATA\/knowledge\.db"/);
   assert.match(installSh, /"\$DATA\/bookmarks\.db"/);
   assert.match(installSh, /"\$DATA\/knowledge\.db-wal"/);
@@ -332,8 +332,8 @@ test("Dockerfile, VPS shell scripts, and host companion-pair.py enforce v2.0 inv
   assert.match(uninstallSh, /\$APP\/\.installed/);
   assert.match(uninstallSh, /touch "\$APP\/\.uninstalled"/);
   for (const cleaned of [
-    '"$APP/muse"',
-    '"$APP/muse.prev"',
+    '"$APP/jhow"',
+    '"$APP/jhow.prev"',
     '"$APP/companion"',
     '"$APP/companion.prev"',
     '"$APP/pyproject.toml"',
@@ -349,7 +349,7 @@ test("Dockerfile, VPS shell scripts, and host companion-pair.py enforce v2.0 inv
   assert.doesNotMatch(uninstallSh, /rm -rf "\$APP\/hermes" "\$APP\/caddy"/);
 
   // tools/companion-pair.py MUST stay 100% Python stdlib-only (runs on VPS host outside container)
-  assert.doesNotMatch(pairPy, /^\s*(?:from|import)\s+(?:muse|companion|httpx|starlette|uvicorn|yaml|ruamel|requests)\b/m);
+  assert.doesNotMatch(pairPy, /^\s*(?:from|import)\s+(?:jhow|companion|httpx|starlette|uvicorn|yaml|ruamel|requests)\b/m);
 });
 
 test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-data) work in bash", (t) => {
@@ -368,13 +368,13 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
     assert.match(help.stdout, /用法：/);
   }
 
-  const tmp = makeTempDir("musebot-pack-e2e-");
+  const tmp = makeTempDir("jhow-pack-e2e-");
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   const fakeWeb = path.join(tmp, "web-dist");
   const outDir = path.join(tmp, "out");
   writeFiles(fakeWeb, {
-    "companion.html": "<!doctype html><html><body>Muse Bot v2.0</body></html>\n",
+    "companion.html": "<!doctype html><html><body>JHOW BOT v2.0</body></html>\n",
   });
 
   assert.equal(fs.existsSync(path.join(REPO_ROOT, "pyproject.toml")), true, "Root pyproject.toml must exist");
@@ -386,13 +386,13 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
     encoding: "utf8",
     env: {
       ...process.env,
-      MUSEBOT_VERSION: "v2.0.0-test",
-      MUSEBOT_WEB_DIST: toPosixPath(fakeWeb),
-      MUSEBOT_OUT_DIR: outDir.replace(/\\/g, "/"),
+      JHOWBOT_VERSION: "v2.0.0-test",
+      JHOWBOT_WEB_DIST: toPosixPath(fakeWeb),
+      JHOWBOT_OUT_DIR: outDir.replace(/\\/g, "/"),
     },
   });
   assert.equal(cleanPack.status, 0, `clean pack.sh failed: ${cleanPack.stderr}\n${cleanPack.stdout}`);
-  const cleanTar = path.join(outDir, "musebot-server-v2.0.0-test.tar.gz");
+  const cleanTar = path.join(outDir, "jhow-server-v2.0.0-test.tar.gz");
   assert.equal(fs.existsSync(cleanTar), true);
   assert.equal(fs.statSync(cleanTar).size < 6 * 1024 * 1024, true, "v2.0 bundle must stay under 6 MB");
 
@@ -406,15 +406,15 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
   assert.equal(cleanList.status, 0, cleanList.stderr);
   const entries = cleanList.stdout.split(/\r?\n/).filter(Boolean);
   assert.equal(entries.some((e) => /^[^/]+\/hermes\//.test(e)), false, "v2.0 bundle must contain zero hermes/ files");
-  assert.equal(entries.some((e) => e.endsWith("/muse/__init__.py")), true);
+  assert.equal(entries.some((e) => e.endsWith("/jhow/__init__.py")), true);
   assert.equal(entries.some((e) => e.endsWith("/companion/server.py")), true);
   assert.equal(entries.some((e) => e.endsWith("/pyproject.toml")), true);
   assert.equal(entries.some((e) => e.endsWith("/uv.lock")), true);
 
-  // 2. --with-data pack: verifies MUSE_HOME, config rewrite, online backup of BOTH muse.db (WAL) & state.db, and exclusions
+  // 2. --with-data pack: verifies JHOW_HOME, config rewrite, online backup of BOTH jhow.db (WAL) & state.db, and exclusions
   const py = findPython();
   if (!py) {
-    assert.equal(Boolean(process.env.MUSEBOT_PYTHON), false, "MUSEBOT_PYTHON was requested, so Python cannot be skipped");
+    assert.equal(Boolean(process.env.JHOWBOT_PYTHON), false, "JHOWBOT_PYTHON was requested, so Python cannot be skipped");
     return;
   }
   const yamlProbe = childProcess.spawnSync(
@@ -424,18 +424,18 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
   );
   if (yamlProbe.status !== 0) {
     assert.equal(
-      Boolean(process.env.MUSEBOT_PYTHON),
+      Boolean(process.env.JHOWBOT_PYTHON),
       false,
-      `MUSEBOT_PYTHON (${py}) is missing ruamel.yaml / pyyaml: ${yamlProbe.stderr}`
+      `JHOWBOT_PYTHON (${py}) is missing ruamel.yaml / pyyaml: ${yamlProbe.stderr}`
     );
     return;
   }
 
-  const fakeHome = path.join(tmp, "custom-muse-home");
+  const fakeHome = path.join(tmp, "custom-jhow-home");
   writeFiles(fakeHome, {
     ".env": "COMPANION_KEY_TEST=sk-test-dummy\n",
-    "SOUL.md": "You are Muse.\n",
-    "companion/state.json": '{"name":"Muse"}\n',
+    "SOUL.md": "You are Jhow.\n",
+    "companion/state.json": '{"name":"Jhow"}\n',
     "companion/devices.json": '[{"id":"pc"}]\n',
     "companion/stt/pylib/win_only.pyd": "binary",
     "companion/mcp/browser/cookies.sqlite": "secret-cookie",
@@ -446,11 +446,11 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
       "mcp_servers:",
       "  github:",
       "    command: npx",
-      "    cwd: 'E:\\\\personal_bot\\\\muse-home\\\\companion\\\\mcp\\\\github'",
+      "    cwd: 'E:\\\\personal_bot\\\\jhow-home\\\\companion\\\\mcp\\\\github'",
       "  browser:",
       "    command: npx",
       "    args: [-y, '@playwright/mcp@0.0.83', --browser, msedge]",
-      "    cwd: 'E:\\\\personal_bot\\\\muse-home\\\\companion\\\\mcp\\\\browser'",
+      "    cwd: 'E:\\\\personal_bot\\\\jhow-home\\\\companion\\\\mcp\\\\browser'",
       "",
     ].join("\n"),
   });
@@ -462,7 +462,7 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
       "-c",
       [
         "import sqlite3, sys",
-        "for idx, tag in ((1, 'muse-wal'), (2, 'state-ro'), (3, 'kb-wal'), (4, 'bm-wal')):",
+        "for idx, tag in ((1, 'jhow-wal'), (2, 'state-ro'), (3, 'kb-wal'), (4, 'bm-wal')):",
         "    c = sqlite3.connect(sys.argv[idx])",
         "    if idx in (1, 3, 4):",
         "        c.execute('PRAGMA journal_mode=WAL')",
@@ -471,7 +471,7 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
         "    c.commit()",
         "    c.close()",
       ].join("\n"),
-      path.join(fakeHome, "muse.db"),
+      path.join(fakeHome, "jhow.db"),
       path.join(fakeHome, "state.db"),
       path.join(fakeHome, "knowledge.db"),
       path.join(fakeHome, "bookmarks.db"),
@@ -486,17 +486,17 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
     encoding: "utf8",
     env: {
       ...process.env,
-      MUSE_HOME: toPosixPath(fakeHome),
-      MUSEBOT_PYTHON: toPosixPath(py),
-      MUSEBOT_VERSION: "priv-test",
-      MUSEBOT_WEB_DIST: toPosixPath(fakeWeb),
-      MUSEBOT_OUT_DIR: toPosixPath(outDir),
+      JHOW_HOME: toPosixPath(fakeHome),
+      JHOWBOT_PYTHON: toPosixPath(py),
+      JHOWBOT_VERSION: "priv-test",
+      JHOWBOT_WEB_DIST: toPosixPath(fakeWeb),
+      JHOWBOT_OUT_DIR: toPosixPath(outDir),
     },
   });
   assert.equal(dataPack.status, 0, `pack.sh --with-data failed: ${dataPack.stderr}\n${dataPack.stdout}`);
   assert.equal(sha256File(path.join(fakeHome, "state.db")), stateDbHashBefore, "pack.sh must never mutate source state.db");
 
-  const privTar = path.join(outDir, "musebot-server-priv-test.tar.gz");
+  const privTar = path.join(outDir, "jhow-server-priv-test.tar.gz");
   assert.equal(fs.existsSync(privTar), true);
 
   // Public release gate MUST reject --with-data bundles
@@ -513,12 +513,12 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
   });
   assert.equal(untar.status, 0, untar.stderr);
 
-  const dataOut = path.join(unpackDir, "musebot-server-priv-test", "data");
+  const dataOut = path.join(unpackDir, "jhow-server-priv-test", "data");
   assert.equal(fs.existsSync(path.join(dataOut, "companion", "state.json")), true);
   assert.equal(fs.existsSync(path.join(dataOut, "companion", "devices.json")), false);
   assert.equal(fs.existsSync(path.join(dataOut, "companion", "stt", "pylib")), false);
   assert.equal(fs.existsSync(path.join(dataOut, "companion", "mcp")), false);
-  assert.equal(fs.existsSync(path.join(dataOut, "muse.db")), true);
+  assert.equal(fs.existsSync(path.join(dataOut, "jhow.db")), true);
   assert.equal(fs.existsSync(path.join(dataOut, "state.db")), true);
   assert.equal(fs.existsSync(path.join(dataOut, "knowledge.db")), true);
   assert.equal(fs.existsSync(path.join(dataOut, "bookmarks.db")), true);
@@ -531,12 +531,12 @@ test("Shell syntax, --help flags, and end-to-end v2.0 pack.sh (clean & --with-da
       "-c",
       [
         "import sqlite3, sys",
-        "for idx, expected in ((1, 'muse-wal'), (2, 'state-ro'), (3, 'kb-wal'), (4, 'bm-wal')):",
+        "for idx, expected in ((1, 'jhow-wal'), (2, 'state-ro'), (3, 'kb-wal'), (4, 'bm-wal')):",
         "    c = sqlite3.connect(sys.argv[idx])",
         "    assert c.execute('SELECT v FROM t').fetchone() == (expected,)",
         "    c.close()",
       ].join("\n"),
-      path.join(dataOut, "muse.db"),
+      path.join(dataOut, "jhow.db"),
       path.join(dataOut, "state.db"),
       path.join(dataOut, "knowledge.db"),
       path.join(dataOut, "bookmarks.db"),
@@ -639,10 +639,10 @@ case "\${1:-}" in
         has_plugin="0"
         [ -f "$PWD/data/plugins/companion/plugin.yaml" ] && has_plugin="1"
         echo "compose-up|img=$img|plugin=$has_plugin|$cmd_line" >> "$STATE/events.log"
-        # Simulate v2.0 container creating muse.db with 0644 on healthy startup
-        if [[ "$cmd_line" == *"musebot"* ]] && [ "\${FAKE_CURL_HEALTH_CODE:-200}" = "200" ]; then
-          printf 'SQLite v2 placeholder\n' > "$PWD/data/muse.db"
-          chmod 644 "$PWD/data/muse.db" || true
+        # Simulate v2.0 container creating jhow.db with 0644 on healthy startup
+        if [[ "$cmd_line" == *"jhow"* ]] && [ "\${FAKE_CURL_HEALTH_CODE:-200}" = "200" ]; then
+          printf 'SQLite v2 placeholder\n' > "$PWD/data/jhow.db"
+          chmod 644 "$PWD/data/jhow.db" || true
         fi
         ;;
       down)
@@ -673,7 +673,7 @@ esac
     "data/config.yaml": "agent:\n  max_turns: 100\n",
     "data/.env": "OPENAI_API_KEY=sk-existing\n",
     "data/plugins/companion/plugin.yaml": "name: companion-platform\nversion: 1.1.0\n",
-    "data/companion-lib/muse/__init__.py": "# obsolete v1 bridge dir\n",
+    "data/companion-lib/jhow/__init__.py": "# obsolete v1 bridge dir\n",
     "data/companion-web/companion.html": "<!doctype html><title>v1.1.0</title>\n",
     "data/companion/devices.json": '[{"id":"iphone-1"}]\n',
     "data/companion/media.key": "secret-media-key\n",
@@ -688,11 +688,11 @@ esac
     "README.md": fs.readFileSync(path.join(REPO_ROOT, "deploy", "vps", "README.md"), "utf8"),
     "Dockerfile": fs.readFileSync(path.join(REPO_ROOT, "deploy", "vps", "Dockerfile"), "utf8"),
     "LICENSE": "MIT\n",
-    "NOTICE": "Muse Bot v2.0\n",
+    "NOTICE": "JHOW BOT v2.0\n",
     "VERSION": "v2.0.0\n",
-    "pyproject.toml": "[project]\nname = 'muse-bot'\nversion = '2.0.0'\n",
+    "pyproject.toml": "[project]\nname = 'jhow-bot'\nversion = '2.0.0'\n",
     "uv.lock": "version = 1\n",
-    "muse/__init__.py": "__version__ = '2.0.0'\n",
+    "jhow/__init__.py": "__version__ = '2.0.0'\n",
     "companion/server.py": "# v2.0 companion server\n",
     "web/companion.html": "<!doctype html><title>v2.0.0</title>\n",
     "tools/companion-pair.py": fs.readFileSync(path.join(REPO_ROOT, "tools", "companion-pair.py"), "utf8"),
@@ -700,10 +700,10 @@ esac
 
   const makeEnv = (healthCode) => ({
     ...process.env,
-    MUSEBOT_APP_DIR: toPosixPath(appDir),
-    MUSEBOT_OS_RELEASE: toPosixPath(osRelease),
-    MUSEBOT_HEALTH_ATTEMPTS: "2",
-    MUSEBOT_HTTPS_ATTEMPTS: "1",
+    JHOWBOT_APP_DIR: toPosixPath(appDir),
+    JHOWBOT_OS_RELEASE: toPosixPath(osRelease),
+    JHOWBOT_HEALTH_ATTEMPTS: "2",
+    JHOWBOT_HTTPS_ATTEMPTS: "1",
     FAKE_DOCKER_STATE: toPosixPath(dockerState),
     FAKE_BUILD_IMAGE_ID: "v2.0.0-img",
     FAKE_CURL_HEALTH_CODE: healthCode,
@@ -730,7 +730,7 @@ test("install.sh upgrades v1.x -> v2.0 cleanly, preserves state.db/devices, and 
     return;
   }
 
-  const tmp = makeTempDir("musebot-upgrade-ok-");
+  const tmp = makeTempDir("jhow-upgrade-ok-");
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const { dockerState, appDir, bundleDir, runWithFakeBin } = setupUpgradeTestHarness(tmp);
   const stateDbPath = path.join(appDir, "data", "state.db");
@@ -742,7 +742,7 @@ test("install.sh upgrades v1.x -> v2.0 cleanly, preserves state.db/devices, and 
 
   // Full v2.0 build context present in /opt/companion
   for (const rel of [
-    "muse/__init__.py",
+    "jhow/__init__.py",
     "companion/server.py",
     "pyproject.toml",
     "uv.lock",
@@ -758,7 +758,7 @@ test("install.sh upgrades v1.x -> v2.0 cleanly, preserves state.db/devices, and 
   }
 
   const composeYml = fs.readFileSync(path.join(appDir, "docker-compose.yml"), "utf8");
-  assert.match(composeYml, /command: \["musebot", "serve"\]/);
+  assert.match(composeYml, /command: \["jhow", "serve"\]/);
   assert.match(composeYml, /image: companion-hermes:latest/);
   assert.match(composeYml, /COMPANION_WEB_DIST=\/opt\/data\/companion-web/);
 
@@ -766,7 +766,7 @@ test("install.sh upgrades v1.x -> v2.0 cleanly, preserves state.db/devices, and 
   for (const gone of [
     "hermes",
     "hermes.prev",
-    "muse.prev",
+    "jhow.prev",
     "companion.prev",
     "pyproject.toml.prev",
     "uv.lock.prev",
@@ -790,15 +790,15 @@ test("install.sh upgrades v1.x -> v2.0 cleanly, preserves state.db/devices, and 
   assert.equal(fs.readFileSync(path.join(dockerState, "images", "companion-hermes_latest"), "utf8").trim(), "v2.0.0-img");
 
   if (process.platform !== "win32") {
-    const museDbMode = fs.statSync(path.join(appDir, "data", "muse.db")).mode & 0o777;
-    assert.equal(museDbMode, 0o600, `Expected muse.db mode 0600, got ${museDbMode.toString(8)}`);
+    const jhowDbMode = fs.statSync(path.join(appDir, "data", "jhow.db")).mode & 0o777;
+    assert.equal(jhowDbMode, 0o600, `Expected jhow.db mode 0600, got ${jhowDbMode.toString(8)}`);
   }
 
   // Non-purge uninstall.sh removes all v2.0 build context while keeping data, caddy certs, and domain
   const unRes = runWithFakeBin(bash, path.join(appDir, "uninstall.sh"), [], appDir, "200");
   assert.equal(unRes.status, 0, `uninstall.sh failed: ${unRes.stderr}`);
   for (const removed of [
-    "muse",
+    "jhow",
     "companion",
     "pyproject.toml",
     "uv.lock",
@@ -823,7 +823,7 @@ test("install.sh automatically rolls back v1.x -> v2.0 upgrade on /webui/bootstr
     return;
   }
 
-  const tmp = makeTempDir("musebot-upgrade-rollback-");
+  const tmp = makeTempDir("jhow-upgrade-rollback-");
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const { dockerState, appDir, bundleDir, runWithFakeBin } = setupUpgradeTestHarness(tmp);
   const stateDbPath = path.join(appDir, "data", "state.db");
@@ -844,7 +844,7 @@ test("install.sh automatically rolls back v1.x -> v2.0 upgrade on /webui/bootstr
   );
   assert.equal(fs.existsSync(path.join(appDir, "data", "plugins", "companion.prev")), false);
 
-  assert.equal(fs.existsSync(path.join(appDir, "data", "companion-lib", "muse", "__init__.py")), true);
+  assert.equal(fs.existsSync(path.join(appDir, "data", "companion-lib", "jhow", "__init__.py")), true);
   assert.equal(fs.existsSync(path.join(appDir, "data", "companion-lib.prev")), false);
 
   assert.equal(fs.existsSync(path.join(appDir, "hermes", "pyproject.toml")), true);
@@ -854,7 +854,7 @@ test("install.sh automatically rolls back v1.x -> v2.0 upgrade on /webui/bootstr
   assert.match(fs.readFileSync(path.join(appDir, "data", "companion-web", "companion.html"), "utf8"), /v1\.1\.0/);
 
   // Newly added v2.0 build-context artifacts cleaned up during rollback to v1.x
-  for (const v2Only of ["muse", "companion", "pyproject.toml", "uv.lock"]) {
+  for (const v2Only of ["jhow", "companion", "pyproject.toml", "uv.lock"]) {
     assert.equal(fs.existsSync(path.join(appDir, v2Only)), false, `Rollback to v1.x should remove v2-only ${v2Only}`);
   }
 
@@ -866,7 +866,7 @@ test("install.sh automatically rolls back v1.x -> v2.0 upgrade on /webui/bootstr
   const events = fs.readFileSync(path.join(dockerState, "events.log"), "utf8").trim().split(/\r?\n/);
   const composeUps = events.filter((line) => line.startsWith("compose-up|"));
   assert.equal(composeUps.length, 2, `Expected 2 compose-up calls (upgrade + rollback), got: ${events.join("; ")}`);
-  assert.match(composeUps[0], /img=v2\.0\.0-img\|plugin=0\|.*command: \["musebot", "serve"\]/);
+  assert.match(composeUps[0], /img=v2\.0\.0-img\|plugin=0\|.*command: \["jhow", "serve"\]/);
   assert.match(composeUps[1], /img=v1\.1\.0-img\|plugin=1\|.*command: \["hermes", "gateway", "run"\]/);
 });
 
@@ -888,7 +888,7 @@ test("GitHub Actions workflows pin action SHAs, drop checkout credentials, and e
   }
 
   const releaseYml = fs.readFileSync(path.join(wfDir, "release.yml"), "utf8");
-  assert.match(releaseYml, /musebot-server\.tar\.gz\.sha256/);
+  assert.match(releaseYml, /jhow-server\.tar\.gz\.sha256/);
   assert.match(releaseYml, /--prerelease/);
   assert.match(releaseYml, /npm run lint && npm test && npm run build/);
   assert.match(releaseYml, /unittest discover/);

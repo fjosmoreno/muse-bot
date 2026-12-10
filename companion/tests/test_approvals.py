@@ -81,8 +81,8 @@ class McpNamingAndPermissionsGateTest(unittest.TestCase):
 
 class ActivityEgressPrecedenceAndApprovalContractTest(unittest.TestCase):
     def setUp(self):
-        from muse.app import NativeCompanionAdapter
-        from muse.runtime import close_all_shared_dbs
+        from jhow.app import NativeCompanionAdapter
+        from jhow.runtime import close_all_shared_dbs
 
         self.addCleanup(close_all_shared_dbs)
         pkg = _companion_pkg()
@@ -107,7 +107,7 @@ class ActivityEgressPrecedenceAndApprovalContractTest(unittest.TestCase):
         orch._active_waits = {"helper-1", "desk-1"}
         adapter.socket_devices = {FakeSocket(self.ws_frames): "dev-1"}
         adapter.loop = None
-        adapter.companion_name = lambda: "伙伴"
+        adapter.companion_name = lambda: "Parceiro"
         submitted = []
 
         async def submit_internal(chat_id, text):
@@ -152,8 +152,8 @@ class ActivityEgressPrecedenceAndApprovalContractTest(unittest.TestCase):
             self.assertEqual(records[0].public()["context"]["egress"]["host"], "form.example")
 
     def test_exec_approval_routes_via_facing_chat_normalizes_fields_and_emits_ws_updates(self):
-        from muse.context import TurnExecutionContext
-        from muse.interceptors import NativeApprovalCoordinator, ToolInvocation
+        from jhow.context import TurnExecutionContext
+        from jhow.interceptors import NativeApprovalCoordinator, ToolInvocation
 
         async def scenario():
             self.adapter.loop = asyncio.get_running_loop()
@@ -258,7 +258,7 @@ class ActivityEgressPrecedenceAndApprovalContractTest(unittest.TestCase):
         self.assertEqual(closed, [])
 
         # Approving the card ensures browser is running before executing the click.
-        from muse.interceptors import NativeApprovalCoordinator
+        from jhow.interceptors import NativeApprovalCoordinator
 
         coord = NativeApprovalCoordinator(
             exec_runner=lambda _call: '{"clicked": true}',

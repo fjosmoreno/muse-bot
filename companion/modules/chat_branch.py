@@ -1,7 +1,7 @@
 """Conversation branching (Fork Side Chat) and any-turn Edit & Resubmit.
 
-Keeps ``ChatStore`` (``.jsonl`` + ``chats.json``) and ``MuseDB`` (``sessions`` + ``messages``)
-strictly synchronized in atomic SQLite transactions without modifying ``muse/db.py``.
+Keeps ``ChatStore`` (``.jsonl`` + ``chats.json``) and ``JhowDB`` (``sessions`` + ``messages``)
+strictly synchronized in atomic SQLite transactions without modifying ``jhow/db.py``.
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def _active_turn_id(adapter: Any, chat_id: str) -> Optional[str]:
 
 @contextlib.contextmanager
 def _borrow_db(adapter: Any):
-    """Yield an active ``MuseDB`` instance; close on exit only if opened transiently here."""
+    """Yield an active ``JhowDB`` instance; close on exit only if opened transiently here."""
     engine = _resolve_engine(adapter)
     if engine is not None:
         ensure_fn = getattr(engine, "_ensure_db", None)
@@ -78,9 +78,9 @@ def _borrow_db(adapter: Any):
     if getattr(adapter, "db", None) is not None:
         yield adapter.db
         return
-    from muse.db import MuseDB
+    from jhow.db import JhowDB
 
-    temp_db = MuseDB()
+    temp_db = JhowDB()
     try:
         yield temp_db
     finally:
@@ -118,7 +118,7 @@ def _sanitize_cloned_extra(raw_extra: Any) -> Optional[str]:
 
 
 def _extract_backfill_messages(sliced_events: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Build synthetic MuseDB message rows from ChatStore events when no historical DB rows match."""
+    """Build synthetic JhowDB message rows from ChatStore events when no historical DB rows match."""
     rows: list[dict[str, Any]] = []
     for ev in sliced_events:
         kind = ev.get("event")
@@ -142,7 +142,7 @@ def _extract_backfill_messages(sliced_events: list[dict[str, Any]]) -> list[dict
     return rows
 
 
-def _clone_muse_db_session(
+def _clone_jhow_db_session(
     adapter: Any,
     src_chat_id: str,
     new_chat_id: str,
@@ -357,7 +357,7 @@ def fork_chat(
     )
 
     kept_turn_ids = {str(e.get("turn_id")) for e in sliced_events if e.get("turn_id")}
-    _clone_muse_db_session(
+    _clone_jhow_db_session(
         adapter,
         chat_id,
         new_chat_id,
@@ -453,7 +453,7 @@ async def delete_message(
     return {"sessions": await asyncio.to_thread(adapter.store.list)}
 
 
-def _truncate_muse_db_for_edit(
+def _truncate_jhow_db_for_edit(
     adapter: Any,
     chat_id: str,
     target_turn_id: str,
@@ -504,7 +504,7 @@ def _truncate_muse_db_for_edit(
                     ):
                         clear_checkpoint = True
             else:
-                # Target turn may have been compacted earlier or absent from MuseDB:
+                # Target turn may have been compacted earlier or absent from JhowDB:
                 # drop any active rows belonging to turns after kept_turn_ids.
                 unkept_row = next(
                     (r for r in rows if r["turn_id"] is not None and str(r["turn_id"]) not in kept_turn_ids),
@@ -603,7 +603,7 @@ async def edit_and_resubmit(
     kept_turn_ids = {str(e.get("turn_id")) for e in kept_events if e.get("turn_id")}
 
     await asyncio.to_thread(adapter.store.replace_events, chat_id, kept_events)
-    await asyncio.to_thread(_truncate_muse_db_for_edit, adapter, chat_id, eff_turn, kept_turn_ids)
+    await asyncio.to_thread(_truncate_jhow_db_for_edit, adapter, chat_id, eff_turn, kept_turn_ids)
     prune_fn = getattr(getattr(adapter, "media", None), "prune_unreferenced", None)
     if callable(prune_fn):
         with contextlib.suppress(Exception):

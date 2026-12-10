@@ -178,7 +178,7 @@ struct SandboxedArtifactWebView: UIViewRepresentable {
 struct ArtifactPreviewSheet: View {
     enum Mode: Int, CaseIterable {
         case preview, edit
-        var label: String { self == .preview ? "预览" : "编辑" }
+        var label: String { self == .preview ? "Pré-visualizar" : "Editar" }
     }
 
     let item: ArtifactPreviewItem
@@ -245,7 +245,7 @@ struct ArtifactPreviewSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { requestClose() }
+                    Button("Fechar") { requestClose() }
                 }
                 ToolbarItemGroup(placement: .primaryAction) {
                     toolbarActions

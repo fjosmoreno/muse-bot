@@ -10,6 +10,7 @@ import asyncio
 import contextlib
 from pathlib import Path
 import ipaddress
+import json
 import re
 import uuid
 import logging
@@ -32,7 +33,7 @@ from .media import child_file
 from .store import chat_id_of
 
 if TYPE_CHECKING:
-    from muse.app import NativeCompanionAdapter as CompanionAdapter
+    from jhow.app import NativeCompanionAdapter as CompanionAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -312,7 +313,12 @@ async def _models_update(adapter: "CompanionAdapter", payload: dict[str, Any]) -
 
 
 async def _models_check(adapter: "CompanionAdapter", payload: dict[str, Any]) -> Any:
-    """Check that models answer (``names``), or with ``vendor`` read that company's prices and ids."""
+    """Check that models answer (``names``), test a key before saving it (``test``), or with
+    ``vendor`` read that company's prices and ids."""
+    if payload.get("test") is not None:
+        from .modules import model_probe
+
+        return await asyncio.to_thread(model_probe.probe_request, payload.get("test"))
     if payload.get("vendor"):
         return await _models_vendor_check(adapter, payload)
     names = payload.get("names")
@@ -818,7 +824,15 @@ async def _models_add(adapter: "CompanionAdapter", payload: dict[str, Any]) -> A
         if str(payload.get("kind") or "text") != "text":
             return added
         # Say right away whether the service accepts the key and model.
-        return {**await models.check_models([added["added"]]), "added": added["added"]}
+        checked = await models.check_models([added["added"]])
+        health = (checked.get("health") or {}).get(added["added"]) or {}
+        # A key the user just added is the model they expect Jhow to use. Without this,
+        # the chat kept the old default (often the slow free router) and the new key was
+        # saved but never called.
+        if health.get("ok") is True:
+            with contextlib.suppress(Exception):
+                checked = await asyncio.to_thread(models.update_models, {"default": added["added"]})
+        return {**checked, "added": added["added"]}
     except ValueError as exc:
         raise ApiError(400, str(exc)) from None
 
@@ -1290,8 +1304,17 @@ async def _chats_change_inner(adapter: "CompanionAdapter", payload: dict[str, An
         await asyncio.to_thread(adapter.store.set_pinned, chat_id, pinned)
         return {"sessions": await asyncio.to_thread(adapter.store.list, include_archived=True)}
 
-    if chat_id == companion_state.read_companion_state().get("chat_id"):
-        raise ApiError(409, "主要聊天不能改名、归档或删除")
+    main_chat_id = companion_state.read_companion_state().get("chat_id")
+    if chat_id == main_chat_id and action != "delete":
+        raise ApiError(409, "O chat principal não pode ser renomeado nem arquivado.")
+    if chat_id == main_chat_id and action == "delete":
+        # The user may want a clean main chat. Create the replacement first so the
+        # next app open never points at a deleted chat, then remove the old history.
+        new_chat_id = await asyncio.to_thread(adapter.store.create)
+        companion_state.update_companion_state({"chat_id": new_chat_id})
+        await asyncio.to_thread(adapter.store.delete, chat_id)
+        await _cleanup_deleted_chats(adapter, [chat_id])
+        return {"sessions": await asyncio.to_thread(adapter.store.list), "new_chat_id": new_chat_id}
     if action == "archive":
         archived = payload.get("archived")
         if archived is not None and not isinstance(archived, bool):
@@ -1516,7 +1539,7 @@ def build_app(adapter: "CompanionAdapter") -> "_Compressed":
         if not (local or authorized(request)):
             return JSONResponse({"error": "unauthorized"}, status_code=401, headers=NO_STORE)
         code = adapter.devices.new_code()
-        # As nanoMuse's printed link: opening it pairs at once. The code rides in the fragment,
+        # As nanoJhow's printed link: opening it pairs at once. The code rides in the fragment,
         # which browsers never send, so it stays out of every access log on the way.
         requested_base = _clean_base_url(request.query_params.get("base", "")) if local else None
         base = requested_base or _public_base(request)
@@ -1616,6 +1639,117 @@ def build_app(adapter: "CompanionAdapter") -> "_Compressed":
         else:
             records = await asyncio.to_thread(adapter.approvals.store.list_for_session, request.query_params.get("session_key", ""))
         return JSONResponse({"approvals": [record.public() for record in records]}, headers=NO_STORE)
+
+    async def machines_api(request: Request) -> Response:
+        from companion.modules import machines as machines_mod
+
+        if not authorized(request):
+            return JSONResponse({"error": "unauthorized"}, status_code=401)
+        if request.method == "GET":
+            return JSONResponse({"ok": True, "machines": machines_mod.registry()}, headers=NO_STORE)
+        raw = await request.body()
+        if len(raw) > 16_000:
+            return JSONResponse({"error": "too_large"}, status_code=413)
+        try:
+            payload = json.loads(raw or b"{}")
+        except Exception:
+            return JSONResponse({"error": "bad_json"}, status_code=400)
+        try:
+            names = await asyncio.to_thread(
+                machines_mod.rename,
+                str(payload.get("machine") or ""),
+                str(payload.get("name") or ""),
+            )
+        except Exception as exc:
+            return JSONResponse({"error": str(exc)[:200]}, status_code=400)
+        return JSONResponse({"ok": True, "machines": names}, headers=NO_STORE)
+
+    async def browser_login(request: Request) -> Response:
+        """Abre o navegador gerenciado no Windows para o usuário fazer login uma vez."""
+        if not authorized(request):
+            return JSONResponse({"error": "unauthorized"}, status_code=401)
+        raw = await request.body()
+        if len(raw) > 4_000:
+            return JSONResponse({"error": "too_large"}, status_code=413)
+        try:
+            payload = json.loads(raw or b"{}")
+        except Exception:
+            return JSONResponse({"error": "bad_json"}, status_code=400)
+        machine = str(payload.get("machine") or "").strip().lower()
+        if machine == "mac":
+            from jhow.tools.remote_browser_tool import mac_login
+
+            message = await asyncio.to_thread(mac_login)
+            return JSONResponse({"ok": True, "message": message}, headers=NO_STORE)
+        if machine not in {"desktop", "lovon"}:
+            return JSONResponse({"error": "Máquina inválida."}, status_code=400)
+        from jhow.tools.remote_shell_tool import remote_shell_handler
+
+        desktop = await asyncio.to_thread(
+            remote_shell_handler,
+            {
+                "machine": machine,
+                "command": "if (Get-Process explorer -ErrorAction SilentlyContinue) { 'OK' } else { 'NO_DESKTOP' }",
+            },
+        )
+        if "NO_DESKTOP" in str(desktop.get("stdout") or ""):
+            return JSONResponse(
+                {"error": "Essa máquina está sem sessão de desktop ativa. Abra uma sessão nela (ou RDP) e tente de novo."},
+                status_code=409,
+            )
+        result = await asyncio.to_thread(
+            remote_shell_handler,
+            {"machine": machine, "command": 'schtasks /run /tn JhowLogin'},
+        )
+        if not result.get("success"):
+            return JSONResponse(
+                {"error": "Não consegui abrir o login. Atualize o nó do Windows e tente de novo."},
+                status_code=502,
+            )
+        return JSONResponse(
+            {
+                "ok": True,
+                "message": "Janela aberta. Entre na conta Google no navegador do JHOW e feche a janela quando terminar.",
+            },
+            headers=NO_STORE,
+        )
+
+    def team_tasks_view() -> dict:
+        from companion.modules import team_tasks
+
+        return {"tasks": team_tasks.list_all()}
+
+    async def live_frame(request: Request) -> Response:
+        """Frame atual do navegador remoto (mesma sessão MCP usada pelo agente)."""
+        if not authorized(request):
+            return JSONResponse({"error": "unauthorized"}, status_code=401)
+        machine = (request.query_params.get("machine") or "lovon").strip().lower()
+        server = {"desktop": "win_browser", "lovon": "lovon_browser"}.get(machine)
+        if not server:
+            return JSONResponse({"error": "machine_invalid"}, status_code=400)
+        try:
+            from jhow.mcp import get_mcp_manager
+
+            manager = get_mcp_manager()
+            tool = f"mcp__{server}__browser_take_screenshot"
+            if tool not in manager.snapshot_tools():
+                await manager.reload_mcp()
+            text = await manager.call_tool(tool, {})
+            match = re.search(r"MEDIA:([^\s]+)", text or "")
+            if not match:
+                return JSONResponse({"error": "frame_unavailable", "detail": (text or "")[:300]}, status_code=503)
+            # Só aceita o PNG temporário que a própria ferramenta acabou de escrever: sem isso o
+            # caminho vindo do texto da ferramenta poderia ler (e apagar) qualquer arquivo do host.
+            path = Path(match.group(1)).resolve()
+            temp_root = Path(tempfile.gettempdir()).resolve()
+            if path.suffix.lower() != ".png" or temp_root not in path.parents:
+                return JSONResponse({"error": "frame_invalid"}, status_code=400)
+            data = await asyncio.to_thread(path.read_bytes)
+            with contextlib.suppress(OSError):
+                path.unlink()
+            return Response(data, media_type="image/png", headers=NO_STORE)
+        except Exception as exc:
+            return JSONResponse({"error": "frame_failed", "detail": str(exc)[:300]}, status_code=503)
 
     async def chat_search(request: Request) -> Response:
         """查找聊天记录: messages in the user's chats that say the words (newest first)."""
@@ -1932,7 +2066,7 @@ def build_app(adapter: "CompanionAdapter") -> "_Compressed":
             "Referrer-Policy": "no-referrer", "Cache-Control": "private, max-age=3600"})
 
     async def root(_request: Request) -> Response:
-        return RedirectResponse("/companion.html")
+        return RedirectResponse("/home.html")
 
     async def attachment(request: Request) -> Response:
         """A file the app sends with a message (any kind): kept briefly until the message names it."""
@@ -1997,6 +2131,10 @@ def build_app(adapter: "CompanionAdapter") -> "_Compressed":
         Route("/", root),
         WebSocketRoute("/ws/computer", computer_socket),
         Route("/api/webui/companion/computer", guarded(computer.status)),
+        Route("/api/webui/live/frame", live_frame),
+        Route("/api/webui/team/tasks", guarded(team_tasks_view)),
+        Route("/api/webui/machines", machines_api, methods=["GET", "POST"]),
+        Route("/api/webui/browser/login", browser_login, methods=["POST"]),
         Route("/webui/bootstrap", bootstrap),
         Route("/api/pair", pair, methods=["POST"]),
         Route("/api/pair/code", pair_code, methods=["POST"]),
@@ -2165,7 +2303,7 @@ async def _transcribe(socket: WebSocket, frame: dict[str, Any]) -> None:
         return
 
     def run() -> dict[str, Any]:
-        from muse.media.stt import transcribe_audio
+        from jhow.media.stt import transcribe_audio
 
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / f"voice{_AUDIO_SUFFIX.get(mime, '.webm')}"

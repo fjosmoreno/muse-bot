@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Real-browser full-stack E2E verification for Muse Bot Web Companion.
+"""Real-browser full-stack E2E verification for JHOW BOT Web Companion.
 
-Starts an isolated `musebot serve` process in a temporary `MUSE_HOME` backed by an
+Starts an isolated `jhow serve` process in a temporary `JHOW_HOME` backed by an
 in-process threaded Mock OpenAI SSE server, pairs via a real `#pair=` code, and drives
 headless Chromium through the core Companion workflows while enforcing zero page errors,
 zero console errors, and zero local HTTP 5xx responses.
@@ -59,14 +59,14 @@ $$
 #include <iostream>
 
 int main() {
-    std::cout << "Muse Bot E2E Ready\\n";
+    std::cout << "JHOW BOT E2E Ready\\n";
     return 0;
 }
 ```
 
 ```mermaid
 graph LR
-  A[User] --> B[MuseBot]
+  A[User] --> B[JHowBot]
   B --> C[Chromium]
 ```
 """
@@ -281,8 +281,8 @@ class MockOpenAIServer:
             self._server.server_close()
 
 
-def _seed_muse_home(muse_home: Path, mock_port: int) -> None:
-    companion_dir = muse_home / "companion"
+def _seed_jhow_home(jhow_home: Path, mock_port: int) -> None:
+    companion_dir = jhow_home / "companion"
     companion_dir.mkdir(parents=True, exist_ok=True)
     mock_base = f"http://127.0.0.1:{mock_port}/v1"
 
@@ -309,8 +309,8 @@ def _seed_muse_home(muse_home: Path, mock_port: int) -> None:
         "    api_mode: chat_completions\n"
         "    model: mock-gpt-4o-pro\n"
     )
-    (muse_home / "config.yaml").write_text(config_yaml, encoding="utf-8")
-    (muse_home / ".env").write_text(f"OPENAI_API_KEY={PLACEHOLDER_API_KEY}\n", encoding="utf-8")
+    (jhow_home / "config.yaml").write_text(config_yaml, encoding="utf-8")
+    (jhow_home / ".env").write_text(f"OPENAI_API_KEY={PLACEHOLDER_API_KEY}\n", encoding="utf-8")
 
     models_json = {
         "presets": {
@@ -394,7 +394,7 @@ def _wait_server_ready(base_url: str, proc: subprocess.Popen[str], timeout_s: fl
     while time.monotonic() < deadline:
         if proc.poll() is not None:
             out = proc.stdout.read() if proc.stdout else ""
-            raise RuntimeError(f"musebot serve exited prematurely (code={proc.returncode}):\n{out}")
+            raise RuntimeError(f"jhow serve exited prematurely (code={proc.returncode}):\n{out}")
         try:
             with opener.open(f"{base_url}/companion.html", timeout=2) as resp:
                 if resp.status == 200:
@@ -402,7 +402,7 @@ def _wait_server_ready(base_url: str, proc: subprocess.Popen[str], timeout_s: fl
         except Exception as exc:  # noqa: BLE001
             last_err = str(exc)
         time.sleep(0.25)
-    raise RuntimeError(f"Timed out waiting for musebot serve at {base_url}: {last_err}")
+    raise RuntimeError(f"Timed out waiting for jhow serve at {base_url}: {last_err}")
 
 
 def _create_pair_link(base_url: str) -> tuple[str, str]:
@@ -500,7 +500,7 @@ def _run_browser_suite(base_url: str, tmp_dir: Path) -> None:
             empty_thread = page.get_by_test_id("empty-thread")
             empty_thread.wait_for(state="visible", timeout=10_000)
             assert empty_thread.locator('[data-pet-view="true"]').count() == 0, (
-                "EmptyThread must not render a duplicate second pet when MuseHeader pet is visible"
+                "EmptyThread must not render a duplicate second pet when JhowHeader pet is visible"
             )
             desktop_pet_count = page.locator('[data-pet-view="true"]').count()
             assert desktop_pet_count == 1, f"Expected exactly 1 pet view in empty chat, got {desktop_pet_count}"
@@ -564,7 +564,7 @@ def _run_browser_suite(base_url: str, tmp_dir: Path) -> None:
 
             cpp_block = page.locator('[data-language="c++"]').first
             cpp_block.wait_for(state="visible", timeout=15_000)
-            assert "Muse Bot E2E Ready" in (cpp_block.text_content() or ""), "Expected C++ code block content"
+            assert "JHOW BOT E2E Ready" in (cpp_block.text_content() or ""), "Expected C++ code block content"
 
             # Wait until streaming finishes (stop button disappears) before interacting
             page.locator('button[aria-label="停止"]').wait_for(state="hidden", timeout=20_000)
@@ -610,7 +610,7 @@ def _run_browser_suite(base_url: str, tmp_dir: Path) -> None:
             canvas_pane.get_by_test_id("artifact-split-view").wait_for(state="visible", timeout=5_000)
 
             canvas_editor = canvas_pane.get_by_test_id("artifact-code-editor")
-            canvas_editor.fill("graph LR\n  A[User] --> B[MuseBot]\n  B --> C[CanvasSplit]\n")
+            canvas_editor.fill("graph LR\n  A[User] --> B[JHowBot]\n  B --> C[CanvasSplit]\n")
             dirty_badge = canvas_pane.get_by_test_id("artifact-dirty-badge")
             dirty_badge.wait_for(state="visible", timeout=5_000)
             canvas_pane.get_by_role("button", name="存入资源库").click()
@@ -798,7 +798,7 @@ def _run_browser_suite(base_url: str, tmp_dir: Path) -> None:
             with page.expect_download(timeout=20_000) as html_dl_info:
                 export_html_item.click()
             html_dl = html_dl_info.value
-            html_export_path = tmp_dir / (html_dl.suggested_filename or "muse-chat-e2e.html")
+            html_export_path = tmp_dir / (html_dl.suggested_filename or "jhow-chat-e2e.html")
             html_dl.save_as(str(html_export_path))
             assert html_export_path.suffix.lower() == ".html", (
                 f"Expected .html export filename, got: {html_dl.suggested_filename!r}"
@@ -911,23 +911,23 @@ def _run_browser_suite(base_url: str, tmp_dir: Path) -> None:
             kb_vault = page.get_by_test_id("knowledge-vault")
             kb_vault.wait_for(state="visible", timeout=15_000)
 
-            sample_md = tmp_dir / "muse_e2e_guide.md"
+            sample_md = tmp_dir / "jhow_e2e_guide.md"
             sample_md.write_text(
-                "# Muse Bot 全栈验收手册\n\n核心检索标记词：QuantumMuseVector2026，用于验证本地 FTS5 知识库分块检索。\n",
+                "# JHOW BOT 全栈验收手册\n\n核心检索标记词：QuantumJhowVector2026，用于验证本地 FTS5 知识库分块检索。\n",
                 encoding="utf-8",
             )
             kb_vault.locator('input[type="file"][aria-label="选择要上传的知识库文档"]').set_input_files(str(sample_md))
-            kb_vault.get_by_text("muse_e2e_guide").first.wait_for(state="visible", timeout=20_000)
+            kb_vault.get_by_text("jhow_e2e_guide").first.wait_for(state="visible", timeout=20_000)
 
             kb_search = kb_vault.get_by_label("检索知识库")
-            kb_search.fill("QuantumMuseVector2026")
+            kb_search.fill("QuantumJhowVector2026")
             kb_search.press("Enter")
-            kb_vault.get_by_text("QuantumMuseVector2026").first.wait_for(state="visible", timeout=15_000)
+            kb_vault.get_by_text("QuantumJhowVector2026").first.wait_for(state="visible", timeout=15_000)
 
             # (d.4b) Online text content editing in Knowledge Vault reader -> re-index & FTS5 search hit for new token
             print("[step d.4b] Verifying Knowledge Vault online content editing & re-indexed FTS5 search hit...", flush=True)
             kb_search.fill("")
-            doc_reader_btn = kb_vault.locator('button[aria-label^="阅读「"]', has_text="muse_e2e_guide").first
+            doc_reader_btn = kb_vault.locator('button[aria-label^="阅读「"]', has_text="jhow_e2e_guide").first
             doc_reader_btn.wait_for(state="visible", timeout=15_000)
             doc_reader_btn.click()
 
@@ -963,13 +963,13 @@ def _run_browser_suite(base_url: str, tmp_dir: Path) -> None:
             with page.expect_download(timeout=20_000) as download_info:
                 backup_panel.get_by_role("button", name=re.compile("^一键导出备份")).click()
             download = download_info.value
-            exported_path = tmp_dir / (download.suggested_filename or "muse-profile-e2e.json")
+            exported_path = tmp_dir / (download.suggested_filename or "jhow-profile-e2e.json")
             download.save_as(str(exported_path))
 
             exported_text = exported_path.read_text(encoding="utf-8")
             assert PLACEHOLDER_API_KEY not in exported_text, "Exported profile backup must never leak API key"
             exported_doc = json.loads(exported_text)
-            assert exported_doc.get("schema") == "musebot.profile.v1", f"Unexpected backup schema: {exported_doc.get('schema')}"
+            assert exported_doc.get("schema") == "jhow.profile.v1", f"Unexpected backup schema: {exported_doc.get('schema')}"
             assert exported_doc.get("security", {}).get("zero_secrets_verified") is True, "Expected zero_secrets_verified=true"
 
             backup_panel.locator('input[type="file"][aria-label="选择个人档案备份 JSON 文件"]').set_input_files(str(exported_path))
@@ -1061,7 +1061,7 @@ def _run_browser_suite(base_url: str, tmp_dir: Path) -> None:
             assert saved_first["mimeType"] == "application/json", f"Unexpected mimeType: {saved_first['mimeType']}"
             assert PLACEHOLDER_API_KEY not in saved_first["content"], "Android backup export must not leak API key"
             saved_doc = json.loads(saved_first["content"])
-            assert saved_doc.get("schema") == "musebot.profile.v1"
+            assert saved_doc.get("schema") == "jhow.profile.v1"
             assert saved_doc.get("security", {}).get("zero_secrets_verified") is True
             watchdog.assert_clean("e-mobile-android-bridge")
 
@@ -1079,37 +1079,37 @@ def main() -> int:
     app_port = _find_free_port()
     base_url = f"http://127.0.0.1:{app_port}"
 
-    with tempfile.TemporaryDirectory(prefix="muse-web-e2e-") as tmp_root_str:
+    with tempfile.TemporaryDirectory(prefix="jhow-web-e2e-") as tmp_root_str:
         tmp_root = Path(tmp_root_str)
-        muse_home = tmp_root / "muse-home"
-        _seed_muse_home(muse_home, mock_port)
+        jhow_home = tmp_root / "jhow-home"
+        _seed_jhow_home(jhow_home, mock_port)
 
         mock_server = MockOpenAIServer(mock_port)
         mock_server.start()
 
         env = os.environ.copy()
-        env["MUSE_HOME"] = str(muse_home)
-        env["HERMES_HOME"] = str(muse_home)
+        env["JHOW_HOME"] = str(jhow_home)
+        env["HERMES_HOME"] = str(jhow_home)
         env["COMPANION_HOST"] = "127.0.0.1"
         env["COMPANION_PORT"] = str(app_port)
         env["COMPANION_WEB_DIST"] = str(WEB_DIST)
         env["OPENAI_API_KEY"] = PLACEHOLDER_API_KEY
         env["PYTHONUNBUFFERED"] = "1"
-        # Ensure loopback HTTP calls inside musebot never route through a host proxy.
+        # Ensure loopback HTTP calls inside jhow never route through a host proxy.
         env["NO_PROXY"] = "127.0.0.1,localhost"
         env["no_proxy"] = "127.0.0.1,localhost"
 
         server_cmd = [
             sys.executable,
             "-m",
-            "muse.cli",
+            "jhow.cli",
             "serve",
             "--host",
             "127.0.0.1",
             "--port",
             str(app_port),
             "--home",
-            str(muse_home),
+            str(jhow_home),
         ]
         server_proc = subprocess.Popen(
             server_cmd,
@@ -1123,7 +1123,7 @@ def main() -> int:
         )
 
         try:
-            print(f"[boot] Starting musebot serve on {base_url} (mock LLM on 127.0.0.1:{mock_port})...", flush=True)
+            print(f"[boot] Starting jhow serve on {base_url} (mock LLM on 127.0.0.1:{mock_port})...", flush=True)
             _wait_server_ready(base_url, server_proc)
             _run_browser_suite(base_url, tmp_root)
             print("PASS: All real-browser full-stack E2E checks succeeded with 0 pageerrors, 0 console.errors, and 0 5xx responses.", flush=True)
@@ -1137,7 +1137,7 @@ def main() -> int:
             if server_proc.stdout is not None:
                 tail = server_proc.stdout.read()
                 if tail.strip():
-                    print("--- musebot serve output ---\n" + tail[-4000:], file=sys.stderr, flush=True)
+                    print("--- jhow serve output ---\n" + tail[-4000:], file=sys.stderr, flush=True)
             return 1
         finally:
             if server_proc.poll() is None:

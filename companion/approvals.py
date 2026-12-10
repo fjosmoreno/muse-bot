@@ -32,17 +32,17 @@ from typing import TYPE_CHECKING, Any, Callable, Optional
 from urllib.parse import urlparse
 
 if TYPE_CHECKING:
-    from muse.app import NativeCompanionAdapter as CompanionAdapter
+    from jhow.app import NativeCompanionAdapter as CompanionAdapter
 
 logger = logging.getLogger(__name__)
 
 # MCP tools are ``mcp__<server>__<tool>`` (or legacy ``mcp_<server>_<tool>``); any server exposing these tools is gated.
 _NAMED_ACTIONS = {
-    "send_email": "发送邮件",
-    "forward_email": "转发邮件",
-    "delete_emails": "删除邮件",
-    "email_command": "执行邮件协议命令",
-    "delete_event": "删除日程",
+    "send_email": "Enviar e-mail",
+    "forward_email": "Encaminhar e-mail",
+    "delete_emails": "Excluir e-mails",
+    "email_command": "Executar comando de e-mail",
+    "delete_event": "Excluir evento da agenda",
 }
 _TOOL_ACTION_ALIASES = {
     "send_email": "send_email",
@@ -64,17 +64,17 @@ _TOOL_ACTION_ALIASES = {
 }
 APPROVAL_ACTIONS = {
     **_NAMED_ACTIONS,
-    "browser_submit": "在网页上点按钮",
-    "browser_upload": "上传文件到网页",
-    "run_command": "运行命令",
-    "goal_plan": "修改目标计划",
-    "send_private": "把信息发到网站",
+    "browser_submit": "Clicar em um botão na página",
+    "browser_upload": "Enviar arquivo para a página",
+    "run_command": "Executar comando",
+    "goal_plan": "Alterar o plano do objetivo",
+    "send_private": "Enviar informações para o site",
     # Set to 询问我 in 设置 → 权限 (otherwise these run without asking).
-    "browse": "打开网页",
-    "payment": "付款或下单",
-    "connector_read": "读取连接的服务",
-    "connector_write": "在连接的服务里修改",
-    "schedule": "设定时任务",
+    "browse": "Abrir página",
+    "payment": "Pagar ou fazer pedido",
+    "connector_read": "Ler o serviço conectado",
+    "connector_write": "Modificar o serviço conectado",
+    "schedule": "Criar tarefa agendada",
 }
 _NAMED_TOOL = re.compile(
     r"^mcp__?.+?__?(" + "|".join(sorted(_TOOL_ACTION_ALIASES, key=len, reverse=True)) + r")$",
@@ -132,25 +132,25 @@ def browser_context(arguments: Any, action: str, page: Optional[dict[str, Any]] 
         title = _TITLE_TAIL.split(str(page.get("title") or "").strip())[0][:30]
     host = (urlparse(url).hostname or "") if "://" in url else ""
     host = host[4:] if host.startswith("www.") else host
-    place = f"{host}「{title}」页面" if host and title else host
-    on = f" {place}上" if title else f" {host} 上" if host else "网页上"
+    place = f"{host} — página «{title}»" if host and title else host
+    on = f"em {place}" if title else f"em {host}" if host else "na página"
     if action == "browse":
-        summary = f"要打开 {host} 的网页。" if host else "要接着在网页上操作。"
+        summary = f"Abrir a página de {host}." if host else "Continuar a operação na página."
         return {"host": host, "page": title, "target": "", "paying": False, "summary": summary}
     if action == "browser_upload":
         paths = args.get("paths") if isinstance(args.get("paths"), list) else [
             text for _, text in _STRING.findall(code) if not _ADDRESS.match(text) and _FILE_NAME.search(text)]
-        names = "、".join(f"「{Path(str(p)).name}」" for p in paths[:3]) or "文件"
-        summary = f"要把{names}上传到{f' {place}' if place else '网页上'}。传上去以后，这个网站就能看到文件内容。"
+        names = ", ".join(f"«{Path(str(p)).name}»" for p in paths[:3]) or "arquivo"
+        summary = f"Enviar {names} para {place or 'a página'}. Depois do envio, o site poderá ver o conteúdo do arquivo."
         return {"host": host, "page": title, "target": "", "paying": False, "summary": summary}
     target = str(args.get("element") or "") or exec_target(code) or ""
-    pressed = f"点「{target}」" if target else "点一个按钮"
-    after = "点了可能就下单或付款了，看清楚是不是你要的再确认。" if paying else "点了就会提交出去，可能没法撤回。"
-    return {"host": host, "page": title, "target": target, "paying": paying, "summary": f"要在{on}{pressed}。{after}"}
+    pressed = f"Clicar em «{target}»" if target else "Clicar em um botão"
+    after = "Isso pode fazer um pedido ou pagamento; confira se é o que você quer antes de confirmar." if paying else "Isso será enviado e pode não ser possível desfazer."
+    return {"host": host, "page": title, "target": target, "paying": paying, "summary": f"Ação: {pressed} {on}. {after}"}
 
 
 # The block message starts with this; the app recognizes held calls by it.
-DEFERRED_PREFIX = "[等待用户确认]"
+DEFERRED_PREFIX = "[Aguardando confirmação do usuário]"
 _RESULT_PREVIEW_CHARS = 600
 # Some MCP servers (e.g. the iCloud calendar) report failures as ordinary text.
 _FAILURE_TEXT_PREFIXES = ("Error", "Failed")
@@ -167,7 +167,7 @@ EXPIRED = "expired"
 
 # 确认卡默认有效期：defer 生成的卡没有自带 expires_at_ms 时补 24 小时。
 DEFAULT_CARD_TTL_MS = _DAY_MS
-EXPIRED_RESULT = "确认已过期，这一步没有执行"
+EXPIRED_RESULT = "A confirmação expirou; esta etapa não foi executada."
 # 审批历史上限：已完结记录最多保留 500 条且不超过 30 天；pending 永不清理。
 HISTORY_MAX_RECORDS = 500
 HISTORY_MAX_AGE_MS = 30 * _DAY_MS
@@ -257,14 +257,14 @@ def grant_keys(action: str, args: dict[str, Any], host: Optional[str] = None) ->
         return [f"run_command:{reason}"] if isinstance(reason, str) and reason.strip() else []
     if action == "send_private":
         # After reading private data: a yes covers that one site (see modules/egress).
-        return [f"send_private:{host}"] if host and host != "未知网站" else []
+        return [f"send_private:{host}"] if host and host != "Site desconhecido" else []
     return []
 
 
 def grant_label(key: str) -> str:
     action, _, target = key.partition(":")
     verb = APPROVAL_ACTIONS.get(action, action)
-    return f"{verb}给 {target}" if action in ("send_email", "forward_email") else f"{verb}（{target}）"
+    return f"{verb} para {target}" if action in ("send_email", "forward_email") else f"{verb} ({target})"
 
 
 @dataclass
@@ -609,26 +609,26 @@ def describe_approval(record: ApprovalRecord) -> str:
     browser = record.extra.get("browser") or {}
     if browser.get("summary"):
         # "要在 apple.com.cn 上点「立即购买」": what it is, without the advice after it.
-        return str(browser["summary"]).split("。")[0]
+        return str(browser["summary"]).split(". ")[0]
     parts = [verb]
     element = args.get("element")
     if action == "browser_submit" and isinstance(element, str) and element:
-        parts.append(f"点击「{element}」")
+        parts.append(f"Clicar em «{element}»")
     recipients = _recipients_list(args)
     if recipients:
-        parts.append("收件人 " + "、".join(recipients))
+        parts.append("Destinatários: " + ", ".join(recipients))
     subject = args.get("subject")
     if isinstance(subject, str) and subject:
-        parts.append(f"主题「{subject}」")
+        parts.append(f"Assunto: «{subject}»")
     goal = record.extra.get("goal")
     if action == "goal_plan" and isinstance(goal, dict):
-        parts.append(f"「{goal.get('title')}」")
+        parts.append(f"«{goal.get('title')}»")
     if action == "send_private" and _host(record):
-        parts.append(f"发到 {_host(record)}")
+        parts.append(f"Enviar para {_host(record)}")
     command = args.get("command")
     if action == "run_command" and isinstance(command, str) and command:
-        parts.append(f"「{command[:80]}」")
-    return "，".join(parts)
+        parts.append(f"«{command[:80]}»")
+    return " · ".join(parts)
 
 
 def _failed(result: str) -> bool:
@@ -698,13 +698,13 @@ class Approvals:
             extra["browser"] = browser_context(args, action, _open_page(), paying=kind == "payment")
         if tool_name == "browser_exec" and not args.get("element"):
             # For older apps' 点击 line (the script itself ignores it).
-            args["element"] = exec_target(str(args.get("code") or "")) or "网页上的操作"
+            args["element"] = exec_target(str(args.get("code") or "")) or "Ação na página"
         if action == "goal_plan":
             from .modules.plans import goal_for_approval
 
             goal = goal_for_approval(args.get("goal_id"))
             if goal is None:
-                return "没有这个目标，先用 goal_list 看看现有目标的 id。"
+                return "Objetivo não encontrado; use goal_list para ver os IDs existentes."
             # The card shows the plan as it is now next to the proposal.
             extra["goal"] = {"title": goal["title"], "steps": goal["steps"]}
         # 确认卡默认 24 小时内有效（已有值则保留），过期后不能再被批准执行。
@@ -717,9 +717,9 @@ class Approvals:
         self._notify(record)
         self._emit_ws_sync(record)
         return (
-            f"{DEFERRED_PREFIX} 这个操作没有执行，已作为确认卡片展示给用户（{record.id}）。"
-            "用户会在聊天里看到完整内容并决定是否执行；结果会另行通知你。"
-            "不要重复调用这个工具，也不要说已经完成。用一句话告诉用户内容已准备好、请他确认。"
+            f"{DEFERRED_PREFIX} Esta ação não foi executada; foi mostrada ao usuário como cartão de confirmação ({record.id})."
+            "O usuário verá o conteúdo completo no chat e decidirá se executa; o resultado será informado depois."
+            "Não repita a chamada nem diga que já terminou. Diga em uma frase que o conteúdo está pronto e peça confirmação."
         )
 
     # -- Held terminal execution prompts --------------------------------------------------------------
@@ -767,7 +767,7 @@ class Approvals:
         """A notification on the phone: something is waiting for the user's yes."""
         from .modules import push
 
-        push.schedule_push(self.adapter.companion_name(), f"等你确认：{describe_approval(record)}",
+        push.schedule_push(self.adapter.companion_name(), f"Aguardando sua confirmação: {describe_approval(record)}",
                            tag="approval", loop=getattr(self.adapter, "loop", None))
 
     # -- the user's decision -----------------------------------------------------------------------------
@@ -818,7 +818,7 @@ class Approvals:
             elif callable(getattr(engine, "execute_approved", None)):
                 raw = await engine.execute_approved(record, skip_policy_gates=True)
             else:
-                from muse.tools import create_default_tool_registry
+                from jhow.tools import create_default_tool_registry
 
                 raw = await create_default_tool_registry().dispatch(
                     record.tool_name,
@@ -840,7 +840,7 @@ class Approvals:
         )
         if not resolved:
             record.status = FAILED
-            record.result = "等待确认超时，这一步已经跳过了"
+            record.result = "Tempo de confirmação esgotado; esta etapa foi ignorada."
         self.store.save(record)
         return record
 
@@ -850,13 +850,13 @@ class Approvals:
         what = describe_approval(record)
         if record.status == EXECUTED:
             content = (
-                f"【系统通知】用户在确认卡片上批准了：{what}。已执行成功。"
-                f"返回结果：{record.result or '（无）'}\n用一两句话自然地告诉用户已经办好，不要再次调用这个工具。"
+                f"[Aviso do sistema] O usuário aprovou no cartão: {what}. Executado com sucesso."
+                f"Resultado: {record.result or '（sem resultado）'}\nDiga em uma ou duas frases que deu certo; não chame a ferramenta de novo."
             )
         elif record.status == FAILED:
-            content = f"【系统通知】用户批准了：{what}，但执行失败：{record.result}\n告诉用户失败原因，并建议怎么处理。"
+            content = f"[Aviso do sistema] O usuário aprovou: {what}, mas a execução falhou: {record.result}\nExplique o motivo e sugira como resolver."
         else:
-            content = f"【系统通知】用户在确认卡片上选择不执行：{what}。简短回应一句，并问是否需要修改。"
+            content = f"[Aviso do sistema] O usuário escolheu não executar no cartão: {what}. Responda brevemente e pergunte se ele quer ajustar."
         try:
             await self.adapter.submit_internal(chat_id, content)
         except Exception:

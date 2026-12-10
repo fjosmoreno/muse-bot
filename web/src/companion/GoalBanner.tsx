@@ -27,13 +27,13 @@ export function GoalBanner({
 }) {
   const [open, setOpen] = useState(false);
   const blocked = goal.status === "blocked";
-  const objective = goal.objective?.trim() || "进行中的目标";
+  const objective = goal.objective?.trim() || "Objetivo em andamento";
   const summary = goal.ui_summary?.trim();
 
   return (
     <section
       className="c-float c-rise pointer-events-auto mx-auto w-full max-w-sm rounded-[20px] px-3 py-2.5"
-      aria-label="进行中的目标"
+      aria-label={"Metas em andamento"}
     >
       <div className="flex items-center gap-2.5">
         <span
@@ -57,13 +57,13 @@ export function GoalBanner({
             />
           </span>
           <span className={`w-full truncate text-[12px] ${blocked ? "c-danger" : "c-muted"}`}>
-            {blocked ? "卡住了，需要你看一下" : summary || "正在推进…"}
+            {blocked ? "Travou, preciso que você dê uma olhada" : summary || "Avançando…"}
           </span>
         </button>
         <button
           type="button"
           onClick={onStop}
-          aria-label="停止这个目标"
+          aria-label={"Parar este objetivo"}
           className="c-pressable grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95 motion-reduce:transition-none"
         >
           <Square className="h-3.5 w-3.5" style={{ fill: "currentColor" }} aria-hidden="true" />
@@ -72,8 +72,8 @@ export function GoalBanner({
       {open && (
         <div className="mt-2 border-t pt-2 c-divider">
           <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{goal.objective}</p>
-          {summary && <p className="c-muted mt-2 text-[13px]">当前：{summary}</p>}
-          {goal.recap?.trim() && <p className="c-muted mt-1 text-[13px]">回顾：{goal.recap}</p>}
+          {summary && <p className="c-muted mt-2 text-[13px]">Atual:{summary}</p>}
+          {goal.recap?.trim() && <p className="c-muted mt-1 text-[13px]">Revisão:{goal.recap}</p>}
         </div>
       )}
     </section>

@@ -126,5 +126,5 @@ def render_html(exported: dict[str, Any]) -> str:
         f"<title>{_esc(title)}</title><style>{_CSS}</style></head>"
         f"<body><main><header><h1>{_esc(title)}</h1>"
         f"<p>导出时间：{_esc(shown_at)} · 会话 ID：{_esc(exported.get('chat_id'))}</p></header>"
-        f"{body}<footer>由 Muse 导出</footer></main></body></html>\n"
+        f"{body}<footer>由 Jhow 导出</footer></main></body></html>\n"
     )

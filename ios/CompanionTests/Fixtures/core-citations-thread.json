@@ -30,7 +30,7 @@
         },
         {
           "id": 2,
-          "title": "Muse 架构白皮书",
+          "title": "Jhow 架构白皮书",
           "url": "#knowledge:kb_doc_001",
           "domain": "知识库",
           "snippet": "采用 SQLite FTS5 trigram 索引结合 CJK LIKE 混合检索。"

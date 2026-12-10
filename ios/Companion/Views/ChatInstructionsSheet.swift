@@ -78,15 +78,15 @@ struct ChatInstructionsSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(CompanionPalette.surface)
-            .navigationTitle("会话指令与置顶知识")
+            .navigationTitle("Instruções da conversa e conhecimento fixado")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button("Cancelar") { dismiss() }
                         .disabled(saving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(saving ? "保存中…" : "保存") {
+                    Button(saving ? "Salvando…" : "Salvar") {
                         Task { await save() }
                     }
                     .fontWeight(.semibold)
@@ -260,7 +260,7 @@ struct ChatInstructionsSheet: View {
         }
         .buttonStyle(.plain)
         .disabled(saving || reachedLimit)
-        .accessibilityLabel("\(selected ? "取消置顶" : "置顶")知识文档 \(doc.title)")
+        .accessibilityLabel("\(selected ? "Desafixar" : "Fixar")知识文档 \(doc.title)")
     }
 
     private func applyTemplate(_ snippet: String) {

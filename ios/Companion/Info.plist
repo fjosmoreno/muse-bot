@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
-    <key>CFBundleDisplayName</key><string>Muse Bot</string>
+    <key>CFBundleDisplayName</key><string>JHOW BOT</string>
     <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
@@ -27,7 +27,7 @@
             <key>CFBundleTypeRole</key><string>Editor</string>
             <key>CFBundleURLName</key><string>com.personalbot.companion</string>
             <key>CFBundleURLSchemes</key>
-            <array><string>musebot</string></array>
+            <array><string>jhow</string></array>
         </dict>
     </array>
     <key>NSAppTransportSecurity</key>

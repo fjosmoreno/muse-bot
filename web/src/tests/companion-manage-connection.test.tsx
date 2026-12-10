@@ -43,7 +43,7 @@ describe("ManageConnectionSheet", () => {
     expect(await screen.findByText("查看日历、查看日程")).toBeInTheDocument();
     expect(screen.getByText("添加日程、删除日程")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("switch", { name: "只允许查看" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Somente visualização" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith(
         "settings.mcp.tools",
@@ -58,7 +58,7 @@ describe("ManageConnectionSheet", () => {
     const onClose = vi.fn();
     render(<ManageConnectionSheet preset={calendar} onClose={onClose} onChanged={() => {}} onEditCredentials={() => {}} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "断开连接" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar" }));
     expect(requestMutation).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /确定断开/ }));
 

@@ -172,7 +172,7 @@ describe("NanobotClient realtime resilience & cross-stack events", () => {
 
     // Renewing token updates attachment upload Bearer header without dropping the live socket.
     client.updateUploadToken("ws-fresh-24h");
-    const uploadPromise = client.sendAttachments("main", "看图", [
+    const uploadPromise = client.sendAttachments("main", "Ver imagem", [
       { data_url: "data:image/png;base64,iVBORw0KGgo=", name: "pic.png" },
     ]);
     await waitFor(() => expect(fetchCalls).toHaveLength(1));
@@ -434,7 +434,7 @@ describe("useNanobotStream non-destructive history reconciliation & Android noti
     });
 
     await waitFor(() => expect(showNotification).toHaveBeenCalledTimes(1));
-    expect(showNotification.mock.calls[0][0]).toBe("伙伴");
+    expect(showNotification.mock.calls[0][0]).toBe("Parceiro");
     Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
     client.close();
   });
@@ -495,7 +495,7 @@ describe("CompanionApp token renewal retry, foreground check & ErrorBoundary", (
     });
     expect(bootCount).toBe(3);
 
-    // ErrorBoundary catches child render crashes and recovers when 重试 is clicked.
+    // ErrorBoundary catches child render crashes and recovers when Tentar novamente is clicked.
     cleanup();
     shellBehavior.shouldThrow = true;
     const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -505,7 +505,7 @@ describe("CompanionApp token renewal retry, foreground check & ErrorBoundary", (
     });
     expect(screen.getByText(/页面出了一点小问题/)).toBeInTheDocument();
     shellBehavior.shouldThrow = false;
-    fireEvent.click(screen.getByRole("button", { name: "重试" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     await act(async () => {
       await Promise.resolve();
     });

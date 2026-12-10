@@ -237,7 +237,7 @@ export function useNanobotStream(
       || document.visibilityState === "visible"
       || !readLocalPreferences().browserNotifications
     ) return;
-    const title = document.title && document.title !== "nanobot" ? document.title : "伙伴";
+    const title = document.title && document.title !== "nanobot" ? document.title : "Parceiro";
     try {
       new Notification(title, { body });
     } catch {

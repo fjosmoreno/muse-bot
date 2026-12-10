@@ -62,8 +62,8 @@ enum TabRecords {
 
     static func day(_ value: JSONValue) -> String {
         guard let date = date(value) else { return "其他日期" }
-        if Calendar.current.isDateInToday(date) { return "今天" }
-        if Calendar.current.isDateInYesterday(date) { return "昨天" }
+        if Calendar.current.isDateInToday(date) { return "Hoje" }
+        if Calendar.current.isDateInYesterday(date) { return "Ontem" }
         let sameYear = Calendar.current.component(.year, from: date) == Calendar.current.component(.year, from: Date())
         return formatters.formatDay(date, sameYear: sameYear)
     }
@@ -71,7 +71,7 @@ enum TabRecords {
     static func ago(_ value: JSONValue) -> String {
         guard let date = date(value) else { return "" }
         let minutes = max(0, Int(Date().timeIntervalSince(date) / 60))
-        if minutes < 1 { return "刚刚" }
+        if minutes < 1 { return "Agora mesmo" }
         if minutes < 60 { return "\(minutes)分钟" }
         if minutes < 1_440 { return "\(minutes / 60)小时" }
         return "\(minutes / 1_440)天"
@@ -95,10 +95,10 @@ struct KnowledgeDocument: Identifiable, Codable, Equatable, Sendable {
 
     var originLabel: String {
         let lower = origin.lowercased()
-        if lower == "url" || lower == "web" { return "网页抓取" }
-        if lower == "creation" || lower.hasPrefix("creation:") { return "作品导入" }
+        if lower == "url" || lower == "web" { return "Captura de página" }
+        if lower == "creation" || lower.hasPrefix("creation:") { return "Importado do acervo" }
         if lower == "local" { return "本地导入" }
-        return "上传"
+        return "Enviar"
     }
 
     var sourceURL: URL? {
@@ -116,7 +116,7 @@ struct KnowledgeDocument: Identifiable, Codable, Equatable, Sendable {
         return lower == "url" || lower == "web" || sourceURL != nil
     }
 
-    init(id: String, title: String, filename: String, collection: String = "默认", mime: String = "text/plain",
+    init(id: String, title: String, filename: String, collection: String = "Padrão", mime: String = "text/plain",
          sizeBytes: Int = 0, charCount: Int = 0, chunkCount: Int = 0, origin: String = "upload",
          sourceRef: String = "", createdAt: Double = 0, updatedAt: Double = 0) {
         self.id = id
@@ -139,7 +139,7 @@ struct KnowledgeDocument: Identifiable, Codable, Equatable, Sendable {
             id: json["id"].nonemptyString ?? UUID().uuidString,
             title: json["title"].nonemptyString ?? filename,
             filename: filename,
-            collection: json["collection"].nonemptyString ?? "默认",
+            collection: json["collection"].nonemptyString ?? "Padrão",
             mime: json["mime"].nonemptyString ?? "text/plain",
             sizeBytes: json["size_bytes"].intValue ?? json["sizeBytes"].intValue ?? 0,
             charCount: json["char_count"].intValue ?? json["charCount"].intValue ?? 0,
@@ -171,7 +171,7 @@ struct KnowledgeSearchHit: Identifiable, Codable, Equatable, Sendable {
 
     var id: String { "\(docId)#\(chunkIndex)" }
 
-    init(docId: String, title: String, filename: String, collection: String = "默认", chunkIndex: Int = 0,
+    init(docId: String, title: String, filename: String, collection: String = "Padrão", chunkIndex: Int = 0,
          heading: String = "", snippet: String = "", content: String = "", score: Double = 0, matches: [[Int]] = []) {
         self.docId = docId
         self.title = title
@@ -196,7 +196,7 @@ struct KnowledgeSearchHit: Identifiable, Codable, Equatable, Sendable {
             docId: json["doc_id"].nonemptyString ?? json["docId"].nonemptyString ?? "",
             title: json["title"].nonemptyString ?? (filename.isEmpty ? "知识片段" : filename),
             filename: filename,
-            collection: json["collection"].nonemptyString ?? "默认",
+            collection: json["collection"].nonemptyString ?? "Padrão",
             chunkIndex: json["chunk_index"].intValue ?? json["chunkIndex"].intValue ?? 0,
             heading: json["heading"].stringValue,
             snippet: json["snippet"].nonemptyString ?? json["content"].stringValue,
@@ -777,7 +777,7 @@ struct BookmarkItem: Identifiable, Codable, Equatable, Sendable {
             id: json["id"].nonemptyString ?? UUID().uuidString,
             chatId: chatId,
             key: key,
-            chatTitle: json["chat_title"].nonemptyString ?? json["chatTitle"].nonemptyString ?? "对话",
+            chatTitle: json["chat_title"].nonemptyString ?? json["chatTitle"].nonemptyString ?? "Conversa",
             turnId: json["turn_id"].nonemptyString ?? json["turnId"].nonemptyString ?? "",
             role: json["role"].nonemptyString ?? "assistant",
             text: json["text"].string ?? json["content"].stringValue,
@@ -990,7 +990,7 @@ enum ProfileBackupSection: String, CaseIterable, Identifiable, Codable, Sendable
         case .memory: return "长期记忆"
         case .skills: return "自建技能"
         case .helpers: return "帮手配置"
-        case .snippets: return "常用提示词"
+        case .snippets: return "Prompts frequentes"
         case .goals: return "长期目标"
         case .bookmarks: return "收藏夹"
         case .routines: return "例行与动态"
@@ -1107,16 +1107,16 @@ struct ProfileImportPreview: Codable, Equatable, Sendable {
     func countSummary(for section: ProfileBackupSection) -> String {
         if let count = counts[section.rawValue] {
             switch section {
-            case .memory: return "\(count) 条"
+            case .memory: return "\(count) itens"
             case .skills: return "\(count) 个"
             case .helpers: return "\(count) 位"
-            case .snippets: return "\(count) 条"
+            case .snippets: return "\(count) itens"
             case .goals: return "\(count) 项"
-            case .bookmarks: return "\(count) 条"
-            case .companion, .routines: return count > 0 ? "已包含" : "无变更"
+            case .bookmarks: return "\(count) itens"
+            case .companion, .routines: return count > 0 ? "Incluído" : "无变更"
             }
         }
-        return availableSections.contains(section.rawValue) ? "已包含" : "未包含"
+        return availableSections.contains(section.rawValue) ? "Incluído" : "未包含"
     }
 }
 
@@ -1156,7 +1156,7 @@ struct ProfileImportResult: Codable, Equatable, Sendable {
 }
 
 enum ProfileBackupHelper {
-    static let expectedSchema = "musebot.profile.v1"
+    static let expectedSchema = "jhow.profile.v1"
     static let maxImportBytes = 5 * 1024 * 1024
 
     nonisolated static func exportFilename(date: Date = Date()) -> String {
@@ -1164,7 +1164,7 @@ enum ProfileBackupHelper {
         formatter.dateFormat = "yyyy-MM-dd"
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        return "muse-profile-\(formatter.string(from: date)).json"
+        return "jhow-profile-\(formatter.string(from: date)).json"
     }
 
     nonisolated static func validateImportData(_ data: Data) throws -> JSONValue {
@@ -1275,7 +1275,7 @@ struct RoutineSettings: Codable, Equatable, Sendable {
         if checkins {
             parts.append("主动关心（每 \(checkinIntervalHours) 小时 · \(Self.formatHour(quietStart))–\(Self.formatHour(quietEnd)) 免打扰）")
         }
-        return parts.isEmpty ? "关闭" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "Fechar" : parts.joined(separator: " · ")
     }
 
     var checkinExplanation: String {

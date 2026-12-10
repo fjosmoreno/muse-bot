@@ -19,7 +19,7 @@ SCANNER_PATH = REPO_ROOT / "tools" / "check_secrets.py"
 
 
 def _load_scanner_module():
-    spec = importlib.util.spec_from_file_location("musebot_check_secrets", SCANNER_PATH)
+    spec = importlib.util.spec_from_file_location("jhow_check_secrets", SCANNER_PATH)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -56,7 +56,7 @@ class SecretScannerTests(unittest.TestCase):
             ".env",
             ".env.local",
             "companion/.env.production",
-            "muse/.env-staging",
+            "jhow/.env-staging",
             "certs/vapid_private.pem",
             "companion/media.key",
             "signing/client.p12",
@@ -65,13 +65,13 @@ class SecretScannerTests(unittest.TestCase):
             "signing/debug.keystore",
             "keys/id_rsa",
             "keys/id_ed25519_deploy",
-            "muse.db",
+            "jhow.db",
             "knowledge.db",
             "knowledge.db-wal",
             "bookmarks.db-shm",
             "cache/local.sqlite",
             "cache/local.sqlite3",
-            "muse-home/config.yaml",
+            "jhow-home/config.yaml",
             "data/state.json",
             "devices.json",
             "auth.json",
@@ -90,10 +90,10 @@ class SecretScannerTests(unittest.TestCase):
 
         allowed_rel_paths = (
             ".env.example",
-            "muse/.env.example",
+            "jhow/.env.example",
             "config/app.env.sample",
-            "muse/.envrc",
-            "muse/db.py",
+            "jhow/.envrc",
+            "jhow/db.py",
             "ios/CompanionTests/Fixtures/settings-devices.json",
             "web/src/vite-env.d.ts",
         )

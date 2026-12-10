@@ -13,20 +13,20 @@ import {
 import { formatTokens } from "./UsagePanel";
 
 const EFFORT_OPTIONS: Array<{ value: ReasoningEffort | null; label: string }> = [
-  { value: null, label: "默认" },
-  { value: "low", label: "低" },
-  { value: "medium", label: "中" },
-  { value: "high", label: "高" },
+  { value: null, label: "Padrão" },
+  { value: "low", label: "Baixo" },
+  { value: "medium", label: "Médio" },
+  { value: "high", label: "Alto" },
 ];
 
 const EFFORT_LABEL: Record<string, string> = {
-  none: "关",
-  low: "低",
-  medium: "中",
-  high: "高",
-  xhigh: "极高",
-  max: "最高",
-  adaptive: "自动",
+  none: "Desligado",
+  low: "Baixo",
+  medium: "Médio",
+  high: "Alto",
+  xhigh: "Muito alto",
+  max: "Máximo",
+  adaptive: "Automático",
 };
 
 /** Format a 0..1 usage ratio into a clamped whole percentage 0..100. */
@@ -147,15 +147,15 @@ export function ChatModelBar({
   const instructionsActive = hasInstructions || pinnedKnowledgeCount > 0;
   const instructionsLabel =
     hasInstructions && pinnedKnowledgeCount > 0
-      ? `指令 · 知识 ${pinnedKnowledgeCount}`
+      ? `Instrução · Conhecimento ${pinnedKnowledgeCount}`
       : hasInstructions
-        ? "指令"
+        ? "Instruções"
         : pinnedKnowledgeCount > 0
-          ? `知识 ${pinnedKnowledgeCount}`
-          : "指令";
+          ? `Conhecimento ${pinnedKnowledgeCount}`
+          : "Instruções";
 
   const isOverridden = Boolean(effectivePreset || effectiveEffort);
-  const displayModel = effectivePreset || globalDefault || contextUsage?.model || "默认模型";
+  const displayModel = effectivePreset || globalDefault || contextUsage?.model || "Modelo padrão";
   const effortText = effectiveEffort ? (EFFORT_LABEL[effectiveEffort] ?? effectiveEffort) : null;
 
   const applySelection = async (nextPreset: string | null, nextEffort: ReasoningEffort | null) => {
@@ -179,7 +179,7 @@ export function ChatModelBar({
         reasoning_effort: resolvedEffort,
       });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "切换模型失败");
+      setError(err instanceof Error ? err.message : "Falha ao trocar de modelo");
     } finally {
       setSaving(false);
     }
@@ -218,7 +218,7 @@ export function ChatModelBar({
           onClick={() => setOpenPopover((prev) => (prev === "model" ? null : "model"))}
           aria-expanded={openPopover === "model"}
           aria-haspopup="dialog"
-          aria-label={`当前会话模型：${displayModel}${effortText ? `，思考强度${effortText}` : ""}`}
+          aria-label={`Modelo atual da conversa:${displayModel}${effortText ? `, intensidade de raciocínio ${effortText}` : ""}`}
           data-testid="chat-model-capsule"
           className="c-pressable inline-flex h-8 max-w-[230px] items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium transition-colors"
           style={
@@ -244,7 +244,7 @@ export function ChatModelBar({
           )}
           <span className="truncate">{displayModel}</span>
           {effortText && <span className="shrink-0 opacity-80">· {effortText}</span>}
-          {!isOverridden && <span className="shrink-0 opacity-65">· 默认</span>}
+          {!isOverridden && <span className="shrink-0 opacity-65">· Padrão</span>}
           <ChevronDown className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
         </button>
       )}
@@ -255,7 +255,7 @@ export function ChatModelBar({
           onClick={() => setOpenPopover((prev) => (prev === "context" ? null : "context"))}
           aria-expanded={openPopover === "context"}
           aria-haspopup="dialog"
-          aria-label={`上下文占用 ${pct}%`}
+          aria-label={`Ocupação de contexto ${pct}%`}
           data-testid="chat-context-capsule"
           className="c-pressable inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium tabular-nums transition-colors"
           style={{
@@ -300,7 +300,7 @@ export function ChatModelBar({
             setOpenPopover(null);
             onOpenInstructions();
           }}
-          aria-label={`会话指令与置顶知识：${instructionsActive ? instructionsLabel : "未设置"}`}
+          aria-label={`Instruções da conversa e conhecimentos fixados:${instructionsActive ? instructionsLabel : "Não definido"}`}
           data-testid="chat-instructions-capsule"
           className="c-pressable inline-flex h-8 max-w-[180px] items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium transition-colors"
           style={
@@ -325,12 +325,12 @@ export function ChatModelBar({
       {openPopover === "model" && hasModelPicker && (
         <div
           role="dialog"
-          aria-label="当前会话模型与思考强度"
+          aria-label={"Modelo e intensidade de raciocínio da sessão atual"}
           data-testid="chat-model-popover"
           className="c-glass-panel c-rise absolute bottom-full left-0 z-30 mb-3 w-[284px] max-w-[calc(100vw-2rem)] rounded-[22px] p-3"
         >
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[13px] font-semibold">本会话模型预设</span>
+            <span className="text-[13px] font-semibold">Predefinição de modelo desta sessão</span>
             {isOverridden && (
               <button
                 type="button"
@@ -339,7 +339,7 @@ export function ChatModelBar({
                 className="c-pressable rounded-full px-2 py-0.5 text-[11.5px] font-medium"
                 style={{ background: "var(--c-fill)", color: "var(--c-primary)" }}
               >
-                恢复默认
+                Restaurar padrão
               </button>
             )}
           </div>
@@ -354,7 +354,7 @@ export function ChatModelBar({
               style={!effectivePreset ? { background: "var(--c-accent-soft)", color: "var(--c-primary)" } : undefined}
             >
               <span className="min-w-0 flex-1">
-                <span className="block font-medium">跟随全局默认</span>
+                <span className="block font-medium">Seguir padrão global</span>
                 {globalDefault && <span className="c-muted block truncate text-[11.5px]">{globalDefault}</span>}
               </span>
               {!effectivePreset && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
@@ -396,10 +396,10 @@ export function ChatModelBar({
           </div>
 
           <div className="c-divider mt-2.5 border-t pt-2.5">
-            <span className="c-muted mb-1.5 block text-[11.5px] font-medium">思考深度</span>
+            <span className="c-muted mb-1.5 block text-[11.5px] font-medium">Profundidade de raciocínio</span>
             <div
               role="radiogroup"
-              aria-label="思考深度"
+              aria-label={"Profundidade de raciocínio"}
               className="grid grid-cols-4 gap-1 rounded-xl p-0.5"
               style={{ background: "var(--c-segment)" }}
             >
@@ -438,14 +438,14 @@ export function ChatModelBar({
       {openPopover === "context" && hasContextMeter && contextUsage && (
         <div
           role="dialog"
-          aria-label="上下文占用详情"
+          aria-label={"Detalhes do uso de contexto"}
           data-testid="chat-context-popover"
           className="c-glass-panel c-rise absolute bottom-full left-0 z-30 mb-3 w-[280px] max-w-[calc(100vw-2rem)] rounded-[22px] p-3.5"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold">
               <Gauge className="h-4 w-4" style={{ color: ctxColor }} aria-hidden="true" />
-              上下文水位
+              Nível de contexto
             </span>
             <span className="text-[13px] font-semibold tabular-nums" style={{ color: ctxColor }}>
               {pct}%
@@ -460,26 +460,26 @@ export function ChatModelBar({
           </div>
 
           <p className="mt-2 text-[12.5px] tabular-nums">
-            已用约 <strong>{formatTokens(contextUsage.estimated_tokens)}</strong> /{" "}
+            Usado aprox. <strong>{formatTokens(contextUsage.estimated_tokens)}</strong> /{" "}
             {formatTokens(contextUsage.context_window)} token
           </p>
           <p className="c-muted mt-1 text-[11.5px] leading-snug">
-            模型：{contextUsage.model || displayModel}
-            {contextUsage.tier2_threshold > 0 ? ` · 自动压缩阈值 ${formatTokens(contextUsage.tier2_threshold)}` : ""}
+            Modelo:{contextUsage.model || displayModel}
+            {contextUsage.tier2_threshold > 0 ? ` · Limite de compactação automática ${formatTokens(contextUsage.tier2_threshold)}` : ""}
           </p>
           {contextUsage.has_summary_checkpoint && (
             <span
               className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium"
               style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
             >
-              已有摘要检查点
+              Ponto de verificação de resumo existente
             </span>
           )}
           {(contextUsage.system_instructions?.trim() || (contextUsage.pinned_knowledge?.length ?? 0) > 0) && (
             <p className="c-muted mt-1.5 text-[11.5px] leading-snug">
               {[
-                contextUsage.system_instructions?.trim() ? "已启用本会话专属指令" : null,
-                contextUsage.pinned_knowledge?.length ? `已置顶 ${contextUsage.pinned_knowledge.length} 篇知识文档` : null,
+                contextUsage.system_instructions?.trim() ? "Instruções exclusivas desta sessão ativadas" : null,
+                contextUsage.pinned_knowledge?.length ? `Fixado ${contextUsage.pinned_knowledge.length} documento(s) de conhecimento` : null,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -497,7 +497,7 @@ export function ChatModelBar({
               className="c-primary mt-3 flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full text-[12.5px] font-semibold disabled:opacity-45"
             >
               <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
-              立即压缩上下文 (/compact)
+              Compactar contexto agora (/compact)
             </button>
           )}
         </div>

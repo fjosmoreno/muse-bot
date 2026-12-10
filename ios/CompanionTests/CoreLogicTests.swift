@@ -56,8 +56,8 @@ final class CoreLogicTests: XCTestCase {
         projection.apply(event("delta", "看看天气"))
         XCTAssertEqual(projection.messages.count, 1)
         projection.apply(event("message", "搜索", ["kind": .string("tool_hint"), "tool_events": .array([json(#"{"name":"web_search","call_id":"s1","phase":"start"}"#)])]))
-        projection.apply(event("delta", "晴"))
-        XCTAssertEqual(projection.messages.filter { $0.role == "assistant" }.map(\.content), ["看看天气", "晴"])
+        projection.apply(event("delta", "Limpo"))
+        XCTAssertEqual(projection.messages.filter { $0.role == "assistant" }.map(\.content), ["看看天气", "Limpo"])
         XCTAssertEqual(projection.messages.filter { $0.kind == "trace" }.count, 1)
     }
 
@@ -78,7 +78,7 @@ final class CoreLogicTests: XCTestCase {
     func testSideChannelDoesNotReplaceCurrentAnswer() {
         var projection = StreamProjection()
         projection.apply(event("delta", "正在回复"))
-        projection.apply(event("message", "提醒喝水", ["source": json(#"{"kind":"cron","label":"喝水"}"#)]), sideChannel: true)
+        projection.apply(event("message", "提醒喝水", ["source": json(#"{"kind":"cron","label":"Beber água"}"#)]), sideChannel: true)
         projection.apply(event("delta", "，继续"))
         XCTAssertEqual(projection.messages.map(\.content), ["正在回复，继续", "提醒喝水"])
     }
@@ -86,10 +86,10 @@ final class CoreLogicTests: XCTestCase {
     func testScheduledMediaAutomaticallyLeavesDraftOpenWithoutSuppressingNextDelta() {
         var projection = StreamProjection()
         projection.apply(event("delta", "答案"))
-        let reminder = event("message", "提醒", ["source": json(#"{"kind":"cron","label":"喝水"}"#), "media_urls": .array([json(#"{"url":"/photo.jpg"}"#)])])
+        let reminder = event("message", "Lembretes", ["source": json(#"{"kind":"cron","label":"Beber água"}"#), "media_urls": .array([json(#"{"url":"/photo.jpg"}"#)])])
         projection.apply(reminder)
-        projection.apply(event("delta", "继续"))
-        XCTAssertEqual(projection.messages.map(\.content), ["答案继续", "提醒"])
+        projection.apply(event("delta", "Continuar"))
+        XCTAssertEqual(projection.messages.map(\.content), ["答案继续", "Lembretes"])
         XCTAssertEqual(projection.messages[1].media.count, 1)
         projection.apply(event("message", "记住了", ["source": json(#"{"kind":"notice"}"#)]))
         projection.apply(event("delta", "。"))
@@ -97,7 +97,7 @@ final class CoreLogicTests: XCTestCase {
     }
 
     func testEchoDeduplicationAndReplayIDs() {
-        let messages = StreamProjection.replay([event("user_message", "你好"), event("user_message", "你好"), event("delta", "嗨"), event("turn_end")])
+        let messages = StreamProjection.replay([event("user_message", "Olá"), event("user_message", "Olá"), event("delta", "嗨"), event("turn_end")])
         XCTAssertEqual(messages.map(\.id), ["history-0", "history-2"])
         XCTAssertFalse(messages.contains(where: \.isStreaming))
         XCTAssertEqual(messages.first?.deliveryStatus, nil)
@@ -140,7 +140,7 @@ final class CoreLogicTests: XCTestCase {
     }
 
     func testEveryNativeCardAndParserBounds() {
-        let examples = json(#"[{"type":"buttons","items":["好"]},{"type":"choices","multiple":true,"options":["日料","火锅"]},{"type":"pictures","items":[{"url":"/signed/1","label":"1"}]},{"type":"weather","place":"台北","temp":23},{"type":"timeline","items":[{"title":"抵达"}]},{"type":"places","items":[{"name":"公园"}]},{"type":"compare","options":["A","B"],"rows":[{"label":"价格","values":[1,2]}]},{"type":"checklist","items":["伞"]},{"type":"table","columns":["项目"],"rows":[["职责"]]},{"type":"form","fields":[{"label":"姓名","kind":"text"}]}]"#).array
+        let examples = json(#"[{"type":"buttons","items":["Ok"]},{"type":"choices","multiple":true,"options":["日料","火锅"]},{"type":"pictures","items":[{"url":"/signed/1","label":"1"}]},{"type":"weather","place":"台北","temp":23},{"type":"timeline","items":[{"title":"抵达"}]},{"type":"places","items":[{"name":"公园"}]},{"type":"compare","options":["A","B"],"rows":[{"label":"价格","values":[1,2]}]},{"type":"checklist","items":["伞"]},{"type":"table","columns":["项目"],"rows":[["职责"]]},{"type":"form","fields":[{"label":"姓名","kind":"text"}]}]"#).array
         XCTAssertEqual(examples.compactMap(ReplyContent.parseCard).count, 10)
         XCTAssertNil(ReplyContent.parseCard(json(#"{"type":"pictures","items":[{"url":"javascript:alert(1)","label":"1"}]}"#)))
         XCTAssertNil(ReplyContent.parseCard(json(#"{"type":"widget","title":"x","url":"https://evil.example"}"#)))
@@ -172,8 +172,8 @@ final class CoreLogicTests: XCTestCase {
 
     func testActivityLabelsAndLatestRunningTool() {
         XCTAssertEqual(Presentation.toolActivity("generate_image"), Activity(kind: "image", label: "正在画图"))
-        XCTAssertEqual(Presentation.toolActivity("mcp_browser_browser_click").label, "正在点网页")
-        XCTAssertEqual(Presentation.toolActivity("mcp_icloud-calendar_delete_event").label, "正在准备删除日程")
+        XCTAssertEqual(Presentation.toolActivity("mcp_browser_browser_click").label, "Clicando na página")
+        XCTAssertEqual(Presentation.toolActivity("mcp_icloud-calendar_delete_event").label, "Preparando a exclusão do evento")
         XCTAssertEqual(Presentation.toolActivity("mcp_mail_send").label, "正在使用 mail")
         let user = ChatMessage(role: "user", content: "查天气")
         var trace = ChatMessage(role: "tool", content: "")
@@ -181,7 +181,7 @@ final class CoreLogicTests: XCTestCase {
         trace.toolEvents = [json(#"{"name":"web_search","phase":"end"}"#), json(#"{"name":"mcp_mail_send","phase":"start"}"#)]
         XCTAssertNil(Presentation.currentActivity(messages: [user], streaming: false))
         XCTAssertEqual(Presentation.currentActivity(messages: [user, trace], streaming: true)?.label, "正在使用 mail")
-        var reply = ChatMessage(role: "assistant", content: "今天")
+        var reply = ChatMessage(role: "assistant", content: "Hoje")
         reply.isStreaming = true
         XCTAssertEqual(Presentation.currentActivity(messages: [user, reply], streaming: true)?.kind, "typing")
         XCTAssertEqual(Presentation.currentActivity(messages: [user], streaming: true)?.kind, "thinking")
@@ -189,10 +189,10 @@ final class CoreLogicTests: XCTestCase {
 
     func testAnswerableCardsIgnoreScheduledReplyButCloseAfterUser() {
         let question = ChatMessage(id: "a", role: "assistant", content: "哪天？")
-        var scheduled = ChatMessage(id: "s", role: "assistant", content: "喝水")
-        scheduled.source = json(#"{"kind":"cron","label":"喝水"}"#)
+        var scheduled = ChatMessage(id: "s", role: "assistant", content: "Beber água")
+        scheduled.source = json(#"{"kind":"cron","label":"Beber água"}"#)
         XCTAssertEqual(Presentation.answerableReplyID(messages: [question, scheduled]), "a")
-        XCTAssertNil(Presentation.answerableReplyID(messages: [question, scheduled, ChatMessage(role: "user", content: "周六")]))
+        XCTAssertNil(Presentation.answerableReplyID(messages: [question, scheduled, ChatMessage(role: "user", content: "Sábado")]))
         var notice = scheduled
         notice.source = json(#"{"kind":"notice"}"#)
         XCTAssertTrue(Presentation.isVisible(notice))
@@ -224,10 +224,10 @@ final class CoreLogicTests: XCTestCase {
     }
 
     func testMCPDoubleUnderscoreAndHyphenatedServerTools() {
-        XCTAssertEqual(Presentation.toolActivity("mcp__browser__browser_click").label, "正在点网页")
-        XCTAssertEqual(Presentation.toolActivity("mcp__icloud_calendar__delete_event").label, "正在准备删除日程")
-        XCTAssertEqual(Presentation.toolActivity("mcp__email__send_email").label, "正在准备邮件")
-        XCTAssertEqual(Presentation.toolActivity("mcp__email__reply_email").label, "正在准备邮件")
+        XCTAssertEqual(Presentation.toolActivity("mcp__browser__browser_click").label, "Clicando na página")
+        XCTAssertEqual(Presentation.toolActivity("mcp__icloud_calendar__delete_event").label, "Preparando a exclusão do evento")
+        XCTAssertEqual(Presentation.toolActivity("mcp__email__send_email").label, "Preparando o e-mail")
+        XCTAssertEqual(Presentation.toolActivity("mcp__email__reply_email").label, "Preparando o e-mail")
         XCTAssertEqual(Presentation.toolActivity("mcp__github__list_issues").label, "正在使用 github")
         XCTAssertEqual(Presentation.stripMCPPrefix("mcp__icloud_calendar__list_events", server: "icloud-calendar"), "list_events")
         XCTAssertEqual(Presentation.stripMCPPrefix("mcp_icloud-calendar_list_events", server: "icloud-calendar"), "list_events")

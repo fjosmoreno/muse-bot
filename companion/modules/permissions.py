@@ -24,30 +24,40 @@ LEVELS = (DENY, ASK, ALLOW)
 
 # key, label, what it covers, default, the levels offered
 KINDS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
-    ("browse", "打开和浏览网页", "在浏览器里打开网页、看内容、点普通的链接和按钮", ALLOW, LEVELS),
-    ("browser_submit", "在网页上提交", "提交表单、确认、注册、发布、预订这类会生效的操作", ASK, LEVELS),
-    ("payment", "付款和下单", "在网页上付款、下单、转账", ASK, (DENY, ASK)),
-    ("browser_upload", "上传文件到网页", "把电脑上的文件传到网站", ASK, LEVELS),
-    ("send_private", "把私人信息发到网站", "读过你的邮件或日程之后，把内容填到网页上", ASK, LEVELS),
-    ("send_message", "发送邮件和消息", "以你的名义发送、转发邮件和消息", ASK, LEVELS),
-    ("delete", "删除", "删除邮件、日程等内容", ASK, LEVELS),
-    ("connector_read", "读取连接的服务", "从已连接的服务里查询、读取内容", ALLOW, LEVELS),
-    ("connector_write", "在连接的服务里修改", "通过已连接的服务新建、修改内容（比如加日程、建任务）", ALLOW, LEVELS),
-    ("run_command", "运行命令和代码", "在电脑上运行命令或代码；有风险的命令总会先问你", ASK, (DENY, ASK)),
-    ("schedule", "设定时任务和自动触发", "新建以后自动执行的任务", ALLOW, LEVELS),
+    ("browse", "Abrir e navegar em páginas", "Abrir páginas no navegador, ver conteúdo, clicar em links e botões comuns", ALLOW, LEVELS),
+    ("browser_submit", "Enviar em páginas", "Enviar formulários, confirmar, cadastrar, publicar, reservar — ações que têm efeito", ASK, LEVELS),
+    ("payment", "Pagar e fazer pedidos", "Pagar, fazer pedidos, transferir em páginas", ASK, (DENY, ASK)),
+    ("browser_upload", "Enviar arquivos para páginas", "Enviar arquivos do computador para sites", ASK, LEVELS),
+    ("send_private", "Enviar informações pessoais para sites", "Preencher páginas com conteúdo após ler seus e-mails ou agenda", ASK, LEVELS),
+    ("send_message", "Enviar e-mails e mensagens", "Enviar, encaminhar e-mails e mensagens em seu nome", ASK, LEVELS),
+    ("delete", "Excluir", "Excluir e-mails, compromissos e outros conteúdos", ASK, LEVELS),
+    ("connector_read", "Ler serviços conectados", "Consultar e ler conteúdo de serviços conectados", ALLOW, LEVELS),
+    ("connector_write", "Modificar em serviços conectados", "Criar e modificar conteúdo via serviços conectados (ex.: adicionar compromisso, criar tarefa)", ALLOW, LEVELS),
+    ("run_command", "Executar comandos e código", "Executar comandos ou código no computador; comandos arriscados sempre perguntam antes", ASK, (DENY, ASK)),
+    ("schedule", "Criar tarefas agendadas e gatilhos automáticos", "Criar tarefas que executam automaticamente depois", ALLOW, LEVELS),
+    ("remote_machines", "Usar as máquinas remotas", "Criar tarefas de equipe nas máquinas conectadas e renomear máquinas", ALLOW, LEVELS),
 )
 _DEFAULTS = {key: default for key, _, _, default, _ in KINDS}
 _OFFERED = {key: offered for key, _, _, _, offered in KINDS}
 _LABELS = {key: label for key, label, _, _, _ in KINDS}
 _LOCK = threading.Lock()
 
-_PAY = re.compile(r"付款|支付|购买|下单|订单|结算|转账|买单|pay|purchase|buy|checkout|check\s*out|place\s+order", re.I)
+# Um clique é pagamento se a palavra do elemento/site disser isso em português, inglês ou chinês
+# (o usuário pode navegar em lojas chinesas: a detecção não pode ficar cega).
+_PAY = re.compile("Pagar|pagamento|comprar|pedido|checkout|transferir|pay|purchase|buy|check\\s*out|place\\s+order"
+                  "|付款|支付|购买|下单|结账|结算|订单|预订|订购", re.I)
 _STRING = re.compile(r"""(["'])((?:(?!\1).){1,200})\1""")
 # A page's address names where a script goes, not what it clicks (…/shop/buy-mac/… is no purchase).
 _ADDRESS = re.compile(r"^\s*(?:[a-z][\w+.-]*://|//|/|www\.)", re.IGNORECASE)
 _READ_ONLY = re.compile(r"(?:^|__|_)(list|get|search|read|query|find|check|fetch|view|describe|count|lookup)(_|$)")
-_COMMAND_TOOLS = {"terminal", "execute_code", "exec", "exec_session", "process", "process_manage", "run_cli_app"}
+_COMMAND_TOOLS = {"terminal", "execute_code", "exec", "exec_session", "process", "process_manage", "run_cli_app",
+                  # Ferramentas próprias do JHOW: rodam comandos em máquinas remotas (SSH/PowerShell), então
+                  # passam pelo mesmo gate de "executar comandos" e pelo classificador de comando arriscado.
+                  "remote_shell"}
 _SCHEDULE_TOOLS = {"cronjob", "cronjob_manage", "trigger_add", "trigger_remove"}
+# Ferramentas próprias que agem nas máquinas remotas (tarefas de equipe e o nome da máquina): não
+# rodam comando diretamente, mas mandam trabalho para outra máquina — o usuário decide se permite.
+_REMOTE_MACHINE_TOOLS = {"team_task_create", "team_task_update", "machine_rename"}
 # The approval actions (``approvals.approval_action``) and the kind each belongs to.
 _ACTION_KIND = {
     "send_email": "send_message", "forward_email": "send_message", "delete_emails": "delete",
@@ -71,9 +81,9 @@ def levels() -> dict[str, str]:
 
 def set_level(kind: str, level: str) -> dict[str, Any]:
     if kind not in _DEFAULTS:
-        raise ValueError("没有这种权限")
+        raise ValueError("Não existe essa permissão")
     if level not in _OFFERED[kind]:
-        raise ValueError("这种权限不能这样设")
+        raise ValueError("Essa permissão não pode ser definida assim")
     with _LOCK:
         current = levels()
         current[kind] = level
@@ -109,6 +119,11 @@ def kind_of(tool_name: str, args: Any, action: Optional[str], is_browser: bool) 
         return _ACTION_KIND[action]
     if is_browser:
         return "browse"
+    if name == "remote_browser":
+        # Abre uma página e captura a tela numa máquina remota: é navegar, não executar comando.
+        return "browse"
+    if name in _REMOTE_MACHINE_TOOLS:
+        return "remote_machines"
     if name in _COMMAND_TOOLS:
         return "run_command"
     if name == "cronjob_manage" and isinstance(args, dict) and str(args.get("action") or "").strip().lower() == "list":

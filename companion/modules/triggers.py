@@ -39,13 +39,13 @@ from .paths import get_webui_dir
 
 TOOLSET = "companion"
 KINDS = ("webhook", "page", "email", "calendar")
-JOB_PREFIX = "自动触发："
+JOB_PREFIX = "Gatilho automático: "
 _LOCK = threading.Lock()
 _PAYLOAD_CHARS = 4000
 _PAYLOAD_QUEUE_MAX = 5
 _PAGE_CHARS = 8000
 _DEFAULT_EVERY = {"page": 60, "email": 30, "calendar": 15}
-_SERVICE = {"email": re.compile(r"mail|gmail|outlook|imap", re.I), "calendar": re.compile(r"calendar|caldav|google-workspace|microsoft-365", re.I)}
+_SERVICE = {"email": re.compile(r"mail|gmail|outlook|imap|google[-_]workspace|microsoft[-_]365", re.I), "calendar": re.compile(r"calendar|caldav|google-workspace|microsoft-365", re.I)}
 
 # The companion's own server: as Hermes's monitor reaches it on this machine (state URLs), and as
 # other services reach it (webhook URLs; ``COMPANION_PUBLIC_URL`` on a server behind HTTPS).
@@ -91,7 +91,7 @@ def _write(triggers: list[dict[str, Any]]) -> None:
 def _find(triggers: list[dict[str, Any]], trigger_id: Any) -> dict[str, Any]:
     trigger = next((t for t in triggers if t.get("id") == trigger_id), None)
     if trigger is None:
-        raise ValueError(f"没有这个自动触发：{trigger_id}")
+        raise ValueError(f"Gatilho não encontrado: {trigger_id}")
     return trigger
 
 
@@ -111,23 +111,23 @@ def hook_url(trigger: dict[str, Any]) -> str:
 
 def _prompt(trigger: dict[str, Any]) -> str:
     kind, todo, every = trigger["kind"], trigger["instruction"], trigger.get("every")
-    head = f"[这条消息不会直接给用户看。这是自动触发「{trigger['name']}」。]\n\n"
-    silent = "没有需要告诉用户的，就只回复 [SILENT]，不要说别的。"
+    head = f"[Mensagem interna, não mostre ao usuário. Gatilho automático «{trigger['name']}».]\n\n"
+    silent = "Se não houver nada que o usuário precise saber, responda apenas [SILENT], sem mais nada."
     if kind == "webhook":
-        return head + ("上面「MONITOR CHANGE DETECTED」里是外部服务刚发来的内容。"
-                       f"用户的要求：{todo}\n照做；内容为空或者跟要求无关，{silent}")
+        return head + ("O bloco MONITOR CHANGE DETECTED contém o conteúdo que o serviço externo acabou de enviar."
+                       f"Pedido do usuário: {todo}\nFaça isso; se o conteúdo estiver vazio ou não tiver relação com o pedido, {silent}")
     if kind == "page":
-        return head + (f"用户让你盯着这个网页：{trigger['url']}。上面「MONITOR CHANGE DETECTED」是它的文字有了变化。"
-                       f"用户的要求：{todo}\n如果这是第一次检查，或者变化只是时间、广告这类无关内容，{silent}"
-                       "否则用一两句话告诉用户变了什么。")
+        return head + (f"O usuário pediu para vigiar esta página: {trigger['url']}. O bloco MONITOR CHANGE DETECTED mostra o texto que mudou."
+                       f"Pedido do usuário: {todo}\nSe for a primeira checagem, ou se a mudança for só hora, anúncio ou algo irrelevante, {silent}"
+                       "Caso contrário, diga em uma ou duas frases o que mudou.")
     if kind == "email":
-        return head + (f"用已连接的邮箱工具，只看最近 {every} 分钟内收到的邮件（更早的上次已经看过了）。"
-                       f"用户的要求：{todo}\n没有新邮件，或者新邮件都不符合要求，{silent}"
-                       "有的话简短告诉用户（谁发的、什么事），需要用户决定的就问一句。不要替用户回复或删除邮件。")
+        return head + (f"Use a ferramenta de e-mail conectada e veja somente mensagens recebidas nos últimos {every} minutos (as anteriores já foram vistas)."
+                       f"Pedido do usuário: {todo}\nSe não houver e-mail novo, ou se nenhum atender ao pedido, {silent}"
+                       "Se houver, diga em poucas palavras quem enviou e o assunto; pergunte somente se o usuário precisar decidir. Não responda nem apague e-mail sem pedido.")
     lead = trigger.get("lead") or 15
-    return head + (f"用已连接的日历工具，找开始时间在 {lead} 分钟后到 {lead + every} 分钟后之间的日程"
-                   f"（更早的上次已经提醒过）。用户的要求：{todo}\n没有这样的日程，{silent}"
-                   "有的话提醒用户：什么事、几点、在哪；路上要花时间的顺便提醒出发。")
+    return head + (f"Use a ferramenta de calendário conectada e procure eventos que começam entre {lead} e {lead + every} minutos a partir de agora"
+                   f" (os anteriores já foram avisados). Pedido do usuário: {todo}\nSe não houver evento assim, {silent}"
+                   "Se houver, avise o que é, o horário e o local; se precisar sair, lembre também do deslocamento.")
 
 
 def _schedule_for(trigger: dict[str, Any]) -> str:
@@ -144,7 +144,7 @@ def _schedule_for(trigger: dict[str, Any]) -> str:
 
 
 def _sync_job(trigger: dict[str, Any]) -> None:
-    from muse.cron.jobs import create_job, get_job, update_job
+    from jhow.cron.jobs import create_job, get_job, update_job
 
     chat_id = read_companion_state().get("chat_id")
     if trigger.get("owner"):
@@ -188,7 +188,7 @@ def _sync_job(trigger: dict[str, Any]) -> None:
 
 def ensure_jobs() -> None:
     """Create missing cron jobs once ``chat_id`` is populated."""
-    from muse.cron.jobs import get_job
+    from jhow.cron.jobs import get_job
 
     with _LOCK:
         triggers = _read()
@@ -228,18 +228,18 @@ def clear_job_ref(job_id: str) -> None:
 def add_trigger(kind: str, name: str, instruction: str, url: Optional[str] = None,
                 every: Optional[int] = None, owner: Optional[str] = None) -> dict[str, Any]:
     if kind not in KINDS:
-        raise ValueError(f"kind 只能是 {' / '.join(KINDS)}")
+        raise ValueError(f"kind deve ser: {' / '.join(KINDS)}")
     name = " ".join(str(name or "").split())[:30]
     instruction = " ".join(str(instruction or "").split())[:400]
     if not name or not instruction:
-        raise ValueError("要有名字和要做的事（instruction）")
+        raise ValueError("Informe o nome e a instrução do gatilho.")
     if kind == "page":
         if not (isinstance(url, str) and url.startswith(("http://", "https://"))):
-            raise ValueError("盯网页要给出 http(s) 网址")
+            raise ValueError("Para vigiar uma página, informe uma URL http(s).")
         if not net_safety.is_safe_url_target(url):
-            raise ValueError("不能盯本机或内网网址")
+            raise ValueError("Não é permitido vigiar endereços locais ou de rede interna.")
     if kind in ("email", "calendar") and not _connected(kind):
-        raise ValueError(f"还没有连接{'邮箱' if kind == 'email' else '日历'}，请用户先在 设置 → 连接 里连上")
+        raise ValueError(f"Conecte o {'e-mail' if kind == 'email' else 'calendário'} antes de criar este gatilho.")
     if kind != "webhook":
         every = max(5, min(int(every or _DEFAULT_EVERY[kind]), 24 * 60))
         if every >= 60:
@@ -257,7 +257,7 @@ def add_trigger(kind: str, name: str, instruction: str, url: Optional[str] = Non
 
 
 def remove_trigger(trigger_id: str) -> None:
-    from muse.cron.jobs import remove_job
+    from jhow.cron.jobs import remove_job
 
     with _LOCK:
         triggers = _read()
@@ -288,7 +288,7 @@ def _last_run_summary(job_id: Optional[str]) -> Optional[dict[str, Any]]:
     if not job_id:
         return None
     try:
-        from muse.cron.jobs import get_job
+        from jhow.cron.jobs import get_job
 
         job = get_job(str(job_id))
     except Exception:
@@ -356,7 +356,7 @@ def _payload_queue(trigger: dict[str, Any]) -> list[dict[str, Any]]:
 
 def receive(trigger_id: str, key: Optional[str], body: str) -> bool:
     """A webhook POST: enqueue payload (FIFO cap 5) and run the job now. False for wrong id/key."""
-    from muse.cron.jobs import trigger_job
+    from jhow.cron.jobs import trigger_job
 
     with _LOCK:
         triggers = _read()
@@ -444,10 +444,10 @@ def state(trigger_id: str, key: Optional[str]) -> Optional[str]:
             url = str(trigger.get("url") or "")
     if kind == "webhook":
         if remaining > 0 and job_id and not paused:
-            from muse.cron.jobs import trigger_job
+            from jhow.cron.jobs import trigger_job
 
             trigger_job(job_id)
-        return f"收到时间：{fired_at or '还没有'}\n{body}"
+        return f"Recebido em: {fired_at or 'ainda não recebido'}\n{body}"
     if kind == "page":
         return _page_text(url)
     return ""
@@ -459,36 +459,36 @@ def test_trigger(trigger_id: str) -> dict[str, Any]:
         trigger = dict(_find(_read(), trigger_id))
     kind = trigger.get("kind")
     if kind == "page":
-        from muse.mcp.config import redact_error
+        from jhow.mcp.config import redact_error
 
         try:
             title, text = _fetch_page_preview(str(trigger.get("url") or ""))
         except Exception as exc:
             err = redact_error(str(exc) or type(exc).__name__)
-            return {"ok": False, "message": f"抓取失败：{err}"}
+            return {"ok": False, "message": f"Falha ao ler a página: {err}"}
         snippet = text[:300].strip()
         if title and snippet and not snippet.startswith(title):
             preview = f"{title}\n{snippet}"
         else:
             preview = snippet or title
-        msg = f"抓取成功（{title}）" if title else "网页抓取成功，连通正常"
+        msg = f"Página lida ({title})" if title else "Página lida; conexão OK"
         return {"ok": True, "message": msg, "title": title, "preview": preview}
     if trigger.get("paused"):
-        return {"ok": False, "message": "触发器已暂停，请先恢复后再试跑"}
+        return {"ok": False, "message": "Este gatilho está pausado; retome antes de testar."}
     if kind == "webhook":
         test_payload = json.dumps(
             {"event": "test", "trigger_id": trigger["id"], "name": trigger["name"], "at": int(time.time() * 1000)},
             ensure_ascii=False,
         )
         receive(trigger["id"], trigger.get("key"), test_payload)
-        msg = "已注入测试事件并触发试跑" if trigger.get("job_id") else "已注入测试事件（等待对话就绪后执行）"
+        msg = "Evento de teste enviado e executado" if trigger.get("job_id") else "Evento de teste enviado; aguardando o chat ficar pronto"
         return {"ok": True, "message": msg, "preview": test_payload}
     if trigger.get("job_id"):
-        from muse.cron.jobs import trigger_job
+        from jhow.cron.jobs import trigger_job
 
         trigger_job(trigger["job_id"])
-        return {"ok": True, "message": "已触发一次立即检查，稍后可查看运行记录"}
-    return {"ok": False, "message": "定时任务尚未就绪，请先确认主对话已初始化"}
+        return {"ok": True, "message": "Verificação iniciada; consulte o histórico em instantes."}
+    return {"ok": False, "message": "A tarefa agendada ainda não está pronta; confirme se o chat principal iniciou."}
 
 
 # ── the companion's tools ─────────────────────────────────────────────────────────────────────────
@@ -530,13 +530,13 @@ TOOLS = (
      "page（某个网页内容变了）、webhook（别的服务发来通知，比如 GitHub、快递、智能家居）。"
      "instruction 写清楚触发后要做什么、什么情况才告诉用户。设置前先跟用户确认。",
      {"kind": {"type": "string", "enum": list(KINDS)},
-      "name": {"type": "string", "description": "简短的名字，比如「重要邮件提醒」"},
-      "instruction": {"type": "string", "description": "触发后做什么，比如「只有老板和学校发来的才告诉我」"},
-      "url": {"type": "string", "description": "kind=page 时要盯的网址"},
-      "every_minutes": {"type": "integer", "description": "email/calendar/page 多久看一次，默认 30/15/60 分钟"}},
+      "name": {"type": "string", "description": "Nome curto, ex.: «E-mail importante»"},
+      "instruction": {"type": "string", "description": "O que fazer, ex.: «avise só se for do chefe ou da escola»"},
+      "url": {"type": "string", "description": "URL a vigiar quando kind=page"},
+      "every_minutes": {"type": "integer", "description": "Intervalo para email/calendar/page; padrão 30/15/60 min"}},
      ["kind", "name", "instruction"], _handle_add),
-    ("trigger_list", "列出已经设置的自动触发。", {}, [], _handle_list),
-    ("trigger_remove", "删除一个自动触发。", {"trigger_id": {"type": "string"}}, ["trigger_id"], _handle_remove),
+    ("trigger_list", "Lista os gatilhos automáticos configurados.", {}, [], _handle_list),
+    ("trigger_remove", "Remove um gatilho automático.", {"trigger_id": {"type": "string"}}, ["trigger_id"], _handle_remove),
 )
 
 

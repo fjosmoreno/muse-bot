@@ -50,7 +50,7 @@ class _WordsOut(logging.Filter):
 
 def install() -> None:
     """Once per process (a second call leaves the filters as they are)."""
-    from muse.interceptors import install_privacy_hardening
+    from jhow.interceptors import install_privacy_hardening
 
     install_privacy_hardening()
     by_logger: dict[str, list[tuple[str, tuple[int, ...]]]] = {}

@@ -119,11 +119,11 @@ struct DraftUpload: Identifiable, Codable, Equatable, Sendable {
     func loadedForUpload() async throws -> DraftUpload {
         if !data.isEmpty { return self }
         guard let url = blobURL else {
-            throw ServiceError.message("附件内容已失效，请重新添加")
+            throw ServiceError.message("O anexo expirou; adicione de novo")
         }
         let bytes = try await Task.detached(priority: .userInitiated) { () throws -> Data in
             guard let loaded = try? Data(contentsOf: url), !loaded.isEmpty else {
-                throw ServiceError.message("附件内容已失效，请重新添加")
+                throw ServiceError.message("O anexo expirou; adicione de novo")
             }
             return loaded
         }.value
@@ -257,7 +257,7 @@ extension CompanionStore {
             return false
         }
         guard attachments.allSatisfy({ let count = $0.byteCount; return count > 0 && count <= 20 * 1024 * 1024 }) else {
-            errorMessage = "单个附件不能超过 20 MB"
+            errorMessage = "Cada anexo pode ter no máximo 20 MB"
             return false
         }
         let estimate = JSONValue.object([
@@ -266,7 +266,7 @@ extension CompanionStore {
             "media": .array(attachments.map { .object(["reference": .string(String(repeating: "x", count: 128)), "name": .string($0.name)]) }),
         ])
         guard let estimatedBytes = try? JSONEncoder().encode(estimate), estimatedBytes.count <= frameLimit else {
-            errorMessage = "消息太长，请分成几条发送"
+            errorMessage = "A mensagem é longa demais; envie em partes."
             return false
         }
         let stagedAttachments = attachments.map { $0.ensuringStaged() }
@@ -327,7 +327,7 @@ extension CompanionStore {
                 if !references.isEmpty { fields["media"] = .array(references) }
                 let frame = JSONValue.object(fields)
                 guard try JSONEncoder().encode(frame).count <= frameLimit else {
-                    throw ServiceError.message("消息太长，请分成几条发送")
+                    throw ServiceError.message("A mensagem é longa demais; envie em partes.")
                 }
                 guard let index = outbox.firstIndex(where: { $0.id == queued.id }) else { continue }
                 // Persist uncertainty before writing: an app termination cannot cause a duplicate send.
@@ -386,9 +386,9 @@ extension CompanionStore {
         case .http(let status):
             return [400, 413, 415, 422].contains(status)
         case .message(let message):
-            return message == "单个附件不能超过 20 MB"
-                || message == "消息太长，请分成几条发送"
-                || message == "附件内容已失效，请重新添加"
+            return message == "Cada anexo pode ter no máximo 20 MB"
+                || message == "A mensagem é longa demais; envie em partes."
+                || message == "O anexo expirou; adicione de novo"
         }
     }
 
@@ -408,7 +408,7 @@ extension CompanionStore {
 
     func sendControl(_ command: String, chatID: String? = nil) async {
         let targetChatID = chatID ?? currentChatID
-        guard connected, !targetChatID.isEmpty else { show(ServiceError.message("连接后再试一次")); return }
+        guard connected, !targetChatID.isEmpty else { show(ServiceError.message("Conecte e tente de novo")); return }
         do {
             try await write(.object(["type": .string("message"), "chat_id": .string(targetChatID),
                                      "content": .string(command), "turn_id": .string("webui-system:" + UUID().uuidString), "webui": .bool(true)]))
@@ -424,7 +424,7 @@ extension CompanionStore {
     /// Stops an active `/goal` loop via silent system control frame, interrupting any in-flight turn first.
     func stopGoal(chatID: String? = nil) async {
         let id = chatID ?? currentChatID
-        guard connected, !id.isEmpty else { show(ServiceError.message("连接后再试一次")); return }
+        guard connected, !id.isEmpty else { show(ServiceError.message("Conecte e tente de novo")); return }
         if runningChats.contains(id) {
             cancelGoalAfterStop.insert(id)
             await stop(chatID: id)
@@ -513,7 +513,7 @@ extension CompanionStore {
     /// Sets or resets per-session model preset & reasoning effort (`action: "set_model"`).
     @discardableResult
     func setChatModel(chatId: String, preset: String?, effort: String?) async -> Bool {
-        guard !chatId.isEmpty, connected else { show(ServiceError.message("连接后再试一次")); return false }
+        guard !chatId.isEmpty, connected else { show(ServiceError.message("Conecte e tente de novo")); return false }
         let normalizedPreset = preset?.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedEffort = effort?.trimmingCharacters(in: .whitespacesAndNewlines)
         let presetValue: JSONValue = (normalizedPreset?.isEmpty == false) ? .string(normalizedPreset!) : .null
@@ -544,7 +544,7 @@ extension CompanionStore {
         systemInstructions: String?,
         pinnedKnowledgeIds: [String]
     ) async -> Bool {
-        guard !chatId.isEmpty, connected else { show(ServiceError.message("连接后再试一次")); return false }
+        guard !chatId.isEmpty, connected else { show(ServiceError.message("Conecte e tente de novo")); return false }
         let trimmed = (systemInstructions ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let clampedInstructions = String(trimmed.prefix(4_000))
         var seen: Set<String> = []
@@ -577,7 +577,7 @@ extension CompanionStore {
     /// Pins or unpins a side chat (`action: "pin"`).
     @discardableResult
     func togglePinChat(chatId: String, pinned: Bool) async -> Bool {
-        guard !chatId.isEmpty, connected else { show(ServiceError.message("连接后再试一次")); return false }
+        guard !chatId.isEmpty, connected else { show(ServiceError.message("Conecte e tente de novo")); return false }
         do {
             let result = try await requestMutation("companion.chats.change", payload: [
                 "id": .string(chatId),
@@ -600,7 +600,7 @@ extension CompanionStore {
     @discardableResult
     func toggleArchiveChat(chatId: String, archived: Bool) async -> Bool {
         guard !chatId.isEmpty, chatId != mainChatID else { return false }
-        guard connected else { show(ServiceError.message("连接后再试一次")); return false }
+        guard connected else { show(ServiceError.message("Conecte e tente de novo")); return false }
         do {
             let result = try await requestMutation("companion.chats.change", payload: [
                 "id": .string(chatId),
@@ -622,7 +622,7 @@ extension CompanionStore {
     /// Prunes empty unpinned side chats (`action: "prune_empty"`) and returns the removed count.
     @discardableResult
     func pruneEmptyChats() async -> Int {
-        guard connected else { show(ServiceError.message("连接后再试一次")); return 0 }
+        guard connected else { show(ServiceError.message("Conecte e tente de novo")); return 0 }
         do {
             let result = try await requestMutation("companion.chats.change", payload: [
                 "action": .string("prune_empty"),
@@ -646,7 +646,7 @@ extension CompanionStore {
 
     /// Fetches active context window usage (`GET /api/sessions/websocket:<id>/context`).
     func fetchChatContext(chatId: String) async throws -> ChatContextStatus {
-        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("连接后再试一次") }
+        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("Conecte e tente de novo") }
         guard !chatId.isEmpty else { throw ServiceError.message("找不到这个对话") }
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         let encodedKey = ("websocket:" + chatId).addingPercentEncoding(withAllowedCharacters: allowed) ?? chatId
@@ -710,7 +710,7 @@ extension CompanionStore {
 
     @discardableResult
     func forkChat(chatId: String, turnId: String? = nil) async -> String? {
-        guard !chatId.isEmpty, connected else { show(ServiceError.message("连接后再试一次")); return nil }
+        guard !chatId.isEmpty, connected else { show(ServiceError.message("Conecte e tente de novo")); return nil }
         var payload: [String: JSONValue] = [
             "id": .string(chatId),
             "action": .string("fork"),
@@ -747,7 +747,7 @@ extension CompanionStore {
     func editAndResend(chatId: String, turnId: String, content: String) async -> Bool {
         let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !chatId.isEmpty, !turnId.isEmpty, !trimmed.isEmpty else { return false }
-        guard connected else { show(ServiceError.message("连接后再试一次")); return false }
+        guard connected else { show(ServiceError.message("Conecte e tente de novo")); return false }
         guard !runningChats.contains(chatId) else {
             show(ServiceError.message("正在回复中，请先停止当前回复再修改"))
             return false
@@ -799,7 +799,7 @@ extension CompanionStore {
 
     /// 查找聊天记录 (the side menu's search): messages in every chat that say the words, newest first.
     func searchMessages(_ words: String) async throws -> [JSONValue] {
-        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("连接后再试一次") }
+        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("Conecte e tente de novo") }
         return try await api.get("/api/webui/companion/search", query: [URLQueryItem(name: "q", value: words)])["hits"].array
     }
 

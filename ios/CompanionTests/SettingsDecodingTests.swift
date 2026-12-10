@@ -86,6 +86,6 @@ final class SettingsDecodingTests: XCTestCase {
         let rows = SettingsDecoding.rows(payload, key: "kinds", id: "key")
         XCTAssertEqual(rows.count, 2)
         XCTAssertEqual(SettingsDecoding.title(rows[0], "key"), "123")
-        XCTAssertEqual(SettingsDecoding.title(rows[0], "label", fallback: "权限"), "权限")
+        XCTAssertEqual(SettingsDecoding.title(rows[0], "label", fallback: "Permissões"), "Permissões")
     }
 }

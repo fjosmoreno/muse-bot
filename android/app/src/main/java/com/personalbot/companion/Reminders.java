@@ -141,7 +141,7 @@ final class Reminders {
             try {
                 String token = bootstrap(server, device);
                 JSONObject automations = new JSONObject(get(server + "/api/webui/automations", token));
-                String title = "Muse Bot";
+                String title = "JHOW BOT";
                 try {
                     String companionName = cleanString(
                             new JSONObject(get(server + "/api/webui/companion", token)), "name", title).trim();
@@ -157,7 +157,7 @@ final class Reminders {
                         scheduleLocked(context, Collections.<Time>emptyList(), "");
                         return 0;
                     }
-                    scheduleLocked(context, times, title.isEmpty() ? "Muse Bot" : title);
+                    scheduleLocked(context, times, title.isEmpty() ? "JHOW BOT" : title);
                 }
                 return times.size();
             } catch (AuthException e) {

@@ -14,7 +14,7 @@ struct IdeasScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenHeading(title: "点子", action: { Task { await refresh() } }, icon: "arrow.clockwise")
+                ScreenHeading(title: "Ideias", action: { Task { await refresh() } }, icon: "arrow.clockwise")
                 if let error = resource.error { ResourceErrorView(message: error, retry: { Task { await load() } }) }
                 if let actionFeedback {
                     Label(actionFeedback, systemImage: "checkmark.circle.fill")

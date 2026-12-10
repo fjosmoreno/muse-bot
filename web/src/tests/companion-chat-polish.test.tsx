@@ -9,7 +9,7 @@ import { CompanionShell } from "@/companion/CompanionShell";
 import { Composer } from "@/companion/Composer";
 import { FileCard } from "@/companion/FileCard";
 import type { CompanionState, ModelsPayload } from "@/companion/companion-api";
-import { StatusSheet } from "@/companion/muse/Shell";
+import { StatusSheet } from "@/companion/jhow/Shell";
 import { chatItems, dayLabel } from "@/companion/presentation";
 import type { ChatSummary, UIMessage, UIToolEvent } from "@/lib/types";
 
@@ -161,7 +161,7 @@ beforeEach(() => {
   streamState.isStreaming = false;
   streamState.streamError = null;
   sessionsState.sessions = [
-    { key: "websocket:main", channel: "websocket", chatId: "main", createdAt: 1, updatedAt: 2, title: "主要聊天", preview: "" },
+    { key: "websocket:main", channel: "websocket", chatId: "main", createdAt: 1, updatedAt: 2, title: "Chat", preview: "" },
     { key: "websocket:side-1", channel: "websocket", chatId: "side-1", createdAt: 1, updatedAt: 2, title: "周末旅行", preview: "去西湖" },
   ];
   historyState.messages = [];
@@ -220,7 +220,7 @@ describe("ChatThread streaming cursor & screen-reader completion announcement", 
 });
 
 describe("Interactive Brain memory notice pill & StatusSheet initialPane", () => {
-  it("tags remembered notes with kind='memory' and opens StatusSheet straight to 身份与记忆", async () => {
+  it("tags remembered notes with kind='memory' and opens StatusSheet straight to Identidade e memória", async () => {
     const messages: UIMessage[] = [
       { id: "u1", role: "user", content: "我不吃香菜", turnId: "t1", createdAt: 1_700_000_000_000 },
       { id: "t-mem", role: "assistant", content: "", kind: "trace", turnId: "t1", createdAt: 1_700_000_001_000, toolEvents: [memoryEvent("【饮食】不吃香菜")] },
@@ -248,7 +248,7 @@ describe("Interactive Brain memory notice pill & StatusSheet initialPane", () =>
         onClose={vi.fn()}
         face={<div />}
         name="小糯"
-        statusLine="在线"
+        statusLine="Online"
         working={false}
         onStop={vi.fn()}
         approvals={[
@@ -272,7 +272,7 @@ describe("Interactive Brain memory notice pill & StatusSheet initialPane", () =>
     );
 
     await waitFor(() => expect(fetchAutomationsMock).toHaveBeenCalled());
-    expect(screen.getByRole("tab", { name: "身份与记忆" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Identidade e memória" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("button", { name: /SOUL\.md/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /MEMORY\.md/ })).toBeInTheDocument();
   });
@@ -296,7 +296,7 @@ describe("MessageActions timestamp, Composer tactile controls, and motion-reduce
     const timeEl = screen.getByTestId("message-timestamp");
     expect(timeEl.tagName).toBe("TIME");
     expect(timeEl).toHaveTextContent(dayLabel(ts + 5_000));
-    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["引用", "复制", "朗读", "重新生成", "删除"]);
+    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["Citar", "Copiar", "Ouvir", "Gerar novamente", "Excluir chave"]);
   });
 
   it("triggers subtle haptic feedback on Composer send and stop, and applies motion-reduce to skeletons", async () => {
@@ -317,7 +317,7 @@ describe("MessageActions timestamp, Composer tactile controls, and motion-reduce
       />,
     );
 
-    const sendBtn = screen.getByRole("button", { name: "发送" });
+    const sendBtn = screen.getByRole("button", { name: "Enviar" });
     expect(sendBtn.firstElementChild?.className).toContain("group-active:scale-90");
     fireEvent.click(sendBtn);
     expect(onSend).toHaveBeenCalledWith("你好", [], false);
@@ -334,7 +334,7 @@ describe("MessageActions timestamp, Composer tactile controls, and motion-reduce
         transcribeAudio={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "停止" }));
+    fireEvent.click(screen.getByRole("button", { name: "Parar" }));
     expect(onStop).toHaveBeenCalledTimes(1);
     expect(vibrate).toHaveBeenCalledWith(10);
     cleanup();
@@ -398,7 +398,7 @@ describe("Scroll-to-latest pill & jump-to-message from search hits", () => {
     );
 
     await waitFor(() => expect(fetchApprovalsMock).toHaveBeenCalled());
-    expect(screen.queryByRole("button", { name: /回到最新/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Voltar ao mais recente/ })).not.toBeInTheDocument();
 
     const scrollBox = container.querySelector(".overflow-y-auto") as HTMLDivElement;
     const scrollToSpy = vi.fn();
@@ -408,9 +408,9 @@ describe("Scroll-to-latest pill & jump-to-message from search hits", () => {
     Object.defineProperty(scrollBox, "scrollTop", { value: 120, writable: true, configurable: true });
 
     fireEvent.scroll(scrollBox);
-    expect(screen.getByRole("button", { name: "回到最新" })).toHaveTextContent("回到最新");
+    expect(screen.getByRole("button", { name: "Voltar ao mais recente" })).toHaveTextContent("Voltar ao mais recente");
 
-    // While scrolled up, a new assistant reply lands -> pill updates to "1 条新回复"
+    // While scrolled up, a new assistant reply lands -> pill updates to "1 nova(s) resposta(s)"
     streamState.messages = [
       ...streamState.messages,
       { id: "a2", role: "assistant", content: "顺便提醒你带伞。", turnId: "t2", createdAt: 1_700_000_005_000 },
@@ -441,12 +441,12 @@ describe("Scroll-to-latest pill & jump-to-message from search hits", () => {
       />,
     );
 
-    const unreadPill = screen.getByRole("button", { name: "回到最新，1 条新回复" });
-    expect(unreadPill).toHaveTextContent("1 条新回复");
+    const unreadPill = screen.getByRole("button", { name: "Voltar ao mais recente1 nova(s) resposta(s)" });
+    expect(unreadPill).toHaveTextContent("1 nova(s) resposta(s)");
 
     fireEvent.click(unreadPill);
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 1200, behavior: "smooth" });
-    expect(screen.queryByRole("button", { name: /回到最新/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Voltar ao mais recente/ })).not.toBeInTheDocument();
   });
 
   it("scrolls to target data-turn-id and pulses highlight for 1.2s on jumpRequest and CompanionShell search hit", async () => {
@@ -496,7 +496,7 @@ describe("Scroll-to-latest pill & jump-to-message from search hits", () => {
     expect(container.querySelectorAll('[data-highlighted="true"]').length).toBe(0);
     cleanup();
 
-    // End-to-end CompanionShell -> MuseDrawer onOpenHit -> CompanionScreen jumpRequest
+    // End-to-end CompanionShell -> JhowDrawer onOpenHit -> CompanionScreen jumpRequest
     scrollIntoViewSpy.mockClear();
     searchChatsMock.mockResolvedValue([
       {
@@ -515,8 +515,8 @@ describe("Scroll-to-latest pill & jump-to-message from search hits", () => {
       await Promise.resolve();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "菜单" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "搜索旁聊和聊天记录" }), { target: { value: "杨公堤" } });
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" }), { target: { value: "杨公堤" } });
     await act(async () => {
       vi.advanceTimersByTime(400);
       await Promise.resolve();
@@ -618,17 +618,17 @@ describe("Scroll-to-latest pill & jump-to-message from search hits", () => {
     );
 
     // Synchronously unpinned before smooth animation finishes -> scroll-to-latest pill appears
-    expect(screen.getByRole("button", { name: "回到最新" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Voltar ao mais recente" })).toBeInTheDocument();
 
     // Early animation frames still within STICKY_BOTTOM_PX must NOT re-pin to bottom
     scrollBox.scrollTop = 760;
     fireEvent.scroll(scrollBox);
-    expect(screen.getByRole("button", { name: "回到最新" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Voltar ao mais recente" })).toBeInTheDocument();
 
-    // Clicking "回到最新" clears the guard immediately and scrolls to bottom
-    fireEvent.click(screen.getByRole("button", { name: "回到最新" }));
+    // Clicking "Voltar ao mais recente" clears the guard immediately and scrolls to bottom
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao mais recente" }));
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 1200, behavior: "smooth" });
-    expect(screen.queryByRole("button", { name: /回到最新/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Voltar ao mais recente/ })).not.toBeInTheDocument();
 
     // Absent/deleted turnId must be consumed once history is hydrated so auto-scroll stays active
     scrollBox.scrollTop = 0;

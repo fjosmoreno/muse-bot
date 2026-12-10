@@ -16,7 +16,7 @@ struct ChatSessionControlsSheet: View {
     @State private var showingInstructions = false
 
     private static let effortOptions: [(value: String, label: String)] = [
-        ("default", "默认"),
+        ("default", "Padrão"),
         ("none", "不思考"),
         ("low", "低"),
         ("medium", "中"),
@@ -59,7 +59,7 @@ struct ChatSessionControlsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button("Fechar") { dismiss() }
                 }
             }
         }
@@ -97,7 +97,7 @@ struct ChatSessionControlsSheet: View {
                         .font(.body)
                         .foregroundStyle(CompanionPalette.primary)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("会话指令与置顶知识")
+                        Text("Instruções da conversa e conhecimento fixado")
                             .foregroundStyle(.primary)
                         Text(instructionsSummaryText(hasInstructions: hasInstructions, pinnedCount: pinnedCount))
                             .font(.caption)

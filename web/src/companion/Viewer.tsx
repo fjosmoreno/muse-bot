@@ -40,7 +40,7 @@ import {
   isPreviewableDocument,
   svgPageDocument,
 } from "./fileKinds";
-import { inferArtifactType, useArtifact } from "./muse/ArtifactContext";
+import { inferArtifactType, useArtifact } from "./jhow/ArtifactContext";
 import { useBackKey, useDialogFocus } from "./Screen";
 
 const LazyMermaidDiagram = lazy(() => import("@/components/MermaidDiagram"));
@@ -253,7 +253,7 @@ export function Viewer({
         <button
           type="button"
           onClick={onClose}
-          aria-label="关闭"
+          aria-label={"Fechar"}
           className={`c-pressable grid min-h-11 min-w-11 place-items-center rounded-full motion-reduce:transition-none ${FOCUS_RING}`}
         >
           <X className="h-6 w-6" aria-hidden="true" />
@@ -282,7 +282,7 @@ export function Viewer({
             {index > 0 && (
               <button
                 type="button"
-                aria-label="上一个"
+                aria-label={"Anterior"}
                 onClick={() => setIndex(index - 1)}
                 className={`absolute left-2 top-1/2 hidden min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-full bg-black/50 text-white motion-reduce:transition-none sm:grid ${FOCUS_RING}`}
               >
@@ -292,7 +292,7 @@ export function Viewer({
             {index < items.length - 1 && (
               <button
                 type="button"
-                aria-label="下一个"
+                aria-label={"Próximo"}
                 onClick={() => setIndex(index + 1)}
                 className={`absolute right-2 top-1/2 hidden min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-full bg-black/50 text-white motion-reduce:transition-none sm:grid ${FOCUS_RING}`}
               >
@@ -306,7 +306,7 @@ export function Viewer({
       <footer className="shrink-0 px-4 pt-2" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
         {confirming ? (
           <div className="mx-auto flex max-w-sm flex-col gap-2 text-center">
-            <p className="text-[14px] opacity-80">从资源库移除？文件本身不会删除。</p>
+            <p className="text-[14px] opacity-80">Remover da biblioteca? O arquivo em si não será excluído.</p>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -314,7 +314,7 @@ export function Viewer({
                 className={`c-pressable min-h-11 flex-1 rounded-full text-[15px] motion-reduce:transition-none ${FOCUS_RING}`}
                 style={{ background: dark ? "rgb(255 255 255 / 0.14)" : "var(--c-fill)" }}
               >
-                取消
+                Cancelar
               </button>
               <button
                 type="button"
@@ -323,7 +323,7 @@ export function Viewer({
                 className={`min-h-11 flex-1 rounded-full text-[15px] font-semibold text-white disabled:opacity-50 motion-reduce:transition-none ${FOCUS_RING}`}
                 style={{ background: "var(--c-danger-fill)" }}
               >
-                {removing ? "移除中…" : "移除"}
+                {removing ? "Removendo…" : "Remover"}
               </button>
             </div>
           </div>
@@ -332,7 +332,7 @@ export function Viewer({
             {isImage && (
               <div
                 role="toolbar"
-                aria-label="图片缩放"
+                aria-label={"Zoom da imagem"}
                 className="mx-auto inline-flex items-center gap-1 rounded-full px-1.5 py-0.5"
                 style={{ background: "rgb(255 255 255 / 0.12)" }}
               >
@@ -340,7 +340,7 @@ export function Viewer({
                   type="button"
                   onClick={zoomOut}
                   disabled={zoom <= MIN_ZOOM}
-                  aria-label="缩小"
+                  aria-label={"Reduzir"}
                   className={`c-pressable grid min-h-11 min-w-11 place-items-center rounded-full disabled:opacity-35 motion-reduce:transition-none ${FOCUS_RING}`}
                 >
                   <ZoomOut className="h-4 w-4" aria-hidden="true" />
@@ -349,7 +349,7 @@ export function Viewer({
                   type="button"
                   onClick={resetZoom}
                   disabled={zoom === 1}
-                  aria-label="重置缩放"
+                  aria-label={"Redefinir zoom"}
                   className={`c-pressable inline-flex min-h-11 min-w-[68px] items-center justify-center gap-1 rounded-full px-2.5 text-[13px] font-medium tabular-nums disabled:opacity-70 motion-reduce:transition-none ${FOCUS_RING}`}
                 >
                   {zoom > 1 && <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -359,7 +359,7 @@ export function Viewer({
                   type="button"
                   onClick={zoomIn}
                   disabled={zoom >= MAX_ZOOM}
-                  aria-label="放大"
+                  aria-label={"Ampliar"}
                   className={`c-pressable grid min-h-11 min-w-11 place-items-center rounded-full disabled:opacity-35 motion-reduce:transition-none ${FOCUS_RING}`}
                 >
                   <ZoomIn className="h-4 w-4" aria-hidden="true" />
@@ -367,11 +367,11 @@ export function Viewer({
               </div>
             )}
             <div className="flex justify-around">
-              <ViewerAction label="保存" href={item.downloadUrl ?? item.url} download={item.name} icon={<Download className="h-5 w-5" />} />
+              <ViewerAction label={"Salvar"} href={item.downloadUrl ?? item.url} download={item.name} icon={<Download className="h-5 w-5" />} />
               {typeof navigator !== "undefined" && ("share" in navigator || !!androidShell()?.shareFile) && (
-                <ViewerAction label="分享" onSelect={() => void shareItem(item)} icon={<Share className="h-5 w-5" />} />
+                <ViewerAction label={"Compartilhar"} onSelect={() => void shareItem(item)} icon={<Share className="h-5 w-5" />} />
               )}
-              {onRemove && <ViewerAction label="移除" onSelect={() => setConfirming(true)} icon={<Trash2 className="h-5 w-5" />} />}
+              {onRemove && <ViewerAction label={"Remover"} onSelect={() => setConfirming(true)} icon={<Trash2 className="h-5 w-5" />} />}
             </div>
           </div>
         )}
@@ -463,8 +463,8 @@ function ViewerBody({
           <span className="grid h-16 w-16 place-items-center rounded-3xl" style={{ background: "rgb(255 255 255 / 0.12)" }} aria-hidden="true">
             <ImageOff className="h-8 w-8 opacity-80" />
           </span>
-          <p className="text-[16px] font-semibold">图片加载失败</p>
-          <p className="max-w-xs text-[13px] opacity-70">可能是网络波动或文件已被移动，可以重试或直接保存查看。</p>
+          <p className="text-[16px] font-semibold">Falha ao carregar a imagem</p>
+          <p className="max-w-xs text-[13px] opacity-70">Pode ser instabilidade de rede ou o arquivo foi movido; tente novamente ou salve para visualizar.</p>
           <div className="mt-1 flex flex-wrap justify-center gap-2">
             <button
               type="button"
@@ -475,7 +475,7 @@ function ViewerBody({
               className={`c-pressable min-h-11 rounded-full px-5 text-[14px] font-semibold text-white motion-reduce:transition-none ${FOCUS_RING}`}
               style={{ background: "rgb(255 255 255 / 0.18)" }}
             >
-              重试
+              Tentar novamente
             </button>
             <a
               href={item.url}
@@ -485,7 +485,7 @@ function ViewerBody({
               style={{ background: "rgb(255 255 255 / 0.1)" }}
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              在新标签打开
+              Abrir em nova aba
             </a>
           </div>
         </div>
@@ -507,7 +507,7 @@ function ViewerBody({
         {imgState === "loading" && (
           <div
             role="status"
-            aria-label="正在加载图片"
+            aria-label={"Carregando imagem"}
             className="pointer-events-none absolute inset-0 grid place-items-center"
           >
             <Loader2 className="h-7 w-7 animate-spin opacity-75 motion-reduce:animate-none" aria-hidden="true" />
@@ -537,7 +537,7 @@ function ViewerBody({
       return (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center" role="alert">
           <AlertCircle className="h-8 w-8 opacity-80" aria-hidden="true" />
-          <p className="text-[16px] font-semibold">视频无法播放</p>
+          <p className="text-[16px] font-semibold">O vídeo não pode ser reproduzido</p>
           <button
             type="button"
             onClick={() => {
@@ -547,7 +547,7 @@ function ViewerBody({
             className={`c-pressable min-h-11 rounded-full px-5 text-[14px] font-semibold text-white motion-reduce:transition-none ${FOCUS_RING}`}
             style={{ background: "rgb(255 255 255 / 0.18)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       );
@@ -717,7 +717,7 @@ function DocumentBody({
       return (
         <div className="flex flex-col items-center justify-center gap-2 pt-12 text-center" role="status">
           <Loader2 className="c-muted h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-          <p className="c-muted text-sm">正在打开…</p>
+          <p className="c-muted text-sm">Abrindo…</p>
         </div>
       );
     }
@@ -735,14 +735,14 @@ function DocumentBody({
             >
               {fileBadge(item.name)}
             </span>
-            <span className="c-muted text-[12px] tabular-nums">{lineCount} 行</span>
+            <span className="c-muted text-[12px] tabular-nums">{lineCount} Linha</span>
           </div>
 
           <div className="flex items-center gap-1.5">
             {hasDualMode && (
               <div
                 role="tablist"
-                aria-label="预览模式切换"
+                aria-label={"Alternar modo de visualização"}
                 className="inline-flex items-center rounded-full p-0.5"
                 style={{ background: "var(--c-segment)" }}
               >
@@ -755,7 +755,7 @@ function DocumentBody({
                   style={mode === "preview" ? { background: "var(--c-segment-on)", color: "var(--c-text)" } : undefined}
                 >
                   {kind === "table" ? <Table2 className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
-                  {kind === "table" ? "表格" : "预览"}
+                  {kind === "table" ? "Tabela" : "Pré-visualizar"}
                 </button>
                 <button
                   type="button"
@@ -766,7 +766,7 @@ function DocumentBody({
                   style={mode === "source" ? { background: "var(--c-segment-on)", color: "var(--c-text)" } : undefined}
                 >
                   <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  源码
+                  Código-fonte
                 </button>
               </div>
             )}
@@ -780,7 +780,7 @@ function DocumentBody({
                 style={{ background: wrap ? "var(--c-fill)" : "transparent" }}
               >
                 <WrapText className="h-3.5 w-3.5" aria-hidden="true" />
-                自动换行
+                Quebra automática de linha
               </button>
             )}
 
@@ -792,7 +792,7 @@ function DocumentBody({
                 style={{ background: "var(--c-fill)" }}
               >
                 <History className="h-3.5 w-3.5" aria-hidden="true" />
-                版本历史
+                Histórico de versões
               </button>
             )}
 
@@ -820,7 +820,7 @@ function DocumentBody({
                 style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
               >
                 <SquarePen className="h-3.5 w-3.5" aria-hidden="true" />
-                在画布编辑
+                Editar no canvas
               </button>
             )}
 
@@ -831,7 +831,7 @@ function DocumentBody({
               style={{ background: "var(--c-fill)" }}
             >
               {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-              {copied ? "已复制" : "复制"}
+              {copied ? "Copiado" : "Copiar"}
             </button>
           </div>
         </div>
@@ -840,7 +840,7 @@ function DocumentBody({
           {!showSource && kind === "web" ? (
             <div className="mx-auto h-full max-w-4xl">
               <iframe
-                title={`预览：${item.title}`}
+                title={`Pré-visualização:${item.title}`}
                 sandbox="allow-scripts"
                 referrerPolicy="no-referrer"
                 srcDoc={htmlSrcDoc}
@@ -850,7 +850,7 @@ function DocumentBody({
           ) : !showSource && kind === "svg" ? (
             <div className="mx-auto h-full max-w-4xl">
               <iframe
-                title={`预览：${item.title}`}
+                title={`Pré-visualização:${item.title}`}
                 sandbox=""
                 referrerPolicy="no-referrer"
                 srcDoc={svgSrcDoc}
@@ -863,7 +863,7 @@ function DocumentBody({
                 fallback={
                   <div className="flex min-h-[200px] items-center justify-center gap-2 text-sm c-muted" role="status">
                     <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                    正在加载图表引擎…
+                    Carregando mecanismo de gráficos…
                   </div>
                 }
               >
@@ -928,10 +928,10 @@ function DocumentBody({
       <p className="max-w-full break-all text-[16px] font-medium">{item.name}</p>
       <p className="c-muted max-w-xs text-[13px] leading-relaxed">
         {previewable && failed
-          ? "文件预览加载失败或体积过大，可以重试或用其他应用打开。"
+          ? "Falha ao carregar a prévia do arquivo ou o tamanho é muito grande; tente novamente ou abra com outro aplicativo."
           : pdf
-            ? "PDF 文件暂不支持页内直接预览，可保存到本地或用其他应用打开。"
-            : "当前格式暂不支持页内直接预览，可用其他应用打开查看。"}
+            ? "Arquivos PDF ainda não têm suporte a prévia direta na página; salve localmente ou abra com outro aplicativo."
+            : "O formato atual ainda não tem suporte a prévia direta na página; abra com outro aplicativo para visualizar."}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2">
         {previewable && failed && (
@@ -940,7 +940,7 @@ function DocumentBody({
             onClick={() => setAttempt((n) => n + 1)}
             className={`c-primary min-h-11 rounded-full px-5 text-[15px] font-semibold motion-reduce:transition-none ${FOCUS_RING}`}
           >
-            重试
+            Tentar novamente
           </button>
         )}
         <a
@@ -957,7 +957,7 @@ function DocumentBody({
           className={`c-card c-pressable inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] motion-reduce:transition-none ${FOCUS_RING}`}
         >
           <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          用其他应用打开
+          Abrir com outro app
         </a>
       </div>
     </div>

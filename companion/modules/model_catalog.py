@@ -22,7 +22,7 @@ USD_TO_CNY = 7.2  # prices shown and stored in 元, like the ones typed in by ha
 _RECOMMENDED = 3
 
 # Groups in 添加模型, in this order.
-GROUPS = {"sub": "用订阅账号登录", "cn": "国内", "global": "海外", "hub": "聚合平台"}
+GROUPS = {"sub": "Entrar com conta de assinatura", "cn": "Nacional", "global": "Internacional", "hub": "Plataforma agregada"}
 
 
 def _v(id: str, name: str, dev: str, base_url: str, key_env: str, console: str, domain: str, color: str,
@@ -37,67 +37,67 @@ def _v(id: str, name: str, dev: str, base_url: str, key_env: str, console: str, 
 # run on the Hermes provider named by ``provider``.
 VENDORS: list[dict[str, Any]] = [
     # -- subscriptions --
-    {"id": "chatgpt", "name": "ChatGPT 订阅", "dev": "openai", "login": "chatgpt", "provider": "openai-codex",
+    {"id": "chatgpt", "name": "Assinatura ChatGPT", "dev": "openai", "login": "chatgpt", "provider": "openai-codex",
      "group": "sub", "domain": "chatgpt.com", "color": "#0D0D0D", "console": "",
-     "note": "用 ChatGPT Plus / Pro 账号登录，按会员额度用，不用另外买 API",
+     "note": "Entre com uma conta ChatGPT Plus / Pro, use conforme a cota do plano, sem comprar API separadamente",
      "image": {"backend": "openai-codex", "models": [
-         {"id": "gpt-image-2-medium", "name": "GPT Image 2", "note": "会员额度内画图"},
-         {"id": "gpt-image-2-high", "name": "GPT Image 2 高质量", "note": "更精细，更慢"}]}},
-    {"id": "supergrok", "name": "SuperGrok 订阅", "dev": "xai", "login": "grok", "provider": "xai-oauth",
+         {"id": "gpt-image-2-medium", "name": "GPT Image 2", "note": "Gerar imagens dentro da cota do plano"},
+         {"id": "gpt-image-2-high", "name": "GPT Image 2 Alta qualidade", "note": "Mais refinado, mais lento"}]}},
+    {"id": "supergrok", "name": "Assinatura SuperGrok", "dev": "xai", "login": "grok", "provider": "xai-oauth",
      "group": "sub", "domain": "grok.com", "color": "#111111", "console": "",
-     "note": "用 SuperGrok 或 X Premium+ 账号登录，按会员额度用",
+     "note": "Entre com uma conta SuperGrok ou X Premium+, use conforme a cota do plano",
      "image": {"backend": "xai", "models": []}, "video": {"backend": "xai", "models": []}},
     # -- in China --
     _v("deepseek", "DeepSeek", "deepseek", "https://api.deepseek.com", "DEEPSEEK_API_KEY",
        "https://platform.deepseek.com/api_keys", "deepseek.com", "#4D6BFE", "cn",
        pricing={"all": ["https://api-docs.deepseek.com/zh-cn/quick_start/pricing"]}),
-    _v("volcengine", "火山方舟", "volcengine", "https://ark.cn-beijing.volces.com/api/v3", "ARK_API_KEY",
+    _v("volcengine", "Volcano Ark", "volcengine", "https://ark.cn-beijing.volces.com/api/v3", "ARK_API_KEY",
        "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey", "volcengine.com", "#3370FF", "cn",
        image={"backend": "openai", "models": [
-           {"id": "doubao-seedream-4-0-250828", "name": "Seedream 4.0", "note": "中文海报、写实照片都擅长"}]},
+           {"id": "doubao-seedream-4-0-250828", "name": "Seedream 4.0", "note": "Bom em pôsteres em chinês e fotos realistas"}]},
        video={"backend": "companion-ark", "models": [
-           {"id": "doubao-seedance-2-0-260128", "name": "Seedance 2.0", "note": "字节的视频模型，电影感、带声音"},
-           {"id": "doubao-seedance-2-0-fast-260128", "name": "Seedance 2.0 Fast", "note": "更快更便宜"},
-           {"id": "doubao-seedance-2-0-mini-260615", "name": "Seedance 2.0 Mini", "note": "最便宜"}]},
-       note="模型要先在方舟控制台「开通管理」里开通",
+           {"id": "doubao-seedance-2-0-260128", "name": "Seedance 2.0", "note": "Modelo de vídeo da Byte, cinematográfico, com áudio"},
+           {"id": "doubao-seedance-2-0-fast-260128", "name": "Seedance 2.0 Fast", "note": "Mais rápido e mais barato"},
+           {"id": "doubao-seedance-2-0-mini-260615", "name": "Seedance 2.0 Mini", "note": "Mais barato"}]},
+       note="O modelo precisa ser ativado em «Gerenciamento de ativação» no console do Ark",
        pricing={"all": ["https://www.volcengine.com/docs/82379/1544106"]}),
-    _v("alibaba", "阿里云百炼", "alibaba-cn", "https://dashscope.aliyuncs.com/compatible-mode/v1", "DASHSCOPE_API_KEY",
+    _v("alibaba", "Alibaba Cloud Bailian", "alibaba-cn", "https://dashscope.aliyuncs.com/compatible-mode/v1", "DASHSCOPE_API_KEY",
        "https://bailian.console.aliyun.com/?tab=model#/api-key", "aliyun.com", "#FF6A00", "cn",
        video={"backend": "companion-dashscope", "models": [
-           {"id": "wan3.0-video", "name": "万相 3.0", "note": "最长 30 秒、带声音，720P 约 0.6 元/秒"},
-           {"id": "wan3.0-video-prime", "name": "万相 3.0 Prime", "note": "效果一样，出得更快"}]},
+           {"id": "wan3.0-video", "name": "Wanxiang 3.0", "note": "Até 30 segundos, com áudio, 720P cerca de ¥0,6/segundo"},
+           {"id": "wan3.0-video-prime", "name": "Wanxiang 3.0 Prime", "note": "Mesmo resultado, gera mais rápido"}]},
        pricing={"all": ["https://help.aliyun.com/zh/model-studio/model-pricing"]}),
     _v("moonshot", "Kimi", "moonshotai-cn", "https://api.moonshot.cn/v1", "MOONSHOT_API_KEY",
        "https://platform.moonshot.cn/console/api-keys", "moonshot.cn", "#16191E", "cn",
        pricing={"all": ["https://platform.moonshot.cn/docs/pricing/chat"]}),
-    _v("zhipu", "智谱 GLM", "zhipuai", "https://open.bigmodel.cn/api/paas/v4", "ZHIPU_API_KEY",
+    _v("zhipu", "Zhipu GLM", "zhipuai", "https://open.bigmodel.cn/api/paas/v4", "ZHIPU_API_KEY",
        "https://bigmodel.cn/usercenter/proj-mgmt/apikeys", "bigmodel.cn", "#3859FF", "cn",
        image={"backend": "openai", "models": [
-           {"id": "cogview-4-250304", "name": "CogView-4", "note": "能写中文字"},
-           {"id": "cogview-3-flash", "name": "CogView-3 Flash", "note": "免费"}]},
+           {"id": "cogview-4-250304", "name": "CogView-4", "note": "Escreve caracteres chineses"},
+           {"id": "cogview-3-flash", "name": "CogView-3 Flash", "note": "Grátis"}]},
        pricing={"all": ["https://open.bigmodel.cn/pricing"]}),
     _v("minimax", "MiniMax", "minimax-cn", "https://api.minimaxi.com/v1", "MINIMAX_API_KEY",
        "https://platform.minimax.cn/user-center/basic-information/interface-key", "minimaxi.com", "#F23F5D", "cn",
        video={"backend": "companion-minimax", "models": [
-           {"id": "MiniMax-H3", "name": "海螺 H3", "note": "MiniMax 最新的视频模型，带声音"},
-           {"id": "MiniMax-H3-Lite", "name": "海螺 H3 Lite", "note": "便宜一半，适合短动作"},
-           {"id": "MiniMax-H3-Max", "name": "海螺 H3 Max", "note": "效果最好"},
-           {"id": "MiniMax-Hailuo-2.3", "name": "海螺 2.3", "note": "动作、表情细腻"}]},
+           {"id": "MiniMax-H3", "name": "Hailuo H3", "note": "O modelo de vídeo mais recente da MiniMax, com áudio"},
+           {"id": "MiniMax-H3-Lite", "name": "Hailuo H3 Lite", "note": "Metade do preço, ideal para ações curtas"},
+           {"id": "MiniMax-H3-Max", "name": "Hailuo H3 Max", "note": "Melhor resultado"},
+           {"id": "MiniMax-Hailuo-2.3", "name": "Hailuo 2.3", "note": "Movimentos e expressões detalhados"}]},
        pricing={"all": ["https://platform.minimax.cn/docs/guides/pricing-paygo"]}),
-    _v("stepfun", "阶跃星辰", "stepfun", "https://api.stepfun.com/v1", "STEPFUN_API_KEY",
+    _v("stepfun", "StepFun", "stepfun", "https://api.stepfun.com/v1", "STEPFUN_API_KEY",
        "https://platform.stepfun.com/interface-key", "stepfun.com", "#1D4ED8", "cn",
        pricing={"all": ["https://platform.stepfun.com/docs/pricing/details"]}),
-    _v("xiaomi", "小米 MiMo", "xiaomi", "https://api.xiaomimimo.com/v1", "XIAOMI_API_KEY",
+    _v("xiaomi", "Xiaomi MiMo", "xiaomi", "https://api.xiaomimimo.com/v1", "XIAOMI_API_KEY",
        "https://platform.xiaomimimo.com/#/console/api-keys", "xiaomimimo.com", "#FF6900", "cn"),
-    _v("tencent", "腾讯混元", "tencent-tokenhub", "https://tokenhub.tencentmaas.com/v1", "TENCENT_TOKENHUB_API_KEY",
+    _v("tencent", "Tencent Hunyuan", "tencent-tokenhub", "https://tokenhub.tencentmaas.com/v1", "TENCENT_TOKENHUB_API_KEY",
        "https://cloud.tencent.com/document/product/1823/130050", "cloud.tencent.com", "#0052D9", "cn"),
-    _v("sensenova", "商汤日日新", "sensenova", "https://token.sensenova.cn/v1", "SENSENOVA_API_KEY",
+    _v("sensenova", "SenseTime SenseNova", "sensenova", "https://token.sensenova.cn/v1", "SENSENOVA_API_KEY",
        "https://platform.sensenova.cn/docs", "sensenova.cn", "#5B4BFF", "cn"),
-    _v("longcat", "美团 LongCat", "longcat", "https://api.longcat.chat/openai", "LONGCAT_API_KEY",
+    _v("longcat", "Meituan LongCat", "longcat", "https://api.longcat.chat/openai", "LONGCAT_API_KEY",
        "https://longcat.chat/platform/api_keys", "longcat.chat", "#FFC300", "cn"),
-    _v("modelscope", "魔搭 ModelScope", "modelscope", "https://api-inference.modelscope.cn/v1", "MODELSCOPE_API_KEY",
+    _v("modelscope", "ModelScope", "modelscope", "https://api-inference.modelscope.cn/v1", "MODELSCOPE_API_KEY",
        "https://modelscope.cn/my/myaccesstoken", "modelscope.cn", "#624AFF", "cn",
-       note="每天有免费额度"),
+       note="Cota gratuita diária"),
     # -- outside China --
     _v("openai", "OpenAI", "openai", "https://api.openai.com/v1", "OPENAI_API_KEY",
        "https://platform.openai.com/api-keys", "openai.com", "#0D0D0D", "global",
@@ -116,15 +116,20 @@ VENDORS: list[dict[str, Any]] = [
     _v("mistral", "Mistral", "mistral", "https://api.mistral.ai/v1", "MISTRAL_API_KEY",
        "https://console.mistral.ai/api-keys", "mistral.ai", "#FA520F", "global",
        pricing={"all": ["https://mistral.ai/pricing"]}),
-    _v("perplexity", "Perplexity", "perplexity-agent", "https://api.perplexity.ai/v1", "PERPLEXITY_API_KEY",
+    _v("perplexity", "Perplexity", "perplexity-agent", "https://api.perplexity.ai", "PERPLEXITY_API_KEY",
        "https://www.perplexity.ai/account/api/keys", "perplexity.ai", "#1F7A8C", "global",
-       note="自带联网搜索"),
+       note="Busca na web integrada"),
     _v("cohere", "Cohere", "cohere", "https://api.cohere.ai/compatibility/v1", "COHERE_API_KEY",
        "https://dashboard.cohere.com/api-keys", "cohere.com", "#39594D", "global"),
     _v("groq", "Groq", "groq", "https://api.groq.com/openai/v1", "GROQ_API_KEY",
-       "https://console.groq.com/keys", "groq.com", "#F55036", "global", note="开源模型，速度极快"),
+       "https://console.groq.com/keys", "groq.com", "#F55036", "global", note="Modelo aberto, muito rápido"),
     _v("nvidia", "NVIDIA", "nvidia", "https://integrate.api.nvidia.com/v1", "NVIDIA_API_KEY",
-       "https://build.nvidia.com/settings/api-keys", "nvidia.com", "#76B900", "global", note="有免费额度"),
+       "https://build.nvidia.com/settings/api-keys", "nvidia.com", "#76B900", "global",
+       note="Tem cota gratuita, mas a conta precisa da permissão «Public API Endpoints» para conversar "
+            "com os modelos: listar modelos funciona sem ela, o que engana. Não precisa instalar NIM "
+            "nem langchain — aqui bastam a chave e o endereço compatível com OpenAI.",
+       help={"label": "Pedir a permissão «Public API Endpoints» no fórum da NVIDIA",
+             "url": "https://forums.developer.nvidia.com/c/ai-data-science/nvidia-nim/access-accounts/699"}),
     _v("together", "Together AI", "togetherai", "https://api.together.xyz/v1", "TOGETHER_API_KEY",
        "https://api.together.ai/settings/api-keys", "together.ai", "#0F6FFF", "global"),
     _v("fireworks", "Fireworks", "fireworks-ai", "https://api.fireworks.ai/inference/v1", "FIREWORKS_API_KEY",
@@ -139,29 +144,29 @@ VENDORS: list[dict[str, Any]] = [
        "https://openrouter.ai/settings/keys", "openrouter.ai", "#6467F2", "hub",
        image={"backend": "openrouter", "models": []},
        video={"backend": "openrouter", "models": [
-           {"id": "minimax/hailuo-3-max", "name": "海螺 Hailuo 3 Max", "note": "MiniMax 的视频模型"}]},
-       note="一个 key 就能用几百个模型，包括可灵、海螺、Seedance、Veo 等视频模型"),
+           {"id": "minimax/hailuo-3-max", "name": "Hailuo 3 Max", "note": "Modelo de vídeo da MiniMax"}]},
+       note="Uma key para centenas de modelos, incluindo vídeo como Kling, Hailuo, Seedance, Veo etc."),
     {"id": "fal", "name": "fal", "dev": "", "base_url": "https://fal.run", "key_env": "FAL_KEY",
      "console": "https://fal.ai/dashboard/keys", "domain": "fal.ai", "color": "#111111", "group": "hub",
-     "media_only": True, "note": "只画图和做视频：海螺 H3、Seedance、万相、可灵、Veo 都能用一个 key",
+     "media_only": True, "note": "Só imagem e vídeo: Hailuo H3, Seedance, Wanxiang, Kling e Veo com uma key",
      "image": {"backend": "fal", "models": []}, "video": {"backend": "fal", "models": [
-         {"id": "minimax-h3", "name": "海螺 H3", "note": "MiniMax 最新，原生 2K、带声音"},
-         {"id": "seedance-2.0", "name": "Seedance 2.0", "note": "字节，电影感、口型同步"},
-         {"id": "seedance-2.5", "name": "Seedance 2.5", "note": "字节旗舰，一次 30 秒"},
-         {"id": "wan-3.0", "name": "万相 3.0", "note": "阿里，2~30 秒、带声音"},
-         {"id": "kling-v3", "name": "可灵 3.0", "note": "快手，动作自然"},
-         {"id": "veo3.1", "name": "Veo 3.1", "note": "Google，电影感、带声音"}]}},
-    _v("siliconflow", "硅基流动", "siliconflow-cn", "https://api.siliconflow.cn/v1", "SILICONFLOW_API_KEY",
+         {"id": "minimax-h3", "name": "Hailuo H3", "note": "MiniMax mais recente, 2K nativo, com áudio"},
+         {"id": "seedance-2.0", "name": "Seedance 2.0", "note": "Byte, estilo cinema, sincronia labial"},
+         {"id": "seedance-2.5", "name": "Seedance 2.5", "note": "Topo da Byte, 30 segundos por vez"},
+         {"id": "wan-3.0", "name": "Wanxiang 3.0", "note": "Alibaba, 2~30 segundos, com áudio"},
+         {"id": "kling-v3", "name": "Kling 3.0", "note": "Kuaishou, movimentos naturais"},
+         {"id": "veo3.1", "name": "Veo 3.1", "note": "Google, estilo cinema, com áudio"}]}},
+    _v("siliconflow", "SiliconFlow", "siliconflow-cn", "https://api.siliconflow.cn/v1", "SILICONFLOW_API_KEY",
        "https://cloud.siliconflow.cn/account/ak", "siliconflow.cn", "#7C3AED", "hub"),
     _v("302ai", "302.AI", "302ai", "https://api.302.ai/v1", "COMPANION_302AI_KEY",
-       "https://dash.302.ai/apis/list", "302.ai", "#8E47F0", "hub", note="国内可直接付款，各家模型都有"),
+       "https://dash.302.ai/apis/list", "302.ai", "#8E47F0", "hub", note="Pagamento direto no Brasil, modelos de várias empresas"),
     _v("aihubmix", "AIHubMix", "aihubmix", "https://aihubmix.com/v1", "AIHUBMIX_API_KEY",
-       "https://aihubmix.com/token", "aihubmix.com", "#2563EB", "hub", note="国内可直接付款，各家模型都有"),
+       "https://aihubmix.com/token", "aihubmix.com", "#2563EB", "hub", note="Pagamento direto no Brasil, modelos de várias empresas"),
     _v("novita", "Novita AI", "novita-ai", "https://api.novita.ai/openai", "NOVITA_API_KEY",
        "https://novita.ai/settings/key-management", "novita.ai", "#22C55E", "hub"),
 ]
-CUSTOM = {"id": "custom", "name": "其他服务", "kinds": ["text", "image"], "group": "hub",
-          "note": "任何兼容 OpenAI 接口的服务：填地址、key 和模型 ID"}
+CUSTOM = {"id": "custom", "name": "Outros serviços", "kinds": ["text", "image"], "group": "hub",
+          "note": "Qualquer serviço compatível com API OpenAI: informe endereço, key e ID do modelo"}
 
 
 def vendor(vendor_id: str) -> Optional[dict[str, Any]]:
@@ -183,9 +188,9 @@ def kinds_of(entry: dict[str, Any]) -> list[str]:
 
 
 def _backend_models(kind: str, backend: str) -> list[dict[str, Any]]:
-    """Built-in FAL / DeepInfra media model catalog via ``muse.media.catalog``."""
+    """Built-in FAL / DeepInfra media model catalog via ``jhow.media.catalog``."""
     try:
-        from muse.media.catalog import backend_models
+        from jhow.media.catalog import backend_models
 
         rows = backend_models(kind, backend)
     except Exception as exc:
@@ -198,7 +203,7 @@ def _backend_models(kind: str, backend: str) -> list[dict[str, Any]]:
 
 def _registry() -> dict[str, Any]:
     try:
-        from muse.llm.models_dev import fetch_models_dev
+        from jhow.llm.models_dev import fetch_models_dev
 
         return fetch_models_dev(allow_network=False) or fetch_models_dev(allow_network=True) or {}
     except Exception as exc:
@@ -212,7 +217,7 @@ def _price(cost: Any, key: str) -> Optional[float]:
 
 
 def tier_for(price_in: Optional[float]) -> str:
-    """Rough class by input price (元/百万 token): a hint for 自动选择, editable later."""
+    "Classe aproximada pelo preço de entrada (yuan/milhão de tokens): uma dica para a seleção automática, editável depois."
     if price_in is None:
         return "balanced"
     return "cheap" if price_in <= 2 else "strong" if price_in >= 15 else "balanced"
@@ -281,7 +286,7 @@ def vendor_models(vendor_id: str, kind: str) -> dict[str, Any]:
         raise ValueError(f"kind 只能是 {' / '.join(KINDS)}")
     entry = vendor(vendor_id)
     if entry is None:
-        raise ValueError("没有这个服务商")
+        raise ValueError("Provedor não encontrado")
     models = _registry_models(entry["dev"], kind)
     if entry.get("login") == "chatgpt" and kind == "text":
         from .oauth_login import models as plan_models
@@ -368,7 +373,7 @@ def catalog_payload(saved_keys: set[str]) -> dict[str, Any]:
         "vendors": [
             {"id": v["id"], "name": v["name"], "kinds": kinds_of(v), "console": v["console"], "group": v["group"],
              "login": v.get("login"), "local_login": bool(v.get("login")) and local_login(v["login"]), "logo_url": f"https://www.google.com/s2/favicons?domain={v['domain']}&sz=64",
-             "color": v["color"], "note": v.get("note", ""), "has_key": ready(v)}
+             "color": v["color"], "note": v.get("note", ""), "help": v.get("help"), "has_key": ready(v)}
             for v in VENDORS
         ] + [{**CUSTOM, "console": "", "login": None, "logo_url": None, "color": None, "has_key": False}],
     }

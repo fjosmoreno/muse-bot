@@ -23,7 +23,7 @@ final class FileKindsTests: XCTestCase {
         XCTAssertEqual(FileKinds.subtitle(.pdf, pages: 4, bytes: nil), "PDF · 4 页")
         XCTAssertTrue(FileKinds.subtitle(.markdown, pages: nil, bytes: 2_600).hasPrefix("文档 · "))
         XCTAssertEqual(FileKinds.safeName("../a/b:c.md"), "b_c.md")
-        XCTAssertEqual(FileKinds.safeName(".."), "文件")
+        XCTAssertEqual(FileKinds.safeName(".."), "Arquivo")
     }
 
     func testTextReadsUTF8ChineseWindowsAndAPartialEnd() throws {
@@ -38,7 +38,7 @@ final class FileKindsTests: XCTestCase {
 
     func testTableRowsUnderstandQuotes() {
         let rows = FileKinds.rows("名字,价格\r\n\"苹果, 红\",5\n\"他说\"\"好\"\"\",3\n只有一格\n")
-        XCTAssertEqual(rows, [["名字", "价格"], ["苹果, 红", "5"], ["他说\"好\"", "3"], ["只有一格", ""]])
+        XCTAssertEqual(rows, [["Nome", "价格"], ["苹果, 红", "5"], ["他说\"好\"", "3"], ["只有一格", ""]])
         XCTAssertEqual(FileKinds.rows("a\tb\tc", separator: "\t", columns: 2), [["a", "b"]])
         XCTAssertEqual(FileKinds.rows("1\n2\n3\n4", rows: 2), [["1"], ["2"]])
     }

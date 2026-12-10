@@ -27,11 +27,11 @@ import { useClient } from "@/providers/ClientProvider";
 
 import { addGoal, fetchIdeas, refreshIdeas, type Idea, type IdeasPayload } from "./companion-api";
 
-import { ConnectSheet, connectTitle, isConnected, RECOMMENDED_GROUPS, recommendedPresets, ServiceLogo } from "./ConnectSheet";
+import { ConnectSheet, connectTitle, GOOGLE_OAUTH_PRESETS, isConnected, RECOMMENDED_GROUPS, recommendedPresets, ServiceLogo } from "./ConnectSheet";
 import { MenuGroup, MenuRow } from "./Menu";
 import { MoreServicesSheet } from "./MoreServices";
 import { isViewOnly, ManageConnectionSheet } from "./ManageConnectionSheet";
-import { GOAL_CHECKIN_PREFIX, cronLabel } from "./muse/goals";
+import { GOAL_CHECKIN_PREFIX, cronLabel } from "./jhow/goals";
 import {
   APPROVAL_TRIGGER_NAME,
   dayLabel,
@@ -40,7 +40,7 @@ import {
 } from "./presentation";
 
 /** Jobs behind 自动触发; listed as triggers, not as timed tasks. */
-export const TRIGGER_JOB_PREFIX = "自动触发：";
+export const TRIGGER_JOB_PREFIX = "Acionamento automático:";
 
 /** User-facing tasks: not system jobs, not the internal approval-receipt trigger. */
 export function visibleJobs(jobs: SessionAutomationJob[]): SessionAutomationJob[] {
@@ -86,14 +86,14 @@ function EmptyState({ title, body, icon }: { title: string; body: string; icon?:
 
 export function describeSchedule(job: SessionAutomationJob): string {
   const { schedule } = job;
-  if (schedule.kind === "at" && schedule.at_ms) return `一次 · ${dayLabel(schedule.at_ms)}`;
+  if (schedule.kind === "at" && schedule.at_ms) return `uma vez · ${dayLabel(schedule.at_ms)}`;
   if (schedule.kind === "every" && schedule.every_ms) {
     const minutes = Math.round(schedule.every_ms / 60_000);
-    return minutes >= 60 && minutes % 60 === 0 ? `每 ${minutes / 60} 小时` : `每 ${minutes} 分钟`;
+    return minutes >= 60 && minutes % 60 === 0 ? `a cada ${minutes / 60} horas` : `a cada ${minutes} minutos`;
   }
   if (schedule.kind === "cron" && schedule.expr) return cronLabel(schedule.expr);
-  if (schedule.kind === "local") return "由外部触发";
-  return "定时";
+  if (schedule.kind === "local") return "Acionado externamente";
+  return "Agendado";
 }
 
 const TONE_STYLE: Record<ActivityEntry["tone"], React.CSSProperties> = {
@@ -129,7 +129,7 @@ export function ActivityLog({ entries }: { entries: ActivityEntry[] }) {
   if (entries.length === 0) return null;
   return (
     <section className="px-4 pt-5">
-      <p className="c-muted px-1 pb-2 text-[13px] font-medium">最近做过的事</p>
+      <p className="c-muted px-1 pb-2 text-[13px] font-medium">Atividades recentes</p>
       <ul className="c-card overflow-hidden rounded-[22px]">
         {entries.map((entry, index) => (
           <li key={entry.id} className={`flex items-center gap-3 px-4 py-3 ${index > 0 ? "border-t c-divider" : ""}`}>
@@ -153,11 +153,11 @@ export function ActivityLog({ entries }: { entries: ActivityEntry[] }) {
 /* ---------- 连接 ---------- */
 
 function connectionState(preset: McpPresetInfo): { label: string; ok: boolean } {
-  if (preset.runtime_status === "connected") return { label: "已连接", ok: true };
-  if (preset.runtime_status === "connecting") return { label: "连接中", ok: false };
-  if (preset.runtime_status === "failed") return { label: "连接失败", ok: false };
-  if (preset.status === "missing_credentials") return { label: "缺少凭据", ok: false };
-  return { label: preset.enabled === false ? "已停用" : "已配置", ok: preset.enabled !== false };
+  if (preset.runtime_status === "connected") return { label: "Conectado", ok: true };
+  if (preset.runtime_status === "connecting") return { label: "Conectando", ok: false };
+  if (preset.runtime_status === "failed") return { label: "Falha na conexão", ok: false };
+  if (preset.status === "missing_credentials") return { label: "Credenciais ausentes", ok: false };
+  return { label: preset.enabled === false ? "Desativado" : "Configurado", ok: preset.enabled !== false };
 }
 
 /** 设置 → 连接: the services it can use for you. */
@@ -188,13 +188,20 @@ export function ConnectionsView({ active }: { active: boolean }) {
   }, [active, token, reloadAt]);
 
   const connected = useMemo(() => (presets ?? []).filter(isConnected), [presets]);
+  const googleWorkspaceConnected = useMemo(
+    () => (presets ?? []).some((preset) => preset.name === "google-workspace" && isConnected(preset)),
+    [presets],
+  );
   const groups = useMemo(
     () =>
       RECOMMENDED_GROUPS.map((group) => ({
         title: group.title,
-        presets: recommendedPresets(presets, group.names).filter((preset) => !isConnected(preset)),
+        presets: recommendedPresets(presets, group.names).filter(
+          (preset) => !isConnected(preset)
+            && !(googleWorkspaceConnected && GOOGLE_OAUTH_PRESETS.has(preset.name)),
+        ),
       })).filter((group) => group.presets.length > 0),
-    [presets],
+    [googleWorkspaceConnected, presets],
   );
 
   // A freshly enabled server finishes starting in the background; check back up to a bounded cap.
@@ -225,7 +232,7 @@ export function ConnectionsView({ active }: { active: boolean }) {
     <div className="flex flex-col gap-6 px-4">
       {pollExhausted && settling && (
         <div className="c-card flex items-center gap-3 rounded-2xl px-4 py-3" role="status">
-          <span className="c-muted min-w-0 flex-1 text-[13px]">部分服务仍在连接中，可手动刷新状态。</span>
+          <span className="c-muted min-w-0 flex-1 text-[13px]">Alguns serviços ainda estão conectando; você pode atualizar o status manualmente.</span>
           <button
             type="button"
             onClick={() => {
@@ -236,7 +243,7 @@ export function ConnectionsView({ active }: { active: boolean }) {
             className="c-pressable shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold"
             style={{ background: "var(--c-fill)" }}
           >
-            刷新状态
+            Atualizar status
           </button>
         </div>
       )}
@@ -244,7 +251,7 @@ export function ConnectionsView({ active }: { active: boolean }) {
         <div className="c-card flex items-center gap-3 rounded-2xl px-4 py-3" role="alert">
           <AlertCircle className="c-danger h-5 w-5 shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-medium">服务列表加载失败</p>
+            <p className="text-[14px] font-medium">Falha ao carregar a lista de serviços</p>
             <p className="c-muted truncate text-[12.5px]">{error}</p>
           </div>
           <button
@@ -256,24 +263,24 @@ export function ConnectionsView({ active }: { active: boolean }) {
             className="c-pressable shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold"
             style={{ background: "var(--c-fill)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       )}
       {presets !== null && connected.length === 0 && groups.length === 0 && (
-        <EmptyState title="还没有连接任何服务" body="邮箱、日历、地图等服务接入后，它就能直接替你操作。" />
+        <EmptyState title={"Nenhum serviço conectado ainda"} body={"Depois de conectar e-mail, calendário, mapas e outros serviços, ele poderá agir diretamente por você."} />
       )}
 
       {connected.length > 0 && (
         <section className="flex flex-col gap-1.5">
-          <h3 className="c-muted px-3.5 text-[13px]">已连接</h3>
+          <h3 className="c-muted px-3.5 text-[13px]">Conectado</h3>
           <MenuGroup>
             {connected.map((preset) => {
               const state = connectionState(preset);
               const detail = [
-                preset.tool_count ? `${preset.tool_count} 项能力` : null,
-                isViewOnly(preset) ? "只允许查看" : null,
-                !state.ok && preset.required_fields.length > 0 ? "点一下重新填写" : null,
+                preset.tool_count ? `${preset.tool_count} capacidades encontradas` : null,
+                isViewOnly(preset) ? "Somente visualização" : null,
+                !state.ok && preset.required_fields.length > 0 ? "Toque para preencher novamente" : null,
               ]
                 .filter(Boolean)
                 .join(" · ");
@@ -283,7 +290,7 @@ export function ConnectionsView({ active }: { active: boolean }) {
                   icon={<ServiceLogo preset={preset} size={28} />}
                   label={preset.display_name || preset.name}
                   detail={detail || preset.description}
-                  ariaLabel={`管理${preset.display_name || preset.name}`}
+                  ariaLabel={`Gerenciar${preset.display_name || preset.name}`}
                   onSelect={() => setManagingName(preset.name)}
                   trailing={
                     <span className="flex shrink-0 items-center gap-1.5 text-[13px]">
@@ -319,7 +326,7 @@ export function ConnectionsView({ active }: { active: boolean }) {
                     className="c-primary min-h-8 shrink-0 rounded-full px-3.5 text-[13px] font-semibold"
                     aria-label={connectTitle(preset)}
                   >
-                    连接
+                    Conectar
                   </button>
                 }
               />
@@ -328,8 +335,8 @@ export function ConnectionsView({ active }: { active: boolean }) {
         </section>
       ))}
 
-      <MenuGroup footnote="Notion、GitHub、飞书等更多服务，或者自己添加一个。">
-        <MenuRow icon={<PlugZap className="h-4 w-4" />} label="添加其他服务" onSelect={() => setMoreOpen(true)} />
+      <MenuGroup footnote={"Notion, GitHub, n8n e outros serviços, ou adicione um você mesmo."}>
+        <MenuRow icon={<PlugZap className="h-4 w-4" />} label={"Adicionar outro serviço"} onSelect={() => setMoreOpen(true)} />
       </MenuGroup>
 
       <MoreServicesSheet
@@ -366,7 +373,7 @@ export function ConnectionsView({ active }: { active: boolean }) {
 function formatIdeasUpdated(generatedAt: number | undefined): string | undefined {
   if (!generatedAt || !Number.isFinite(generatedAt)) return undefined;
   const ms = generatedAt > 1e12 ? generatedAt : generatedAt * 1000;
-  return `更新于 ${dayLabel(ms)}`;
+  return `Atualizado em ${dayLabel(ms)}`;
 }
 
 export function IdeasView({
@@ -427,14 +434,14 @@ export function IdeasView({
   return (
     <div>
       <PageTitle
-        title="点子"
+        title={"Ideias"}
         subtitle={payload?.ideas.length ? formatIdeasUpdated(payload.generated_at) : undefined}
         trailing={
           <button
             type="button"
             disabled={loading}
             onClick={() => run(true)}
-            aria-label="换一批"
+            aria-label={"Trocar lote"}
             className="c-pressable grid h-11 w-11 shrink-0 place-items-center rounded-full disabled:opacity-50"
             style={{ background: "var(--c-fill)" }}
           >
@@ -452,7 +459,7 @@ export function IdeasView({
             className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px]"
             style={{ background: "var(--c-fill)" }}
           >
-            关闭
+            Fechar
           </button>
         </div>
       )}
@@ -467,7 +474,7 @@ export function IdeasView({
             className="c-pressable shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold disabled:opacity-50"
             style={{ background: "var(--c-fill)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       )}
@@ -477,7 +484,7 @@ export function IdeasView({
           role="status"
         >
           <Loader2 className="h-4 w-4 shrink-0 animate-spin" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
-          <span>正在结合最新聊天换一批点子…</span>
+          <span>Combinando com o chat mais recente para trocar o lote de ideias…</span>
         </div>
       )}
       {loading && !payload ? (
@@ -491,21 +498,21 @@ export function IdeasView({
           </span>
           <p className="mt-4 flex items-center gap-2 text-[15px] font-medium">
             <Loader2 className="h-4 w-4 animate-spin" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
-            正在构思能顺手帮你的事…
+            Pensando em algo que possa te ajudar de forma prática…
           </p>
-          <p className="c-muted mt-1 text-[13px]">结合最近的聊天与记忆挑选中</p>
+          <p className="c-muted mt-1 text-[13px]">Selecionando com base nas conversas e memórias recentes</p>
         </div>
       ) : error && !payload ? (
         <div className="c-card mx-5 mt-4 flex flex-col items-center rounded-3xl px-6 py-7 text-center" role="alert">
           <AlertCircle className="c-danger h-7 w-7" aria-hidden="true" />
-          <p className="mt-2.5 text-[15.5px] font-semibold">点子没加载出来</p>
+          <p className="mt-2.5 text-[15.5px] font-semibold">As ideias não carregaram</p>
           <p className="c-muted mt-1 max-w-xs text-[13.5px] leading-relaxed">{error}</p>
           <button
             type="button"
             onClick={() => void run(false)}
             className="c-primary mt-4 min-h-10 rounded-full px-5 text-[14px] font-semibold"
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       ) : !payload?.ideas.length ? (
@@ -517,9 +524,9 @@ export function IdeasView({
           >
             <Sparkles className="h-7 w-7" />
           </span>
-          <p className="mt-2 text-[16px] font-semibold">暂时还没有新点子</p>
+          <p className="mt-2 text-[16px] font-semibold">Ainda não há novas ideias</p>
           <p className="c-muted max-w-xs text-[13.5px] leading-relaxed">
-            多跟它聊几句你的日常和打算，或者现在让它结合记忆想几个能顺手帮你的事。
+            Converse mais com ele sobre o seu dia a dia e seus planos, ou agora peça para ele pensar em algumas coisas que possam te ajudar de forma prática com base na memória.
           </p>
           <button
             type="button"
@@ -527,7 +534,7 @@ export function IdeasView({
             onClick={() => void run(true)}
             className="c-primary mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-[14.5px] font-semibold disabled:opacity-50"
           >
-            <Sparkles className="h-4 w-4" aria-hidden="true" /> 现在想几个
+            <Sparkles className="h-4 w-4" aria-hidden="true" /> Pensar agora em algumas
           </button>
         </div>
       ) : (
@@ -574,7 +581,7 @@ export function IdeasView({
                     className="c-primary inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-semibold"
                   >
                     <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                    立即去做
+                    Fazer imediatamente
                   </button>
                   <div className="flex gap-2">
                     {onDraft && (
@@ -585,7 +592,7 @@ export function IdeasView({
                         style={{ background: "var(--c-fill)" }}
                       >
                         <PenLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        填入输入框
+                        Preencher no campo de entrada
                       </button>
                     )}
                     <button
@@ -602,7 +609,7 @@ export function IdeasView({
                       ) : (
                         <Target className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       )}
-                      {savedAsGoal ? "已定为目标" : "定为目标"}
+                      {savedAsGoal ? "Já definido como meta" : "Definir como meta"}
                     </button>
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 /*
- * Files in the chat, as Muse shows a document (its first page, then its name and kind), and the
+ * Files in the chat, as Jhow shows a document (its first page, then its name and kind), and the
  * small things around a reply the chat apps have: its words as read out (朗读), and what it saved
  * about the user on the way (已记住). Pure, so the thread and the tests share it.
  */
@@ -54,19 +54,19 @@ export function fileKind(name: string): FileKind {
 
 const WORDS: Record<FileKind, string> = {
   pdf: "PDF",
-  markdown: "文档",
-  word: "文档",
-  text: "文本",
-  code: "代码",
-  table: "表格",
-  sheet: "表格",
-  web: "网页",
-  svg: "矢量图",
-  mermaid: "流程图",
-  slides: "演示文稿",
-  audio: "音频",
-  archive: "压缩包",
-  other: "文件",
+  markdown: "Documento",
+  word: "Documento",
+  text: "Texto",
+  code: "Código",
+  table: "Tabela",
+  sheet: "Tabela",
+  web: "Página web",
+  svg: "Gráfico vetorial",
+  mermaid: "Fluxograma",
+  slides: "Apresentação",
+  audio: "Áudio",
+  archive: "Arquivo compactado",
+  other: "Arquivo",
 };
 
 /** The words under its name. */
@@ -384,7 +384,7 @@ export function artifactHtmlDocument(html: string, dark = false): string {
       doc.documentElement.insertBefore(head, doc.documentElement.firstChild);
     }
     const style = doc.createElement("style");
-    style.setAttribute("data-muse-base", "1");
+    style.setAttribute("data-jhow-base", "1");
     style.textContent = baseCss;
     head.insertBefore(style, head.firstChild);
     const meta = doc.createElement("meta");
@@ -394,7 +394,7 @@ export function artifactHtmlDocument(html: string, dark = false): string {
     return `<!doctype html>${doc.documentElement.outerHTML}`;
   }
   const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
-  const style = `<style data-muse-base="1">${baseCss}</style>`;
+  const style = `<style data-jhow-base="1">${baseCss}</style>`;
   const safeBody = html.replace(
     /<\/?(?:html|head|body)\b[^>]*>|<meta\b[^>]*http-equiv\b[^>]*>|<base\b[^>]*>|<!doctype[^>]*>/gi,
     "",
@@ -522,7 +522,7 @@ export function svgPageDocument(svg: string, dark = false): string {
 export function spokenText(reply: string): string {
   const rules: [RegExp, string][] = [
     [/```(?:card|json|ui)[ \t]*\n[\s\S]*?(?:\n```|$)/g, ""],
-    [/```[\s\S]*?```/g, "（代码略）"],
+    [/```[\s\S]*?```/g, "(código omitido)"],
     [/!\[[^\]]*\]\([^)]*\)/g, ""],
     [/\[([^\]]+)\]\([^)]*\)/g, "$1"],
     [/https?:\/\/\S+/g, ""],

@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a file the companion sent is, for its card in the chat (as Muse shows a document: its first
+/// What a file the companion sent is, for its card in the chat (as Jhow shows a document: its first
 /// page, then its name and kind): the mark on its icon, the words under its name, how the page is drawn.
 enum FileKind: String, Equatable, Sendable {
     case pdf, markdown, text, code, table, web, svg, word, sheet, slides, audio, archive, other
@@ -33,12 +33,12 @@ enum FileKind: String, Equatable, Sendable {
         case .text: return "文本"
         case .code: return "代码"
         case .table, .sheet: return "表格"
-        case .web: return "网页"
+        case .web: return "Página web"
         case .svg: return "矢量图"
         case .slides: return "演示文稿"
-        case .audio: return "音频"
+        case .audio: return "Áudio"
         case .archive: return "压缩包"
-        case .other: return "文件"
+        case .other: return "Arquivo"
         }
     }
 
@@ -88,7 +88,7 @@ enum FileKinds {
         let last = (name.replacingOccurrences(of: "\\", with: "/") as NSString).lastPathComponent
         let clean = last.components(separatedBy: CharacterSet(charactersIn: "/:\0")).joined(separator: "_")
             .trimmingCharacters(in: CharacterSet(charactersIn: ". "))
-        return clean.isEmpty ? "文件" : clean
+        return clean.isEmpty ? "Arquivo" : clean
     }
 
     /// The start of a file's text: UTF-8, else GB18030 (what Chinese Windows writes), else as much as

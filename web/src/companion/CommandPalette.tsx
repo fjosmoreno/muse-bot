@@ -36,7 +36,7 @@ import {
   type PromptSnippet,
   type SearchScope,
 } from "./companion-api";
-import { TABS, type MuseTab } from "./muse/Shell";
+import { TABS, type JhowTab } from "./jhow/Shell";
 import type { ExportFormat } from "./exportThread";
 import { useBackKey, useDialogFocus } from "./Screen";
 import type { SettingsPage } from "./Settings";
@@ -50,7 +50,7 @@ export interface CommandPaletteProps {
   snippets?: PromptSnippet[];
   canExport?: boolean;
   onClose: () => void;
-  onSelectTab: (tab: MuseTab) => void;
+  onSelectTab: (tab: JhowTab) => void;
   onSelectSideChat: (chatId: string) => void;
   onNewSideChat: () => void;
   onSelectHelper: (helperId: string) => void;
@@ -68,10 +68,10 @@ export interface CommandPaletteProps {
 }
 
 const SCOPE_OPTIONS: Array<{ id: SearchScope; label: string }> = [
-  { id: "all", label: "全部" },
-  { id: "main", label: "主对话" },
-  { id: "sides", label: "旁聊" },
-  { id: "helpers", label: "帮手" },
+  { id: "all", label: "Todos" },
+  { id: "main", label: "Conversa principal" },
+  { id: "sides", label: "Conversa paralela" },
+  { id: "helpers", label: "Assistente" },
 ];
 
 interface PaletteItem {
@@ -196,7 +196,7 @@ function formatHitDate(ms: number): string {
   const now = new Date();
   return date.toDateString() === now.toDateString()
     ? date.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false })
-    : `${date.getMonth() + 1}月${date.getDate()}日`;
+    : `${date.getDate()}/${date.getMonth() + 1}`;
 }
 
 /**
@@ -290,7 +290,7 @@ export function CommandPalette({
           if (err instanceof DOMException && err.name === "AbortError") return;
           setHits([]);
           setSearching(false);
-          setSearchError("搜索暂时不可用");
+          setSearchError("Pesquisa temporariamente indisponível");
         });
     }, 150);
 
@@ -307,10 +307,10 @@ export function CommandPalette({
     for (const tab of TABS) {
       items.push({
         id: `tab:${tab.id}`,
-        section: "主界面",
+        section: "Interface principal",
         label: tab.label,
-        detail: "切换标签页",
-        keywords: `${tab.label} ${tab.id} tab 标签`,
+        detail: "Alternar abas",
+        keywords: `${tab.label} ${tab.id} aba`,
         icon: <span className="inline-flex scale-[0.72] opacity-80">{tab.icon(false)}</span>,
         run: () => {
           onSelectTab(tab.id);
@@ -324,13 +324,13 @@ export function CommandPalette({
       .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
     for (const chat of orderedSideChats.slice(0, 6)) {
-      const title = chat.title || "未命名旁聊";
+      const title = chat.title || "Conversa paralela sem nome";
       items.push({
         id: `side:${chat.chatId}`,
-        section: "最近旁聊",
+        section: "Conversas paralelas recentes",
         label: chat.pinned ? `📌 ${title}` : title,
-        detail: chat.preview || "旁聊会话",
-        keywords: `${title} 旁聊 side chat${chat.pinned ? " 置顶 pinned" : ""}`,
+        detail: chat.preview || "Conversa paralela",
+        keywords: `${title} chat lateral${chat.pinned ? " fixado no topo" : ""}`,
         icon: chat.pinned ? (
           <Pin className="h-4 w-4" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
         ) : (
@@ -346,10 +346,10 @@ export function CommandPalette({
     if (onOpenKnowledge) {
       items.push({
         id: "tab:knowledge",
-        section: "主界面",
-        label: "知识库",
-        detail: "全文检索与分块阅读个人知识资料",
-        keywords: "知识库 资料 文档 检索 knowledge vault rag fts",
+        section: "Interface principal",
+        label: "Base de conhecimento",
+        detail: "Pesquisa completa e leitura em blocos de materiais de conhecimento pessoal",
+        keywords: "Base de conhecimento materiais documentos pesquisa knowledge vault rag fts",
         icon: <BookOpen className="h-4 w-4" aria-hidden="true" />,
         run: () => {
           onOpenKnowledge();
@@ -361,10 +361,10 @@ export function CommandPalette({
     if (onOpenBookmarks) {
       items.push({
         id: "action:bookmarks",
-        section: "主界面",
-        label: "我的收藏",
-        detail: "查看跨会话精选消息与收藏备注",
-        keywords: "我的收藏 收藏 书签 星标 bookmarks starred saved",
+        section: "Interface principal",
+        label: "Meus favoritos",
+        detail: "Ver mensagens selecionadas entre sessões e notas favoritas",
+        keywords: "Meus favoritos favoritos marcadores estrelas bookmarks starred saved",
         icon: <Star className="h-4 w-4" aria-hidden="true" />,
         run: () => {
           onClose();
@@ -376,10 +376,10 @@ export function CommandPalette({
     for (const helper of helpers) {
       items.push({
         id: `helper:${helper.id}`,
-        section: "帮手",
+        section: "Assistente",
         label: helper.name,
-        detail: helper.title || "专长帮手",
-        keywords: `${helper.name} ${helper.title} helper 帮手`,
+        detail: helper.title || "Ajudante especialista",
+        keywords: `${helper.name} ${helper.title} assistente`,
         icon: helper.emoji ? (
           <span className="text-[16px] leading-none" aria-hidden="true">{helper.emoji}</span>
         ) : (
@@ -395,9 +395,9 @@ export function CommandPalette({
     const settingShortcuts: Array<{ id: string; label: string; detail: string; keywords: string; icon?: ReactNode; run: () => void }> = [
       {
         id: "setting:models",
-        label: "模型设置",
-        detail: "切换默认或路由模型",
-        keywords: "模型 models settings 设置",
+        label: "Configurações do modelo",
+        detail: "Alternar modelo padrão ou de roteamento",
+        keywords: "Modelo models settings configurações",
         run: () => {
           onOpenSettings("models");
           onClose();
@@ -405,9 +405,9 @@ export function CommandPalette({
       },
       {
         id: "setting:usage",
-        label: "用量统计",
-        detail: "查看近 14 天趋势、缓存省钱与花费估算",
-        keywords: "用量 统计 费用 缓存 usage cost tokens analytics",
+        label: "Estatísticas de uso",
+        detail: "Ver tendências dos últimos 14 dias, economia com cache e estimativa de gastos",
+        keywords: "Uso estatísticas custos cache usage cost tokens analytics",
         icon: <BarChart3 className="h-4 w-4" aria-hidden="true" />,
         run: () => {
           onOpenSettings("usage");
@@ -418,9 +418,9 @@ export function CommandPalette({
         ? [
             {
               id: "setting:appearance",
-              label: "外观设置",
-              detail: "调整深浅模式与宠物尺寸",
-              keywords: "外观 主题 宠物 尺寸 appearance theme dock",
+              label: "Configurações de aparência",
+              detail: "Ajustar modo claro/escuro e tamanho do pet",
+              keywords: "Aparência tema pet tamanho appearance theme dock",
               icon: <Palette className="h-4 w-4" aria-hidden="true" />,
               run: () => {
                 onClose();
@@ -431,9 +431,9 @@ export function CommandPalette({
         : []),
       {
         id: "setting:memory",
-        label: "记忆管理",
-        detail: "查看、编辑和置顶长期记忆",
-        keywords: "记忆 memory identity 身份 settings 设置",
+        label: "Gerenciamento de memória",
+        detail: "Ver, editar e fixar memórias de longo prazo",
+        keywords: "Memória memory identity identidade settings configurações",
         run: () => {
           onClose();
           onOpenMemory();
@@ -441,9 +441,9 @@ export function CommandPalette({
       },
       {
         id: "setting:skills",
-        label: "技能管理",
-        detail: "查看伙伴已学会的技能",
-        keywords: "技能 skills settings 设置",
+        label: "Gerenciamento de habilidades",
+        detail: "Ver habilidades aprendidas pelo parceiro",
+        keywords: "habilidades skills ajustes settings",
         run: () => {
           onOpenSettings("skills");
           onClose();
@@ -451,9 +451,9 @@ export function CommandPalette({
       },
       {
         id: "setting:prompts",
-        label: "快捷提示词",
-        detail: "管理 /指令 模板与 {{input}} 占位符",
-        keywords: "快捷提示词 提示词 模板 prompts snippets slash / settings 设置",
+        label: "Prompts rápidos",
+        detail: "Gerenciar modelos de /comando e placeholders {{input}}",
+        keywords: "prompts atalhos modelos slash snippets ajustes settings",
         icon: <Terminal className="h-4 w-4" aria-hidden="true" />,
         run: () => {
           onOpenSettings("prompts");
@@ -462,9 +462,9 @@ export function CommandPalette({
       },
       {
         id: "setting:proactive",
-        label: "主动关心与早报",
-        detail: "每日早报、关心频率与免打扰时段",
-        keywords: "主动关心 早报 免打扰 proactive routines quiet settings 设置",
+        label: "Cuidado proativo e resumo matinal",
+        detail: "Resumo diário, frequência de cuidado e horário de silêncio",
+        keywords: "acompanhamento resumo diário silencioso rotinas proactive routines quiet ajustes settings",
         icon: <Clock className="h-4 w-4" aria-hidden="true" />,
         run: () => {
           onOpenSettings("proactive");
@@ -473,9 +473,9 @@ export function CommandPalette({
       },
       {
         id: "setting:connections",
-        label: "连接设置",
-        detail: "MCP 与外部工具连接",
-        keywords: "连接 connections mcp settings 设置",
+        label: "Configurações de conexão",
+        detail: "Conexões MCP e ferramentas externas",
+        keywords: "conexões connections mcp ajustes settings",
         run: () => {
           onOpenSettings("connections");
           onClose();
@@ -483,9 +483,9 @@ export function CommandPalette({
       },
       {
         id: "setting:permissions",
-        label: "权限设置",
-        detail: "审批规则与沙盒限制",
-        keywords: "权限 permissions approval settings 设置",
+        label: "Configurações de permissões",
+        detail: "Regras de aprovação e restrições de sandbox",
+        keywords: "permissões permissions aprovação approval ajustes settings",
         run: () => {
           onOpenSettings("permissions");
           onClose();
@@ -493,9 +493,9 @@ export function CommandPalette({
       },
       {
         id: "setting:backup",
-        label: "备份与迁移",
-        detail: "零密钥脱敏个人档案导出与恢复",
-        keywords: "备份 迁移 导出 恢复 档案 backup export import profile settings 设置",
+        label: "Backup e migração",
+        detail: "Exportação e restauração de perfil pessoal com anonimização sem chave",
+        keywords: "backup migração exportar restaurar perfil export import profile ajustes settings",
         icon: <Archive className="h-4 w-4" aria-hidden="true" />,
         run: () => {
           onOpenSettings("backup");
@@ -506,7 +506,7 @@ export function CommandPalette({
     for (const entry of settingShortcuts) {
       items.push({
         id: entry.id,
-        section: "常用设置",
+        section: "Configurações frequentes",
         label: entry.label,
         detail: entry.detail,
         keywords: entry.keywords,
@@ -518,10 +518,10 @@ export function CommandPalette({
     for (const snippet of snippets) {
       items.push({
         id: `snippet:${snippet.id}`,
-        section: "快捷提示词",
+        section: "Prompts rápidos",
         label: `/${snippet.command} · ${snippet.title}`,
-        detail: snippet.category || (snippet.pinned ? "已置顶" : "插入模板"),
-        keywords: `/${snippet.command} ${snippet.command} ${snippet.title} ${snippet.category} ${snippet.body} prompt snippet 提示词`,
+        detail: snippet.category || (snippet.pinned ? "Fixado" : "Inserir modelo"),
+        keywords: `/${snippet.command} ${snippet.command} ${snippet.title} ${snippet.category} ${snippet.body} trecho de prompt`,
         icon: <Terminal className="h-4 w-4" aria-hidden="true" />,
         run: () => {
           if (onUsePrompt) {
@@ -540,10 +540,10 @@ export function CommandPalette({
 
     items.push({
       id: "action:new-side",
-      section: "快捷操作",
-      label: "新建旁聊",
-      detail: "Cmd/Ctrl+Shift+O · 开一个独立主题对话",
-      keywords: "新建 旁聊 new side chat",
+      section: "Ações rápidas",
+      label: "Nova conversa paralela",
+      detail: "Cmd/Ctrl+Shift+O · Abrir uma conversa de tópico independente",
+      keywords: "novo chat paralelo new side chat",
       icon: <Plus className="h-4 w-4" aria-hidden="true" />,
       shortcut: newSideShortcut,
       run: () => {
@@ -554,10 +554,10 @@ export function CommandPalette({
     if (onPruneEmptyChats) {
       items.push({
         id: "action:prune-empty",
-        section: "快捷操作",
-        label: "清理空旁聊",
-        detail: emptySideChatCount > 0 ? `可清理 ${emptySideChatCount} 个未发消息的空旁聊` : "一键清理无消息的空旁聊",
-        keywords: "清理 空 旁聊 prune empty chats",
+        section: "Ações rápidas",
+        label: "Limpar conversas paralelas vazias",
+        detail: emptySideChatCount > 0 ? `É possível limpar ${emptySideChatCount} chats laterais vazios sem mensagens` : "Limpar com um clique conversas paralelas sem mensagens",
+        keywords: "limpar chats paralelos vazios prune empty chats",
         icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
         run: () => {
           onClose();
@@ -569,10 +569,10 @@ export function CommandPalette({
       items.push(
         {
           id: "action:export",
-          section: "快捷操作",
-          label: "导出当前对话",
-          detail: `${activeChatTitle || "当前对话"} · Markdown`,
-          keywords: "导出 对话 export markdown md 分享",
+          section: "Ações rápidas",
+          label: "Exportar conversa atual",
+          detail: `${activeChatTitle || "Conversa atual"} · Markdown`,
+          keywords: "exportar conversa export markdown md compartilhar",
           icon: <Download className="h-4 w-4" aria-hidden="true" />,
           run: () => {
             onClose();
@@ -581,10 +581,10 @@ export function CommandPalette({
         },
         {
           id: "action:export-html",
-          section: "快捷操作",
-          label: "导出离线网页 (.html)",
-          detail: `${activeChatTitle || "当前对话"} · 单文件离线 HTML`,
-          keywords: "导出 离线 网页 export html report 分享",
+          section: "Ações rápidas",
+          label: "Exportar página offline (.html)",
+          detail: `${activeChatTitle || "Conversa atual"} · HTML offline de arquivo único`,
+          keywords: "exportar página offline export html report compartilhar",
           icon: <Download className="h-4 w-4" aria-hidden="true" />,
           run: () => {
             onClose();
@@ -593,10 +593,10 @@ export function CommandPalette({
         },
         {
           id: "action:export-json",
-          section: "快捷操作",
-          label: "导出结构化数据 (.json)",
-          detail: `${activeChatTitle || "当前对话"} · JSON`,
-          keywords: "导出 对话 export json 数据 备份",
+          section: "Ações rápidas",
+          label: "Exportar dados estruturados (.json)",
+          detail: `${activeChatTitle || "Conversa atual"} · JSON`,
+          keywords: "Exportar conversa export json dados backup",
           icon: <Download className="h-4 w-4" aria-hidden="true" />,
           run: () => {
             onClose();
@@ -607,10 +607,10 @@ export function CommandPalette({
     }
     items.push({
       id: "action:theme",
-      section: "快捷操作",
-      label: isDark ? "切换到浅色主题" : "切换到深色主题",
-      detail: isDark ? "当前：深色外观" : "当前：浅色外观",
-      keywords: "主题 深色 浅色 theme dark light 外观",
+      section: "Ações rápidas",
+      label: isDark ? "Mudar para tema claro" : "Mudar para tema escuro",
+      detail: isDark ? "Atual: aparência escura" : "Atual: aparência clara",
+      keywords: "Tema escuro claro theme dark light aparência",
       icon: isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />,
       run: () => {
         if (onToggleTheme) {
@@ -659,8 +659,8 @@ export function CommandPalette({
     );
     const searchItems: PaletteItem[] = hits.map((hit, idx) => ({
       id: `hit:${hit.chat_id}:${hit.turn_id ?? idx}:${hit.at_ms}`,
-      section: "聊天记录命中",
-      label: hit.title || hit.chat_title || "对话",
+      section: "Correspondências no histórico de chat",
+      label: hit.title || hit.chat_title || "Conversa",
       detail: formatHitDate(hit.at_ms),
       keywords: "",
       icon: <Sparkles className="h-4 w-4" aria-hidden="true" />,
@@ -723,7 +723,7 @@ export function CommandPalette({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="全局指令面板"
+        aria-label={"Painel de comandos global"}
         onKeyDown={handleKeyDown}
         data-testid="command-palette-panel"
         className="c-glass-panel c-rise flex max-h-[76vh] w-full max-w-xl flex-col overflow-hidden rounded-[24px] border backdrop-blur-2xl"
@@ -740,15 +740,15 @@ export function CommandPalette({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索全部对话、切换页面或执行指令…"
-            aria-label="搜索对话或输入指令"
+            placeholder={"Pesquisar todas as conversas, mudar de página ou executar comandos…"}
+            aria-label={"Pesquisar conversas ou inserir comandos"}
             className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[color:var(--c-text-muted)] sm:text-[15.5px]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              aria-label="清空搜索"
+              aria-label={"Limpar pesquisa"}
               className="c-pressable grid h-7 w-7 place-items-center rounded-full"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -757,10 +757,10 @@ export function CommandPalette({
           <span
             className="hidden shrink-0 items-center gap-1 sm:inline-flex"
             data-testid="command-palette-shortcut"
-            title={`${newSideShortcut} 随时新开旁聊`}
+            title={`${newSideShortcut}Abrir novo chat lateral a qualquer momento`}
           >
             <Keycap>{newSideShortcut}</Keycap>
-            <span className="c-muted text-[11px]">新旁聊</span>
+            <span className="c-muted text-[11px]">Nova conversa paralela</span>
           </span>
         </div>
 
@@ -782,14 +782,14 @@ export function CommandPalette({
               </button>
             );
           })}
-          {searching && <span className="c-muted ml-auto text-[12px]">正在搜索…</span>}
+          {searching && <span className="c-muted ml-auto text-[12px]">Pesquisando…</span>}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2" role="listbox" aria-label="指令与搜索结果">
+        <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2" role="listbox" aria-label={"Comandos e resultados da pesquisa"}>
           {searchError && <p className="c-muted px-3 py-2 text-[12.5px]">{searchError}</p>}
           {groupedSections.length === 0 ? (
             <p className="c-muted py-10 text-center text-[13.5px]">
-              {searching ? "正在翻找记录…" : "没有匹配的对话或指令"}
+              {searching ? "Procurando nos registros…" : "Nenhuma conversa ou comando correspondente"}
             </p>
           ) : (
             groupedSections.map(([section, entries]) => (
@@ -834,7 +834,7 @@ export function CommandPalette({
                           </span>
                           {item.hit && (
                             <span className="c-muted mt-0.5 line-clamp-2 block text-[12.5px] leading-snug">
-                              {item.hit.role === "user" ? "我：" : item.hit.helper ? "帮手：" : "伙伴："}
+                              {item.hit.role === "user" ? "Eu:" : item.hit.helper ? "Assistente:" : "Parceiro:"}
                               {renderMatchedSnippet(item.hit.snippet || item.hit.text, item.hit.matches, trimmed)}
                             </span>
                           )}
@@ -861,21 +861,21 @@ export function CommandPalette({
           <span className="inline-flex items-center gap-1">
             <Keycap>↑</Keycap>
             <Keycap>↓</Keycap>
-            移动
+            Mover
           </span>
           <span aria-hidden="true">·</span>
           <span className="inline-flex items-center gap-1">
             <Keycap>↵</Keycap>
-            执行
+            Executar
           </span>
           <span aria-hidden="true">·</span>
           <span className="inline-flex items-center gap-1">
             <Keycap>Esc</Keycap>
-            关闭
+            Fechar
           </span>
           <span className="ml-auto inline-flex items-center gap-1">
             <Keycap>{isApple ? "⌘K" : "Ctrl K"}</Keycap>
-            唤起面板
+            Abrir painel
           </span>
         </div>
       </div>

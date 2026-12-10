@@ -60,7 +60,7 @@ class CheckedListTest(unittest.TestCase):
         ids = [m["id"] for m in listed["models"]]
         self.assertEqual(ids[:2], ["MiniMax-H3-Lite", "MiniMax-Hailuo-2.3-Fast"])
         lite = listed["models"][0]
-        self.assertEqual((lite["name"], lite["price"]["rows"][0]["price"], lite["checked"]), ("海螺 H3 Lite", 0.26, True))
+        self.assertEqual((lite["name"], lite["price"]["rows"][0]["price"], lite["checked"]), ("Hailuo H3 Lite", 0.26, True))
         self.assertTrue(next(m for m in listed["models"] if m["id"] == "MiniMax-H3-Max")["missing"])
         self.assertTrue(listed["checked"]["sources"])
 
@@ -69,10 +69,10 @@ class MediaUsageTest(unittest.TestCase):
     def test_pictures_and_clips_are_counted_and_priced(self):
         folder, (models,) = load("models")
         data = models.read_models()
-        data["media"]["video"]["models"]["海螺"] = {"vendor": "minimax", "backend": "companion-minimax", "provider": "p",
+        data["media"]["video"]["models"]["Hailuo"] = {"vendor": "minimax", "backend": "companion-minimax", "provider": "p",
                                                   "model": "MiniMax-H3-Lite",
                                                   "price": {"unit": "second", "rows": [{"spec": "768P", "price": 0.26}]}}
-        data["media"]["video"]["active"] = "海螺"
+        data["media"]["video"]["active"] = "Hailuo"
         data["media"]["image"]["models"]["画"] = {"vendor": None, "backend": "openai", "provider": "p", "model": "img"}
         data["media"]["image"]["active"] = "画"
         models._write_json(models._models_path(), data)
@@ -80,7 +80,7 @@ class MediaUsageTest(unittest.TestCase):
             models.record_media("video", seconds=4, resolution="768p")
         models.record_media("image", count=2)
         rows = {r["name"]: r for r in models._media_period(time.time() - 60, models.read_models())}
-        self.assertEqual((rows["海螺"]["count"], rows["海螺"]["seconds"], rows["海螺"]["cost"]), (4, 16.0, 4.16))
+        self.assertEqual((rows["Hailuo"]["count"], rows["Hailuo"]["seconds"], rows["Hailuo"]["cost"]), (4, 16.0, 4.16))
         self.assertEqual((rows["画"]["count"], rows["画"]["cost"]), (2, None))  # no price yet
         self.assertEqual(models._media_period(time.time() + 60, models.read_models()), [])
 
@@ -103,13 +103,13 @@ class MediaUsageTest(unittest.TestCase):
         _, (models,) = load("models")
         models._services = lambda: {}
         data = models.read_models()
-        data["media"]["video"]["models"]["海螺"] = {"vendor": "minimax", "backend": "b", "provider": "p", "model": "MiniMax-H3-Lite"}
+        data["media"]["video"]["models"]["Hailuo"] = {"vendor": "minimax", "backend": "b", "provider": "p", "model": "MiniMax-H3-Lite"}
         data["media"]["video"]["models"]["别家"] = {"vendor": "fal", "backend": "b", "provider": "p", "model": "MiniMax-H3-Lite"}
         models._write_json(models._models_path(), data)
         price = {"unit": "second", "rows": [{"spec": "768P", "price": 0.26}]}
         models.update_checked_prices("minimax", "video", {"MiniMax-H3-Lite": price})
         after = models.read_models()["media"]["video"]["models"]
-        self.assertEqual(after["海螺"]["price"], price)
+        self.assertEqual(after["Hailuo"]["price"], price)
         self.assertNotIn("price", after["别家"])  # another company's model of the same name
 
 

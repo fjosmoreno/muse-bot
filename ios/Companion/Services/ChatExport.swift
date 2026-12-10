@@ -30,7 +30,7 @@ enum ChatExportFiles {
 extension CompanionStore {
     /// `GET /api/sessions/websocket:<id>/export?format=…` as text (Markdown, standalone HTML or JSON).
     func exportChatText(chatId: String, format: ChatExportFormat) async throws -> String {
-        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("连接后再试一次") }
+        guard let api, !api.apiToken.isEmpty else { throw ServiceError.message("Conecte e tente de novo") }
         guard !chatId.isEmpty else { throw ServiceError.message("找不到这个对话") }
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         let encodedKey = ("websocket:" + chatId).addingPercentEncoding(withAllowedCharacters: allowed) ?? chatId

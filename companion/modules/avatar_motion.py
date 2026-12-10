@@ -1,4 +1,4 @@
-"""The companion's look in motion, as Muse does it: from the still picture of a look, the video
+"""The companion's look in motion, as Jhow does it: from the still picture of a look, the video
 model set in 模型 makes one short clip per state — 待机 (idle), 思考 (thinking), 干活 (working),
 等回复 (waiting) — inferring how the hair sways, the eyes blink, the head tilts; the app then plays
 the clip that matches what the companion is doing. Each clip starts from the picture of that state
@@ -65,7 +65,7 @@ STATES = {
 # The picture each state's clip starts from, when the look has it (else the main picture).
 _START = {"working": "working.webp"}
 
-LABELS = {"idle": "待机", "thinking": "思考", "working": "干活", "waiting": "等回复"}
+LABELS = {"idle": "Em espera", "thinking": "Pensando", "working": "Trabalhando", "waiting": "Aguardando resposta"}
 # What each clip shows, in words for 资源库 (the prompt itself is for the video model).
 SAYS = {"idle": "待机：轻轻呼吸、慢慢眨眼，头发和衣服微微摆动",
         "thinking": "思考：抬眼看向一侧、歪头、手托下巴",
@@ -105,7 +105,7 @@ def _first_frame(folder: Path, state: str = "idle") -> str:
 
 
 def _clip(prompt: str, first_frame: str) -> tuple[Optional[Path], str]:
-    from muse.media.video import _handle_video_generate
+    from jhow.media.video import _handle_video_generate
 
     try:
         result = json.loads(_handle_video_generate({
@@ -213,7 +213,7 @@ def file_clip(avatar_id: str, state: str, video: Path) -> None:
 
     name = str(avatars._meta(avatar_id)[1].get("name") or "形象")[:20]
     try:
-        import_file(video, key=f"avatar:{avatar_id}:clip_{state}:{video.stem}", title=f"形象动作·{LABELS[state]}：{name}",
+        import_file(video, key=f"avatar:{avatar_id}:clip_{state}:{video.stem}", title=f"Visual · {LABELS[state]}: {name}",
                     origin="generated", prompt=SAYS[state])
     except Exception:
         logger.exception("companion: could not file the %s clip of look %s in 资源库", state, avatar_id)

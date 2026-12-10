@@ -346,7 +346,7 @@
     if (document.body && !document.querySelector(".ui-error")) {
       var note = document.createElement("p");
       note.className = "note ui-error";
-      note.textContent = "这里有一部分没显示出来。";
+      note.textContent = "Parte disto não pôde ser exibida.";
       document.body.appendChild(note);
       report();
     }

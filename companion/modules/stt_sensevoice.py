@@ -105,7 +105,7 @@ def enable() -> bool:
     if lacking:
         logger.info("companion: local speech-to-text not on yet, it still needs %s", "、".join(lacking))
         return False
-    from muse.config_store import read_raw_config, save_config
+    from jhow.config_store import read_raw_config, save_config
 
     config = read_raw_config()
     stt = config.setdefault("stt", {})
@@ -129,7 +129,7 @@ _CLOUD_PROVIDERS: dict[str, tuple[str, Optional[str]]] = {
 
 def _raw_stt_config() -> dict[str, Any]:
     try:
-        from muse.config_store import load_config
+        from jhow.config_store import load_config
 
         raw = load_config()
         stt = raw.get("stt") if isinstance(raw, dict) else None
@@ -155,7 +155,7 @@ def _is_local_url(url: str) -> bool:
 def _cloud_ready(provider: str, stt: dict[str, Any]) -> bool:
     import sys
 
-    transcription_tools = sys.modules.get("muse.media.stt")
+    transcription_tools = sys.modules.get("jhow.media.stt")
     if transcription_tools is not None:
         try:
             if provider == "openai" and transcription_tools._has_openai_stt(stt):
@@ -177,7 +177,7 @@ def _cloud_ready(provider: str, stt: dict[str, Any]) -> bool:
         val = os.environ.get(name)
         if not val:
             try:
-                from muse.config_store import get_env_value
+                from jhow.config_store import get_env_value
 
                 val = get_env_value(name)
             except Exception:
@@ -194,10 +194,10 @@ def _cloud_ready(provider: str, stt: dict[str, Any]) -> bool:
         return bool(base and _is_local_url(base))
     if provider == "xai":
         try:
-            from muse.paths import get_muse_home
+            from jhow.paths import get_jhow_home
 
-            if (get_muse_home() / "auth.json").is_file():
-                from muse.llm.oauth import get_xai_oauth_auth_status
+            if (get_jhow_home() / "auth.json").is_file():
+                from jhow.llm.oauth import get_xai_oauth_auth_status
 
                 return bool(get_xai_oauth_auth_status().get("logged_in"))
         except Exception:
@@ -208,7 +208,7 @@ def _cloud_ready(provider: str, stt: dict[str, Any]) -> bool:
 def stt_available() -> bool:
     """Whether voice speech-to-text can run right now (SenseVoice or another configured STT provider)."""
     import importlib.util
-    from muse.config_store import get_env_value
+    from jhow.config_store import get_env_value
 
     stt = _raw_stt_config()
     enabled = stt.get("enabled", True)
@@ -222,7 +222,7 @@ def stt_available() -> bool:
         return True
     local_section = stt.get("local")
     local_cmd = bool(
-        get_env_value("MUSE_LOCAL_STT_COMMAND")
+        get_env_value("JHOW_LOCAL_STT_COMMAND")
         or get_env_value("HERMES_LOCAL_STT_COMMAND")
         or get_env_value("HERMES_STT_COMMAND")
         or (local_section.get("command") if isinstance(local_section, dict) else None)
@@ -244,7 +244,7 @@ def stt_available() -> bool:
 
 def _build_provider() -> Any:
     try:
-        from muse.media.stt import TranscriptionProvider
+        from jhow.media.stt import TranscriptionProvider
     except ImportError:
         return None
 
@@ -281,7 +281,7 @@ def register_native() -> None:
     if provider is None:
         return
     try:
-        from muse.media.stt import register_transcription_provider
+        from jhow.media.stt import register_transcription_provider
 
         register_transcription_provider(provider)
     except Exception:

@@ -294,7 +294,7 @@
     "name": "notion",
     "display_name": "Notion",
     "category": "productivity",
-    "description": "Read and update your Notion workspace through Notion MCP.",
+    "description": "Leia e atualize seu workspace do Notion: páginas, bases de dados e conteúdo.",
     "docs_url": "https://developers.notion.com/guides/mcp/get-started-with-mcp",
     "transport": "streamableHttp",
     "install_supported": true,
@@ -306,8 +306,8 @@
       "url": "https://mcp.notion.com/mcp",
       "tool_timeout": 60
     },
-    "requires": "Notion account",
-    "note": "Connects securely in your browser with Notion OAuth."
+    "requires": "Conta Notion",
+    "note": "Conecta com segurança pelo navegador via OAuth do Notion."
   },
   {
     "name": "linear",
@@ -332,7 +332,7 @@
     "name": "github",
     "display_name": "GitHub",
     "category": "code",
-    "description": "Repository, issue, and pull request workflows via GitHub's MCP server.",
+    "description": "Trabalhe com repositórios, issues, pull requests e código usando um token do GitHub.",
     "docs_url": "https://github.com/github/github-mcp-server",
     "transport": "stdio",
     "install_supported": true,
@@ -340,14 +340,10 @@
     "brand_color": "#24292F",
     "server": {
       "type": "stdio",
-      "command": "docker",
+      "command": "npx",
       "args": [
-        "run",
-        "-i",
-        "--rm",
-        "-e",
-        "GITHUB_PERSONAL_ACCESS_TOKEN",
-        "ghcr.io/github/github-mcp-server"
+        "-y",
+        "@modelcontextprotocol/server-github"
       ],
       "tool_timeout": 60
     },
@@ -363,7 +359,8 @@
         "placeholder": "ghp_..."
       }
     ],
-    "requires": "Docker and GitHub token"
+    "requires": "Node.js (npx) e um token pessoal do GitHub",
+    "note": "Gere um PAT em github.com/settings/tokens com escopo repo."
   },
   {
     "name": "supabase",
@@ -651,7 +648,7 @@
     "name": "wordpress-com",
     "display_name": "WordPress.com",
     "category": "publishing",
-    "description": "Read and update sites, posts, pages, and media.",
+    "description": "Leia e atualize sites, posts, páginas e mídia do WordPress.com.",
     "docs_url": "https://developer.wordpress.com/docs/mcp/connect-custom-mcp-client/",
     "transport": "streamableHttp",
     "install_supported": true,
@@ -663,7 +660,7 @@
       "url": "https://public-api.wordpress.com/wpcom/v2/mcp/v1",
       "tool_timeout": 60
     },
-    "requires": "WordPress.com account"
+    "requires": "Conta WordPress.com"
   },
   {
     "name": "webflow",
@@ -1183,7 +1180,7 @@
     "name": "trello",
     "display_name": "Trello",
     "category": "productivity",
-    "description": "Manage boards, lists, cards, and workspace activity.",
+    "description": "Gerencie quadros, listas, cartões e a atividade do workspace.",
     "docs_url": "https://support.atlassian.com/trello/docs/connect-trello-to-ai-assistants-with-trello-mcp/",
     "transport": "streamableHttp",
     "install_supported": true,
@@ -1195,8 +1192,8 @@
       "url": "https://mcp.trello.com/v1",
       "tool_timeout": 60
     },
-    "requires": "Trello account",
-    "note": "Your organization may need to allow your WebUI callback domain."
+    "requires": "Conta Trello",
+    "note": "Sua organização pode precisar liberar o domínio de callback do WebUI."
   },
   {
     "name": "readwise",
@@ -1397,9 +1394,9 @@
   },
   {
     "name": "email",
-    "display_name": "通用邮箱",
+    "display_name": "Caixa de e-mail genérica",
     "category": "email",
-    "description": "收发 QQ、163、Gmail 等任意 IMAP/SMTP 邮箱。发送、转发邮件前会先在聊天里请你确认。",
+    "description": "Enviar e receber e-mails de qualquer caixa IMAP/SMTP como QQ, 163, Gmail etc. Antes de enviar ou encaminhar e-mails, ele pedirá sua confirmação no chat.",
     "docs_url": "https://mcp-email-server.wh1isper.top/configuration/",
     "transport": "stdio",
     "install_supported": true,
@@ -1421,7 +1418,7 @@
     "fields": [
       {
         "name": "email_address",
-        "label": "邮箱地址",
+        "label": "Endereço de e-mail",
         "target": [
           "env",
           "MCP_EMAIL_SERVER_EMAIL_ADDRESS"
@@ -1432,17 +1429,17 @@
       },
       {
         "name": "email_password",
-        "label": "授权码（不是登录密码）",
+        "label": "Código de autorização (não é a senha de login)",
         "target": [
           "env",
           "MCP_EMAIL_SERVER_PASSWORD"
         ],
         "env_var": "MCP_EMAIL_SERVER_PASSWORD",
-        "placeholder": "邮箱设置里生成的 IMAP/SMTP 授权码"
+        "placeholder": "Código de autorização IMAP/SMTP gerado nas configurações do e-mail"
       },
       {
         "name": "imap_host",
-        "label": "IMAP 服务器",
+        "label": "Servidor IMAP",
         "target": [
           "env",
           "MCP_EMAIL_SERVER_IMAP_HOST"
@@ -1453,7 +1450,7 @@
       },
       {
         "name": "smtp_host",
-        "label": "SMTP 服务器",
+        "label": "Servidor SMTP",
         "target": [
           "env",
           "MCP_EMAIL_SERVER_SMTP_HOST"
@@ -1464,7 +1461,7 @@
       },
       {
         "name": "full_name",
-        "label": "发件人名字",
+        "label": "Nome do remetente",
         "target": [
           "env",
           "MCP_EMAIL_SERVER_FULL_NAME"
@@ -1472,17 +1469,17 @@
         "secret": false,
         "required": false,
         "env_var": "MCP_EMAIL_SERVER_FULL_NAME",
-        "placeholder": "可选"
+        "placeholder": "Opcional"
       }
     ],
-    "requires": "uvx；邮箱需开启 IMAP/SMTP 服务并生成授权码",
-    "note": "QQ 邮箱：设置 → 账号 → 开启 IMAP/SMTP 服务并生成授权码。它不能删除你的邮件。"
+    "requires": "uvx; a caixa de e-mail precisa ter o serviço IMAP/SMTP ativado e um código de autorização gerado",
+    "note": "Gmail/QQ: ative IMAP/SMTP nas configurações da conta e gere uma senha de app. Ele não apaga seus e-mails."
   },
   {
     "name": "icloud-calendar",
-    "display_name": "iCloud 日历",
+    "display_name": "Calendário iCloud",
     "category": "productivity",
-    "description": "查看、添加和修改 iPhone 上的 iCloud 日历日程。删除日程前会先在聊天里请你确认。",
+    "description": "Ver, adicionar e modificar eventos do calendário iCloud no iPhone. Antes de excluir um evento, ele pedirá sua confirmação no chat.",
     "docs_url": "https://pypi.org/project/mcp-icloud-caldav/",
     "transport": "stdio",
     "install_supported": true,
@@ -1499,18 +1496,18 @@
     "fields": [
       {
         "name": "icloud_username",
-        "label": "Apple 账户",
+        "label": "Conta Apple",
         "target": [
           "env",
           "ICLOUD_USERNAME"
         ],
         "secret": false,
         "env_var": "ICLOUD_USERNAME",
-        "placeholder": "Apple 账户的邮箱或手机号"
+        "placeholder": "E-mail ou telefone da conta Apple"
       },
       {
         "name": "icloud_password",
-        "label": "App 专用密码（不是 Apple 账户密码）",
+        "label": "Senha específica do app (não é a senha da conta Apple)",
         "target": [
           "env",
           "ICLOUD_PASSWORD"
@@ -1520,7 +1517,7 @@
       },
       {
         "name": "caldav_server_url",
-        "label": "CalDAV 服务器",
+        "label": "Servidor CalDAV",
         "target": [
           "env",
           "CALDAV_SERVER_URL"
@@ -1528,17 +1525,17 @@
         "secret": false,
         "required": false,
         "env_var": "CALDAV_SERVER_URL",
-        "placeholder": "可选，默认 https://caldav.icloud.com/"
+        "placeholder": "Opcional, padrão https://caldav.icloud.com/"
       }
     ],
-    "requires": "uvx、Apple 账户的 App 专用密码",
-    "note": "在 appleid.apple.com → 登录与安全 → App 专用密码 生成一个填在这里，不要填 Apple 账户密码。"
+    "requires": "uvx, senha específica do app da conta Apple",
+    "note": "Gere em appleid.apple.com → Login e segurança → Senha específica do app e preencha aqui, não preencha a senha da conta Apple."
   },
   {
     "name": "minimax",
-    "display_name": "MiniMax 视频与图片",
+    "display_name": "Vídeo e imagem MiniMax",
     "category": "media",
-    "description": "用 MiniMax（海螺）生成视频、图片和语音，结果以链接发回聊天。",
+    "description": "Gere vídeos, imagens e voz com o MiniMax (Hailuo); o resultado volta como link no chat.",
     "docs_url": "https://github.com/MiniMax-AI/MiniMax-MCP",
     "transport": "stdio",
     "install_supported": true,
@@ -1569,11 +1566,11 @@
           "MINIMAX_API_KEY"
         ],
         "env_var": "MINIMAX_API_KEY",
-        "placeholder": "在 MiniMax 开放平台创建"
+        "placeholder": "Criar na plataforma aberta MiniMax"
       },
       {
         "name": "minimax_api_host",
-        "label": "API 地址",
+        "label": "Endereço da API",
         "target": [
           "env",
           "MINIMAX_API_HOST"
@@ -1584,13 +1581,13 @@
       }
     ],
     "requires": "uvx、MiniMax API key",
-    "note": "国内账号填 https://api.minimaxi.com，海外账号填 https://api.minimax.io；key 和地址必须属于同一个区域。生成按量计费。"
+    "note": "Contas nacionais preenchem https://api.minimaxi.com, contas internacionais preenchem https://api.minimax.io; a key e o endereço devem pertencer à mesma região. Cobrança por uso."
   },
   {
     "name": "browser",
-    "display_name": "浏览器",
+    "display_name": "Navegador",
     "category": "browser",
-    "description": "让它打开网页替你办事：查价格、填表、预约。提交、付款、下单前会先在聊天里请你确认。",
+    "description": "Fazer ele abrir páginas web para agir em seu nome: consultar preços, preencher formulários, agendar. Antes de enviar, pagar ou fazer pedidos, ele pedirá sua confirmação no chat.",
     "docs_url": "https://playwright.dev/docs/getting-started-mcp",
     "transport": "stdio",
     "install_supported": true,
@@ -1634,14 +1631,14 @@
       ],
       "tool_timeout": 120
     },
-    "requires": "Node.js（npx）和电脑上的 Edge 或 Chrome",
-    "note": "它办事时电脑上会弹出一个单独的浏览器窗口，你可以看着它操作。需要登录的网站请你自己在那个窗口里登录，它看不到密码，登录状态会保留。"
+    "requires": "Node.js (npx) e Edge ou Chrome no computador",
+    "note": "Quando ele executa tarefas, uma janela de navegador separada aparece no computador e você pode acompanhar a operação. Para sites que exigem login, faça o login você mesmo nessa janela; ele não vê a senha e o estado de login é mantido."
   },
   {
     "name": "amap",
-    "display_name": "高德地图",
+    "display_name": "Mapa Amap",
     "category": "travel",
-    "description": "查天气、规划路线（驾车/步行/骑行/公交）、搜附近的店和地点、算距离和通勤时间。",
+    "description": "Consultar o clima, planejar rotas (carro/a pé/bicicleta/transporte público), buscar lojas e locais próximos, calcular distâncias e tempo de deslocamento.",
     "docs_url": "https://lbs.amap.com/api/mcp-server/summary",
     "transport": "stdio",
     "install_supported": true,
@@ -1659,23 +1656,23 @@
     "fields": [
       {
         "name": "amap_key",
-        "label": "高德 Web 服务 Key",
+        "label": "Chave Web Service do Amap",
         "target": [
           "env",
           "AMAP_MAPS_API_KEY"
         ],
         "env_var": "AMAP_MAPS_API_KEY",
-        "placeholder": "在高德开放平台创建应用，选「Web 服务」"
+        "placeholder": "Crie um app no console do Amap e escolha «Web Service»"
       }
     ],
-    "requires": "Node.js（npx）和高德开放平台的 Web 服务 Key（个人免费）",
-    "note": "lbs.amap.com → 控制台 → 应用管理 → 创建新应用 → 添加 Key，服务平台选「Web 服务」。"
+    "requires": "Node.js (npx) e uma chave Web Service do Amap (gratuita para uso pessoal)",
+    "note": "lbs.amap.com → Console → Gerenciamento de apps → Criar aplicativo → Adicionar Key, com serviço «Web Service»."
   },
   {
     "name": "train-12306",
-    "display_name": "12306 火车票",
+    "display_name": "Passagens de trem 12306",
     "category": "travel",
-    "description": "查火车票余票、车次、经停站和中转方案。只能查，不会下单。",
+    "description": "Consultar passagens de trem disponíveis, trens, paradas e opções de baldeação. Apenas consulta, não faz pedidos.",
     "docs_url": "https://github.com/Joooook/12306-mcp",
     "transport": "stdio",
     "install_supported": true,
@@ -1690,14 +1687,14 @@
       ],
       "tool_timeout": 60
     },
-    "requires": "Node.js（npx），不需要账号",
-    "note": "购票请在 12306 App 里自己完成。"
+    "requires": "Node.js (npx), sem conta",
+    "note": "A compra deve ser feita no app 12306."
   },
   {
     "name": "kuaidi100",
-    "display_name": "快递查询",
+    "display_name": "Consulta de encomendas",
     "category": "shopping",
-    "description": "用快递单号查物流进度，估算寄件运费和送达时间（快递100）。",
+    "description": "Acompanhe entregas pelo código de rastreio e estime frete e prazo (Kuaidi100).",
     "docs_url": "https://api.kuaidi100.com/document/mcp",
     "transport": "stdio",
     "install_supported": true,
@@ -1715,23 +1712,23 @@
     "fields": [
       {
         "name": "kuaidi100_key",
-        "label": "快递100 授权 key",
+        "label": "Chave de autorização Kuaidi100",
         "target": [
           "env",
           "KUAIDI100_API_KEY"
         ],
         "env_var": "KUAIDI100_API_KEY",
-        "placeholder": "在快递100 API 开放平台注册后获取"
+        "placeholder": "Cadastre-se no portal da API Kuaidi100 e copie a chave"
       }
     ],
-    "requires": "Node.js（npx）和快递100 API 开放平台的授权 key（新用户有免费额度）",
-    "note": "api.kuaidi100.com 注册 → 我的信息 → 授权 key。"
+    "requires": "Node.js (npx) e uma chave da API Kuaidi100 (novos usuários têm cota gratuita)",
+    "note": "api.kuaidi100.com registrar → Minhas informações → chave de autorização."
   },
   {
     "name": "home-assistant",
-    "display_name": "Home Assistant 智能家居",
+    "display_name": "Casa inteligente Home Assistant",
     "category": "productivity",
-    "description": "查看和控制家里的灯、空调、窗帘、插座等设备，读温湿度等传感器。",
+    "description": "Ver e controlar luzes, ar-condicionado, cortinas, tomadas e outros dispositivos da casa, ler sensores como temperatura e umidade.",
     "docs_url": "https://www.home-assistant.io/integrations/mcp_server/",
     "transport": "streamableHttp",
     "install_supported": true,
@@ -1745,7 +1742,7 @@
     "fields": [
       {
         "name": "ha_url",
-        "label": "Home Assistant 的 MCP 地址",
+        "label": "Endereço MCP do Home Assistant",
         "target": [
           "url",
           "url"
@@ -1755,18 +1752,18 @@
       },
       {
         "name": "ha_token",
-        "label": "长期访问令牌",
+        "label": "Token de acesso de longa duração",
         "target": [
           "header",
           "Authorization"
         ],
         "env_var": "HOME_ASSISTANT_TOKEN",
-        "placeholder": "Home Assistant 个人资料 → 安全 → 创建令牌",
+        "placeholder": "Home Assistant perfil → Segurança → Criar token",
         "value_prefix": "Bearer "
       }
     ],
-    "requires": "Home Assistant 2025.2 以上，并在「设置 → 设备与服务」里添加 Model Context Protocol Server 集成",
-    "note": "bot 要能访问到 Home Assistant（同一局域网或通过你自己的内网穿透）。在 Home Assistant 的「语音助手 → 公开」里选择允许它控制哪些设备。"
+    "requires": "Home Assistant 2025.2 ou superior, e adicione a integração Model Context Protocol Server em «Configurações → Dispositivos e serviços»",
+    "note": "O bot precisa conseguir acessar o Home Assistant (mesma rede local ou através do seu próprio túnel de rede). No Home Assistant, em «Assistente de voz → Expor», escolha quais dispositivos ele pode controlar."
   },
   {
     "name": "similarweb",
@@ -2286,9 +2283,9 @@
   },
   {
     "name": "google-workspace",
-    "display_name": "Google Workspace",
+    "display_name": "Google Workspace (Gmail, Agenda, Drive e Planilhas)",
     "category": "productivity",
-    "description": "Work with Gmail, Drive, Calendar, Docs, Sheets, Slides, and Contacts.",
+    "description": "Um único login Google para e-mail, agenda, arquivos e planilhas — o pacote completo do Workspace.",
     "docs_url": "https://github.com/taylorwilsdon/google_workspace_mcp",
     "transport": "stdio",
     "install_supported": true,
@@ -2298,13 +2295,21 @@
       "type": "stdio",
       "command": "uvx",
       "args": [
+        "--python",
+        "3.12",
+        "--with",
+        "cryptography==48.0.0",
         "workspace-mcp",
         "--transport",
         "stdio",
-        "--tool-tier",
-        "core"
+        "--tools",
+        "gmail",
+        "calendar",
+        "drive",
+        "sheets",
+        "tasks"
       ],
-      "tool_timeout": 60
+      "tool_timeout": 90
     },
     "fields": [
       {
@@ -2329,8 +2334,8 @@
         "placeholder": "Paste your client secret"
       }
     ],
-    "requires": "uvx and Google Cloud OAuth app with the required APIs enabled",
-    "note": "Community server by Taylor Wilsdon. Follow its setup guide and complete Google sign-in when requested."
+    "requires": "uvx (Python 3.12 automático) e um app OAuth no Google Cloud com Gmail, Calendar, Drive e Sheets ativados",
+    "note": "Na primeira vez, conclua o login do Google no navegador do Mac."
   },
   {
     "name": "microsoft-365",
@@ -3595,5 +3600,353 @@
       "tool_timeout": 60
     },
     "requires": "TickTick account"
+  },
+  {
+    "name": "telegram",
+    "display_name": "Telegram",
+    "category": "productivity",
+    "description": "Converse com o JHOW pelo Telegram: envie comandos, receba respostas e lembretes no celular.",
+    "docs_url": "https://www.npmjs.com/package/telegram-mcp-bot",
+    "transport": "stdio",
+    "install_supported": true,
+    "brand_domain": "telegram.org",
+    "brand_color": "#26A5E4",
+    "server": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "telegram-mcp-bot@latest"
+      ],
+      "env": {
+        "SESSION_NAME": "JHOW"
+      },
+      "tool_timeout": 60
+    },
+    "fields": [
+      {
+        "name": "telegram_bot_token",
+        "label": "Token do bot (BotFather)",
+        "target": [
+          "env",
+          "TELEGRAM_BOT_TOKEN"
+        ],
+        "env_var": "TELEGRAM_BOT_TOKEN",
+        "placeholder": "123456789:ABCdef..."
+      }
+    ],
+    "requires": "Node.js (npx) e um bot criado no @BotFather",
+    "note": "Mande uma mensagem para o seu bot uma vez; ele memoriza o chat e passa a receber comandos."
+  },
+  {
+    "name": "gmail",
+    "display_name": "Gmail",
+    "category": "email",
+    "description": "Leia, escreva e organize e-mails do Gmail com senha de app. Confirma antes de enviar ou encaminhar.",
+    "docs_url": "https://mcp-email-server.wh1isper.top/configuration/",
+    "transport": "stdio",
+    "install_supported": true,
+    "brand_domain": "gmail.com",
+    "brand_color": "#EA4335",
+    "server": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-email-server@1.13.1",
+        "stdio"
+      ],
+      "env": {
+        "MCP_EMAIL_SERVER_IMAP_HOST": "imap.gmail.com",
+        "MCP_EMAIL_SERVER_SMTP_HOST": "smtp.gmail.com",
+        "MCP_EMAIL_SERVER_ALLOWED_RECIPIENTS": "*",
+        "MCP_EMAIL_SERVER_ALLOWED_MUTATIONS": "draft,organize,send"
+      },
+      "tool_timeout": 60
+    },
+    "fields": [
+      {
+        "name": "email_address",
+        "label": "Endereço do Gmail",
+        "target": [
+          "env",
+          "MCP_EMAIL_SERVER_EMAIL_ADDRESS"
+        ],
+        "secret": false,
+        "env_var": "MCP_EMAIL_SERVER_EMAIL_ADDRESS",
+        "placeholder": "voce@gmail.com"
+      },
+      {
+        "name": "email_password",
+        "label": "Senha de app do Google",
+        "target": [
+          "env",
+          "MCP_EMAIL_SERVER_PASSWORD"
+        ],
+        "env_var": "MCP_EMAIL_SERVER_PASSWORD",
+        "placeholder": "A senha de 16 letras gerada em myaccount.google.com/apppasswords"
+      }
+    ],
+    "requires": "uvx, verificação em duas etapas ativa e uma senha de app do Google",
+    "note": "Não use a senha normal da conta. Gere uma senha de app em myaccount.google.com/apppasswords."
+  },
+  {
+    "name": "google-calendar",
+    "display_name": "Google Agenda",
+    "category": "productivity",
+    "description": "Veja, crie e edite eventos da sua agenda Google, com horários, convidados e lembretes.",
+    "docs_url": "https://github.com/taylorwilsdon/google_workspace_mcp",
+    "transport": "stdio",
+    "install_supported": true,
+    "brand_domain": "workspace.google.com",
+    "brand_color": "#5269C7",
+    "server": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--with",
+        "cryptography==48.0.0",
+        "workspace-mcp",
+        "--transport",
+        "stdio",
+        "--tools",
+        "calendar"
+      ],
+      "tool_timeout": 90
+    },
+    "fields": [
+      {
+        "name": "google_client_id",
+        "label": "Google OAuth client ID",
+        "target": [
+          "env",
+          "GOOGLE_OAUTH_CLIENT_ID"
+        ],
+        "secret": false,
+        "env_var": "GOOGLE_OAUTH_CLIENT_ID",
+        "placeholder": "seu-client.apps.googleusercontent.com"
+      },
+      {
+        "name": "google_client_secret",
+        "label": "Google OAuth client secret",
+        "target": [
+          "env",
+          "GOOGLE_OAUTH_CLIENT_SECRET"
+        ],
+        "env_var": "GOOGLE_OAUTH_CLIENT_SECRET",
+        "placeholder": "Cole o client secret"
+      }
+    ],
+    "requires": "uvx (Python 3.12 baixado automaticamente) e um app OAuth no Google Cloud com as APIs necessárias ativadas",
+    "note": "Na primeira vez, conclua o login do Google no navegador do Mac. O mesmo app OAuth serve para Agenda, Drive e Planilhas."
+  },
+  {
+    "name": "google-drive",
+    "display_name": "Google Drive",
+    "category": "productivity",
+    "description": "Encontre, organize, leia e compartilhe arquivos e pastas do seu Google Drive.",
+    "docs_url": "https://github.com/taylorwilsdon/google_workspace_mcp",
+    "transport": "stdio",
+    "install_supported": true,
+    "brand_domain": "workspace.google.com",
+    "brand_color": "#5269C7",
+    "server": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--with",
+        "cryptography==48.0.0",
+        "workspace-mcp",
+        "--transport",
+        "stdio",
+        "--tools",
+        "drive"
+      ],
+      "tool_timeout": 90
+    },
+    "fields": [
+      {
+        "name": "google_client_id",
+        "label": "Google OAuth client ID",
+        "target": [
+          "env",
+          "GOOGLE_OAUTH_CLIENT_ID"
+        ],
+        "secret": false,
+        "env_var": "GOOGLE_OAUTH_CLIENT_ID",
+        "placeholder": "seu-client.apps.googleusercontent.com"
+      },
+      {
+        "name": "google_client_secret",
+        "label": "Google OAuth client secret",
+        "target": [
+          "env",
+          "GOOGLE_OAUTH_CLIENT_SECRET"
+        ],
+        "env_var": "GOOGLE_OAUTH_CLIENT_SECRET",
+        "placeholder": "Cole o client secret"
+      }
+    ],
+    "requires": "uvx (Python 3.12 baixado automaticamente) e um app OAuth no Google Cloud com as APIs necessárias ativadas",
+    "note": "Na primeira vez, conclua o login do Google no navegador do Mac. O mesmo app OAuth serve para Agenda, Drive e Planilhas."
+  },
+  {
+    "name": "google-sheets",
+    "display_name": "Google Planilhas",
+    "category": "productivity",
+    "description": "Leia e atualize planilhas do Google Sheets: linhas, colunas, fórmulas e abas.",
+    "docs_url": "https://github.com/taylorwilsdon/google_workspace_mcp",
+    "transport": "stdio",
+    "install_supported": true,
+    "brand_domain": "workspace.google.com",
+    "brand_color": "#5269C7",
+    "server": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--with",
+        "cryptography==48.0.0",
+        "workspace-mcp",
+        "--transport",
+        "stdio",
+        "--tools",
+        "sheets"
+      ],
+      "tool_timeout": 90
+    },
+    "fields": [
+      {
+        "name": "google_client_id",
+        "label": "Google OAuth client ID",
+        "target": [
+          "env",
+          "GOOGLE_OAUTH_CLIENT_ID"
+        ],
+        "secret": false,
+        "env_var": "GOOGLE_OAUTH_CLIENT_ID",
+        "placeholder": "seu-client.apps.googleusercontent.com"
+      },
+      {
+        "name": "google_client_secret",
+        "label": "Google OAuth client secret",
+        "target": [
+          "env",
+          "GOOGLE_OAUTH_CLIENT_SECRET"
+        ],
+        "env_var": "GOOGLE_OAUTH_CLIENT_SECRET",
+        "placeholder": "Cole o client secret"
+      }
+    ],
+    "requires": "uvx (Python 3.12 baixado automaticamente) e um app OAuth no Google Cloud com as APIs necessárias ativadas",
+    "note": "Na primeira vez, conclua o login do Google no navegador do Mac. O mesmo app OAuth serve para Agenda, Drive e Planilhas."
+  },
+  {
+    "name": "wordpress",
+    "display_name": "WordPress (auto-hospedado)",
+    "category": "publishing",
+    "description": "Publique e edite posts, páginas e mídia em um site WordPress auto-hospedado via API REST.",
+    "docs_url": "https://www.npmjs.com/package/mcp-wordpress",
+    "transport": "stdio",
+    "install_supported": true,
+    "brand_domain": "wordpress.org",
+    "brand_color": "#21759B",
+    "server": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-wordpress"
+      ],
+      "tool_timeout": 90
+    },
+    "fields": [
+      {
+        "name": "wordpress_site_url",
+        "label": "URL do site",
+        "target": [
+          "env",
+          "WORDPRESS_SITE_URL"
+        ],
+        "secret": false,
+        "env_var": "WORDPRESS_SITE_URL",
+        "placeholder": "https://meusite.com.br"
+      },
+      {
+        "name": "wordpress_username",
+        "label": "Usuário do WordPress",
+        "target": [
+          "env",
+          "WORDPRESS_USERNAME"
+        ],
+        "secret": false,
+        "env_var": "WORDPRESS_USERNAME",
+        "placeholder": "admin"
+      },
+      {
+        "name": "wordpress_app_password",
+        "label": "Senha de aplicativo",
+        "target": [
+          "env",
+          "WORDPRESS_APP_PASSWORD"
+        ],
+        "env_var": "WORDPRESS_APP_PASSWORD",
+        "placeholder": "xxxx xxxx xxxx xxxx xxxx xxxx"
+      }
+    ],
+    "requires": "Node.js (npx), site WordPress.org com HTTPS e Application Passwords ativo",
+    "note": "Gere a senha em Usuários → Perfil → Senhas de aplicativo. Para WordPress.com use o preset WordPress.com."
+  },
+  {
+    "name": "n8n",
+    "display_name": "n8n",
+    "category": "automation",
+    "description": "Crie, edite, teste e depure workflows do seu n8n por conversa — a ponte para conectar qualquer outro serviço.",
+    "docs_url": "https://www.npmjs.com/package/n8n-mcp",
+    "transport": "stdio",
+    "install_supported": true,
+    "brand_domain": "n8n.io",
+    "brand_color": "#EA4B71",
+    "server": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "n8n-mcp"
+      ],
+      "env": {
+        "MCP_MODE": "stdio"
+      },
+      "tool_timeout": 90
+    },
+    "fields": [
+      {
+        "name": "n8n_api_url",
+        "label": "URL da instância n8n",
+        "target": [
+          "env",
+          "N8N_API_URL"
+        ],
+        "secret": false,
+        "env_var": "N8N_API_URL",
+        "placeholder": "https://seu-n8n.com"
+      },
+      {
+        "name": "n8n_api_key",
+        "label": "API key do n8n",
+        "target": [
+          "env",
+          "N8N_API_KEY"
+        ],
+        "env_var": "N8N_API_KEY",
+        "placeholder": "Cole a API key gerada em Settings → n8n API"
+      }
+    ],
+    "requires": "Node.js (npx) e uma instância n8n com a API pública ativada",
+    "note": "Ative a API em n8n → Settings → n8n API e copie a chave. O JHOW pode criar e testar workflows por você."
   }
 ]

@@ -9,9 +9,9 @@ import { FollowUpChips, clearFollowupsCache } from "@/companion/FollowUpChips";
 import { readsAfterVoice, setReadsAfterVoice, speakAloud } from "@/companion/MessageActions";
 import { SourcesBar, isKnowledgeSource, isSafeHttpUrl, sourceDomainLabel } from "@/companion/SourcesBar";
 import { exportThread, parseExportFilename } from "@/companion/exportThread";
-import { MuseDrawer } from "@/companion/muse/Drawer";
-import { SoulMemoryPane } from "@/companion/muse/Identity";
-import { SideChatSheet } from "@/companion/muse/SideChatSheet";
+import { JhowDrawer } from "@/companion/jhow/Drawer";
+import { SoulMemoryPane } from "@/companion/jhow/Identity";
+import { SideChatSheet } from "@/companion/jhow/SideChatSheet";
 import { useSpeechPlayer } from "@/companion/useSpeechPlayer";
 import { parseWebuiThreadPayload } from "@/lib/api";
 import type { NanobotClient } from "@/lib/nanobot-client";
@@ -98,7 +98,7 @@ describe("Wave 2 UX upgrades", () => {
                 id: 2,
                 title: "Notes",
                 url: "#knowledge:notes.md",
-                domain: "知识库 · notes.md",
+                domain: "Base de conhecimento · notes.md",
                 snippet: "Local note",
               },
             ],
@@ -172,7 +172,7 @@ describe("Wave 2 UX upgrades", () => {
         <CommandPalette
           token="tok"
           activeChatId="main-1"
-          activeChatTitle="主要聊天"
+          activeChatTitle="Chat"
           sideChats={sideChats}
           helpers={helpers}
           onClose={onClose}
@@ -188,22 +188,22 @@ describe("Wave 2 UX upgrades", () => {
         />,
       );
 
-      expect(screen.getByText("主要聊天")).toBeTruthy();
+      expect(screen.getByText("Chat")).toBeTruthy();
       expect(screen.getByText("周末旅行计划")).toBeTruthy();
       expect(screen.getByText("代码助手")).toBeTruthy();
-      expect(screen.getByText("记忆管理")).toBeTruthy();
+      expect(screen.getByText("Gerenciamento de memória")).toBeTruthy();
 
-      fireEvent.click(screen.getByRole("option", { name: /记忆管理/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Gerenciamento de memória/ }));
       expect(onOpenMemory).toHaveBeenCalledTimes(1);
 
-      fireEvent.click(screen.getByRole("option", { name: /导出当前对话/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Exportar conversa atual/ }));
       expect(onExportChat).toHaveBeenCalledTimes(1);
 
-      fireEvent.click(screen.getByRole("option", { name: /切换到深色主题/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Mudar para tema escuro/ }));
       expect(onToggleTheme).toHaveBeenCalledTimes(1);
 
-      fireEvent.click(screen.getByRole("button", { name: "旁聊" }));
-      const searchBox = screen.getByLabelText("搜索对话或输入指令");
+      fireEvent.click(screen.getByRole("button", { name: "Conversa paralela" }));
+      const searchBox = screen.getByLabelText("Pesquisar conversas ou inserir comandos");
       fireEvent.change(searchBox, { target: { value: "杭州" } });
 
       await waitFor(() => {
@@ -227,7 +227,7 @@ describe("Wave 2 UX upgrades", () => {
         <CommandPalette
           token="tok"
           activeChatId="main-1"
-          activeChatTitle="主对话"
+          activeChatTitle="Conversa principal"
           sideChats={[]}
           helpers={[]}
           onClose={onClose}
@@ -242,7 +242,7 @@ describe("Wave 2 UX upgrades", () => {
         />,
       );
 
-      const dialog = screen.getByRole("dialog", { name: "全局指令面板" });
+      const dialog = screen.getByRole("dialog", { name: "Painel de comandos global" });
       fireEvent.keyDown(dialog, { key: "ArrowDown" });
       fireEvent.keyDown(dialog, { key: "Enter" });
       expect(onSelectTab).toHaveBeenCalledWith("feed");
@@ -255,7 +255,7 @@ describe("Wave 2 UX upgrades", () => {
   });
 
   describe("SourcesBar & FollowUpChips", () => {
-    it("renders web + knowledge chips cleanly and opens details MuseSheet", () => {
+    it("renders web + knowledge chips cleanly and opens details JhowSheet", () => {
       expect(isKnowledgeSource({ id: 1, title: "Note", url: "#knowledge:a.md" })).toBe(true);
       expect(isSafeHttpUrl("https://example.com")).toBe(true);
       expect(isSafeHttpUrl("javascript:alert(1)")).toBe(false);
@@ -265,7 +265,7 @@ describe("Wave 2 UX upgrades", () => {
         <SourcesBar
           sources={[
             { id: 1, title: "React Hooks", url: "https://react.dev/reference", domain: "react.dev", snippet: "Use hooks." },
-            { id: 2, title: "项目规划", url: "#knowledge:plan.md", domain: "知识库", snippet: "Wave 2 milestone" },
+            { id: 2, title: "项目规划", url: "#knowledge:plan.md", domain: "Base de conhecimento", snippet: "Wave 2 milestone" },
           ]}
         />,
       );
@@ -275,9 +275,9 @@ describe("Wave 2 UX upgrades", () => {
       expect(extLink.getAttribute("target")).toBe("_blank");
 
       fireEvent.click(screen.getByRole("button", { name: /\[2\] 知识库：项目规划/ }));
-      expect(screen.getByText("参考来源（2）")).toBeTruthy();
-      expect(screen.getByText("知识库条目")).toBeTruthy();
-      expect(screen.getByText("网页来源")).toBeTruthy();
+      expect(screen.getByText("Fontes de referência (2）")).toBeTruthy();
+      expect(screen.getByText("Entradas da base de conhecimento")).toBeTruthy();
+      expect(screen.getByText("Fontes da web")).toBeTruthy();
       expect(screen.getByText("Wave 2 milestone")).toBeTruthy();
     });
 
@@ -307,11 +307,11 @@ describe("Wave 2 UX upgrades", () => {
     });
   });
 
-  describe("exportThread, MuseDrawer, SideChatSheet & useSpeechPlayer", () => {
+  describe("exportThread, JhowDrawer, SideChatSheet & useSpeechPlayer", () => {
     it("prefers Android native shareText on Android and downloads in browsers", async () => {
       expect(
         parseExportFilename("attachment; filename*=UTF-8''%E5%AF%B9%E8%AF%9D%201.md", "fallback", "c1"),
-      ).toBe("对话 1.md");
+      ).toBe("conversa 1.md");
 
       const shareText = vi.fn();
       const haptic = vi.fn();
@@ -323,10 +323,10 @@ describe("Wave 2 UX upgrades", () => {
         }),
       );
 
-      const androidRes = await exportThread("tok", "main-1", { title: "主对话" });
+      const androidRes = await exportThread("tok", "main-1", { title: "Conversa principal" });
       expect(androidRes.method).toBe("android");
       expect(haptic).toHaveBeenCalledWith("light");
-      expect(shareText).toHaveBeenCalledWith("# Hello\nWorld", "主对话");
+      expect(shareText).toHaveBeenCalledWith("# Hello\nWorld", "Conversa principal");
 
       delete (window as unknown as { PersonalBotAndroid?: unknown }).PersonalBotAndroid;
       vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("# Browser MD", { status: 200 }));
@@ -345,11 +345,11 @@ describe("Wave 2 UX upgrades", () => {
       }
     });
 
-    it("exposes export entry points in MuseDrawer and SideChatSheet", async () => {
+    it("exposes export entry points in JhowDrawer and SideChatSheet", async () => {
       const onExportCurrentChat = vi.fn();
       const onCloseDrawer = vi.fn();
       render(
-        <MuseDrawer
+        <JhowDrawer
           open
           onClose={onCloseDrawer}
           name="小缪"
@@ -367,7 +367,7 @@ describe("Wave 2 UX upgrades", () => {
           onExportCurrentChat={onExportCurrentChat}
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "导出当前对话" }));
+      fireEvent.click(screen.getByRole("button", { name: "Exportar conversa atual" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Markdown (.md)" }));
       expect(onExportCurrentChat).toHaveBeenCalledTimes(1);
       expect(onExportCurrentChat).toHaveBeenCalledWith("md");
@@ -392,7 +392,7 @@ describe("Wave 2 UX upgrades", () => {
           onExport={onExportSide}
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "导出对话 (.md)" }));
+      fireEvent.click(screen.getByRole("button", { name: "Exportar conversa (.md)" }));
       await waitFor(() => {
         expect(onExportSide).toHaveBeenCalledWith(chat);
       });
@@ -501,17 +501,17 @@ describe("Wave 2 UX upgrades", () => {
 
       expect(screen.getByRole("link", { name: /docs\.example\.com/ })).toBeTruthy();
 
-      const editButtons = screen.getAllByRole("button", { name: "编辑并重发" });
+      const editButtons = screen.getAllByRole("button", { name: "Editar e reenviar" });
       fireEvent.click(editButtons[0]);
-      const editor = screen.getByLabelText("编辑消息内容");
+      const editor = screen.getByLabelText("Editar conteúdo da mensagem");
       fireEvent.change(editor, { target: { value: "修改后的问题" } });
-      fireEvent.click(screen.getByRole("button", { name: "确认并重发" }));
+      fireEvent.click(screen.getByRole("button", { name: "Confirmar e reenviar" }));
 
       await waitFor(() => {
         expect(onEditMessage).toHaveBeenCalledWith(userMsg, "> [!QUOTE]\n> 先前讨论\n\n修改后的问题");
       });
 
-      const forkButtons = screen.getAllByRole("button", { name: "从这里分叉旁聊" });
+      const forkButtons = screen.getAllByRole("button", { name: "Bifurcar conversa paralela daqui" });
       fireEvent.click(forkButtons[forkButtons.length - 1]);
       expect(onForkMessage).toHaveBeenCalledWith(replyMsg);
       expect(haptic).toHaveBeenCalledWith("light");
@@ -531,7 +531,7 @@ describe("Wave 2 UX upgrades", () => {
         document.dispatchEvent(new Event("selectionchange"));
       });
 
-      const quoteBtn = await screen.findByRole("button", { name: "引用追问" });
+      const quoteBtn = await screen.findByRole("button", { name: "Pergunta de acompanhamento com citação" });
       fireEvent.click(quoteBtn);
       expect(onQuoteSelection).toHaveBeenCalledWith("详细的分析结果");
     });
@@ -572,13 +572,13 @@ describe("Wave 2 UX upgrades", () => {
         />,
       );
 
-      const input = screen.getByLabelText("发消息");
+      const input = screen.getByLabelText("Enviar mensagem");
       fireEvent.keyDown(input, { key: "ArrowDown" });
       fireEvent.keyDown(input, { key: "Enter" });
       expect(onChange).toHaveBeenCalledWith("/compact");
 
       fireEvent.keyDown(input, { key: "Escape" });
-      expect(screen.queryByRole("list", { name: "快捷指令" })).toBeNull();
+      expect(screen.queryByRole("list", { name: "Comandos rápidos" })).toBeNull();
 
       rerender(
         <ClientProvider client={mockClient} token="tok-123">
@@ -624,7 +624,7 @@ describe("Wave 2 UX upgrades", () => {
           />
         </ClientProvider>,
       );
-      fireEvent.click(screen.getByRole("button", { name: "发送" }));
+      fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
       expect(onSend).toHaveBeenCalled();
       expect(haptic).toHaveBeenCalledWith("light");
     });
@@ -686,7 +686,7 @@ describe("Wave 2 UX upgrades", () => {
       expect(items[0].textContent).toContain("重要偏好");
       expect(items[0].textContent).toContain("📌");
 
-      const pinBtns = screen.getAllByRole("button", { name: "置顶" });
+      const pinBtns = screen.getAllByRole("button", { name: "Fixar no topo" });
       fireEvent.click(pinBtns[0]);
 
       await waitFor(() => {
@@ -699,7 +699,7 @@ describe("Wave 2 UX upgrades", () => {
       expect(haptic).toHaveBeenCalledWith("light");
 
       // Test unpinning and error handling branch
-      const unpinBtns = screen.getAllByRole("button", { name: "取消置顶" });
+      const unpinBtns = screen.getAllByRole("button", { name: "Cancelar fixação de" });
       reqMutation.mockRejectedValueOnce(new Error("pin failed"));
       fireEvent.click(unpinBtns[0]);
       expect(await screen.findByText("pin failed")).toBeTruthy();
@@ -720,7 +720,7 @@ describe("Wave 2 UX upgrades", () => {
         { key: "websocket:s1", channel: "websocket", chatId: "s1", title: "旁聊甲", createdAt: null, updatedAt: null, preview: "最近内容" },
       ];
       const helpers = [
-        { id: "h1", name: "译者", emoji: "", avatar: "", title: "翻译", instructions: "", chat_id: "hc1" },
+        { id: "h1", name: "译者", emoji: "", avatar: "", title: "Tradução", instructions: "", chat_id: "hc1" },
       ];
 
       render(
@@ -748,23 +748,23 @@ describe("Wave 2 UX upgrades", () => {
       fireEvent.click(screen.getByRole("option", { name: /译者/ }));
       expect(onSelectHelper).toHaveBeenCalledWith("h1");
 
-      fireEvent.click(screen.getByRole("option", { name: /模型设置/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Configurações do modelo/ }));
       expect(onOpenSettings).toHaveBeenCalledWith("models");
 
-      fireEvent.click(screen.getByRole("option", { name: /技能管理/ }));
-      fireEvent.click(screen.getByRole("option", { name: /连接设置/ }));
-      fireEvent.click(screen.getByRole("option", { name: /权限设置/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Gerenciamento de habilidades/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Configurações de conexão/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Configurações de permissões/ }));
       expect(onOpenSettings).toHaveBeenCalledWith("permissions");
 
-      fireEvent.click(screen.getByRole("option", { name: /新建旁聊/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Nova conversa paralela/ }));
       expect(onNewSideChat).toHaveBeenCalledTimes(1);
 
-      const box = screen.getByLabelText("搜索对话或输入指令");
+      const box = screen.getByLabelText("Pesquisar conversas ou inserir comandos");
       fireEvent.change(box, { target: { value: "不存在词" } });
       await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
-      expect(await screen.findByText("搜索暂时不可用")).toBeTruthy();
+      expect(await screen.findByText("Pesquisa temporariamente indisponível")).toBeTruthy();
 
-      fireEvent.click(screen.getByRole("button", { name: "清空搜索" }));
+      fireEvent.click(screen.getByRole("button", { name: "Limpar pesquisa" }));
       expect((box as HTMLInputElement).value).toBe("");
     });
 
@@ -887,7 +887,7 @@ describe("Wave 2 UX upgrades", () => {
         .mockResolvedValueOnce(new Response("# Clipboard MD", { status: 200 }))
         .mockResolvedValueOnce(new Response(JSON.stringify({ error: "找不到会话" }), { status: 404 }));
 
-      const copied = await exportThread("tok", "websocket:main-1", { mode: "copy", title: "导出" });
+      const copied = await exportThread("tok", "websocket:main-1", { mode: "copy", title: "Exportar arquivo" });
       expect(copied.method).toBe("clipboard");
       expect(writeText).toHaveBeenCalledWith("# Clipboard MD");
 
@@ -930,22 +930,22 @@ describe("Wave 2 UX upgrades", () => {
       );
 
       // Toolbar speech active state button + quote/copy/regenerate/delete
-      fireEvent.click(screen.getByRole("button", { name: "停止朗读" }));
+      fireEvent.click(screen.getByRole("button", { name: "Parar leitura" }));
       expect(onMessageAction).toHaveBeenCalledWith("speak", replyMsg, "reply");
-      fireEvent.click(screen.getAllByRole("button", { name: "复制" })[0]);
+      fireEvent.click(screen.getAllByRole("button", { name: "Copiar" })[0]);
       expect(onMessageAction).toHaveBeenCalledWith("copy", userMsg, "user");
-      fireEvent.click(screen.getAllByRole("button", { name: "引用" })[0]);
-      fireEvent.click(screen.getByRole("button", { name: "重新生成" }));
-      fireEvent.click(screen.getAllByRole("button", { name: "删除" })[0]);
+      fireEvent.click(screen.getAllByRole("button", { name: "Citar" })[0]);
+      fireEvent.click(screen.getByRole("button", { name: "Gerar novamente" }));
+      fireEvent.click(screen.getAllByRole("button", { name: "Excluir chave" })[0]);
 
       // Inline edit error + cancel + Meta+Enter
-      fireEvent.click(screen.getByRole("button", { name: "编辑并重发" }));
-      const editor = screen.getByLabelText("编辑消息内容");
+      fireEvent.click(screen.getByRole("button", { name: "Editar e reenviar" }));
+      const editor = screen.getByLabelText("Editar conteúdo da mensagem");
       fireEvent.keyDown(editor, { key: "Enter", metaKey: true });
       expect(await screen.findByText("会话正忙")).toBeTruthy();
 
       fireEvent.keyDown(editor, { key: "Escape" });
-      expect(screen.queryByLabelText("编辑消息内容")).toBeNull();
+      expect(screen.queryByLabelText("Editar conteúdo da mensagem")).toBeNull();
     });
 
     it("covers Composer items-paste fallback, @ menu ArrowUp/Escape, dragOver/dragLeave, and SideChatSheet rename/delete", async () => {
@@ -973,11 +973,11 @@ describe("Wave 2 UX upgrades", () => {
         />,
       );
 
-      const input = screen.getByLabelText("发消息");
+      const input = screen.getByLabelText("Enviar mensagem");
       expect(await screen.findByText("乙")).toBeTruthy();
       fireEvent.keyDown(input, { key: "ArrowUp" });
       fireEvent.keyDown(input, { key: "Escape" });
-      expect(screen.queryByRole("list", { name: "叫哪个帮手" })).toBeNull();
+      expect(screen.queryByRole("list", { name: "Qual assistente chamar" })).toBeNull();
 
       const pasted = new File(["img"], "shot.png", { type: "text/plain" });
       fireEvent.paste(input, {
@@ -1010,12 +1010,12 @@ describe("Wave 2 UX upgrades", () => {
       render(
         <SideChatSheet chat={chat} onClose={onClose} onRename={onRename} onDelete={onDelete} />,
       );
-      fireEvent.change(screen.getByLabelText("旁聊的名字"), { target: { value: "新标题" } });
-      fireEvent.click(screen.getByRole("button", { name: "改名" }));
+      fireEvent.change(screen.getByLabelText("Nome do chat paralelo"), { target: { value: "新标题" } });
+      fireEvent.click(screen.getByRole("button", { name: "Renomear" }));
       expect(onRename).toHaveBeenCalledWith("s1", "新标题");
 
-      fireEvent.click(screen.getByRole("button", { name: "删除这个旁聊" }));
-      fireEvent.click(screen.getByRole("button", { name: "删除" }));
+      fireEvent.click(screen.getByRole("button", { name: "Excluir este chat paralelo" }));
+      fireEvent.click(screen.getByRole("button", { name: "Excluir chave" }));
       expect(onDelete).toHaveBeenCalledWith("s1");
     });
 
@@ -1040,7 +1040,7 @@ describe("Wave 2 UX upgrades", () => {
       expect(androidSpeak).toHaveBeenCalledWith("你好安卓", "zh-CN");
       delete (window as unknown as { PersonalBotAndroid?: unknown }).PersonalBotAndroid;
 
-      // 1b. MuseDrawer with precomputed backend matches
+      // 1b. JhowDrawer with precomputed backend matches
       vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse({ hits: [] }));
       const drawerSearch = vi.fn().mockResolvedValue([
         {
@@ -1056,7 +1056,7 @@ describe("Wave 2 UX upgrades", () => {
       ]);
       const onOpenHit = vi.fn();
       render(
-        <MuseDrawer
+        <JhowDrawer
           open
           onClose={vi.fn()}
           name="小缪"
@@ -1075,7 +1075,7 @@ describe("Wave 2 UX upgrades", () => {
           onOpenHit={onOpenHit}
         />,
       );
-      const drawerSearchInput = screen.getByLabelText("搜索旁聊和聊天记录");
+      const drawerSearchInput = screen.getByLabelText("Pesquisar chats paralelos e histórico de conversas");
       fireEvent.change(drawerSearchInput, { target: { value: "测试 命中" } });
       await waitFor(() => expect(drawerSearch).toHaveBeenCalled());
       const boldHits = await screen.findAllByText((_, el) => el?.tagName === "B");
@@ -1083,7 +1083,7 @@ describe("Wave 2 UX upgrades", () => {
       fireEvent.click(screen.getByText("项目讨论"));
       expect(onOpenHit).toHaveBeenCalled();
 
-      // Hit empty-token & no-match snippet branches in MuseDrawer
+      // Hit empty-token & no-match snippet branches in JhowDrawer
       drawerSearch.mockResolvedValueOnce([
         {
           chat_id: "c-long",
@@ -1116,10 +1116,10 @@ describe("Wave 2 UX upgrades", () => {
         .mockResolvedValueOnce(new Response("# Fallback copy", { status: 200 }))
         .mockResolvedValueOnce(new Response("Plain server error", { status: 500 }));
       try {
-        const res = await exportThread("tok", "c1", { title: "主题" });
+        const res = await exportThread("tok", "c1", { title: "Assunto" });
         expect(res.method).toBe("clipboard");
         expect(writeText).toHaveBeenCalledWith("# Fallback copy");
-        await expect(exportThread("tok", "c1")).rejects.toThrow("导出失败（HTTP 500）");
+        await expect(exportThread("tok", "c1")).rejects.toThrow("Falha na exportação (HTTP 500）");
       } finally {
         throwingClick.mockRestore();
         URL.createObjectURL = origCreate;
@@ -1148,21 +1148,21 @@ describe("Wave 2 UX upgrades", () => {
           onJumpToHit={vi.fn()}
         />,
       );
-      expect(screen.queryByRole("option", { name: /导出当前对话/ })).toBeNull();
+      expect(screen.queryByRole("option", { name: /Exportar conversa atual/ })).toBeNull();
       const overlayHtml = renderToStaticMarkup(
         <span>{renderMatchedSnippet("重叠区间测试", [[0, 2], [1, 3]])}</span>,
       );
       expect(overlayHtml).toContain(">重叠区</b>");
 
-      fireEvent.click(screen.getByRole("option", { name: /切换到深色主题/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Mudar para tema escuro/ }));
       expect(document.documentElement.classList.contains("dark")).toBe(true);
       expect(onClose).toHaveBeenCalled();
 
-      fireEvent.change(screen.getByLabelText("搜索对话或输入指令"), { target: { value: "完全不存在的内容" } });
+      fireEvent.change(screen.getByLabelText("Pesquisar conversas ou inserir comandos"), { target: { value: "完全不存在的内容" } });
       await waitFor(() => expect(paletteFetch).toHaveBeenCalled());
-      expect(await screen.findByText("没有匹配的对话或指令")).toBeTruthy();
+      expect(await screen.findByText("Nenhuma conversa ou comando correspondente")).toBeTruthy();
 
-      const backdrop = screen.getByRole("dialog", { name: "全局指令面板" }).parentElement!;
+      const backdrop = screen.getByRole("dialog", { name: "Painel de comandos global" }).parentElement!;
       fireEvent.click(backdrop);
       expect(onClose).toHaveBeenCalledTimes(2);
       cleanup();
@@ -1198,12 +1198,12 @@ describe("Wave 2 UX upgrades", () => {
           speechStatus="loading"
         />,
       );
-      expect(screen.getByRole("button", { name: "合成中…" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Sintetizando…" })).toBeTruthy();
       vi.spyOn(window, "getSelection").mockReturnValue({ isCollapsed: true, rangeCount: 0 } as unknown as Selection);
       await act(async () => {
         document.dispatchEvent(new Event("selectionchange"));
       });
-      expect(screen.queryByRole("button", { name: "引用追问" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Pergunta de acompanhamento com citação" })).toBeNull();
       cleanup();
 
       // 3c. useSpeechPlayer audio.onerror before play settles
@@ -1290,8 +1290,8 @@ describe("Wave 2 UX upgrades", () => {
       Object.defineProperty(oversize, "size", { value: 25 * 1024 * 1024 });
       const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
       fireEvent.change(fileInput, { target: { files: [oversize] } });
-      expect(await screen.findByText("「huge.bin」超过 20 MB，发不了")).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "添加文件" }));
+      expect(await screen.findByText("「huge.bin» excede 20 MB, não é possível enviar")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Adicionar arquivo" }));
       origFetchOversize.mockRestore();
       cleanup();
 
@@ -1331,8 +1331,8 @@ describe("Wave 2 UX upgrades", () => {
           onJumpToHit={vi.fn()}
         />,
       );
-      fireEvent.change(screen.getByLabelText("搜索对话或输入指令"), { target: { value: "帮手" } });
-      expect(await screen.findByText(/帮手：/)).toBeTruthy();
+      fireEvent.change(screen.getByLabelText("Pesquisar conversas ou inserir comandos"), { target: { value: "Assistente" } });
+      expect(await screen.findByText(/Assistente:/)).toBeTruthy();
       cleanup();
 
       const forkSpy = vi.fn();
@@ -1352,11 +1352,11 @@ describe("Wave 2 UX upgrades", () => {
           onForkMessage={forkSpy}
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "从这里分叉旁聊" }));
+      fireEvent.click(screen.getByRole("button", { name: "Bifurcar conversa paralela daqui" }));
       expect(forkSpy).toHaveBeenCalledTimes(1);
-      fireEvent.click(screen.getByRole("button", { name: "编辑并重发" }));
-      fireEvent.click(screen.getByRole("button", { name: "取消" }));
-      expect(screen.queryByLabelText("编辑消息内容")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Editar e reenviar" }));
+      fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+      expect(screen.queryByLabelText("Editar conteúdo da mensagem")).toBeNull();
       cleanup();
 
       // 3f. Composer quote clear, attachment remove, Enter send & MessageActions Shift+F10 / Escape
@@ -1375,13 +1375,13 @@ describe("Wave 2 UX upgrades", () => {
           transcribeAudio={vi.fn()}
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "不引用了" }));
+      fireEvent.click(screen.getByRole("button", { name: "Não citar mais" }));
       expect(onClearQuote).toHaveBeenCalledTimes(1);
-      const box = screen.getByLabelText("发消息");
+      const box = screen.getByLabelText("Enviar mensagem");
       const attach = new File(["abc"], "a.txt", { type: "text/plain" });
       fireEvent.paste(box, { clipboardData: { files: [attach], items: [] } });
       expect(await screen.findByText("a.txt")).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "移除" }));
+      fireEvent.click(screen.getByRole("button", { name: "Remover" }));
       await waitFor(() => expect(screen.queryByText("a.txt")).toBeNull());
       fireEvent.keyDown(box, { key: "Enter" });
       expect(onSendEnter).toHaveBeenCalledTimes(1);
@@ -1404,9 +1404,9 @@ describe("Wave 2 UX upgrades", () => {
       );
       const msgBubble = screen.getByText("键盘菜单").closest('[tabindex="0"]')!;
       fireEvent.keyDown(msgBubble, { key: "F10", shiftKey: true });
-      expect(screen.getByRole("menu", { name: "这条消息" })).toBeTruthy();
+      expect(screen.getByRole("menu", { name: "Esta mensagem" })).toBeTruthy();
       fireEvent.keyDown(window, { key: "Escape" });
-      expect(screen.queryByRole("menu", { name: "这条消息" })).toBeNull();
+      expect(screen.queryByRole("menu", { name: "Esta mensagem" })).toBeNull();
       cleanup();
 
       // 3g. useSpeechPlayer stale play resolution after stop
@@ -1520,7 +1520,7 @@ describe("Wave 2 UX upgrades", () => {
       await act(async () => {
         document.dispatchEvent(new Event("selectionchange"));
       });
-      expect(screen.queryByRole("button", { name: "引用追问" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Pergunta de acompanhamento com citação" })).toBeNull();
       cleanup();
 
       vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ built_in: [], learned: [] }));
@@ -1536,11 +1536,11 @@ describe("Wave 2 UX upgrades", () => {
         />,
       );
       const manyFiles = Array.from({ length: 7 }, (_, i) => new File(["x"], `f${i}.txt`, { type: "text/plain" }));
-      fireEvent.paste(screen.getByLabelText("发消息"), { clipboardData: { files: manyFiles, items: [] } });
-      expect(await screen.findByText("一次最多 6 个文件")).toBeTruthy();
+      fireEvent.paste(screen.getByLabelText("Enviar mensagem"), { clipboardData: { files: manyFiles, items: [] } });
+      expect(await screen.findByText("Máximo de 6 arquivos por vez")).toBeTruthy();
 
       // Composer focus/blur, streaming stop, voiceEnabled=false, / ArrowUp, and mouseEnter
-      const composerTextarea = screen.getByLabelText("发消息");
+      const composerTextarea = screen.getByLabelText("Enviar mensagem");
       fireEvent.focus(composerTextarea);
       fireEvent.blur(composerTextarea);
       cleanup();
@@ -1559,11 +1559,11 @@ describe("Wave 2 UX upgrades", () => {
           transcribeAudio={vi.fn()}
         />,
       );
-      const slashTextarea = screen.getByLabelText("发消息");
+      const slashTextarea = screen.getByLabelText("Enviar mensagem");
       fireEvent.keyDown(slashTextarea, { key: "ArrowUp" });
-      const firstSlashBtn = screen.getByRole("button", { name: /整理上下文/ });
+      const firstSlashBtn = screen.getByRole("button", { name: /Organizar contexto/ });
       fireEvent.mouseEnter(firstSlashBtn);
-      fireEvent.click(screen.getByRole("button", { name: "停止" }));
+      fireEvent.click(screen.getByRole("button", { name: "Parar" }));
       expect(onStop).toHaveBeenCalledTimes(1);
 
       rerenderComp(
@@ -1580,7 +1580,7 @@ describe("Wave 2 UX upgrades", () => {
           />
         </ClientProvider>,
       );
-      expect(screen.queryByRole("button", { name: "语音输入" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Entrada de voz" })).toBeNull();
 
       // 4. Web Speech API utterance onend / onerror + Android polling stop
       const utterances: Array<{ onend: (() => void) | null; onerror: (() => void) | null }> = [];

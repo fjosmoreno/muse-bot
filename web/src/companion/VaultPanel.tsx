@@ -17,7 +17,7 @@ import {
   saveLogin,
   type VaultPayload,
 } from "./companion-api";
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 import { SkeletonRows } from "./Skeleton";
 
 const field = "c-card c-focus-ring min-h-11 w-full rounded-2xl px-3.5 text-[16px] outline-none";
@@ -73,30 +73,30 @@ export function CredentialForm({
     >
       {kind === "login" ? (
         <>
-          <input value={site} onChange={(e) => setSite(e.target.value)} placeholder="网站地址，比如 github.com" aria-label="网站地址" inputMode="url" autoComplete="off" className={field} />
-          <input value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="账号（邮箱、手机号或用户名）" aria-label="账号" autoComplete="username" className={field} />
-          <input value={secret} onChange={(e) => setSecret(e.target.value)} type="password" placeholder="密码" aria-label="密码" autoComplete="current-password" className={field} />
+          <input value={site} onChange={(e) => setSite(e.target.value)} placeholder={"Endereço do site, por exemplo github.com"} aria-label={"Endereço do site"} inputMode="url" autoComplete="off" className={field} />
+          <input value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder={"Conta (e-mail, telefone ou nome de usuário)"} aria-label={"Conta"} autoComplete="username" className={field} />
+          <input value={secret} onChange={(e) => setSecret(e.target.value)} type="password" placeholder={"Senha"} aria-label={"Senha"} autoComplete="current-password" className={field} />
         </>
       ) : (
         <>
-          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="名称，比如 GitHub" aria-label="名称" className={field} />
+          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={"Nome, por exemplo GitHub"} aria-label={"Nome"} className={field} />
           <input
             value={variable}
             onChange={(e) => setVariable(e.target.value.toUpperCase())}
-            placeholder="变量名，比如 GITHUB_TOKEN"
-            aria-label="变量名"
+            placeholder={"Nome da variável, por exemplo GITHUB_TOKEN"}
+            aria-label={"Nome da variável"}
             autoCapitalize="characters"
             autoComplete="off"
             className={`${field} font-mono`}
           />
-          <input value={secret} onChange={(e) => setSecret(e.target.value)} type="password" placeholder="密钥" aria-label="密钥" autoComplete="off" className={field} />
+          <input value={secret} onChange={(e) => setSecret(e.target.value)} type="password" placeholder={"Chave"} aria-label={"Chave"} autoComplete="off" className={field} />
         </>
       )}
       {error && <p className="c-danger text-[13.5px]">{error}</p>}
       <button type="submit" disabled={!ready || busy} className="c-primary min-h-11 rounded-full text-[15px] font-semibold disabled:opacity-40">
-        {busy ? "保存中…" : "加密保存"}
+        {busy ? "Salvando…" : "Salvar criptografado"}
       </button>
-      <p className="c-muted text-[12px] leading-snug">只存在你的服务器上，加密保存。它只能拿来帮你在对应的网站或服务上用，看不到内容。</p>
+      <p className="c-muted text-[12px] leading-snug">Fica só no seu servidor, salvo criptografado. Só pode ser usado para te ajudar no site ou serviço correspondente, sem que o conteúdo seja visível.</p>
     </form>
   );
 }
@@ -138,7 +138,7 @@ export function VaultPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="c-muted px-3.5 text-[13px] leading-snug">网站登录和服务密钥都加密存在你的服务器上。它需要时会在聊天里弹出卡片让你填，不用把密码发在聊天里。</p>
+      <p className="c-muted px-3.5 text-[13px] leading-snug">O login do site e a chave de serviço são armazenados criptografados no seu servidor. Quando necessário, um cartão aparecerá no chat para você preencher, sem precisar enviar a senha no chat.</p>
       {error && (
         <div className="c-card flex items-center gap-2.5 rounded-2xl px-4 py-3" role="alert">
           <AlertCircle className="c-danger h-4 w-4 shrink-0" aria-hidden="true" />
@@ -149,28 +149,28 @@ export function VaultPanel() {
             className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px] font-semibold"
             style={{ background: "var(--c-fill)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       )}
 
       <section className="flex flex-col gap-1.5">
         <div className="flex items-center px-3.5">
-          <h2 className="c-muted flex-1 text-[13px]">网站登录</h2>
+          <h2 className="c-muted flex-1 text-[13px]">Login do site</h2>
           <button
             type="button"
             onClick={() => setAdding("login")}
             className="c-pressable -mr-2.5 min-h-11 rounded-xl px-2.5 text-[13.5px] font-medium"
             style={{ color: "var(--c-primary)" }}
           >
-            添加
+            Adicionar
           </button>
         </div>
         {!data && !error ? (
-          <SkeletonRows rows={2} label="正在读取网站登录" />
+          <SkeletonRows rows={2} label={"Lendo login do site"} />
         ) : data && data.logins.length === 0 ? (
           <div className="c-card rounded-2xl px-4 py-4">
-            <p className="c-muted text-[13.5px]">还没有。</p>
+            <p className="c-muted text-[13.5px]">Ainda não.</p>
           </div>
         ) : (
           <ul className="c-card divide-y overflow-hidden rounded-2xl" style={{ borderColor: "var(--c-border)" }}>
@@ -195,7 +195,7 @@ export function VaultPanel() {
                         className="c-pressable min-h-8 rounded-full px-2.5 text-[12px]"
                         style={{ background: "var(--c-fill)" }}
                       >
-                        取消
+                        Cancelar
                       </button>
                       <button
                         type="button"
@@ -204,7 +204,7 @@ export function VaultPanel() {
                         className="min-h-8 rounded-full px-3 text-[12px] font-semibold text-white disabled:opacity-50"
                         style={{ background: "var(--c-danger-fill)" }}
                       >
-                        {removing ? "删除中…" : "确认删除"}
+                        {removing ? "Excluindo…" : "Confirmar exclusão"}
                       </button>
                     </div>
                   ) : (
@@ -212,7 +212,7 @@ export function VaultPanel() {
                       <span className="c-muted shrink-0 text-[13px] tracking-widest">••••••</span>
                       <button
                         type="button"
-                        aria-label={`删除 ${login.label} 的登录`}
+                        aria-label={`Excluir login ${login.label}`}
                         onClick={() => setConfirmRemove({ kind: "login", id: login.id })}
                         className="c-muted c-pressable grid min-h-11 min-w-11 shrink-0 place-items-center rounded-xl"
                       >
@@ -229,21 +229,21 @@ export function VaultPanel() {
 
       <section className="flex flex-col gap-1.5">
         <div className="flex items-center px-3.5">
-          <h2 className="c-muted flex-1 text-[13px]">API 密钥</h2>
+          <h2 className="c-muted flex-1 text-[13px]">Chave de API</h2>
           <button
             type="button"
             onClick={() => setAdding("api_key")}
             className="c-pressable -mr-2.5 min-h-11 rounded-xl px-2.5 text-[13.5px] font-medium"
             style={{ color: "var(--c-primary)" }}
           >
-            添加
+            Adicionar
           </button>
         </div>
         {!data && !error ? (
-          <SkeletonRows rows={2} label="正在读取密钥" />
+          <SkeletonRows rows={2} label={"Lendo chave"} />
         ) : data && data.keys.length === 0 ? (
           <div className="c-card rounded-2xl px-4 py-4">
-            <p className="c-muted text-[13.5px] leading-snug">还没有。模型的密钥在「模型」里管理。</p>
+            <p className="c-muted text-[13.5px] leading-snug">Ainda não. As chaves dos modelos são gerenciadas em «Modelos».</p>
           </div>
         ) : (
           <ul className="c-card divide-y overflow-hidden rounded-2xl" style={{ borderColor: "var(--c-border)" }}>
@@ -266,7 +266,7 @@ export function VaultPanel() {
                         className="c-pressable min-h-8 rounded-full px-2.5 text-[12px]"
                         style={{ background: "var(--c-fill)" }}
                       >
-                        取消
+                        Cancelar
                       </button>
                       <button
                         type="button"
@@ -275,15 +275,15 @@ export function VaultPanel() {
                         className="min-h-8 rounded-full px-3 text-[12px] font-semibold text-white disabled:opacity-50"
                         style={{ background: "var(--c-danger-fill)" }}
                       >
-                        {removing ? "删除中…" : "确认删除"}
+                        {removing ? "Excluindo…" : "Confirmar exclusão"}
                       </button>
                     </div>
                   ) : (
                     <>
-                      <span className="c-muted shrink-0 text-[12.5px]">{key.set ? "已设好" : "没有值"}</span>
+                      <span className="c-muted shrink-0 text-[12.5px]">{key.set ? "Já configurado" : "Sem valor"}</span>
                       <button
                         type="button"
-                        aria-label={`删除 ${key.label} 的密钥`}
+                        aria-label={`Excluir chave ${key.label}`}
                         onClick={() => setConfirmRemove({ kind: "key", id: key.env })}
                         className="c-muted c-pressable grid min-h-11 min-w-11 shrink-0 place-items-center rounded-xl"
                       >
@@ -298,7 +298,7 @@ export function VaultPanel() {
         )}
       </section>
 
-      <MuseSheet open={adding !== null} onClose={() => setAdding(null)} title={adding === "login" ? "添加网站登录" : "添加 API 密钥"}>
+      <JhowSheet open={adding !== null} onClose={() => setAdding(null)} title={adding === "login" ? "Adicionar login do site" : "Adicionar chave de API"}>
         {adding && (
           <div className="pb-2">
             <CredentialForm
@@ -310,7 +310,7 @@ export function VaultPanel() {
             />
           </div>
         )}
-      </MuseSheet>
+      </JhowSheet>
     </div>
   );
 }

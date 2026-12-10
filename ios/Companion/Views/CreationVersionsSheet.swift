@@ -43,7 +43,7 @@ struct CreationVersionsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button("Fechar") { dismiss() }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -186,7 +186,7 @@ struct CreationVersionsSheet: View {
     private func formatTimestamp(_ iso: String) -> String {
         guard let date = TabRecords.date(.string(iso)) else { return iso }
         if Calendar.current.isDateInToday(date) {
-            return "今天 " + date.formatted(date: .omitted, time: .shortened)
+            return "Hoje " + date.formatted(date: .omitted, time: .shortened)
         }
         return date.formatted(.dateTime.month().day().hour().minute())
     }
@@ -212,7 +212,7 @@ private struct CreationVersionDetailView: View {
             switch self {
             case .diff: return "变更对比"
             case .source: return "旧版源码"
-            case .preview: return "预览"
+            case .preview: return "Pré-visualizar"
             }
         }
     }
@@ -295,7 +295,7 @@ private struct CreationVersionDetailView: View {
         }
         .confirmationDialog("恢复到 \(versionLabel)？", isPresented: $confirmRestore, titleVisibility: .visible) {
             Button("恢复此版本") { Task { await restore() } }
-            Button("取消", role: .cancel) { }
+            Button("Cancelar", role: .cancel) { }
         } message: {
             Text("恢复前会自动把当前线上版本备份进历史记录，不会丢失最新改动。")
         }

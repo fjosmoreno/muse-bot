@@ -42,19 +42,19 @@ export function RoutineFields({
       <div className="c-card rounded-[22px] p-4">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[16px] font-semibold">每日早报</p>
-            <p className="c-muted mt-0.5 text-[13px] leading-snug">今天的日程、重要邮件、该记得的事</p>
+            <p className="text-[16px] font-semibold">Resumo diário</p>
+            <p className="c-muted mt-0.5 text-[13px] leading-snug">Agenda de hoje, e-mails importantes, coisas para lembrar</p>
           </div>
           <Switch
             checked={briefOn}
             disabled={disabled}
-            label="每日早报"
+            label={"Resumo diário"}
             onChange={(on) => onChange({ brief_time: on ? DEFAULT_BRIEF_TIME : null })}
           />
         </div>
         {briefOn && (
           <label className="mt-3 flex items-center justify-between gap-3 border-t pt-3 c-divider">
-            <span className="text-[15px]">每天几点</span>
+            <span className="text-[15px]">Que horas todos os dias</span>
             <input
               type="time"
               step={300}
@@ -69,23 +69,23 @@ export function RoutineFields({
       <div className="c-card rounded-[22px] p-4">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[16px] font-semibold">主动关心</p>
+            <p className="text-[16px] font-semibold">Cuidado proativo</p>
             <p className="c-muted mt-0.5 text-[13px] leading-snug">
-              白天大约每 {intervalH} 小时看看它记得的事和最近的聊天，有值得说的（生日、约好的事、该跟进的事）才找你；{formatHourLabel(quietStart)} 到 {formatHourLabel(quietEnd)} 不打扰。每次会用一点模型额度。
+              Durante o dia, aproximadamente a cada {intervalH} horas, verifique o que ele lembra e as conversas recentes; só entre em contato se houver algo que valha a pena mencionar (aniversários, compromissos, coisas a acompanhar);{formatHourLabel(quietStart)} até {formatHourLabel(quietEnd)} Não perturbe. Cada vez consumirá um pouco da cota do modelo.
             </p>
           </div>
           <Switch
             checked={value.checkins}
             disabled={disabled}
-            label="主动关心"
+            label={"Cuidado proativo"}
             onChange={(on) => onChange({ checkins: on })}
           />
         </div>
         {value.checkins && (
           <div className="mt-3 flex flex-col gap-3 border-t pt-3 c-divider">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[14.5px]">关心频率</span>
-              <div className="flex items-center gap-1.5" role="group" aria-label="关心频率">
+              <span className="text-[14.5px]">Frequência de cuidado</span>
+              <div className="flex items-center gap-1.5" role="group" aria-label={"Frequência de cuidado"}>
                 {CHECKIN_INTERVAL_OPTIONS.map((hours) => {
                   const active = intervalH === hours;
                   return (
@@ -100,17 +100,17 @@ export function RoutineFields({
                       }`}
                       style={active ? undefined : { background: "var(--c-fill)" }}
                     >
-                      {hours} 小时
+                      {hours} horas
                     </button>
                   );
                 })}
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[14.5px]">免打扰时段</span>
+              <span className="text-[14.5px]">Período de não perturbe</span>
               <div className="flex items-center gap-2">
                 <select
-                  aria-label="免打扰开始时间"
+                  aria-label={"Início do não perturbe"}
                   disabled={disabled}
                   value={quietStart}
                   onChange={(e) => onChange({ quiet_start: Number(e.target.value) })}
@@ -122,9 +122,9 @@ export function RoutineFields({
                     </option>
                   ))}
                 </select>
-                <span className="c-muted text-[13px]">至</span>
+                <span className="c-muted text-[13px]">até</span>
                 <select
-                  aria-label="免打扰结束时间"
+                  aria-label={"Fim do não perturbe"}
                   disabled={disabled}
                   value={quietEnd}
                   onChange={(e) => onChange({ quiet_end: Number(e.target.value) })}
@@ -214,13 +214,13 @@ export function ProactivePanel() {
   return (
     <div>
       <p className="c-muted mb-3 px-1 text-[13px] leading-snug">
-        它会自己留意，在合适的时候找你。消息会直接发在「主要聊天」里，开了通知还会推送到手机。
+        Ele ficará atento por conta própria e entrará em contato no momento adequado. As mensagens serão enviadas diretamente no «Chat principal»; com notificações ativadas, também serão enviadas ao celular.
       </p>
       {routines ? (
         <RoutineFields value={routines} onChange={change} disabled={busy} />
       ) : (
         !error && (
-          <div role="status" aria-busy="true" aria-label="正在读取主动提醒" className="flex flex-col gap-3">
+          <div role="status" aria-busy="true" aria-label={"Lendo lembretes proativos"} className="flex flex-col gap-3">
             <SkeletonCard lines={2} status={false} />
             <SkeletonCard lines={2} status={false} />
           </div>
@@ -236,7 +236,7 @@ export function ProactivePanel() {
             className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px] font-semibold"
             style={{ background: "var(--c-fill)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       )}

@@ -103,7 +103,7 @@ final class Wave5FeatureTests: XCTestCase {
                 title: "中英互译",
                 command: "translate",
                 body: "请中英互译：\n{{input}}",
-                category: "翻译",
+                category: "Traduzir",
                 pinned: true,
                 updatedAtMs: 200
             ),
@@ -147,10 +147,10 @@ final class Wave5FeatureTests: XCTestCase {
         }
 
         // Quick-mention insertion for group chat capsule bar.
-        XCTAssertEqual(ComposerAutocomplete.insertingMention(in: "", helperName: "翻译"), "@翻译 ")
-        XCTAssertEqual(ComposerAutocomplete.insertingMention(in: "帮我看看", helperName: "翻译"), "帮我看看 @翻译 ")
-        XCTAssertEqual(ComposerAutocomplete.insertingMention(in: "帮我看看 ", helperName: "翻译"), "帮我看看 @翻译 ")
-        XCTAssertEqual(ComposerAutocomplete.insertingMention(in: "交给 @翻", helperName: "翻译"), "交给 @翻译 ")
+        XCTAssertEqual(ComposerAutocomplete.insertingMention(in: "", helperName: "Traduzir"), "@翻译 ")
+        XCTAssertEqual(ComposerAutocomplete.insertingMention(in: "帮我看看", helperName: "Traduzir"), "帮我看看 @翻译 ")
+        XCTAssertEqual(ComposerAutocomplete.insertingMention(in: "帮我看看 ", helperName: "Traduzir"), "帮我看看 @翻译 ")
+        XCTAssertEqual(ComposerAutocomplete.insertingMention(in: "交给 @翻", helperName: "Traduzir"), "交给 @翻译 ")
     }
 
     func testProfileBackupValidationPreviewAndResultDecoding() throws {
@@ -162,12 +162,12 @@ final class Wave5FeatureTests: XCTestCase {
         comps.month = 11
         comps.day = 29
         let date = try XCTUnwrap(comps.date)
-        XCTAssertEqual(ProfileBackupHelper.exportFilename(date: date), "muse-profile-2026-11-29.json")
+        XCTAssertEqual(ProfileBackupHelper.exportFilename(date: date), "jhow-profile-2026-11-29.json")
 
-        // Validation accepts musebot.profile.v1 and rejects invalid payloads.
+        // Validation accepts jhow.profile.v1 and rejects invalid payloads.
         let validBackup = Data("""
         {
-          "schema": "musebot.profile.v1",
+          "schema": "jhow.profile.v1",
           "exported_at": "2026-11-29T06:00:00Z",
           "sections": { "snippets": [] },
           "counts": { "snippets": 4 },
@@ -179,7 +179,7 @@ final class Wave5FeatureTests: XCTestCase {
         }
         """.utf8)
         let parsed = try ProfileBackupHelper.validateImportData(validBackup)
-        XCTAssertEqual(parsed["schema"].stringValue, "musebot.profile.v1")
+        XCTAssertEqual(parsed["schema"].stringValue, "jhow.profile.v1")
         let security = ProfileBackupSecurity(json: parsed["security"])
         XCTAssertTrue(security.zeroSecretsVerified)
         XCTAssertEqual(security.scrubbedCount, 1)
@@ -188,7 +188,7 @@ final class Wave5FeatureTests: XCTestCase {
         XCTAssertThrowsError(try ProfileBackupHelper.validateImportData(Data()))
         XCTAssertThrowsError(try ProfileBackupHelper.validateImportData(Data("not json".utf8)))
         XCTAssertThrowsError(try ProfileBackupHelper.validateImportData(Data(#"{"schema":"other.v2","sections":{}}"#.utf8)))
-        XCTAssertThrowsError(try ProfileBackupHelper.validateImportData(Data(#"{"schema":"musebot.profile.v1"}"#.utf8)))
+        XCTAssertThrowsError(try ProfileBackupHelper.validateImportData(Data(#"{"schema":"jhow.profile.v1"}"#.utf8)))
         XCTAssertThrowsError(try ProfileBackupHelper.validateImportData(Data(repeating: 0x20, count: ProfileBackupHelper.maxImportBytes + 1)))
 
         // Preview decoding.
@@ -215,7 +215,7 @@ final class Wave5FeatureTests: XCTestCase {
         XCTAssertEqual(preview.countSummary(for: .memory), "14 条")
         XCTAssertEqual(preview.countSummary(for: .skills), "2 个")
         XCTAssertEqual(preview.countSummary(for: .helpers), "5 位")
-        XCTAssertEqual(preview.countSummary(for: .companion), "已包含")
+        XCTAssertEqual(preview.countSummary(for: .companion), "Incluído")
         XCTAssertEqual(preview.warnings.count, 1)
 
         // Apply result decoding.
@@ -242,7 +242,7 @@ final class Wave5FeatureTests: XCTestCase {
         XCTAssertEqual(legacy.quietStart, 22)
         XCTAssertEqual(legacy.quietEnd, 9)
         XCTAssertEqual(legacy.checkinIntervalHours, 3)
-        XCTAssertEqual(legacy.summaryText, "关闭")
+        XCTAssertEqual(legacy.summaryText, "Fechar")
 
         // Full Wave 5 payload with custom quiet hours and interval.
         let customData = Data("""
@@ -288,7 +288,7 @@ final class Wave5FeatureTests: XCTestCase {
     func testFeedScheduleBugFixFilteringHelperDuplicateAndConnectionStatus() {
         // Feed daily == false must not claim "每天 08:00 更新".
         let pausedCaption = FeedScreen.scheduleDescription(daily: false, time: "08:00")
-        XCTAssertFalse(pausedCaption.contains("每天"))
+        XCTAssertFalse(pausedCaption.contains("Todos os dias"))
         XCTAssertTrue(pausedCaption.contains("已关闭"))
         XCTAssertEqual(FeedScreen.scheduleDescription(daily: true, time: "07:45"), "每天 07:45 更新")
         XCTAssertEqual(FeedScreen.scheduleDescription(daily: true, time: nil), "每天 08:00 更新")
@@ -319,7 +319,7 @@ final class Wave5FeatureTests: XCTestCase {
         let connectedSvc: JSONValue = .object([
             "installed": .bool(true), "enabled": .bool(true), "runtime_status": .string("connected"), "tool_count": .number(12),
         ])
-        XCTAssertEqual(ConnectionsSettingsPage.statusInfo(for: connectedSvc), ConnectionStatusInfo(label: "已连接", tone: .ok, toolCount: 12, errorDetail: nil))
+        XCTAssertEqual(ConnectionsSettingsPage.statusInfo(for: connectedSvc), ConnectionStatusInfo(label: "Conectado", tone: .ok, toolCount: 12, errorDetail: nil))
 
         let connectingSvc: JSONValue = .object([
             "installed": .bool(true), "enabled": .bool(true), "runtime_status": .string("connecting"),

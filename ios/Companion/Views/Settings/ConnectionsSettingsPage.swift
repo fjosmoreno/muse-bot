@@ -19,7 +19,7 @@ struct ConnectionsSettingsPage: View {
     @EnvironmentObject private var store: CompanionStore
     @StateObject private var resource = SettingsResource("/api/settings/mcp-presets")
     @State private var query = ""
-    private let groups: [(String, [String])] = [("日常", ["email", "icloud-calendar", "kuaidi100"]), ("出行", ["amap", "train-12306"]), ("替你动手", ["browser", "minimax"]), ("家里", ["home-assistant"])]
+    private let groups: [(String, [String])] = [("日常", ["email", "icloud-calendar", "kuaidi100"]), ("Viagem", ["amap", "train-12306"]), ("替你动手", ["browser", "minimax"]), ("家里", ["home-assistant"])]
     private var presets: [JSONValue] { SettingsDecoding.rows(resource.value, key: "presets", id: "name") }
     private var connected: [JSONValue] { presets.filter(isConnected) }
     private var recommended: Set<String> { Set(groups.flatMap { $0.1 }) }
@@ -28,7 +28,7 @@ struct ConnectionsSettingsPage: View {
     nonisolated static func statusInfo(for service: JSONValue) -> ConnectionStatusInfo {
         let installedOrConfigured = service["installed"].boolValue || service["configured"].boolValue
         guard installedOrConfigured else {
-            return ConnectionStatusInfo(label: "连接", tone: .neutral, toolCount: nil, errorDetail: nil)
+            return ConnectionStatusInfo(label: "Conectar", tone: .neutral, toolCount: nil, errorDetail: nil)
         }
         let runtime = service["runtime_status"].nonemptyString?.lowercased()
         let status = service["status"].nonemptyString?.lowercased()
@@ -39,7 +39,7 @@ struct ConnectionsSettingsPage: View {
         let errorDetail = service["error"].nonemptyString
 
         if runtime == "connected" {
-            return ConnectionStatusInfo(label: "已连接", tone: .ok, toolCount: resolvedCount, errorDetail: nil)
+            return ConnectionStatusInfo(label: "Conectado", tone: .ok, toolCount: resolvedCount, errorDetail: nil)
         }
         if runtime == "connecting" {
             return ConnectionStatusInfo(label: "连接中", tone: .warning, toolCount: resolvedCount, errorDetail: nil)
@@ -54,10 +54,10 @@ struct ConnectionsSettingsPage: View {
             return ConnectionStatusInfo(label: "缺少依赖", tone: .warning, toolCount: resolvedCount, errorDetail: errorDetail)
         }
         if !enabled {
-            return ConnectionStatusInfo(label: "已暂停", tone: .neutral, toolCount: resolvedCount, errorDetail: nil)
+            return ConnectionStatusInfo(label: "Pausado", tone: .neutral, toolCount: resolvedCount, errorDetail: nil)
         }
         if status == "connected" {
-            return ConnectionStatusInfo(label: "已连接", tone: .ok, toolCount: resolvedCount, errorDetail: nil)
+            return ConnectionStatusInfo(label: "Conectado", tone: .ok, toolCount: resolvedCount, errorDetail: nil)
         }
         return ConnectionStatusInfo(label: "已配置", tone: .ok, toolCount: resolvedCount, errorDetail: errorDetail)
     }
@@ -65,7 +65,7 @@ struct ConnectionsSettingsPage: View {
     var body: some View {
         Form {
             SettingsStatus(resource: resource) { Task { await resource.load(store) } }
-            Section("已连接") {
+            Section("Conectado") {
                 ForEach(connected, id: \.selfID) { service in serviceLink(service) }
                 if resource.value != .null && connected.isEmpty { Text("还没有已连接的服务。").foregroundStyle(.secondary) }
             }
@@ -84,7 +84,7 @@ struct ConnectionsSettingsPage: View {
                 NavigationLink("自己添加一个服务") { CustomServiceSettingsPage(resource: resource) }
             }
         }
-        .settingsStyle("连接")
+        .settingsStyle("Conectar")
         .task { await resource.load(store) }
         .task(id: hasConnecting) {
             guard hasConnecting else { return }
@@ -278,7 +278,7 @@ struct ConnectionDetailPage: View {
                 }.textInputAutocapitalization(.never).autocorrectionDisabled()
             }
             if let note = service["note"].nonemptyString { Text(note).font(.footnote).foregroundStyle(.secondary) }
-            Button(connected ? "保存并连接" : "连接") { run("enable", includeValues: true) }.disabled(resource.busy || missingFields)
+            Button(connected ? "保存并连接" : "Conectar") { run("enable", includeValues: true) }.disabled(resource.busy || missingFields)
             if service["required_fields"].array.isEmpty { Button("需要登录？在服务器浏览器完成") { handoff = true } }
         }
     }

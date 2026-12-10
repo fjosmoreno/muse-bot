@@ -15,7 +15,7 @@ extension CompanionStore {
 
     private func requireConnection() -> Bool {
         guard connected else {
-            show(ServiceError.message("连接后再试一次"))
+            show(ServiceError.message("Conecte e tente de novo"))
             return false
         }
         return true

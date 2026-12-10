@@ -23,14 +23,15 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
-from muse.interceptors import scrub_url_secrets
-from muse.paths import get_muse_home
+from jhow.interceptors import scrub_url_secrets
+from jhow.paths import get_jhow_home
 
 from . import creations, secrets_guard
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_COLLECTION = "默认"
+DEFAULT_COLLECTION = "Geral"
+_LEGACY_COLLECTION = "默认"  # nome gravado antes da tradução
 MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
 TARGET_CHUNK_CHARS = 900
 MAX_CHUNK_CHARS = 1000
@@ -169,8 +170,8 @@ _DB_LOCKS: dict[str, threading.RLock] = {}
 
 
 def knowledge_db_path(home: Path | str | None = None) -> Path:
-    """Resolve `<MUSE_HOME>/knowledge.db` dynamically so test `MUSE_HOME` overrides stay isolated."""
-    base = Path(home).expanduser() if home is not None else get_muse_home()
+    """Resolve `<JHOW_HOME>/knowledge.db` dynamically so test `JHOW_HOME` overrides stay isolated."""
+    base = Path(home).expanduser() if home is not None else get_jhow_home()
     return base / "knowledge.db"
 
 
@@ -199,20 +200,23 @@ def _escape_like(term: str) -> str:
 
 def _normalize_collection(collection: str | None) -> str:
     clean = " ".join(str(collection or "").split())[:40].strip()
+    # Instalações antigas gravaram a coleção padrão em chinês.
+    if clean == _LEGACY_COLLECTION:
+        return DEFAULT_COLLECTION
     return clean or DEFAULT_COLLECTION
 
 
 def _normalize_filename(filename: str) -> str:
     raw = str(filename or "").strip()
     if not raw:
-        raise ValueError("缺少文件名")
+        raise ValueError("Falta o nome do arquivo")
     if secrets_guard.is_secret_path(raw):
-        raise ValueError("受保护的密钥或配置文件不能导入知识库")
+        raise ValueError("Arquivos de chave ou configuração protegidos não podem entrar na base de conhecimento")
     name = Path(raw.replace("\\", "/")).name.strip()
     if not name or name in (".", ".."):
         raise ValueError("文件名不合法")
     if secrets_guard.is_secret_path(name):
-        raise ValueError("受保护的密钥或配置文件不能导入知识库")
+        raise ValueError("Arquivos de chave ou configuração protegidos não podem entrar na base de conhecimento")
     return name
 
 
@@ -406,10 +410,10 @@ def _extract_text(filename: str, data: bytes) -> tuple[str, str, str]:
         raise ValueError(f"不支持的文件格式（{ext or '未知格式'}），请上传文档、表格、演示文稿、Markdown 或代码文件")
 
     if ext in _PDF_EXTS:
-        # 延迟导入 muse.tools，避免与 muse.tools.knowledge 形成启动循环依赖
-        from muse.tools import files as file_tools
+        # 延迟导入 jhow.tools，避免与 jhow.tools.knowledge 形成启动循环依赖
+        from jhow.tools import files as file_tools
 
-        with tempfile.TemporaryDirectory(prefix="muse-kb-pdf-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="jhow-kb-pdf-") as tmp:
             tmp_path = Path(tmp) / f"doc{ext}"
             tmp_path.write_bytes(data)
             try:
@@ -422,9 +426,9 @@ def _extract_text(filename: str, data: bytes) -> tuple[str, str, str]:
         return text, "pdf", ""
 
     if ext in _OFFICE_EXTS:
-        from muse.tools import files as file_tools
+        from jhow.tools import files as file_tools
 
-        with tempfile.TemporaryDirectory(prefix="muse-kb-office-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="jhow-kb-office-") as tmp:
             tmp_path = Path(tmp) / f"doc{ext}"
             tmp_path.write_bytes(data)
             try:
@@ -438,7 +442,7 @@ def _extract_text(filename: str, data: bytes) -> tuple[str, str, str]:
 
     decoded = _decode_text_bytes(data)
     if ext in _HTML_EXTS:
-        from muse.tools.web import html_to_markdown
+        from jhow.tools.web import html_to_markdown
 
         html_title, md_text = html_to_markdown(decoded)
         if not md_text.strip():
@@ -664,7 +668,7 @@ def ingest_bytes(
     source_ref: str = "",
     home: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Parse, scrub, chunk, and store a document into `<MUSE_HOME>/knowledge.db` (idempotent per collection+sha256)."""
+    """Parse, scrub, chunk, and store a document into `<JHOW_HOME>/knowledge.db` (idempotent per collection+sha256)."""
     if not isinstance(data, (bytes, bytearray)):
         raise ValueError("文件内容格式不正确")
     raw_bytes = bytes(data)
@@ -759,10 +763,10 @@ def ingest_file(
 ) -> dict[str, Any]:
     """Validate `path` with `secrets_guard` and ingest its contents into the knowledge base."""
     if secrets_guard.is_secret_path(path):
-        raise ValueError("受保护的密钥或配置文件不能导入知识库")
+        raise ValueError("Arquivos de chave ou configuração protegidos não podem entrar na base de conhecimento")
     resolved = Path(path).expanduser().resolve()
     if secrets_guard.is_secret_path(resolved):
-        raise ValueError("受保护的密钥或配置文件不能导入知识库")
+        raise ValueError("Arquivos de chave ou configuração protegidos não podem entrar na base de conhecimento")
     if not resolved.is_file():
         raise ValueError(f"找不到文件：{resolved.name}")
     if resolved.stat().st_size > MAX_DOCUMENT_BYTES:
@@ -865,7 +869,7 @@ def _parse_fetched_url_payload(
     if not raw_bytes:
         raise ValueError("网页返回内容为空，无法导入知识库")
 
-    from muse.tools import web as web_tools
+    from jhow.tools import web as web_tools
 
     ctype_parts = [p.strip() for p in (content_type_raw or "").split(";") if p.strip()]
     ctype = ctype_parts[0].lower() if ctype_parts else ""
@@ -1011,13 +1015,13 @@ def ingest_url(
     input_ref = _normalize_source_ref(current)
 
     import httpx
-    from muse.tools import web as web_tools
+    from jhow.tools import web as web_tools
 
     if not web_tools.is_safe_public_url(current):
         raise ValueError("目标链接未通过安全检查（SSRF 防护：禁止访问本机、内网或非公开地址）")
 
     headers = {
-        "User-Agent": "Mozilla/5.0 (compatible; MuseBot/2.0; +https://musebot.local)",
+        "User-Agent": "Mozilla/5.0 (compatible; JHowBot/2.0; +https://jhow.local)",
         "Accept": "text/html,application/xhtml+xml,text/markdown,text/plain,application/pdf,application/json;q=0.9,*/*;q=0.5",
     }
 
@@ -1072,7 +1076,7 @@ def ingest_url(
     except ValueError:
         raise
     except httpx.TimeoutException as exc:
-        raise ValueError("抓取目标网页超时，请稍后再试") from exc
+        raise ValueError("Tempo esgotado ao buscar a página de destino; tente de novo em instantes") from exc
     except httpx.HTTPError as exc:
         raise ValueError(f"无法连接目标网页：{type(exc).__name__}") from exc
 

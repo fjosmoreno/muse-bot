@@ -8,27 +8,27 @@ import {
   setChatInstructions,
   type KnowledgeDocument,
 } from "./companion-api";
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 
 export const MAX_CHAT_INSTRUCTIONS_CHARS = 4000;
 export const MAX_PINNED_KNOWLEDGE_DOCS = 5;
 
 export const INSTRUCTION_TEMPLATES: ReadonlyArray<{ label: string; text: string }> = [
   {
-    label: "精简结论",
-    text: "请直接给出核心结论与可执行要点，避免冗余寒暄和铺垫；涉及多点时用简短清单呈现。",
+    label: "Conclusão concisa",
+    text: "Apresente diretamente a conclusão central e os pontos acionáveis, evitando saudações e introduções redundantes; quando houver vários pontos, use uma lista curta.",
   },
   {
-    label: "中英双语",
-    text: "请采用中英双语对照作答：先给出自然流畅的简体中文，再附地道专业的英文表述。",
+    label: "Bilíngue chinês-inglês",
+    text: "Responda em formato bilíngue chinês-inglês: primeiro apresente o chinês simplificado natural e fluente, depois inclua a versão em inglês idiomática e profissional.",
   },
   {
-    label: "严格代码审查",
-    text: "请以资深工程师视角严格审查代码：优先指出安全漏洞、并发竞态、边界 Bug 与性能瓶颈，并给出最小可落地的修复补丁。",
+    label: "Revisão de código rigorosa",
+    text: "Revise o código rigorosamente sob a perspectiva de um engenheiro sênior: priorize apontar vulnerabilidades de segurança, condições de corrida de concorrência, bugs de limite e gargalos de desempenho, e forneça patches de correção mínimos e aplicáveis.",
   },
   {
-    label: "苏格拉底引导",
-    text: "请不要直接抛出最终答案，而是每次提出 1~2 个关键引导问题，帮我循序渐进地自己得出结论。",
+    label: "Orientação socrática",
+    text: "Não entregue a resposta final diretamente; em vez disso, faça de 1 a 2 perguntas orientadoras-chave por vez para me ajudar a chegar à conclusão passo a passo por conta própria.",
   },
 ];
 
@@ -177,7 +177,7 @@ export function ChatInstructionsSheet({
       });
       onClose();
     } catch (err: unknown) {
-      setSaveError(err instanceof Error ? err.message : "保存会话指令失败");
+      setSaveError(err instanceof Error ? err.message : "Falha ao salvar instruções da sessão");
     } finally {
       setSaving(false);
     }
@@ -186,14 +186,14 @@ export function ChatInstructionsSheet({
   const atLimit = effectiveSelectedIds.length >= MAX_PINNED_KNOWLEDGE_DOCS;
 
   return (
-    <MuseSheet open={open} onClose={onClose} title={chatTitle ? `会话指令 · ${chatTitle}` : "会话指令与置顶知识"}>
+    <JhowSheet open={open} onClose={onClose} title={chatTitle ? `Instrução da conversa · ${chatTitle}` : "Instruções da sessão e conhecimento fixado"}>
       <div className="flex flex-col gap-4 pb-2" data-testid="chat-instructions-sheet">
         {/* Custom System Instructions Section */}
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
               <Sparkles className="h-4 w-4" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
-              本会话专属指令
+              Instruções exclusivas desta sessão
             </span>
             {instructions.trim() && (
               <button
@@ -204,12 +204,12 @@ export function ChatInstructionsSheet({
                 style={{ background: "var(--c-fill)" }}
               >
                 <Trash2 className="h-3 w-3" aria-hidden="true" />
-                清空
+                Limpar
               </button>
             )}
           </div>
 
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="快捷指令模板">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={"Modelos de instruções rápidas"}>
             {INSTRUCTION_TEMPLATES.map((tpl) => (
               <button
                 key={tpl.label}
@@ -233,12 +233,12 @@ export function ChatInstructionsSheet({
             rows={4}
             maxLength={MAX_CHAT_INSTRUCTIONS_CHARS}
             disabled={saving}
-            aria-label="本会话专属系统指令"
-            placeholder="例如：仅用简体中文回答，先给结论再给步骤，不要使用过度客套语…"
+            aria-label={"Instruções de sistema exclusivas desta sessão"}
+            placeholder={"Exemplo: responda apenas em chinês simplificado, dê a conclusão primeiro e depois os passos, evite linguagem excessivamente formal…"}
             className="c-card c-focus-ring w-full resize-y rounded-2xl px-3.5 py-3 text-[14px] leading-relaxed outline-none"
           />
           <div className="flex items-center justify-between text-[11.5px]">
-            <span className="c-muted">仅对当前对话生效，不会改动伙伴的全局性格设定。</span>
+            <span className="c-muted">Vale apenas para a conversa atual e não altera as configurações globais de personalidade do parceiro.</span>
             <span className="c-muted tabular-nums">
               {instructions.length} / {MAX_CHAT_INSTRUCTIONS_CHARS}
             </span>
@@ -250,7 +250,7 @@ export function ChatInstructionsSheet({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
               <BookOpen className="h-4 w-4" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
-              置顶知识库文档
+              Documentos da base de conhecimento fixados
             </span>
             <span
               data-testid="pinned-knowledge-counter"
@@ -261,12 +261,12 @@ export function ChatInstructionsSheet({
                   : { background: "var(--c-fill)", color: "var(--c-text-muted)" }
               }
             >
-              已选 {effectiveSelectedIds.length} / {MAX_PINNED_KNOWLEDGE_DOCS}
+              Selecionado {effectiveSelectedIds.length} / {MAX_PINNED_KNOWLEDGE_DOCS}
             </span>
           </div>
 
           <p className="c-muted text-[12px] leading-snug">
-            勾选后，这些知识文档的摘要片段会持续置顶注入本会话上下文（最多 {MAX_PINNED_KNOWLEDGE_DOCS} 篇）。
+            Quando marcados, trechos de resumo desses documentos de conhecimento serão continuamente fixados e injetados no contexto desta sessão (máximo de {MAX_PINNED_KNOWLEDGE_DOCS} documentos).
           </p>
 
           {(docs?.length ?? 0) > 4 && (
@@ -276,15 +276,15 @@ export function ChatInstructionsSheet({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                aria-label="筛选知识库文档"
-                placeholder="按标题或分组筛选文档…"
+                aria-label={"Filtrar documentos da base de conhecimento"}
+                placeholder={"Filtrar documentos por título ou grupo…"}
                 className="c-card min-h-9 w-full rounded-full pl-9 pr-8 text-[13px] outline-none placeholder:opacity-60"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="清空文档筛选"
+                  aria-label={"Limpar filtro de documentos"}
                   className="c-muted absolute right-1.5 grid h-7 w-7 place-items-center rounded-full"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -296,7 +296,7 @@ export function ChatInstructionsSheet({
           {docsLoading && docs === null ? (
             <div className="c-card flex items-center justify-center gap-2 rounded-2xl py-5 text-[13px] c-muted" role="status">
               <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-              正在读取知识库文档…
+              Lendo documentos da base de conhecimento…
             </div>
           ) : docsError ? (
             <div className="c-card flex items-center gap-2.5 rounded-2xl px-3.5 py-3 text-[13px]" role="alert">
@@ -308,19 +308,19 @@ export function ChatInstructionsSheet({
                 className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold"
                 style={{ background: "var(--c-fill)" }}
               >
-                重试
+                Tentar novamente
               </button>
             </div>
           ) : !docs || docs.length === 0 ? (
             <div className="c-card rounded-2xl px-4 py-4 text-center text-[13px] c-muted">
-              知识库还没有文档，可在「资源库 → 知识库」上传后再来置顶。
+              A base de conhecimento ainda não tem documentos. Você pode enviá-los em "Biblioteca de recursos → Base de conhecimento" e depois voltar para fixá-los.
             </div>
           ) : filteredDocs.length === 0 ? (
             <div className="c-card rounded-2xl px-4 py-4 text-center text-[13px] c-muted">
-              没有匹配「{query.trim()}」的知识库文档。
+              Nenhum documento da base de conhecimento corresponde a "{query.trim()}".
             </div>
           ) : (
-            <ul className="c-card max-h-52 divide-y overflow-y-auto rounded-2xl c-divider" aria-label="可选置顶知识文档">
+            <ul className="c-card max-h-52 divide-y overflow-y-auto rounded-2xl c-divider" aria-label={"Documentos de conhecimento opcionais para fixar"}>
               {filteredDocs.map((doc) => {
                 const checked = selectedSet.has(doc.id);
                 const disabled = saving || (!checked && atLimit);
@@ -349,7 +349,7 @@ export function ChatInstructionsSheet({
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13.5px] font-medium">{doc.title}</span>
                         <span className="c-muted block truncate text-[11.5px]">
-                          {doc.collection || "默认"} · {doc.char_count} 字
+                          {doc.collection || "Geral"} · {doc.char_count} caracteres
                         </span>
                       </span>
                     </button>
@@ -361,7 +361,7 @@ export function ChatInstructionsSheet({
 
           {atLimit && (
             <p className="c-muted text-[11.5px]">
-              已达单会话置顶上限（{MAX_PINNED_KNOWLEDGE_DOCS} 篇），取消勾选任意一篇后可继续选择其他文档。
+              Limite de fixação por sessão atingido ({MAX_PINNED_KNOWLEDGE_DOCS} documentos). Desmarque qualquer um para continuar selecionando outros documentos.
             </p>
           )}
         </section>
@@ -381,7 +381,7 @@ export function ChatInstructionsSheet({
             className="c-pressable min-h-11 flex-1 rounded-full text-[15px] disabled:opacity-50"
             style={{ background: "var(--c-fill)" }}
           >
-            取消
+            Cancelar
           </button>
           <button
             type="button"
@@ -390,10 +390,10 @@ export function ChatInstructionsSheet({
             className="c-primary inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold disabled:opacity-50"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-            {saving ? "保存中…" : "保存设置"}
+            {saving ? "Salvando…" : "Salvar configurações"}
           </button>
         </div>
       </div>
-    </MuseSheet>
+    </JhowSheet>
   );
 }

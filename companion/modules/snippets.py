@@ -11,7 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from muse.interceptors import scrub_url_secrets
+from jhow.interceptors import scrub_url_secrets
 
 from .fs_atomic import atomic_write_json
 from .paths import get_webui_dir

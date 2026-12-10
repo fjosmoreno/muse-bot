@@ -1,11 +1,11 @@
 """Keep the model's shell, file, browser, and media paths away from files that hold secrets, and
 from changing the companion's own setup (config, service restarts, webhooks, plugins).
 
-Covers both ``muse-home`` and legacy ``hermes-home``, ``muse.db`` and ``state.db``, ``.env*``
+Covers both ``jhow-home`` and legacy ``hermes-home``, ``jhow.db`` and ``state.db``, ``.env*``
 (preserving ``.env.example`` / ``.sample`` / ``.template``), ``auth.json``, ``vault/``,
 ``media.key``, ``devices.json``, ``triggers.json``, ``subscriptions.json``, ``vault-keys.json``,
 ``approval-grants.json``, ``vapid_private.pem``, ``~/.codex/auth.json``, ``~/.ssh``, ``file://``,
-and self-modifying ``musebot`` / ``hermes`` commands.
+and self-modifying ``jhow`` / ``hermes`` commands.
 """
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ _PROTECTED = re.compile(
     r"(?:^|[\s/\\'\"`=:(,@])\.env(?!(?:\.example|\.sample|\.template)\b)(?:\.[a-z0-9_-]+)?(?=$|[\s'\"`;|&)>,])"
     r"|(?:^|[\s/\\'\"`=:(@])(?:auth\.json|media\.key|vapid_private\.pem|devices\.json|triggers\.json"
     r"|subscriptions\.json|vault-keys\.json|approval-grants\.json"
-    r"|(?:muse\.db|state\.db)(?:-(?:wal|shm|journal))?)(?=$|[\s'\"`;|&)>,])"
-    r"|browser-profile|(?:muse-home|hermes-home)[/\\]+vault|(?:muse_home|hermes_home)[^\s]*[/\\]+vault"
+    r"|(?:jhow\.db|state\.db)(?:-(?:wal|shm|journal))?)(?=$|[\s'\"`;|&)>,])"
+    r"|browser-profile|(?:jhow-home|hermes-home)[/\\]+vault|(?:jhow_home|hermes_home)[^\s]*[/\\]+vault"
     r"|[/\\]vault(?:[/\\]|$)|[/\\](?:Login Data|Cookies|Web Data|Local State)\b"
     r"|[/\\]\.codex[/\\]+auth\.json\b"
     r"|(?:^|[\s'\"`=:(])~[/\\]\.ssh(?:[/\\]|$|[\s'\"`;|&)>,])"
@@ -46,9 +46,9 @@ _PROTECTED = re.compile(
 _SELF_CHANGE = re.compile(
     r"\bhermes(?:\.exe)?\s+(?:config\s+(?:set|edit|reset|unset)|gateway\s+(?:stop|restart|start|install|uninstall|run)"
     r"|webhook\s+(?:subscribe|unsubscribe|remove|delete)|plugins?\s+(?:install|enable|disable|remove|update)|update\b|setup\b)"
-    r"|\bmusebot(?:\.exe)?\s+(?:serve\b|setup\b|pack\b|doctor\s+--clean-legacy|config\s+(?:set|edit|reset|unset)"
+    r"|\bjhow(?:\.exe)?\s+(?:serve\b|setup\b|pack\b|doctor\s+--clean-legacy|config\s+(?:set|edit|reset|unset)"
     r"|gateway\s+(?:stop|restart|start|install|uninstall|run)|restart\b|stop\b|update\b|install\b|uninstall\b)"
-    r"|(?:muse-home|hermes-home)[/\\]+config\.yaml|(?:muse-home|hermes-home)[/\\]+plugins[/\\]|webhook_subscriptions\.json",
+    r"|(?:jhow-home|hermes-home)[/\\]+config\.yaml|(?:jhow-home|hermes-home)[/\\]+plugins[/\\]|webhook_subscriptions\.json",
     re.IGNORECASE,
 )
 _READS = frozenset({"read_file", "search_files", "list_dir", "find_files", "grep", "rg"})
@@ -77,11 +77,11 @@ def _strings(value: Any) -> list[str]:
 def _candidate_homes() -> list[Path]:
     homes: list[Path] = []
     with contextlib.suppress(Exception):
-        from muse.paths import get_muse_home, get_repo_root
+        from jhow.paths import get_jhow_home, get_repo_root
 
-        homes.append(get_muse_home().resolve())
+        homes.append(get_jhow_home().resolve())
         repo = get_repo_root()
-        for folder in ("muse-home", "hermes-home"):
+        for folder in ("jhow-home", "hermes-home"):
             cand = (repo / folder).resolve()
             if cand not in homes:
                 homes.append(cand)
@@ -96,7 +96,7 @@ _SHELL_SPLIT_RE = re.compile(r"[^\s'\"`()<>|;&=]+")
 
 
 def _expand_variants(raw: str) -> list[str]:
-    """Return ``raw`` plus env-var-expanded variants aligned with ``muse/tools/files.py``."""
+    """Return ``raw`` plus env-var-expanded variants aligned with ``jhow/tools/files.py``."""
     variants = [raw]
     expanded = os.path.expandvars(raw)
     if expanded != raw:
@@ -163,9 +163,9 @@ def is_secret_path(path_or_text: str | Path) -> bool:
                 for home in homes:
                     protected_roots = (
                         home / ".env",
-                        home / "muse.db",
-                        home / "muse.db-wal",
-                        home / "muse.db-shm",
+                        home / "jhow.db",
+                        home / "jhow.db-wal",
+                        home / "jhow.db-shm",
                         home / "state.db",
                         home / "state.db-wal",
                         home / "state.db-shm",

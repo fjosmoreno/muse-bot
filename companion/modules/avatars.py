@@ -43,32 +43,32 @@ def avatars_root() -> Path:
     return get_webui_dir() / "avatars"
 
 
-_FIELD_LABELS = {"image": "图片", "sheet": "宠物图集", "actions": "动作图集"}
+_FIELD_LABELS = {"image": "imagem", "sheet": "conjunto do mascote", "actions": "conjunto de ações"}
 
 
 def _decode(data: Any, field: str) -> bytes:
     """Bytes from a ``data:image/...;base64,`` URL (or bare base64)."""
-    label = _FIELD_LABELS.get(field, "图片")
+    label = _FIELD_LABELS.get(field, "imagem")
     if not isinstance(data, str) or not data:
-        raise ValueError(f"请提供{label}")
+        raise ValueError(f"Informe {label}")
     payload = _DATA_URL.sub("", data, count=1)
     if len(payload) > MAX_UPLOAD_BYTES * 4 // 3 + 4:
-        raise ValueError(f"{label}太大了")
+        raise ValueError(f"{label} é grande demais")
     try:
         return base64.b64decode(payload, validate=True)
     except (binascii.Error, ValueError):
-        raise ValueError(f"{label}数据格式不正确") from None
+        raise ValueError(f"Os dados de {label} estão em formato inválido") from None
 
 
 def _open(data: bytes, field: str) -> Image.Image:
-    label = _FIELD_LABELS.get(field, "图片")
+    label = _FIELD_LABELS.get(field, "imagem")
     try:
         image = Image.open(io.BytesIO(data))
         if image.width * image.height > MAX_PIXELS:
-            raise ValueError(f"{label}尺寸太大了")
+            raise ValueError(f"{label} tem dimensões grandes demais")
         image.load()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        raise ValueError(f"{label}不是有效的图片") from None
+        raise ValueError(f"{label} não é uma imagem válida") from None
     return image
 
 
@@ -113,7 +113,7 @@ def save_character(pictures: dict[str, Image.Image], *, name: str) -> dict[str, 
     for mood, picture in pictures.items():
         picture.save(folder / f"{mood}.webp", "WEBP", quality=90, method=6)
         files[mood] = f"{mood}.webp"
-    meta = {"id": avatar_id, "kind": "image", "character": True, "name": _name(name, "新形象"),
+    meta = {"id": avatar_id, "kind": "image", "character": True, "name": _name(name, "Novo visual"),
             "created_at": _now(), "files": files}
     _save_meta(folder, meta)
     return meta
@@ -143,10 +143,10 @@ def set_flag(avatar_id: str, key: str, value: bool) -> None:
 def save_pet(sheet: bytes, actions: bytes | None, *, name: str) -> dict[str, Any]:
     atlas = _open(sheet, "sheet")
     if atlas.size != SHEET_SIZE:
-        raise ValueError(f"宠物图集尺寸必须是 {SHEET_SIZE[0]}×{SHEET_SIZE[1]}")
+        raise ValueError(f"O conjunto do mascote precisa ter {SHEET_SIZE[0]}×{SHEET_SIZE[1]}")
     extra = _open(actions, "actions") if actions else None
     if extra is not None and extra.size != ACTIONS_SIZE:
-        raise ValueError(f"动作图集尺寸必须是 {ACTIONS_SIZE[0]}×{ACTIONS_SIZE[1]}")
+        raise ValueError(f"O conjunto de ações precisa ter {ACTIONS_SIZE[0]}×{ACTIONS_SIZE[1]}")
     avatar_id, folder = _new_folder()
     files = {"sheet": "spritesheet.webp"}
     atlas.convert("RGBA").save(folder / "spritesheet.webp", "WEBP", lossless=True, method=6)
@@ -162,30 +162,30 @@ def upload(payload: dict[str, Any]) -> dict[str, Any]:
     """``{"kind": "image", "name", "image"}`` or ``{"kind": "pet", "name", "sheet", "actions"?}`` (data URLs)."""
     kind = payload.get("kind")
     if kind == "image":
-        return save_picture(_decode(payload.get("image"), "image"), name=_name(payload.get("name"), "我的图片"))
+        return save_picture(_decode(payload.get("image"), "image"), name=_name(payload.get("name"), "Minha imagem"))
     if kind == "pet":
         actions = payload.get("actions")
         return save_pet(
             _decode(payload.get("sheet"), "sheet"),
             _decode(actions, "actions") if actions else None,
-            name=_name(payload.get("name"), "我的宠物"),
+            name=_name(payload.get("name"), "Meu mascote"),
         )
-    raise ValueError("形象类型只能是图片或宠物")
+    raise ValueError("O tipo de visual só pode ser imagem ou mascote")
 
 
 def from_creation(path: Path, *, name: str) -> dict[str, Any]:
     """A picture from 创意 (``path`` already resolved inside it by the caller)."""
     if not path.is_file() or path.stat().st_size > MAX_UPLOAD_BYTES:
-        raise ValueError("找不到这张图片，或图片太大了")
+        raise ValueError("Não encontrei esta imagem, ou ela é grande demais")
     return save_picture(path.read_bytes(), name=_name(name, "我的图片"))
 
 
 def _folder(avatar_id: str) -> Path:
     if not isinstance(avatar_id, str) or not _ID.match(avatar_id):
-        raise ValueError("找不到这个形象")
+        raise ValueError("Não encontrei este visual")
     folder = avatars_root() / avatar_id
     if not (folder / "meta.json").is_file():
-        raise ValueError("找不到这个形象")
+        raise ValueError("Não encontrei este visual")
     return folder
 
 

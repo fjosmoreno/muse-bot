@@ -5,17 +5,17 @@ import asyncio
 import unittest
 
 from _loader import temp_dir
-from muse.app import NativeCompanionAdapter
-from muse.db import MuseDB, close_all
-from muse.engine import ChatTurnEngine
-from muse.llm.types import StreamDone, TextDelta
-from muse.runtime import close_all_shared_dbs
+from jhow.app import NativeCompanionAdapter
+from jhow.db import JhowDB, close_all
+from jhow.engine import ChatTurnEngine
+from jhow.llm.types import StreamDone, TextDelta
+from jhow.runtime import close_all_shared_dbs
 
 
 class RegenerateTest(unittest.TestCase):
     def setUp(self):
         self.home = temp_dir("companion-regen-")
-        self.db = MuseDB(self.home / "muse.db")
+        self.db = JhowDB(self.home / "jhow.db")
         self.adapter = NativeCompanionAdapter(home=self.home, start_background_services=False)
         self.asked: list[str] = []
 

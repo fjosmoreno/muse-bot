@@ -72,12 +72,12 @@ export function DisplayMath({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={handleCopyLatex}
-          aria-label={copied ? "已复制 LaTeX" : "复制 LaTeX"}
-          title={copied ? "已复制 LaTeX" : "复制 LaTeX"}
+          aria-label={copied ? "LaTeX copiado" : "Copiar LaTeX"}
+          title={copied ? "LaTeX copiado" : "Copiar LaTeX"}
           className="math-copy-btn"
         >
           {copied ? <Check className="h-3 w-3" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
-          <span>{copied ? "已复制" : "LaTeX"}</span>
+          <span>{copied ? "Copiado" : "LaTeX"}</span>
         </button>
       )}
     </span>

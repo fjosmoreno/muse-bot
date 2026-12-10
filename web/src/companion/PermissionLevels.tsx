@@ -10,7 +10,7 @@ import { useClient } from "@/providers/ClientProvider";
 import { fetchPermissions, setPermission, type PermissionKind, type PermissionLevel } from "./companion-api";
 import { SkeletonRows } from "./Skeleton";
 
-const LEVEL_LABEL: Record<PermissionLevel, string> = { deny: "禁止", ask: "询问我", allow: "允许" };
+const LEVEL_LABEL: Record<PermissionLevel, string> = { deny: "Proibido", ask: "Pergunte-me", allow: "Permitir" };
 const LEVEL_COLOR: Record<PermissionLevel, string | undefined> = { deny: "var(--c-danger)", ask: undefined, allow: "var(--c-primary)" };
 
 function LevelPicker({ kind, onChange }: { kind: PermissionKind; onChange: (level: PermissionLevel) => void }) {
@@ -106,7 +106,7 @@ export function PermissionLevels() {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="c-muted px-3.5 text-[13px] leading-snug">它和帮手做这些事之前，按这里的设置来。</p>
+      <p className="c-muted px-3.5 text-[13px] leading-snug">Antes de fazer essas coisas com o assistente, siga as configurações aqui.</p>
       {error && (
         <div className="c-card flex items-center gap-2.5 rounded-2xl px-4 py-3" role="alert">
           <AlertCircle className="c-danger h-4 w-4 shrink-0" aria-hidden="true" />
@@ -117,12 +117,12 @@ export function PermissionLevels() {
             className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px] font-semibold"
             style={{ background: "var(--c-fill)" }}
           >
-            重试
+            Tentar novamente
           </button>
         </div>
       )}
       {kinds === null && !error ? (
-        <SkeletonRows rows={4} withIcon={false} label="正在读取权限" />
+        <SkeletonRows rows={4} withIcon={false} label={"Lendo permissões"} />
       ) : kinds && kinds.length > 0 ? (
         <div className="c-card divide-y rounded-2xl" style={{ borderColor: "var(--c-border)" }}>
           {kinds.map((kind) => (

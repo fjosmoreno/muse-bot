@@ -159,7 +159,7 @@ function renderLayeredGraphSvg(
   markerPrefix: string,
 ): string {
   const nodes = Array.from(nodesMap.values());
-  if (nodes.length === 0) throw new Error("未解析到有效节点");
+  if (nodes.length === 0) throw new Error("Nenhum nó válido encontrado");
 
   const horizontal = direction === "LR" || direction === "RL";
   const reverse = direction === "BT" || direction === "RL";
@@ -505,7 +505,7 @@ function parseSequenceDiagram(lines: string[], palette: Palette, markerPrefix: s
     }
   }
 
-  if (actors.length === 0) throw new Error("时序图未包含参与者或消息");
+  if (actors.length === 0) throw new Error("O diagrama de sequência não contém participantes ou mensagens");
 
   const COL_W = 160;
   const PAD_X = 32;
@@ -632,7 +632,7 @@ function parsePieChart(lines: string[], palette: Palette): string {
     }
   }
 
-  if (items.length === 0) throw new Error("饼图未包含有效数据项");
+  if (items.length === 0) throw new Error("O gráfico de pizza não contém itens de dados válidos");
   const total = items.reduce((sum, item) => sum + item.value, 0);
   const r = 82;
   const cx = 112;
@@ -790,7 +790,7 @@ function parseGantt(lines: string[], palette: Palette): string {
     }
   }
 
-  if (tasks.length === 0) throw new Error("甘特图未包含任务条目");
+  if (tasks.length === 0) throw new Error("O gráfico de Gantt não contém tarefas");
   const labelW = Math.min(180, Math.max(96, ...tasks.map((t) => measureTextPx(t.label, 7) + 20)));
   const barAreaW = 260;
   const width = labelW + barAreaW + 32;
@@ -828,7 +828,7 @@ function parseGantt(lines: string[], palette: Palette): string {
 export function renderMermaidToSvg(source: string, options: { dark?: boolean; id?: string } = {}): MermaidRenderResult {
   const lines = cleanLines(source);
   if (lines.length === 0) {
-    throw new Error("图表源码为空");
+    throw new Error("O código-fonte do gráfico está vazio");
   }
 
   const palette = options.dark ? DARK_PALETTE : LIGHT_PALETTE;
@@ -857,5 +857,5 @@ export function renderMermaidToSvg(source: string, options: { dark?: boolean; id
     return { svg: parseGantt(lines, palette), diagramType: "gantt" };
   }
 
-  throw new Error(`暂不支持该 Mermaid 图表类型或语法有误：${header.slice(0, 32)}`);
+  throw new Error(`Este tipo de gráfico Mermaid não é suportado ou há erro de sintaxe:${header.slice(0, 32)}`);
 }

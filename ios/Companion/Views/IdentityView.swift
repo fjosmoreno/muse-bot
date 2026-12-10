@@ -1,14 +1,14 @@
 import SwiftUI
 import UIKit
 
-/// The companion's page (tap its face), as Muse's: its face, name and state, then five panes behind
+/// The companion's page (tap its face), as Jhow's: its face, name and state, then five panes behind
 /// icons — 做过的事, 审核记录, 浏览器, 定时任务, 身份与记忆 — each row opening a sheet from below.
 @MainActor
 struct IdentityView: View {
     enum Pane: Int, CaseIterable {
         case activity, approvals, browser, schedules, identity
         var icon: String { ["list.bullet", "checkmark.shield", "display", "clock.arrow.circlepath", "touchid"][rawValue] }
-        var label: String { ["做过的事", "审核记录", "浏览器", "定时任务", "身份与记忆"][rawValue] }
+        var label: String { ["做过的事", "Histórico de aprovações", "Navegador", "定时任务", "身份与记忆"][rawValue] }
     }
 
     /// A row's record, for a sheet.
@@ -142,8 +142,8 @@ struct IdentityView: View {
             }
             VStack(spacing: 4) {
                 Menu {
-                    Button("更换虚拟形象", systemImage: "person.crop.circle") { activeSheet = .looks }
-                    Button("编辑名称", systemImage: "pencil") { activeSheet = .rename }
+                    Button("Trocar o visual", systemImage: "person.crop.circle") { activeSheet = .looks }
+                    Button("Editar nome", systemImage: "pencil") { activeSheet = .rename }
                 } label: {
                     AvatarView(value: store.companionState["avatar"].string, library: store.avatars,
                                animation: store.animation, size: 92, baseURL: store.baseURL)
@@ -175,13 +175,13 @@ struct IdentityView: View {
                 Text(store.activityLabel)
             } else if !store.pendingApprovals.isEmpty {
                 Image(systemName: "hand.raised.fill").foregroundStyle(.orange)
-                Text("等你确认")
+                Text("Aguardando sua confirmação")
             } else if store.connected {
                 Image(systemName: "bolt.circle.fill").foregroundStyle(.green)
-                Text("已连接")
+                Text("Conectado")
             } else {
                 Image(systemName: "bolt.slash.circle.fill").foregroundStyle(.secondary)
-                Text("等待连接").foregroundStyle(.secondary)
+                Text("Aguardando conexão").foregroundStyle(.secondary)
             }
         }.font(.system(size: 15)).lineLimit(1)
     }
@@ -263,7 +263,7 @@ struct IdentityView: View {
         let history = records.filter { $0["status"].stringValue != "pending" }
         VStack(alignment: .leading, spacing: 0) {
             if !waiting.isEmpty {
-                PaneHeading(text: "等你确认")
+                PaneHeading(text: "Aguardando sua confirmação")
                 VStack(spacing: 12) {
                     ForEach(waiting.map { Record(id: $0["id"].stringValue, value: $0) }) { record in
                         let approval = record.value
@@ -274,7 +274,7 @@ struct IdentityView: View {
                     }
                 }.padding(.bottom, 18)
             }
-            PaneHeading(text: "审核记录")
+            PaneHeading(text: "Histórico de aprovações")
             if history.isEmpty && grants.isEmpty {
                 EmptyLine(text: loaded ? "还没有需要你确认过的事。发邮件、付款、在网页上提交这类事，\(store.companionName)都会先问你。" : nil)
             }
@@ -282,7 +282,7 @@ struct IdentityView: View {
                 let grant = record.value
                 Button { activeSheet = .grant(Record(id: grant["key"].stringValue, value: grant)) } label: {
                     RecordRow(icon: "checkmark.seal", title: grant["label"].stringValue, detail: "",
-                              status: (grant["scope"].stringValue == "24h" ? "24 小时内允许" : "始终允许") + " · " + SheetTime.monthDay(grant["created_at_ms"].doubleValue ?? 0))
+                              status: (grant["scope"].stringValue == "24h" ? "Permitir por 24 horas" : "Sempre permitir") + " · " + SheetTime.monthDay(grant["created_at_ms"].doubleValue ?? 0))
                 }.buttonStyle(.plain)
             }
             ForEach(history.map { Record(id: $0["id"].stringValue, value: $0) }) { record in
@@ -301,15 +301,15 @@ struct IdentityView: View {
     private static func group(_ job: JSONValue) -> String {
         let schedule = job["schedule"]
         switch schedule["kind"].stringValue {
-        case "at": return "提醒"
+        case "at": return "Lembretes"
         case "every": return "时间间隔"
         case "cron":
             let words = Schedules.cron(schedule["expr"].stringValue)
-            if words.hasPrefix("每天") || words.hasPrefix("工作日") { return "每日" }
-            if words.hasPrefix("每周") { return "每周" }
-            if words.hasPrefix("每月") { return "每月" }
-            return "其他"
-        default: return "其他"
+            if words.hasPrefix("Todos os dias") || words.hasPrefix("工作日") { return "每日" }
+            if words.hasPrefix("Toda semana") { return "Toda semana" }
+            if words.hasPrefix("Todo mês") { return "Todo mês" }
+            return "Outros"
+        default: return "Outros"
         }
     }
 
@@ -318,7 +318,7 @@ struct IdentityView: View {
             if jobs.isEmpty && triggers.isEmpty {
                 EmptyLine(text: loaded ? "还没有定时任务。跟\(store.companionName)说「每天早上 8 点提醒我喝水」，就会设好。" : nil)
             }
-            ForEach(["提醒", "每日", "时间间隔", "每周", "每月", "其他"], id: \.self) { name in
+            ForEach(["Lembretes", "每日", "时间间隔", "Toda semana", "Todo mês", "Outros"], id: \.self) { name in
                 let members = jobs.filter { Self.group($0) == name }
                 if !members.isEmpty {
                     PaneHeading(text: name)
@@ -329,19 +329,19 @@ struct IdentityView: View {
                 }
             }
             if !triggers.isEmpty {
-                PaneHeading(text: "自动触发")
+                PaneHeading(text: "Gatilhos automáticos")
                 ForEach(triggers.map { Record(id: $0["id"].stringValue, value: $0) }) { record in
                     let trigger = record.value
                     Menu {
                         let paused = trigger["paused"].boolValue
-                        Button(paused ? "继续" : "暂停", systemImage: paused ? "play" : "pause") { Task { await changeTrigger(trigger, paused ? "resume" : "pause") } }
-                        Button(role: .destructive) { Task { await changeTrigger(trigger, "remove") } } label: { Label("删除", systemImage: "trash") }
+                        Button(paused ? "Continuar" : "Pausar", systemImage: paused ? "play" : "pause") { Task { await changeTrigger(trigger, paused ? "resume" : "pause") } }
+                        Button(role: .destructive) { Task { await changeTrigger(trigger, "remove") } } label: { Label("Excluir", systemImage: "trash") }
                     } label: {
                         HStack(alignment: .top, spacing: 12) {
                             EmojiIcon(emoji: Schedules.triggerEmoji[trigger["kind"].stringValue] ?? "🔔", size: 34)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(trigger["name"].stringValue).font(.system(size: 16, weight: .semibold)).lineLimit(1)
-                                Text(trigger["paused"].boolValue ? "已暂停" : Schedules.triggerWhen(trigger)).font(.system(size: 14)).foregroundStyle(.secondary)
+                                Text(trigger["paused"].boolValue ? "Pausado" : Schedules.triggerWhen(trigger)).font(.system(size: 14)).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
                         }.padding(.vertical, 9).contentShape(Rectangle())
@@ -357,10 +357,10 @@ struct IdentityView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(store.companionName).font(.system(size: 20, weight: .semibold))
             Button { activeSheet = .rename } label: {
-                Label("编辑", systemImage: "pencil").font(.system(size: 15, weight: .medium))
+                Label("Editar", systemImage: "pencil").font(.system(size: 15, weight: .medium))
                     .frame(maxWidth: .infinity, minHeight: 38).background(CompanionPalette.elevated, in: Capsule())
                     .foregroundStyle(.primary)
-            }.buttonStyle(.plain).accessibilityLabel("编辑名称")
+            }.buttonStyle(.plain).accessibilityLabel("Editar nome")
             HStack(spacing: 12) {
                 DocumentCard(kind: .soul, date: soulDate) {
                     reloadMemoryOnSheetDismiss = true
@@ -423,15 +423,15 @@ struct IdentityView: View {
                                         }
                                         .buttonStyle(.plain)
                                         .disabled(pinningMemoryID != nil)
-                                        .accessibilityLabel(item.pinned ? "取消置顶" : "置顶记忆")
+                                        .accessibilityLabel(item.pinned ? "Desafixar" : "Memória fixada")
                                     }
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 10)
                                     .contextMenu {
-                                        Button(item.pinned ? "取消置顶" : "置顶记忆", systemImage: item.pinned ? "pin.slash" : "pin") {
+                                        Button(item.pinned ? "Desafixar" : "Memória fixada", systemImage: item.pinned ? "pin.slash" : "pin") {
                                             Task { await togglePin(item) }
                                         }
-                                        Button("复制", systemImage: "doc.on.doc") {
+                                        Button("Copiar", systemImage: "doc.on.doc") {
                                             UIPasteboard.general.string = item.text
                                             Haptics.selection()
                                         }
@@ -616,7 +616,7 @@ private struct JobRow: View {
         .accessibilityElement(children: .combine)
     }
     private var when: String {
-        if !job["enabled"].boolValue { return "已暂停" }
+        if !job["enabled"].boolValue { return "Pausado" }
         guard let next = job["state"]["next_run_at_ms"].doubleValue else { return "没有下一次" }
         return "下次 " + dayLabel(next)
     }

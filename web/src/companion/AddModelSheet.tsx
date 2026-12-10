@@ -23,6 +23,8 @@ import {
   importLogin,
   loginStatus,
   startLogin,
+  testModelKey,
+  type KeyTest,
   type LoginState,
   type ModelKind,
   type ModelsPayload,
@@ -30,20 +32,20 @@ import {
   type VendorModel,
   type VendorModels,
 } from "./companion-api";
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 import { priceSummary, priceUnitHint } from "./pricing";
 import { SkeletonGrid, SkeletonRows } from "./Skeleton";
 
 export const KIND_LABELS: Record<ModelKind, string> = {
-  text: "对话",
-  image: "图像",
-  video: "视频",
+  text: "Conversa",
+  image: "Imagem",
+  video: "Vídeo",
 };
 const GROUP_LABELS: Record<ModelVendor["group"], string> = {
-  sub: "用会员账号登录",
-  cn: "国内",
-  global: "海外",
-  hub: "聚合平台",
+  sub: "Entrar com conta de membro",
+  cn: "Nacional",
+  global: "Internacional",
+  hub: "Plataforma agregadora",
 };
 const ACCOUNT: Record<string, string> = { chatgpt: "ChatGPT", grok: "Grok" };
 const COLLAPSED = 6;
@@ -115,10 +117,10 @@ function context(tokens: number | null): string | null {
 /** "刚刚", "5 分钟前", "3 天前" */
 function ago(seconds: number): string {
   const minutes = Math.floor((Date.now() / 1000 - seconds) / 60);
-  if (minutes < 1) return "刚刚";
-  if (minutes < 60) return `${minutes} 分钟前`;
-  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} 小时前`;
-  return `${Math.floor(minutes / 60 / 24)} 天前`;
+  if (minutes < 1) return "Agora mesmo";
+  if (minutes < 60) return `${minutes} minutos atrás`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} horas atrás`;
+  return `${Math.floor(minutes / 60 / 24)} dias atrás`;
 }
 
 function ModelOption({
@@ -135,12 +137,12 @@ function ModelOption({
   onSelect: () => void;
 }) {
   const facts = [
-    model.vision ? (kind === "text" ? "看图" : "改图") : null,
-    model.reasoning ? "深度思考" : null,
+    model.vision ? (kind === "text" ? "Ver imagem" : "Editar imagem") : null,
+    model.reasoning ? "Pensamento profundo" : null,
     kind === "text" ? context(model.context) : null,
   ].filter(Boolean);
   const summary = subscription ? null : priceSummary(model.price);
-  const cost = subscription ? "会员额度" : summary?.main ?? null;
+  const cost = subscription ? "Cota de membro" : summary?.main ?? null;
   return (
     <button
       type="button"
@@ -180,7 +182,7 @@ function ModelOption({
         </span>
         <span className="c-muted mt-0.5 block truncate text-[12.5px]">
           {[
-            model.missing ? "官网上没找到了" : null,
+            model.missing ? "Não encontrei mais no site oficial" : null,
             ...facts,
             (CJK.test(model.note) ? model.note : null) ||
               (model.name !== model.id ? model.id : null),
@@ -226,7 +228,7 @@ function SubscriptionSignIn({
           setLogin(next);
           if (next.status === "done") onSignedIn();
           if (next.status === "failed")
-            setError(next.error ?? "登录没有完成，再试一次");
+            setError(next.error ?? "O login não foi concluído, tente novamente");
         })
         .catch(() => undefined);
     }, 2000);
@@ -264,7 +266,7 @@ function SubscriptionSignIn({
         className="flex items-center gap-1.5 text-[14px] font-medium"
         style={{ color: "var(--c-online)" }}
       >
-        <Check className="h-4 w-4" /> 已登录 {account} 账号
+        <Check className="h-4 w-4" /> Já conectado {account} Conta
       </p>
     );
   }
@@ -273,7 +275,7 @@ function SubscriptionSignIn({
       {waiting && login ? (
         <>
           <p className="text-[13.5px] leading-relaxed">
-            打开 {account} 的登录页，登录你的会员账号，再输入这串代码：
+            Abrir {account} página de login, entre na sua conta de membro e depois insira este código:
           </p>
           <div className="flex items-center gap-2">
             <span className="flex-1 select-all text-center font-mono text-[26px] font-semibold tracking-[0.18em]">
@@ -286,7 +288,7 @@ function SubscriptionSignIn({
               }
               className="c-pressable grid h-10 w-10 place-items-center rounded-full"
               style={{ background: "var(--c-fill)" }}
-              aria-label="复制代码"
+              aria-label={"Copiar código"}
             >
               {copied ? (
                 <Check className="h-4 w-4" />
@@ -301,11 +303,11 @@ function SubscriptionSignIn({
             rel="noreferrer"
             className="c-primary flex min-h-11 items-center justify-center gap-1 rounded-full text-[15px] font-semibold"
           >
-            打开登录页 <ArrowUpRight className="h-4 w-4" />
+            Abrir página de login <ArrowUpRight className="h-4 w-4" />
           </a>
           <p className="c-muted flex items-center justify-center gap-1.5 text-[12.5px]">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}
-            登录好了这里会自动继续
+            Após o login, continuará automaticamente aqui
           </p>
         </>
       ) : (
@@ -320,10 +322,10 @@ function SubscriptionSignIn({
                 onClick={() => void importHere()}
                 className="c-primary flex min-h-11 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold disabled:opacity-50"
               >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} 用这台电脑上已登录的 {account}
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Usar a conta já conectada neste computador {account}
               </button>
               <button type="button" disabled={busy} onClick={() => void begin()} className="c-muted min-h-9 text-[13px]">
-                换一个账号登录
+                Entrar com outra conta
               </button>
             </>
           ) : (
@@ -333,7 +335,7 @@ function SubscriptionSignIn({
               onClick={() => void begin()}
               className="c-primary flex min-h-11 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold disabled:opacity-50"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />} 用 {account} 账号登录
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />} Usar {account} Entrar com conta
             </button>
           )}
         </>
@@ -377,6 +379,9 @@ export function AddModelSheet({
   const [baseUrl, setBaseUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Testar: one minimal call with the key that was just typed, before the model is saved.
+  const [testing, setTesting] = useState(false);
+  const [test, setTest] = useState<KeyTest | null>(null);
   const vendorReqSeq = useRef(0);
 
   const loadCatalog = useCallback(() => {
@@ -399,6 +404,8 @@ export function AddModelSheet({
     setApiKey("");
     setBaseUrl("");
     setError(null);
+    setTest(null);
+    setTesting(false);
     if (!open) return;
     loadCatalog();
   }, [open, loadCatalog]);
@@ -414,6 +421,8 @@ export function AddModelSheet({
     setApiKey("");
     setBaseUrl("");
     setError(null);
+    setTest(null);
+    setTesting(false);
     if (next.id === "custom") {
       setModels([]);
       return;
@@ -462,7 +471,7 @@ export function AddModelSheet({
       })
       .catch((e) => {
         if (seq !== vendorReqSeq.current) return;
-        setError(`检测没成功：${e instanceof Error ? e.message : String(e)}`);
+        setError(`Falha na detecção:${e instanceof Error ? e.message : String(e)}`);
       })
       .finally(() => {
         if (seq === vendorReqSeq.current) setChecking(false);
@@ -507,7 +516,7 @@ export function AddModelSheet({
         ? payload.health?.[payload.added]
         : undefined;
       if (health && !health.ok) {
-        setError(`已添加，但现在用不了：${health.error ?? "出错了"}`);
+        setError(`Adicionado, mas não está funcionando agora:${health.error ?? "Ocorreu um erro"}`);
         onAdded(payload);
       } else {
         onAdded(payload);
@@ -520,6 +529,37 @@ export function AddModelSheet({
     }
   };
 
+  const canTest = !!vendor && !!modelId && !!apiKey.trim() && (!custom || /^https?:\/\/\S+$/.test(baseUrl.trim()));
+  const testKey = () => {
+    if (!vendor || !canTest || testing) return;
+    setTesting(true);
+    setTest(null);
+    testModelKey(client, {
+      vendor: vendor.id,
+      ...(custom ? { base_url: baseUrl.trim() } : {}),
+      model: modelId,
+      api_key: apiKey.trim(),
+    })
+      .then(setTest)
+      .catch((e) =>
+        setTest({
+          ok: false,
+          blocked: false,
+          code: "error",
+          message: e instanceof Error ? e.message : String(e),
+          status: null,
+          detail: "",
+          latency_ms: null,
+        }),
+      )
+      .finally(() => setTesting(false));
+  };
+
+  // A test talks about one key and one model: change either and it no longer applies.
+  useEffect(() => {
+    setTest(null);
+  }, [apiKey, modelId, baseUrl, vendor?.id]);
+
   const listed = models ?? [];
   const recommended = listed.filter((m) => m.recommended);
   const rest = listed.filter((m) => !m.recommended);
@@ -528,7 +568,7 @@ export function AddModelSheet({
     : rest.slice(0, Math.max(0, COLLAPSED - recommended.length));
 
   return (
-    <MuseSheet
+    <JhowSheet
       open={open}
       onClose={onClose}
       title={
@@ -537,7 +577,7 @@ export function AddModelSheet({
             <button
               type="button"
               onClick={() => setVendor(null)}
-              aria-label="换一个服务商"
+              aria-label={"Trocar de provedor"}
               className="c-pressable -ml-2 grid h-9 w-9 place-items-center rounded-full"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -546,7 +586,7 @@ export function AddModelSheet({
             <span className="truncate">{vendor.name}</span>
           </span>
         ) : (
-          `添加${KIND_LABELS[kind]}模型`
+          `Adicionar modelo de ${(KIND_LABELS[kind] ?? "").toLowerCase()}`
         )
       }
       footer={
@@ -560,11 +600,11 @@ export function AddModelSheet({
             )}
             <button
               type="button"
-              disabled={!ready || busy}
+              disabled={!ready || busy || !!test?.blocked}
               onClick={() => void submit()}
               className="c-primary min-h-12 w-full rounded-full text-[16px] font-semibold disabled:opacity-40"
             >
-              {busy ? (kind === "text" ? "添加并检查中…" : "添加中…") : "添加"}
+              {busy ? (kind === "text" ? "Adicionando e verificando…" : "Adicionando…") : "Adicionar"}
             </button>
           </div>
         ) : undefined
@@ -574,13 +614,13 @@ export function AddModelSheet({
         <div className="pb-2">
           <p className="c-muted mb-3 text-[13.5px] leading-relaxed">
             {kind === "text"
-              ? "用会员账号登录，或选一家服务商填上 API key，再挑一个模型。"
+              ? "Entre com uma conta de membro, ou escolha um provedor, insira a API key e selecione um modelo."
               : kind === "image"
-                ? "伙伴画图、做头像时会用它。"
-                : "伙伴做视频时会用它。"}
+                ? "O parceiro usa isso para desenhar imagens e criar avatares."
+                : "O parceiro usa isso para fazer vídeos."}
           </p>
           {vendors === null ? (
-            <SkeletonGrid count={6} variant="vendor" label="正在读取服务商" />
+            <SkeletonGrid count={6} variant="vendor" label={"Lendo provedor"} />
           ) : (
             <div className="flex flex-col gap-4">
               {(Object.keys(GROUP_LABELS) as ModelVendor["group"][]).map(
@@ -615,7 +655,7 @@ export function AddModelSheet({
                             </span>
                             {v.has_key && (
                               <span className="c-muted -mt-1.5 text-[10.5px]">
-                                {v.login ? "已登录" : "已填 key"}
+                                {v.login ? "Já conectado" : "Key preenchida"}
                               </span>
                             )}
                           </button>
@@ -637,7 +677,7 @@ export function AddModelSheet({
                   className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px] font-semibold"
                   style={{ background: "var(--c-fill)" }}
                 >
-                  重试
+                  Tentar novamente
                 </button>
               )}
             </div>
@@ -649,9 +689,21 @@ export function AddModelSheet({
             <p className="c-muted text-[13px] leading-relaxed">{vendor.note}</p>
           )}
 
+          {vendor.help && (
+            <a
+              href={vendor.help.url}
+              target="_blank"
+              rel="noreferrer"
+              className="-mt-2 flex items-center gap-0.5 text-[13px]"
+              style={{ color: "var(--c-primary)" }}
+            >
+              {vendor.help.label} <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+            </a>
+          )}
+
           {custom && (
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium">服务地址</span>
+              <span className="text-[13px] font-medium">Endereço do serviço</span>
               <input
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
@@ -667,42 +719,69 @@ export function AddModelSheet({
           {subscription ? (
             <SubscriptionSignIn vendor={vendor} onSignedIn={signedIn} />
           ) : (
-            <label className="flex flex-col gap-1.5">
-              <span className="flex items-center text-[13px] font-medium">
-                API key
-                {vendor.console && (
-                  <a
-                    href={vendor.console}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ml-auto flex items-center gap-0.5 font-normal"
-                    style={{ color: "var(--c-primary)" }}
+            <div className="flex flex-col gap-1.5">
+              <label className="flex flex-col gap-1.5">
+                <span className="flex items-center text-[13px] font-medium">
+                  API key
+                  {vendor.console && (
+                    <a
+                      href={vendor.console}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="ml-auto flex items-center gap-0.5 font-normal"
+                      style={{ color: "var(--c-primary)" }}
+                    >
+                      Obter <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </span>
+                <input
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder={
+                    vendor.has_key ? "Salvo, deixe em branco para manter" : "Colar API key"
+                  }
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className={FIELD}
+                />
+              </label>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <button
+                  type="button"
+                  onClick={testKey}
+                  disabled={!canTest || testing || busy}
+                  className="c-pressable flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-semibold disabled:opacity-45"
+                  style={{ background: "var(--c-fill)" }}
+                >
+                  {testing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-3.5 w-3.5" />
+                  )}
+                  {testing ? "Testando…" : "Testar chave"}
+                </button>
+                {test && (
+                  <p
+                    className={test.ok ? "c-muted min-w-0 flex-1 text-[12.5px]" : "c-danger min-w-0 flex-1 text-[12.5px]"}
+                    role="status"
+                    data-testid="key-test"
                   >
-                    去获取 <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
+                    {test.message}
+                  </p>
                 )}
-              </span>
-              <input
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                placeholder={
-                  vendor.has_key ? "已保存，不换就留空" : "粘贴 API key"
-                }
-                type="password"
-                autoComplete="off"
-                spellCheck={false}
-                className={FIELD}
-              />
-            </label>
+              </div>
+            </div>
           )}
 
           {subscription && !vendor.has_key ? null : custom ? (
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium">模型 ID</span>
+              <span className="text-[13px] font-medium">ID do modelo</span>
               <input
                 value={ownId}
                 onChange={(e) => setOwnId(e.target.value)}
-                placeholder="比如 qwen-plus"
+                placeholder={"ex.: qwen-plus"}
                 autoComplete="off"
                 spellCheck={false}
                 className={FIELD}
@@ -712,10 +791,10 @@ export function AddModelSheet({
             <section
               className="flex flex-col gap-1.5"
               role="radiogroup"
-              aria-label="选择模型"
+              aria-label={"Selecionar modelo"}
             >
               <div className="flex items-center">
-                <span className="text-[13px] font-medium">选择模型</span>
+                <span className="text-[13px] font-medium">Selecionar modelo</span>
                 {canCheck && !subscription && (
                   <button
                     type="button"
@@ -725,16 +804,16 @@ export function AddModelSheet({
                     style={{ color: "var(--c-primary)" }}
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${checking ? "animate-spin" : ""}`} />
-                    {checking ? "检测中" : "检测 ID 和价格"}
+                    {checking ? "Verificando" : "Verificar ID e preço"}
                   </button>
                 )}
               </div>
               {!subscription && (checking || checkedAt || canCheck || priceUnitHint(listed.map((m) => m.price))) && (
                 <p className="c-muted -mt-0.5 text-[11.5px] leading-snug">
                   {checking
-                    ? `正在读${vendor.name}官网的模型和价格，大约半分钟…`
+                    ? `Lendo${vendor.name}Modelos e preços do site oficial, cerca de meio minuto…`
                     : [
-                        checkedAt ? `已按官网核对 · ${ago(checkedAt.at)}` : canCheck ? "还没和官网核对过，模型和价格可能不是最新的" : null,
+                        checkedAt ? `Verificado conforme o site oficial · ${ago(checkedAt.at)}` : canCheck ? "Ainda não conferido com o site oficial, modelos e preços podem não estar atualizados" : null,
                         priceUnitHint(listed.map((m) => m.price)),
                       ]
                         .filter(Boolean)
@@ -742,12 +821,12 @@ export function AddModelSheet({
                 </p>
               )}
               {models === null ? (
-                <SkeletonRows rows={4} withIcon={false} label="正在读取模型" />
+                <SkeletonRows rows={4} withIcon={false} label={"Lendo modelos"} />
               ) : (
                 <div className="c-card divide-y divide-[color:var(--c-border)] overflow-hidden rounded-2xl">
                   {recommended.length > 0 && (
                     <p className="c-muted flex items-center gap-1 px-3.5 pb-1 pt-2.5 text-[11.5px] font-medium">
-                      <Sparkles className="h-3 w-3" /> 推荐：最新的几款
+                      <Sparkles className="h-3 w-3" /> Recomendados: os mais recentes
                     </p>
                   )}
                   {[...recommended, ...visibleRest].map((model) => (
@@ -767,7 +846,7 @@ export function AddModelSheet({
                       className="c-pressable w-full px-3.5 py-2.5 text-left text-[13.5px]"
                       style={{ color: "var(--c-primary)" }}
                     >
-                      显示全部 {listed.length} 个
+                      Mostrar todos {listed.length} itens
                     </button>
                   )}
                   <div className="px-3.5 py-2.5">
@@ -799,15 +878,15 @@ export function AddModelSheet({
                         )}
                       </span>
                       {listed.length
-                        ? "列表里没有？自己填模型 ID"
-                        : "填写模型 ID"}
+                        ? "Não está na lista? Preencha o ID do modelo"
+                        : "Preencha o ID do modelo"}
                     </button>
                     {picked === "__own" && (
                       <input
                         autoFocus
                         value={ownId}
                         onChange={(e) => setOwnId(e.target.value)}
-                        placeholder="模型 ID"
+                        placeholder={"ID do modelo"}
                         autoComplete="off"
                         spellCheck={false}
                         className={`${FIELD} mt-2`}
@@ -818,14 +897,14 @@ export function AddModelSheet({
               )}
               {kind === "text" && listed.some((m) => m.vision) && (
                 <p className="c-muted flex items-center gap-1 px-1 text-[11.5px]">
-                  <Eye className="h-3 w-3" /> 能看图的模型可以直接看你发的照片
+                  <Eye className="h-3 w-3" /> Modelos com visão podem ver diretamente as fotos que você envia
                 </p>
               )}
             </section>
           )}
         </div>
       )}
-    </MuseSheet>
+    </JhowSheet>
   );
 }
 

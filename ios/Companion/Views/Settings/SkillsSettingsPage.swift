@@ -98,7 +98,7 @@ struct SkillsSettingsPage: View {
                             ComputerView(openAtOnce: true)
                         }.padding(20)
                     }.navigationTitle("教它做").navigationBarTitleDisplayMode(.inline)
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { teaching = false } } }
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Concluir") { teaching = false } } }
                 }
             }
     }
@@ -151,7 +151,7 @@ struct SkillDetailSettingsPage: View {
                     Button("定时做") { draft("每天早上 9 点用「\(name)」技能做一遍") }
                 }
             }
-            if loading { ProgressView("正在读取…") }
+            if loading { ProgressView("Lendo…") }
             Section("步骤") {
                 if editing || isNew { TextEditor(text: $content).font(.system(.subheadline, design: .monospaced)).frame(minHeight: 320) }
                 else { Markdown(content).textSelection(.enabled) }
@@ -180,7 +180,7 @@ struct SkillDetailSettingsPage: View {
             }
             .task { if !isNew { await load() } }
             .confirmationDialog("删除这个技能？", isPresented: $confirming) {
-                Button("删除", role: .destructive) { Task { if await resource.change(store, "companion.skills.change", ["action": .string("delete"), "name": .string(name)]) { dismiss() } } }
+                Button("Excluir", role: .destructive) { Task { if await resource.change(store, "companion.skills.change", ["action": .string("delete"), "name": .string(name)]) { dismiss() } } }
             }
     }
     private func load() async {

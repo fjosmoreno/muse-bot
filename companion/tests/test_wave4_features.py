@@ -24,9 +24,9 @@ import httpx
 from starlette.testclient import TestClient
 
 from _loader import chat_store, load, temp_dir
-from muse.paths import muse_home_override
-from muse.tools import create_default_tool_registry
-from muse.tools.knowledge import knowledge_import_url, knowledge_import_url_handler
+from jhow.paths import jhow_home_override
+from jhow.tools import create_default_tool_registry
+from jhow.tools.knowledge import knowledge_import_url, knowledge_import_url_handler
 from test_auth_devices import _companion_pkg
 
 
@@ -69,7 +69,7 @@ class KnowledgeUrlIngestTest(unittest.TestCase):
         self.kb = knowledge
 
     def test_source_ref_1024_cap_scrubbing_and_always_returned(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             plain_doc = self.kb.ingest_bytes("plain.md", "# 标题\n\n普通上传文档。".encode("utf-8"))
             self.assertIn("source_ref", plain_doc)
             self.assertEqual(plain_doc["source_ref"], "")
@@ -99,7 +99,7 @@ class KnowledgeUrlIngestTest(unittest.TestCase):
     def test_ingest_url_ssrf_redirects_max_bytes_formats_and_resync(self) -> None:
         html_state = {
             "html": (
-                "<html><head><title>Muse Architecture V1</title><script>evil()</script></head>"
+                "<html><head><title>Jhow Architecture V1</title><script>evil()</script></head>"
                 "<body><h1>Core Engine</h1><p>VersionOneToken async pipeline details. "
                 '<a href="/guide/actor">Actor Guide</a></p></body></html>'
             )
@@ -133,7 +133,7 @@ class KnowledgeUrlIngestTest(unittest.TestCase):
                 return httpx.Response(
                     200,
                     headers={"content-type": "application/json"},
-                    text='{"service": "muse-gateway", "feature": "JsonEndpointSpec"}',
+                    text='{"service": "jhow-gateway", "feature": "JsonEndpointSpec"}',
                 )
             if url == "https://93.184.216.34/src/worker.py":
                 return httpx.Response(
@@ -156,7 +156,7 @@ class KnowledgeUrlIngestTest(unittest.TestCase):
             kwargs["transport"] = transport
             return orig_client(*args, **kwargs)
 
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             with mock.patch("httpx.Client", side_effect=patched_client):
                 # 1) Unsafe URLs rejected before network call
                 for bad_url in (
@@ -196,7 +196,7 @@ class KnowledgeUrlIngestTest(unittest.TestCase):
                 # 6) HTML redirect -> extracts <title>, converts to Markdown, scrubs secret from source_ref
                 doc_v1 = self.kb.ingest_url("https://93.184.216.34/short", collection="技术博客")
                 self.assertEqual(doc_v1["origin"], "url")
-                self.assertEqual(doc_v1["title"], "Muse Architecture V1")
+                self.assertEqual(doc_v1["title"], "Jhow Architecture V1")
                 self.assertEqual(doc_v1["collection"], "技术博客")
                 self.assertNotIn("TopSecretUrlTok99", doc_v1["source_ref"])
                 self.assertIn("[REDACTED]", doc_v1["source_ref"])
@@ -211,11 +211,11 @@ class KnowledgeUrlIngestTest(unittest.TestCase):
 
                 # 7) Re-sync same URL with updated webpage content (replace_existing=True) -> replaces old doc & FTS!
                 html_state["html"] = (
-                    "<html><head><title>Muse Architecture V2</title></head>"
+                    "<html><head><title>Jhow Architecture V2</title></head>"
                     "<body><h1>Core Engine</h1><p>VersionTwoToken refreshed content.</p></body></html>"
                 )
                 doc_v2 = self.kb.ingest_url(doc_v1["source_ref"], collection="技术博客", replace_existing=True)
-                self.assertEqual(doc_v2["title"], "Muse Architecture V2")
+                self.assertEqual(doc_v2["title"], "Jhow Architecture V2")
                 self.assertEqual(self.kb.list_knowledge(collection="技术博客")["stats"]["doc_count"], 1)
                 self.assertEqual(self.kb.search_knowledge("VersionOneToken", collection="技术博客"), [])
                 self.assertEqual(len(self.kb.search_knowledge("VersionTwoToken", collection="技术博客")), 1)
@@ -335,9 +335,9 @@ class BookmarksModuleTest(unittest.TestCase):
     def test_wal_no_handle_leak_store_enrichment_scrubbing_and_fts_hybrid_search(self) -> None:
         from companion.modules import bookmarks, companion_state
 
-        raw_tmp = Path(tempfile.mkdtemp(prefix="muse-bookmarks-win-"))
+        raw_tmp = Path(tempfile.mkdtemp(prefix="jhow-bookmarks-win-"))
         try:
-            with muse_home_override(raw_tmp):
+            with jhow_home_override(raw_tmp):
                 # Read-only list before any write does NOT create bookmarks.db on disk
                 empty = bookmarks.list_bookmarks()
                 self.assertEqual(empty, {"bookmarks": [], "tags": [], "count": 0})
@@ -400,7 +400,7 @@ class BookmarksModuleTest(unittest.TestCase):
                 self.assertTrue(r1["bookmarked"])
                 item1 = r1["item"]
                 self.assertIsNotNone(item1)
-                self.assertEqual(item1["chat_title"], "主要聊天")
+                self.assertEqual(item1["chat_title"], "Chat principal")
                 self.assertEqual(item1["speaker"], "小缪")
                 self.assertEqual(item1["key"], f"websocket:{main_chat}")
                 self.assertEqual(item1["message_at_ms"], 1700000002000)
@@ -510,7 +510,7 @@ class BookmarksModuleTest(unittest.TestCase):
             shutil.rmtree(raw_tmp)
 
         # Verify unicode61 fallback works identically for CJK & ASCII queries
-        with tempfile.TemporaryDirectory() as tmp_u61, muse_home_override(tmp_u61):
+        with tempfile.TemporaryDirectory() as tmp_u61, jhow_home_override(tmp_u61):
             def _force_u61(conn: sqlite3.Connection) -> str:
                 conn.execute(
                     "CREATE VIRTUAL TABLE IF NOT EXISTS bookmarks_fts "
@@ -582,7 +582,7 @@ class Wave4ServerEndpointsAndMutationsTest(unittest.TestCase):
 
         raw_home = Path(tempfile.mkdtemp(prefix="w4-srv-home-"))
         try:
-            with muse_home_override(raw_home), mock.patch("httpx.Client", side_effect=patched_client):
+            with jhow_home_override(raw_home), mock.patch("httpx.Client", side_effect=patched_client):
                 main_cid = self.adapter.store.create()
                 self.state_mod.update_companion_state({"chat_id": main_cid, "name": "伴侣"})
                 self.adapter.store.append(

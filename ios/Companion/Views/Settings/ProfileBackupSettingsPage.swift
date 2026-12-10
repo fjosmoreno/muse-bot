@@ -28,7 +28,7 @@ struct ProfileBackupSettingsPage: View {
 
     var body: some View {
         applyPresentations(formContent)
-            .settingsStyle("档案备份与恢复")
+            .settingsStyle("Backup e restauração do perfil")
             .onDisappear {
                 if exportFile == nil { cleanupExportFolder() }
             }
@@ -137,7 +137,7 @@ struct ProfileBackupSettingsPage: View {
         } header: {
             Text("导出备份")
         } footer: {
-            Text("导出为 UTF-8 JSON（musebot.profile.v1），可通过系统分享存入「文件」、iCloud Drive 或 AirDrop。")
+            Text("导出为 UTF-8 JSON（jhow.profile.v1），可通过系统分享存入「文件」、iCloud Drive 或 AirDrop。")
         }
     }
 
@@ -308,7 +308,7 @@ struct ProfileBackupSettingsPage: View {
                 Button("覆盖恢复所选模块", role: .destructive) {
                     Task { await runApplyImport() }
                 }
-                Button("取消", role: .cancel) {}
+                Button("Cancelar", role: .cancel) {}
             } message: {
                 Text("覆盖恢复会用备份文件内容替换已勾选模块的现有数据，且不会改动 API 密钥和登录凭证。")
             }

@@ -1,0 +1,1188 @@
+{
+  "name": "JHOW Motion Library",
+  "version": "2.1.0",
+  "updated": "2026-12-06",
+  "policy": "Implementações originais do JHOW. O 24fps é usado como referência de categoria e prompts; não copie vídeos, imagens, fontes ou código proprietário. Mantenha os créditos em source.",
+  "references": [
+    {
+      "title": "GetLayers AI",
+      "url": "https://www.getlayers.ai/",
+      "note": "direção cinematográfica e composições 3D"
+    },
+    {
+      "title": "MotionSites",
+      "url": "https://motionsites.ai/",
+      "note": "sites 3D, motion e landing pages"
+    },
+    {
+      "title": "24fps",
+      "url": "https://24fps.dev/explore?tool=html%2Fjs",
+      "note": "motion graphics"
+    }
+  ],
+  "effects": [
+    {
+      "id": "hero-aurora-tilt",
+      "name": "Hero aurora com tilt 3D",
+      "category": "hero",
+      "tags": [
+        "hero",
+        "3d",
+        "tilt",
+        "aurora",
+        "landing",
+        "vendas"
+      ],
+      "description": "Hero de vendas com brilho aurora, conteúdo em camadas e inclinação suave que segue o ponteiro.",
+      "best_for": "Topo de landing page, produto SaaS, lançamento.",
+      "html": "<section class=\"jhow-hero\" data-jhow-tilt>\n  <div class=\"jhow-hero__aurora\" aria-hidden=\"true\"></div>\n  <div class=\"jhow-hero__inner\">\n    <span class=\"jhow-hero__kicker\">NOVO · ACESSO IMEDIATO</span>\n    <h1>Transforme atenção em <em>receita</em>.</h1>\n    <p>Uma oferta clara, uma página rápida e um caminho direto para o sim.</p>\n    <a class=\"jhow-hero__cta\" href=\"#oferta\">Quero começar agora <span aria-hidden=\"true\">→</span></a>\n  </div>\n  <div class=\"jhow-hero__orb\" data-jhow-depth=\"0.18\" aria-hidden=\"true\">\n    <div class=\"jhow-hero__orb-core\"></div>\n  </div>\n</section>",
+      "css": ".jhow-hero{--rx:0deg;--ry:0deg;position:relative;isolation:isolate;overflow:hidden;min-height:78vh;display:grid;place-items:center;padding:clamp(56px,9vw,120px) 24px;background:#0b0b0b;color:#f7f3e8;perspective:1000px}\n.jhow-hero__aurora{position:absolute;inset:-30%;z-index:-1;background:conic-gradient(from 180deg at 50% 50%,#c8ff3d,#6d5cff,#ff5c8a,#c8ff3d);filter:blur(90px);opacity:.42;animation:jhow-aurora 14s linear infinite}\n.jhow-hero__inner{max-width:760px;text-align:left;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}\n.jhow-hero__kicker{display:inline-block;padding:8px 12px;border:1px solid #ffffff33;border-radius:999px;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.12em;color:#c8ff3d}\n.jhow-hero h1{margin:20px 0 14px;font:800 clamp(42px,8vw,92px)/.95 system-ui,sans-serif;letter-spacing:-.055em}\n.jhow-hero h1 em{font-style:normal;color:#c8ff3d}\n.jhow-hero p{max-width:520px;margin:0 0 28px;color:#cfcabf;font:400 clamp(16px,2vw,19px)/1.55 system-ui,sans-serif}\n.jhow-hero__cta{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border:2px solid #c8ff3d;border-radius:12px;background:#c8ff3d;color:#0b0b0b;font:700 15px/1 system-ui,sans-serif;text-decoration:none;box-shadow:6px 6px 0 #f7f3e8}\n.jhow-hero__cta:hover{transform:translate(2px,2px);box-shadow:4px 4px 0 #f7f3e8}\n.jhow-hero__orb{position:absolute;right:clamp(-80px,2vw,40px);bottom:-80px;width:min(42vw,440px);aspect-ratio:1;transform:translate3d(calc(var(--ry) * 10),calc(var(--rx) * -10),0);transition:transform .25s ease-out}\n.jhow-hero__orb-core{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c8ff3d 24%,#5b48ff 58%,#0b0b0b 78%);box-shadow:0 0 90px #c8ff3d66;opacity:.9}\n@keyframes jhow-aurora{to{transform:rotate(1turn)}}\n@media (prefers-reduced-motion:reduce){.jhow-hero__aurora{animation:none}.jhow-hero__inner,.jhow-hero__orb{transform:none!important;transition:none}}\n@media (max-width:720px){.jhow-hero__orb{opacity:.45;right:-130px;bottom:-100px}.jhow-hero__inner{text-align:center}.jhow-hero p{margin-inline:auto}}",
+      "js": "(() => {\n  const root = document.querySelector('[data-jhow-tilt]');\n  if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  const inner = root.querySelector('.jhow-hero__inner');\n  let raf = 0;\n  const set = (x, y) => { raf = 0; root.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg'); root.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg'); };\n  root.addEventListener('pointermove', (e) => {\n    const r = root.getBoundingClientRect();\n    const x = (e.clientX - r.left) / r.width * 2 - 1;\n    const y = (e.clientY - r.top) / r.height * 2 - 1;\n    if (!raf) raf = requestAnimationFrame(() => set(x, y));\n  }, { passive: true });\n  root.addEventListener('pointerleave', () => { root.style.setProperty('--rx', '0deg'); root.style.setProperty('--ry', '0deg'); });\n})();",
+      "source": [
+        {
+          "title": "24fps · UI motion & transitions",
+          "url": "https://24fps.dev/explore?cat=ui-motion",
+          "note": "referência de categoria; implementação original"
+        },
+        {
+          "title": "24fps · Product promos",
+          "url": "https://24fps.dev/explore?cat=product-promo",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "kinetic-mask-headline",
+      "name": "Headline cinética com máscara",
+      "category": "text",
+      "tags": [
+        "texto",
+        "kinetic",
+        "reveal",
+        "headline",
+        "hero",
+        "vendas"
+      ],
+      "description": "Divide a headline em palavras e revela cada uma com máscara e subida suave.",
+      "best_for": "H1 de landing page, abertura de seção, manifesto de marca.",
+      "html": "<h2 class=\"jhow-kinetic\" data-jhow-kinetic>\n  Você não precisa de mais conteúdo. Precisa da mensagem certa.\n</h2>",
+      "css": ".jhow-kinetic{max-width:980px;margin:0;font:800 clamp(36px,6.2vw,82px)/1.02 system-ui,sans-serif;letter-spacing:-.055em;color:#111}\n.jhow-kinetic .jhow-kinetic__line{display:block;overflow:hidden;padding-bottom:.08em}\n.jhow-kinetic .jhow-kinetic__word{display:inline-block;transform:translateY(115%);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s ease}\n.jhow-kinetic.is-in .jhow-kinetic__word{transform:translateY(0);opacity:1;transition-delay:calc(var(--i) * 55ms)}\n.jhow-kinetic em{font-style:normal;color:#6d5cff}\n@media (prefers-reduced-motion:reduce){.jhow-kinetic .jhow-kinetic__word{transform:none;opacity:1;transition:none}}",
+      "js": "(() => {\n  const headings = document.querySelectorAll('[data-jhow-kinetic]');\n  headings.forEach((h) => {\n    const words = h.textContent.trim().split(/\\s+/);\n    h.textContent = '';\n    let line = document.createElement('span'); line.className = 'jhow-kinetic__line';\n    words.forEach((word, i) => {\n      if (i > 0) { line.append(' '); }\n      const span = document.createElement('span'); span.className = 'jhow-kinetic__word';\n      span.style.setProperty('--i', String(i)); span.textContent = word;\n      line.append(span);\n      if ((i + 1) % 5 === 0 && i < words.length - 1) { h.append(line); line = document.createElement('span'); line.className = 'jhow-kinetic__line'; }\n    });\n    h.append(line);\n  });\n  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { headings.forEach((h) => h.classList.add('is-in')); return; }\n  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .35 });\n  headings.forEach((h) => io.observe(h));\n})();",
+      "source": [
+        {
+          "title": "24fps · Kinetic type",
+          "url": "https://24fps.dev/explore?cat=kinetic-type",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "scroll-stagger-cards",
+      "name": "Cards em cascata no scroll",
+      "category": "scroll",
+      "tags": [
+        "cards",
+        "scroll",
+        "reveal",
+        "stagger",
+        "beneficios",
+        "vendas"
+      ],
+      "description": "Revela cards em sequência quando entram na viewport, com deslocamento e blur discretos.",
+      "best_for": "Benefícios, features, depoimentos, planos.",
+      "html": "<div class=\"jhow-stagger\">\n  <article class=\"jhow-stagger__card\" data-jhow-reveal style=\"--i:0\"><span>01</span><h3>Oferta clara</h3><p>Uma promessa que cabe em uma frase.</p></article>\n  <article class=\"jhow-stagger__card\" data-jhow-reveal style=\"--i:1\"><span>02</span><h3>Prova real</h3><p>Resultados, prints, números e depoimentos.</p></article>\n  <article class=\"jhow-stagger__card\" data-jhow-reveal style=\"--i:2\"><span>03</span><h3>Ação óbvia</h3><p>Um botão, um próximo passo, zero dúvida.</p></article>\n</div>",
+      "css": ".jhow-stagger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:24px;background:#f4eee3}\n.jhow-stagger__card{position:relative;padding:26px;border:2px solid #111;border-radius:18px;background:#fff;box-shadow:7px 7px 0 #111;opacity:0;transform:translateY(28px) scale(.98);filter:blur(6px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1),filter .7s ease;transition-delay:calc(var(--i) * 90ms)}\n.jhow-stagger__card.is-in{opacity:1;transform:none;filter:none}\n.jhow-stagger__card span{font:700 12px/1 ui-monospace,monospace;color:#6d5cff}\n.jhow-stagger__card h3{margin:14px 0 8px;font:800 22px/1.1 system-ui,sans-serif}\n.jhow-stagger__card p{margin:0;color:#5b554b;font:400 15px/1.5 system-ui,sans-serif}\n@media (max-width:760px){.jhow-stagger{grid-template-columns:1fr}}\n@media (prefers-reduced-motion:reduce){.jhow-stagger__card{opacity:1;transform:none;filter:none;transition:none}}",
+      "js": "(() => {\n  const cards = document.querySelectorAll('[data-jhow-reveal]');\n  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cards.forEach((c) => c.classList.add('is-in')); return; }\n  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .18 });\n  cards.forEach((c) => io.observe(c));\n})();",
+      "source": [
+        {
+          "title": "24fps · HTML + JS",
+          "url": "https://24fps.dev/explore?tool=html%2Fjs",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "magnetic-cta",
+      "name": "CTA magnético",
+      "category": "interaction",
+      "tags": [
+        "cta",
+        "button",
+        "magnetic",
+        "hover",
+        "conversao"
+      ],
+      "description": "O botão se desloca levemente em direção ao cursor e volta ao centro; ótimo para CTA principal.",
+      "best_for": "Botão de compra, inscrição, orçamento.",
+      "html": "<a class=\"jhow-magnetic\" href=\"#comprar\" data-jhow-magnetic>\n  <span>Garantir minha vaga</span><b aria-hidden=\"true\">→</b>\n</a>",
+      "css": ".jhow-magnetic{--mx:0px;--my:0px;display:inline-flex;align-items:center;gap:14px;padding:18px 26px;border:3px solid #111;border-radius:14px;background:#c8ff3d;color:#111;font:800 17px/1 system-ui,sans-serif;text-decoration:none;box-shadow:8px 8px 0 #111;transform:translate(var(--mx),var(--my));transition:transform .18s ease-out,box-shadow .18s ease-out;will-change:transform}\n.jhow-magnetic:hover{box-shadow:4px 4px 0 #111}\n.jhow-magnetic b{font-size:20px;transition:transform .18s ease}\n.jhow-magnetic:hover b{transform:translateX(4px)}\n@media (prefers-reduced-motion:reduce){.jhow-magnetic{transform:none;transition:none}}",
+      "js": "(() => {\n  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  document.querySelectorAll('[data-jhow-magnetic]').forEach((el) => {\n    el.addEventListener('pointermove', (e) => {\n      const r = el.getBoundingClientRect();\n      const x = (e.clientX - r.left - r.width / 2) * .18;\n      const y = (e.clientY - r.top - r.height / 2) * .22;\n      el.style.setProperty('--mx', x.toFixed(1) + 'px');\n      el.style.setProperty('--my', y.toFixed(1) + 'px');\n    }, { passive: true });\n    el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', '0px'); el.style.setProperty('--my', '0px'); });\n  });\n})();",
+      "source": [
+        {
+          "title": "24fps · Product promos",
+          "url": "https://24fps.dev/explore?cat=product-promo",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "gradient-pricing",
+      "name": "Card de preço com borda viva",
+      "category": "sales",
+      "tags": [
+        "pricing",
+        "preco",
+        "card",
+        "gradient",
+        "conversao",
+        "vendas"
+      ],
+      "description": "Card de oferta com borda em gradiente animado, destaque central e CTA.",
+      "best_for": "Planos, oferta principal, order bump.",
+      "html": "<article class=\"jhow-price\">\n  <div class=\"jhow-price__badge\">MAIS ESCOLHIDO</div>\n  <h3>JHOW Pro</h3>\n  <p class=\"jhow-price__value\"><small>R$</small> 97<small>/mês</small></p>\n  <ul><li>Páginas ilimitadas</li><li>Biblioteca de efeitos</li><li>Suporte prioritário</li></ul>\n  <a href=\"#assinar\" class=\"jhow-price__cta\">Assinar agora</a>\n</article>",
+      "css": ".jhow-price{position:relative;max-width:360px;padding:30px;border-radius:24px;background:#111;color:#f7f3e8;overflow:hidden;isolation:isolate}\n.jhow-price::before{content:\"\";position:absolute;inset:-2px;z-index:-2;background:conic-gradient(from 0deg,#c8ff3d,#6d5cff,#ff5c8a,#c8ff3d);animation:jhow-spin 6s linear infinite}\n.jhow-price::after{content:\"\";position:absolute;inset:2px;z-index:-1;border-radius:22px;background:#111}\n.jhow-price__badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#c8ff3d;color:#111;font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em}\n.jhow-price h3{margin:18px 0 4px;font:800 26px/1.1 system-ui,sans-serif}\n.jhow-price__value{margin:0 0 16px;font:800 56px/1 system-ui,sans-serif;letter-spacing:-.06em}\n.jhow-price__value small{font-size:18px;color:#a9a49a}\n.jhow-price ul{margin:0 0 22px;padding:0;list-style:none;color:#d8d3c8;font:400 15px/1.9 system-ui,sans-serif}\n.jhow-price ul li::before{content:\"✓\";color:#c8ff3d;margin-right:8px}\n.jhow-price__cta{display:block;padding:14px;border-radius:10px;background:#c8ff3d;color:#111;text-align:center;text-decoration:none;font:800 15px/1 system-ui,sans-serif}\n@keyframes jhow-spin{to{transform:rotate(1turn)}}\n@media (prefers-reduced-motion:reduce){.jhow-price::before{animation:none}}",
+      "js": "",
+      "source": [
+        {
+          "title": "24fps · Product promos",
+          "url": "https://24fps.dev/explore?cat=product-promo",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "sticky-stack",
+      "name": "Seções que empilham",
+      "category": "scroll",
+      "tags": [
+        "sticky",
+        "stack",
+        "scroll",
+        "secoes",
+        "historia",
+        "vendas"
+      ],
+      "description": "Cada bloco gruda no topo e o próximo cobre o anterior, criando uma narrativa em camadas.",
+      "best_for": "Página de vendas longa, storytelling, passo a passo.",
+      "html": "<div class=\"jhow-stack\">\n  <section class=\"jhow-stack__item\" data-jhow-stack><span>01</span><h2>O problema</h2><p>Você tem atenção, mas não tem um caminho claro para a ação.</p></section>\n  <section class=\"jhow-stack__item\" data-jhow-stack><span>02</span><h2>A virada</h2><p>Uma oferta, uma página e um efeito que conduz o olhar.</p></section>\n  <section class=\"jhow-stack__item\" data-jhow-stack><span>03</span><h2>O resultado</h2><p>Menos dúvida, mais conversão.</p></section>\n</div>",
+      "css": ".jhow-stack{background:#f4eee3;padding:8vh 20px}\n.jhow-stack__item{position:sticky;top:6vh;max-width:860px;margin:0 auto 10vh;padding:clamp(28px,5vw,64px);border:2px solid #111;border-radius:28px;background:#fff;box-shadow:10px 10px 0 #111;transform-origin:top center}\n.jhow-stack__item:nth-child(2){background:#c8ff3d}.jhow-stack__item:nth-child(3){background:#111;color:#f7f3e8}\n.jhow-stack__item span{font:700 12px/1 ui-monospace,monospace;letter-spacing:.14em;opacity:.65}\n.jhow-stack__item h2{margin:18px 0 12px;font:800 clamp(34px,6vw,72px)/.98 system-ui,sans-serif;letter-spacing:-.05em}\n.jhow-stack__item p{max-width:560px;margin:0;font:400 17px/1.55 system-ui,sans-serif;opacity:.8}\n@media (max-width:640px){.jhow-stack__item{position:relative;top:auto;margin-bottom:18px}}\n@media (prefers-reduced-motion:reduce){.jhow-stack__item{position:relative;top:auto}}",
+      "js": "",
+      "source": [
+        {
+          "title": "24fps · UI motion & transitions",
+          "url": "https://24fps.dev/explore?cat=ui-motion",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "marquee-proof",
+      "name": "Marquee de provas",
+      "category": "social",
+      "tags": [
+        "marquee",
+        "logos",
+        "provas",
+        "ticker",
+        "social"
+      ],
+      "description": "Faixa infinita de logos, resultados ou frases; pausa no hover e respeita movimento reduzido.",
+      "best_for": "Prova social, logos de clientes, números.",
+      "html": "<div class=\"jhow-marquee\" role=\"list\" aria-label=\"Provas de clientes\">\n  <div class=\"jhow-marquee__track\">\n    <span>+2.400 alunos</span><span>NPS 92</span><span>+180 páginas</span><span>R$ 1,2 mi gerados</span>\n    <span aria-hidden=\"true\">+2.400 alunos</span><span aria-hidden=\"true\">NPS 92</span><span aria-hidden=\"true\">+180 páginas</span><span aria-hidden=\"true\">R$ 1,2 mi gerados</span>\n  </div>\n</div>",
+      "css": ".jhow-marquee{overflow:hidden;border-block:2px solid #111;background:#111;color:#c8ff3d;padding:16px 0}\n.jhow-marquee__track{display:flex;width:max-content;gap:36px;animation:jhow-marquee 26s linear infinite;font:800 16px/1 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap}\n.jhow-marquee:hover .jhow-marquee__track{animation-play-state:paused}\n@keyframes jhow-marquee{to{transform:translateX(-50%)}}\n@media (prefers-reduced-motion:reduce){.jhow-marquee__track{animation:none;transform:none}}",
+      "js": "",
+      "source": [
+        {
+          "title": "24fps · Logo reveals",
+          "url": "https://24fps.dev/explore?cat=logo-reveals",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "count-up-stats",
+      "name": "Números que sobem",
+      "category": "data",
+      "tags": [
+        "count",
+        "numero",
+        "stats",
+        "prova",
+        "resultados"
+      ],
+      "description": "Anima números quando entram na tela, com sufixo e formatação brasileira.",
+      "best_for": "Resultados, métricas, prova social.",
+      "html": "<div class=\"jhow-stats\">\n  <div><strong data-jhow-count=\"2400\" data-jhow-suffix=\"+\">0</strong><span>alunos</span></div>\n  <div><strong data-jhow-count=\"92\" data-jhow-suffix=\"\">0</strong><span>NPS</span></div>\n  <div><strong data-jhow-count=\"18\" data-jhow-prefix=\"R$ \" data-jhow-suffix=\" mi\">0</strong><span>gerados</span></div>\n</div>",
+      "css": ".jhow-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:40px 24px;background:#f4eee3;color:#111;text-align:center}\n.jhow-stats strong{display:block;font:800 clamp(38px,6vw,72px)/1 system-ui,sans-serif;letter-spacing:-.06em}\n.jhow-stats span{display:block;margin-top:8px;color:#5b554b;font:600 13px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em}\n@media (max-width:640px){.jhow-stats{grid-template-columns:1fr;gap:18px}}",
+      "js": "(() => {\n  const nodes = document.querySelectorAll('[data-jhow-count]');\n  const format = (n) => new Intl.NumberFormat('pt-BR').format(n);\n  const run = (el) => {\n    const target = Number(el.dataset.jhowCount || 0);\n    const prefix = el.dataset.jhowPrefix || '', suffix = el.dataset.jhowSuffix || '';\n    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = prefix + format(target) + suffix; return; }\n    const start = performance.now(), dur = 1150;\n    const tick = (now) => { const t = Math.min(1, (now - start) / dur); const eased = 1 - Math.pow(1 - t, 3); el.textContent = prefix + format(Math.round(target * eased)) + suffix; if (t < 1) requestAnimationFrame(tick); };\n    requestAnimationFrame(tick);\n  };\n  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }), { threshold: .5 });\n  nodes.forEach((n) => io.observe(n));\n})();",
+      "source": [
+        {
+          "title": "24fps · Data & maps",
+          "url": "https://24fps.dev/explore?cat=data-maps",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "cursor-spotlight",
+      "name": "Spotlight que segue o cursor",
+      "category": "hero",
+      "tags": [
+        "cursor",
+        "spotlight",
+        "hero",
+        "glow",
+        "interacao"
+      ],
+      "description": "Um foco de luz segue o ponteiro sobre o hero, revelando textura e profundidade.",
+      "best_for": "Hero escuro, produto tech, agência.",
+      "html": "<section class=\"jhow-spot\" data-jhow-spot>\n  <div class=\"jhow-spot__light\" aria-hidden=\"true\"></div>\n  <div class=\"jhow-spot__content\"><span>JHOW STUDIO</span><h2>Design que parece vivo.</h2><p>Mova o cursor. O resto é consequência.</p></div>\n</section>",
+      "css": ".jhow-spot{--x:50%;--y:50%;position:relative;overflow:hidden;min-height:56vh;display:grid;place-items:center;background:#0b0b0b;color:#f7f3e8;padding:48px 24px;isolation:isolate}\n.jhow-spot__light{position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--x) var(--y),#c8ff3d33,transparent 62%);transition:background .1s linear}\n.jhow-spot__content{max-width:760px;text-align:center}\n.jhow-spot__content span{font:700 11px/1 ui-monospace,monospace;letter-spacing:.22em;color:#c8ff3d}\n.jhow-spot__content h2{margin:18px 0 12px;font:800 clamp(40px,7vw,84px)/.96 system-ui,sans-serif;letter-spacing:-.06em}\n.jhow-spot__content p{margin:0;color:#cfcabf;font:400 17px/1.5 system-ui,sans-serif}\n@media (prefers-reduced-motion:reduce){.jhow-spot__light{background:radial-gradient(420px circle at 50% 50%,#c8ff3d22,transparent 62%)}}",
+      "js": "(() => {\n  const root = document.querySelector('[data-jhow-spot]');\n  if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  let raf = 0, nx = .5, ny = .5;\n  root.addEventListener('pointermove', (e) => {\n    const r = root.getBoundingClientRect();\n    nx = (e.clientX - r.left) / r.width; ny = (e.clientY - r.top) / r.height;\n    if (!raf) raf = requestAnimationFrame(() => { raf = 0; root.style.setProperty('--x', (nx * 100).toFixed(2) + '%'); root.style.setProperty('--y', (ny * 100).toFixed(2) + '%'); });\n  }, { passive: true });\n})();",
+      "source": [
+        {
+          "title": "24fps · UI motion & transitions",
+          "url": "https://24fps.dev/explore?cat=ui-motion",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "page-transition",
+      "name": "Transição de página com cortina",
+      "category": "transitions",
+      "tags": [
+        "transicao",
+        "page transition",
+        "cortina",
+        "navegacao",
+        "hero"
+      ],
+      "description": "Intercepta links internos e cobre a tela com uma cortina antes de navegar; usa View Transitions quando disponível.",
+      "best_for": "Landing pages com múltiplas seções/páginas e navegação entre ofertas.",
+      "html": "<a class=\"jhow-link\" href=\"#oferta\" data-jhow-transition>Ver a oferta <span aria-hidden=\"true\">→</span></a>\n<div class=\"jhow-curtain\" data-jhow-curtain aria-hidden=\"true\"></div>",
+      "css": ".jhow-link{display:inline-flex;gap:8px;padding:12px 16px;border:2px solid #111;border-radius:10px;background:#fff;color:#111;font:700 14px/1 system-ui,sans-serif;text-decoration:none;box-shadow:4px 4px 0 #111}\n.jhow-curtain{position:fixed;inset:0;z-index:9999;background:#c8ff3d;transform:translateY(100%);pointer-events:none;transition:transform .45s cubic-bezier(.7,0,.2,1)}\n.jhow-curtain.is-in{transform:translateY(0)}\n.jhow-curtain.is-out{transform:translateY(-100%)}\n@media (prefers-reduced-motion:reduce){.jhow-curtain{display:none}}",
+      "js": "(() => {\n  const curtain = document.querySelector('[data-jhow-curtain]');\n  if (!curtain || matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  document.querySelectorAll('[data-jhow-transition]').forEach((link) => {\n    link.addEventListener('click', (e) => {\n      const href = link.getAttribute('href') || '';\n      if (!href || href.startsWith('#') || link.target === '_blank') return;\n      e.preventDefault(); curtain.classList.add('is-in');\n      setTimeout(() => { window.location.href = href; }, 430);\n    });\n  });\n})();",
+      "source": [
+        {
+          "title": "24fps · UI motion & transitions",
+          "url": "https://24fps.dev/explore?cat=ui-motion",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "typewriter-terminal",
+      "name": "Terminal que digita",
+      "category": "text",
+      "tags": [
+        "typewriter",
+        "terminal",
+        "texto",
+        "hero",
+        "tech"
+      ],
+      "description": "Efeito de digitação com cursor, linha de comando e finalização limpa.",
+      "best_for": "Hero tech, seção de automação, agência.",
+      "html": "<div class=\"jhow-term\" aria-label=\"Exemplo de automação\">\n  <div class=\"jhow-term__bar\"><i></i><i></i><i></i><span>jhow.sh</span></div>\n  <pre><code data-jhow-type>$ jhow create landing --motion aurora&#10;→ página pronta em 3.2s</code></pre>\n</div>",
+      "css": ".jhow-term{max-width:720px;border:2px solid #111;border-radius:14px;background:#0b0b0b;color:#c8ff3d;box-shadow:8px 8px 0 #111;overflow:hidden;font:500 14px/1.7 ui-monospace,monospace}\n.jhow-term__bar{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#1a1a1a;border-bottom:1px solid #ffffff1a}\n.jhow-term__bar i{width:9px;height:9px;border-radius:50%;background:#555}.jhow-term__bar i:first-child{background:#ff5c5c}.jhow-term__bar i:nth-child(2){background:#ffd25c}.jhow-term__bar i:nth-child(3){background:#5cff8a}\n.jhow-term__bar span{margin-left:auto;color:#8f8a80;font-size:11px}\n.jhow-term pre{margin:0;padding:22px;white-space:pre-wrap}\n.jhow-term code::after{content:\"▌\";animation:jhow-blink 1s steps(1) infinite}\n@keyframes jhow-blink{50%{opacity:0}}\n@media (prefers-reduced-motion:reduce){.jhow-term code::after{animation:none;opacity:1}}",
+      "js": "(() => {\n  const el = document.querySelector('[data-jhow-type]');\n  if (!el) return;\n  const text = el.textContent;\n  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  el.textContent = '';\n  let i = 0;\n  const tick = () => { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(tick, 26 + Math.random() * 30); };\n  tick();\n})();",
+      "source": [
+        {
+          "title": "24fps · Generative & abstract",
+          "url": "https://24fps.dev/explore?cat=generative",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "product-float-stack",
+      "name": "Produto flutuante em 3D",
+      "category": "hero",
+      "tags": [
+        "produto",
+        "objeto",
+        "3d",
+        "float",
+        "hero",
+        "ecommerce"
+      ],
+      "description": "Empilha cartões de produto em perspectiva, com flutuação e inclinação suave no ponteiro.",
+      "best_for": "Lançamento de produto físico, e-commerce, oferta premium.",
+      "html": "<div class=\"jhow-float\" data-jhow-float>\n  <div class=\"jhow-float__stage\">\n    <article class=\"jhow-float__card jhow-float__card--back\"><span>EDIÇÃO LIMITADA</span></article>\n    <article class=\"jhow-float__card jhow-float__card--mid\"><span>FRETE GRÁTIS</span></article>\n    <article class=\"jhow-float__card jhow-float__card--front\">\n      <div class=\"jhow-float__product\" aria-hidden=\"true\"></div>\n      <h3>JHOW Kit</h3><p>Design, motion e velocidade.</p><b>R$ 297</b>\n    </article>\n  </div>\n</div>",
+      "css": ".jhow-float{--fx:0;--fy:0;display:grid;place-items:center;min-height:70vh;padding:40px 20px;background:radial-gradient(circle at 50% 20%,#1c1a2e,#0b0b0b 70%);perspective:1100px;overflow:hidden}\n.jhow-float__stage{position:relative;width:min(360px,82vw);height:440px;transform-style:preserve-3d;transform:rotateX(calc(var(--fy) * -7deg)) rotateY(calc(var(--fx) * 9deg));transition:transform .2s ease-out}\n.jhow-float__card{position:absolute;inset:0;border-radius:28px;border:1px solid #ffffff26;padding:26px;color:#f7f3e8;box-shadow:0 30px 70px #000a;backface-visibility:hidden}\n.jhow-float__card--back{transform:translateZ(-80px) translateY(-34px) rotate(-6deg);background:#2a2440;opacity:.7}\n.jhow-float__card--mid{transform:translateZ(-40px) translateY(-18px) rotate(4deg);background:#1d2b33;opacity:.85}\n.jhow-float__card--front{transform:translateZ(0);background:linear-gradient(160deg,#c8ff3d,#8fe32a);color:#0b0b0b;display:flex;flex-direction:column;justify-content:flex-end;animation:jhow-floaty 5s ease-in-out infinite}\n.jhow-float__card span{font:800 10px/1 ui-monospace,monospace;letter-spacing:.14em;opacity:.7}\n.jhow-float__product{position:absolute;top:44px;left:50%;width:170px;height:170px;translate:-50% 0;border-radius:36% 64% 55% 45%/45% 40% 60% 55%;background:radial-gradient(circle at 35% 25%,#fff,#6d5cff 45%,#111 100%);box-shadow:0 30px 50px #0007;animation:jhow-orbit 7s ease-in-out infinite}\n.jhow-float__card h3{margin:0 0 4px;font:800 34px/1 system-ui,sans-serif;letter-spacing:-.04em}\n.jhow-float__card p{margin:0 0 18px;font:500 14px/1.4 system-ui,sans-serif;opacity:.75}\n.jhow-float__card b{font:800 22px/1 system-ui,sans-serif}\n@keyframes jhow-floaty{50%{transform:translateZ(18px) translateY(-8px)}}\n@keyframes jhow-orbit{50%{transform:translateY(-10px) rotate(8deg);border-radius:55% 45% 38% 62%/50% 55% 45% 50%}}\n@media (prefers-reduced-motion:reduce){.jhow-float__stage{transform:none}.jhow-float__card--front,.jhow-float__product{animation:none}}",
+      "js": "(() => {\n  const root = document.querySelector('[data-jhow-float]');\n  if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  root.addEventListener('pointermove', (e) => {\n    const r = root.getBoundingClientRect();\n    root.style.setProperty('--fx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));\n    root.style.setProperty('--fy', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));\n  }, { passive: true });\n  root.addEventListener('pointerleave', () => { root.style.setProperty('--fx', '0'); root.style.setProperty('--fy', '0'); });\n})();",
+      "source": [
+        {
+          "title": "24fps · Product promos",
+          "url": "https://24fps.dev/explore?cat=product-promo",
+          "note": "referência de categoria"
+        },
+        {
+          "title": "24fps · 3D scenes",
+          "url": "https://24fps.dev/explore?cat=3d",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "logo-stroke-draw",
+      "name": "Logo desenhado por traço",
+      "category": "logo",
+      "tags": [
+        "logo",
+        "svg",
+        "stroke",
+        "draw",
+        "marca",
+        "reveal"
+      ],
+      "description": "Desenha um monograma SVG com traço progressivo quando entra na tela.",
+      "best_for": "Abertura de marca, splash, rodapé de landing page.",
+      "html": "<div class=\"jhow-logo\" data-jhow-logo>\n  <svg viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Marca JHOW\">\n    <path d=\"M58 38v92c0 26 16 38 38 38 19 0 33-9 40-24\" />\n    <path d=\"M142 38v44M142 100v68\" />\n    <circle cx=\"100\" cy=\"100\" r=\"86\" />\n  </svg>\n  <span>JHOW</span>\n</div>",
+      "css": ".jhow-logo{display:grid;place-items:center;gap:12px;padding:56px 24px;background:#f4eee3;color:#111}\n.jhow-logo svg{width:min(180px,42vw);fill:none;stroke:#111;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}\n.jhow-logo svg path,.jhow-logo svg circle{stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset 1.2s cubic-bezier(.6,0,.2,1)}\n.jhow-logo.is-in svg path,.jhow-logo.is-in svg circle{stroke-dashoffset:0}\n.jhow-logo span{font:800 15px/1 system-ui,sans-serif;letter-spacing:.3em}\n@media (prefers-reduced-motion:reduce){.jhow-logo svg path,.jhow-logo svg circle{stroke-dashoffset:0;transition:none}}",
+      "js": "(() => {\n  const box = document.querySelector('[data-jhow-logo]');\n  if (!box) return;\n  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { box.classList.add('is-in'); return; }\n  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .45 });\n  io.observe(box);\n})();",
+      "source": [
+        {
+          "title": "24fps · Logo reveals",
+          "url": "https://24fps.dev/explore?cat=logo-reveals",
+          "note": "referência de categoria"
+        }
+      ],
+      "license": "Implementação original JHOW. Não copie vídeos, imagens ou código de terceiros; créditos em source."
+    },
+    {
+      "id": "aaa-cinematic-device",
+      "name": "Device cinematográfico 3D",
+      "category": "hero",
+      "tags": [
+        "3d",
+        "device",
+        "laptop",
+        "hero",
+        "cinematic",
+        "produto"
+      ],
+      "description": "Notebook em perspectiva com tela viva, brilho e parallax de câmera no ponteiro.",
+      "best_for": "SaaS premium, curso, lançamento de produto digital.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-device\" data-aaa-device>\n  <div class=\"aaa-device__glow\"></div>\n  <div class=\"aaa-device__stage\">\n    <div class=\"aaa-device__lid\">\n      <div class=\"aaa-device__screen\"><span>JHOW</span><b>Cinematic websites</b><i></i></div>\n    </div>\n    <div class=\"aaa-device__base\"></div>\n  </div>\n</section>",
+      "css": ".aaa-device{--dx:0;--dy:0;position:relative;display:grid;place-items:center;min-height:74vh;padding:56px 20px;background:#08090c;color:#f3f0e8;perspective:1200px;overflow:hidden}\n.aaa-device__glow{position:absolute;width:60vw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2f6bff55,#b14dff22,transparent 68%);filter:blur(80px)}\n.aaa-device__stage{position:relative;width:min(720px,86vw);transform:rotateX(calc(var(--dy) * -8deg)) rotateY(calc(var(--dx) * 11deg));transition:transform .22s ease-out;transform-style:preserve-3d}\n.aaa-device__lid{position:relative;aspect-ratio:16/10;border:8px solid #1b1d22;border-radius:18px 18px 6px 6px;background:#0e1015;box-shadow:0 40px 90px #000b;overflow:hidden}\n.aaa-device__screen{position:absolute;inset:9px;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 20% 20%,#2f6bff,#0b0c12 55%);display:grid;place-content:center;text-align:center;gap:10px}\n.aaa-device__screen span{font:800 11px/1 ui-monospace,monospace;letter-spacing:.3em;color:#c8ff3d}\n.aaa-device__screen b{font:800 clamp(24px,4vw,52px)/1 system-ui,sans-serif;letter-spacing:-.05em}\n.aaa-device__screen i{display:block;width:120px;height:3px;background:#c8ff3d;margin:8px auto}\n.aaa-device__base{height:18px;margin:4px auto 0;border-radius:0 0 18px 18px;background:linear-gradient(#2a2d35,#111);box-shadow:0 12px 0 #07080a}\n@media (prefers-reduced-motion:reduce){.aaa-device__stage{transform:none}}\n.aaa-device__lid{animation:aaa-device-lift 7s ease-in-out infinite;will-change:transform}\n@keyframes aaa-device-lift{50%{transform:translateY(-9px) rotateX(1.2deg)}}\n@media (prefers-reduced-motion:reduce){.aaa-device__lid{animation:none}}\n\n}",
+      "js": "(() => {\n  const root = document.querySelector('[data-aaa-device]');\n  if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  root.addEventListener('pointermove', (e) => {\n    const r = root.getBoundingClientRect();\n    root.style.setProperty('--dx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));\n    root.style.setProperty('--dy', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));\n  }, { passive: true });\n  root.addEventListener('pointerleave', () => { root.style.setProperty('--dx', '0'); root.style.setProperty('--dy', '0'); });\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "notebook 3d",
+        "laptop",
+        "mockup",
+        "device",
+        "computador",
+        "tela",
+        "produto digital"
+      ]
+    },
+    {
+      "id": "aaa-aurora-shader",
+      "name": "Aurora shader de fundo",
+      "category": "background",
+      "tags": [
+        "aurora",
+        "background",
+        "shader",
+        "gradient",
+        "cinematic",
+        "hero"
+      ],
+      "description": "Fundo cinematográfico com auroras em camadas, ruído e movimento lento.",
+      "best_for": "Hero de agência, SaaS, evento, produto premium.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-aurora\"><div class=\"aaa-aurora__layer a\"></div><div class=\"aaa-aurora__layer b\"></div><div class=\"aaa-aurora__layer c\"></div><div class=\"aaa-aurora__grain\"></div><div class=\"aaa-aurora__content\"><span>MOTION SYSTEMS</span><h2>Interfaces com temperatura.</h2></div></section>",
+      "css": ".aaa-aurora{position:relative;min-height:68vh;display:grid;place-items:center;overflow:hidden;background:#07080b;color:#fff;isolation:isolate}\n.aaa-aurora__layer{position:absolute;width:70vw;aspect-ratio:1;border-radius:45% 55% 60% 40%;filter:blur(70px);opacity:.6;animation:aaa-aurora 18s ease-in-out infinite alternate}\n.aaa-aurora__layer.a{background:#1e5cff;left:-15%;top:-20%}.aaa-aurora__layer.b{background:#b23dff;right:-15%;bottom:-20%;animation-delay:-6s}.aaa-aurora__layer.c{background:#38ffd1;left:25%;bottom:-40%;animation-delay:-12s;opacity:.35}\n.aaa-aurora__grain{position:absolute;inset:0;opacity:.12;background-image:repeating-radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 1px 4px);mix-blend-mode:overlay}\n.aaa-aurora__content{position:relative;z-index:1;text-align:center;padding:24px;max-width:900px}\n.aaa-aurora__content span{font:700 11px/1 ui-monospace,monospace;letter-spacing:.32em;color:#c8ff3d}\n.aaa-aurora__content h2{margin:20px 0 0;font:800 clamp(46px,8vw,108px)/.9 system-ui,sans-serif;letter-spacing:-.065em}\n@keyframes aaa-aurora{to{transform:translate3d(8%,-6%,0) rotate(18deg) scale(1.15)}}\n@media (prefers-reduced-motion:reduce){.aaa-aurora__layer{animation:none}}\n\n}",
+      "js": "",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "aurora",
+        "fundo animado",
+        "gradiente animado",
+        "shader",
+        "ceu",
+        "luzes"
+      ]
+    },
+    {
+      "id": "aaa-liquid-metal",
+      "name": "Texto metal líquido",
+      "category": "text",
+      "tags": [
+        "texto",
+        "metal",
+        "gradient",
+        "hero",
+        "chrome",
+        "liquid"
+      ],
+      "description": "Headline com gradiente cromado em movimento e brilho especular.",
+      "best_for": "Marca de tecnologia, moda, lançamento.",
+      "tier": "AAA",
+      "html": "<h1 class=\"aaa-metal\"><span>PROTOCOLO</span><em>FUTURO</em></h1>",
+      "css": ".aaa-metal{margin:0;padding:6vw 4vw;background:#07080a;text-align:center;font:900 clamp(58px,13vw,180px)/.82 system-ui,sans-serif;letter-spacing:-.075em}\n.aaa-metal span,.aaa-metal em{display:block;color:transparent;background:linear-gradient(100deg,#6f7280 8%,#fff 22%,#8a8e9b 37%,#fff 52%,#4b4e59 68%,#e9ebee 82%,#5a5d68 95%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;animation:aaa-metal 6s linear infinite}\n.aaa-metal em{font-style:normal;filter:drop-shadow(0 0 28px #ffffff22)}\n@keyframes aaa-metal{to{background-position:220% 0}}\n@media (prefers-reduced-motion:reduce){.aaa-metal span,.aaa-metal em{animation:none;background-position:50% 0}}\n\n}",
+      "js": "",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "metal liquido",
+        "texto cromado",
+        "texto metalico",
+        "chrome text",
+        "headline metal"
+      ]
+    },
+    {
+      "id": "aaa-editorial-split",
+      "name": "Hero editorial assimétrico",
+      "category": "hero",
+      "tags": [
+        "editorial",
+        "split",
+        "fashion",
+        "hero",
+        "imagem",
+        "revista"
+      ],
+      "description": "Hero em duas colunas com tipografia editorial, imagem mascarada e entrada em cascata.",
+      "best_for": "Moda, beleza, arquitetura, estúdio criativo.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-editorial\"><div class=\"aaa-editorial__copy\"><span>ISSUE 04</span><h2>Elegância não pede licença.</h2><p>Direção de arte para marcas que não querem parecer template.</p><a href=\"#contato\">Ver o estúdio ↗</a></div><figure class=\"aaa-editorial__visual\"><div class=\"aaa-editorial__shape\"></div><figcaption>Lisboa · 2026</figcaption></figure></section>",
+      "css": ".aaa-editorial{display:grid;grid-template-columns:1.05fr .95fr;min-height:78vh;background:#f0ebe2;color:#15130f;overflow:hidden}\n.aaa-editorial__copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,6vw,90px)}\n.aaa-editorial__copy span{font:700 11px/1 ui-monospace,monospace;letter-spacing:.28em}\n.aaa-editorial__copy h2{max-width:12ch;margin:22px 0;font:500 clamp(40px,5.8vw,86px)/.96 Georgia,serif;letter-spacing:-.055em}\n.aaa-editorial__copy p{max-width:38ch;margin:0 0 26px;font:400 16px/1.55 system-ui,sans-serif;color:#5c5549}\n.aaa-editorial__copy a{width:max-content;border-bottom:1px solid currentColor;padding-bottom:4px;color:inherit;font:600 14px/1 system-ui,sans-serif;text-decoration:none}\n.aaa-editorial__visual{position:relative;min-height:420px;background:#1b1a17;overflow:hidden;clip-path:inset(0 0 0 100%);animation:aaa-wipe 1.1s cubic-bezier(.7,0,.2,1) .15s forwards}\n.aaa-editorial__shape{position:absolute;inset:12%;background:radial-gradient(circle at 35% 25%,#e7d7a8,#8b6b3f 42%,#171511 72%);border-radius:48% 52% 44% 56%;transform:scale(1.1) rotate(-8deg)}\n.aaa-editorial__visual figcaption{position:absolute;left:18px;bottom:16px;color:#f0ebe2;font:600 11px/1 ui-monospace,monospace;letter-spacing:.16em}\n@keyframes aaa-wipe{to{clip-path:inset(0)}}\n@media (max-width:760px){.aaa-editorial{grid-template-columns:1fr}.aaa-editorial__visual{min-height:340px}}\n@media (prefers-reduced-motion:reduce){.aaa-editorial__visual{clip-path:none;animation:none}}\n\n}\n.aaa-editorial__shape{animation:aaa-editorial-float 8s ease-in-out infinite}\n@keyframes aaa-editorial-float{50%{transform:scale(1.06) rotate(-4deg) translateY(-8px)}}",
+      "js": "",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "editorial",
+        "moda",
+        "revista",
+        "split",
+        "assimetrico",
+        "foto"
+      ]
+    },
+    {
+      "id": "aaa-film-grain",
+      "name": "Camada de filme e grão",
+      "category": "overlay",
+      "tags": [
+        "grain",
+        "film",
+        "cinematic",
+        "overlay",
+        "textura",
+        "vignette"
+      ],
+      "description": "Sobreposição de grão, scanlines e vinheta para deixar qualquer seção cinematográfica.",
+      "best_for": "Hero, portfólio, página de marca, vídeo.",
+      "tier": "AAA",
+      "html": "<div class=\"aaa-film\"><div class=\"aaa-film__scene\"><h2>Uma cidade. Mil histórias.</h2></div><div class=\"aaa-film__grain\" aria-hidden=\"true\"></div><div class=\"aaa-film__vignette\" aria-hidden=\"true\"></div></div>",
+      "css": ".aaa-film{position:relative;min-height:64vh;overflow:hidden;background:#0a0a09;color:#f1ede4}\n.aaa-film__scene{position:relative;min-height:64vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#5b4c35,#0a0a09 68%)}\n.aaa-film__scene h2{max-width:12ch;font:500 clamp(42px,7vw,100px)/.94 Georgia,serif;text-align:center;letter-spacing:-.05em}\n.aaa-film__grain{position:absolute;inset:-50%;pointer-events:none;opacity:.18;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E\");animation:aaa-grain .35s steps(2) infinite}\n.aaa-film__vignette{position:absolute;inset:0;box-shadow:inset 0 0 140px 50px #000;pointer-events:none}\n@keyframes aaa-grain{0%{transform:translate(0,0)}50%{transform:translate(-2%,1%)}100%{transform:translate(1%,-1%)}}\n@media (prefers-reduced-motion:reduce){.aaa-film__grain{animation:none}}\n\n}\n.aaa-film__scene::after{content:\"\";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 35%,#ffffff18 48%,transparent 61%);animation:aaa-film-sheen 6s ease-in-out infinite}\n@keyframes aaa-film-sheen{0%,100%{transform:translateX(-30%) rotate(0)}50%{transform:translateX(30%) rotate(8deg)}}\n.aaa-film__scene h2{animation:aaa-film-title 5s ease-in-out infinite}\n.aaa-film__scene{animation:aaa-film-color 9s ease-in-out infinite}\n@keyframes aaa-film-title{50%{letter-spacing:.02em;transform:translateY(-8px)}}\n@keyframes aaa-film-color{50%{background:radial-gradient(circle at 40% 30%,#6b5a3d,#0a0a09 72%)}}",
+      "js": "\n",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "grao",
+        "filme",
+        "cinema",
+        "vinheta",
+        "textura",
+        "analogico"
+      ]
+    },
+    {
+      "id": "aaa-kinetic-marquee",
+      "name": "Marquee tipográfico gigante",
+      "category": "text",
+      "tags": [
+        "marquee",
+        "kinetic",
+        "type",
+        "hero",
+        "editorial",
+        "movimento"
+      ],
+      "description": "Duas faixas tipográficas enormes em direções opostas atrás de um conteúdo central.",
+      "best_for": "Hero de agência, evento, portfólio, campanha.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-kinetic\"><div class=\"aaa-kinetic__track a\">DESIGN · MOTION · CODE · </div><div class=\"aaa-kinetic__track b\">JHOW STUDIO · 2026 · </div><div class=\"aaa-kinetic__content\"><h2>Ideias em movimento.</h2><a href=\"#briefing\">Começar um projeto ↗</a></div></section>",
+      "css": ".aaa-kinetic{position:relative;overflow:hidden;min-height:62vh;display:grid;place-items:center;background:#c8ff3d;color:#0b0b0b}\n.aaa-kinetic__track{position:absolute;left:0;width:max-content;white-space:nowrap;font:900 clamp(54px,10vw,150px)/1 system-ui,sans-serif;letter-spacing:-.06em;opacity:.18;animation:aaa-marquee 22s linear infinite}\n.aaa-kinetic__track.b{top:52%;opacity:.12;animation-direction:reverse;animation-duration:28s}\n.aaa-kinetic__content{position:relative;z-index:1;text-align:center;padding:28px}\n.aaa-kinetic__content h2{margin:0 0 22px;font:900 clamp(40px,7vw,96px)/.9 system-ui,sans-serif;letter-spacing:-.065em}\n.aaa-kinetic__content a{padding:13px 18px;border:2px solid #0b0b0b;border-radius:999px;background:#0b0b0b;color:#c8ff3d;font:700 14px/1 system-ui,sans-serif;text-decoration:none}\n@keyframes aaa-marquee{to{transform:translateX(-50%)}}\n@media (prefers-reduced-motion:reduce){.aaa-kinetic__track{animation:none}}\n\n}",
+      "js": "",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "texto gigante",
+        "letreiro",
+        "marquee",
+        "tipografia cinetica",
+        "faixa"
+      ]
+    },
+    {
+      "id": "aaa-bento-reveal",
+      "name": "Bento grid cinematográfico",
+      "category": "layout",
+      "tags": [
+        "bento",
+        "grid",
+        "cards",
+        "reveal",
+        "feature",
+        "vendas"
+      ],
+      "description": "Grade bento com cards de tamanhos diferentes, entrada em cascata e hover de profundidade.",
+      "best_for": "Features de SaaS, landing de produto, dashboard.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-bento\"><article class=\"aaa-bento__card big\" data-aaa-bento><span>01</span><h3>Visão de produto</h3><p>Uma narrativa que vende antes do preço.</p></article><article class=\"aaa-bento__card\" data-aaa-bento><span>02</span><h3>Motion</h3><p>Direção, não decoração.</p></article><article class=\"aaa-bento__card\" data-aaa-bento><span>03</span><h3>Performance</h3><p>Leve no celular, forte no desktop.</p></article><article class=\"aaa-bento__card wide\" data-aaa-bento><span>04</span><h3>Conversão</h3><p>Hierarquia, prova e um CTA inevitável.</p></article></section>",
+      "css": ".aaa-bento{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:20px;background:#090a0d}\n.aaa-bento__card{min-height:180px;padding:26px;border:1px solid #ffffff1a;border-radius:22px;background:linear-gradient(145deg,#151821,#0b0d12);color:#f4f0e7;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1),border-color .3s}\n.aaa-bento__card.big{grid-row:span 2;min-height:374px;background:linear-gradient(145deg,#1d2a5b,#090a0d)}\n.aaa-bento__card.wide{grid-column:span 2}\n.aaa-bento__card.is-in{opacity:1;transform:none}\n.aaa-bento__card:hover{border-color:#c8ff3d88;transform:translateY(-4px)}\n.aaa-bento__card span{font:700 11px/1 ui-monospace,monospace;color:#c8ff3d;letter-spacing:.2em}\n.aaa-bento__card h3{margin:12px 0 6px;font:800 clamp(22px,3vw,34px)/1 system-ui,sans-serif;letter-spacing:-.04em}\n.aaa-bento__card p{margin:0;color:#bdb8ad;font:400 14px/1.5 system-ui,sans-serif}\n@media (max-width:760px){.aaa-bento{grid-template-columns:1fr}.aaa-bento__card.big,.aaa-bento__card.wide{grid-row:auto;grid-column:auto;min-height:180px}}\n@media (prefers-reduced-motion:reduce){.aaa-bento__card{opacity:1;transform:none;transition:none}}\n\n}\n.aaa-bento__card{background-size:200% 200%;animation:aaa-bento-field 12s ease-in-out infinite}\n@keyframes aaa-bento-field{50%{background-position:100% 50%}}\n.aaa-bento__card::after{content:\"\";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 30% 20%,#c8ff3d22,transparent 38%);animation:aaa-bento-light 6s ease-in-out infinite;pointer-events:none}\n.aaa-bento__card:nth-child(2n)::after{animation-delay:-2s}.aaa-bento__card:nth-child(3n)::after{animation-delay:-4s}\n@keyframes aaa-bento-light{50%{background:radial-gradient(circle at 70% 80%,#6d5cff33,transparent 42%)}}",
+      "js": "(() => {\n  const cards = document.querySelectorAll('[data-aaa-bento]');\n  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cards.forEach((c) => c.classList.add('is-in')); return; }\n  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .2 });\n  cards.forEach((c, i) => { c.style.transitionDelay = (i * 70) + 'ms'; io.observe(c); });\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "bento",
+        "grid",
+        "cards",
+        "beneficios",
+        "features",
+        "mosaico"
+      ]
+    },
+    {
+      "id": "aaa-horizontal-story",
+      "name": "Storytelling horizontal sticky",
+      "category": "scroll",
+      "tags": [
+        "horizontal",
+        "sticky",
+        "story",
+        "scroll",
+        "secoes",
+        "premium"
+      ],
+      "description": "Painéis horizontais controlados pelo scroll vertical, com progresso e numa experiência de cinema.",
+      "best_for": "Jornada de marca, case, lançamento, página de vendas longa.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-horizontal\"><div class=\"aaa-horizontal__viewport\"><div class=\"aaa-horizontal__track\"><article><span>01</span><h2>O problema</h2></article><article><span>02</span><h2>A virada</h2></article><article><span>03</span><h2>O sistema</h2></article><article><span>04</span><h2>O resultado</h2></article></div></div></section>",
+      "css": ".aaa-horizontal{height:320vh;background:#0a0b0e;color:#f4f0e7}\n.aaa-horizontal__viewport{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}\n.aaa-horizontal__track{display:flex;gap:22px;padding:0 8vw;will-change:transform}\n.aaa-horizontal__track article{flex:0 0 min(62vw,680px);min-height:58vh;padding:42px;border:1px solid #ffffff1a;border-radius:28px;background:linear-gradient(145deg,#171b24,#0c0e13);display:flex;flex-direction:column;justify-content:space-between}\n.aaa-horizontal__track article:nth-child(2){background:linear-gradient(145deg,#1c2b18,#0c0e13)}\n.aaa-horizontal__track article:nth-child(3){background:linear-gradient(145deg,#2b1c2e,#0c0e13)}\n.aaa-horizontal__track span{font:700 12px/1 ui-monospace,monospace;color:#c8ff3d;letter-spacing:.22em}\n.aaa-horizontal__track h2{margin:0;font:800 clamp(42px,7vw,96px)/.92 system-ui,sans-serif;letter-spacing:-.06em}\n@media (max-width:760px){.aaa-horizontal{height:auto}.aaa-horizontal__viewport{position:relative;height:auto;overflow:visible}.aaa-horizontal__track{flex-direction:column;padding:20px}.aaa-horizontal__track article{flex:auto;min-height:42vh}}\n@media (prefers-reduced-motion:reduce){.aaa-horizontal{height:auto}.aaa-horizontal__viewport{position:relative;height:auto}.aaa-horizontal__track{flex-direction:column;padding:20px}}\n\n}",
+      "js": "(() => {\n  const root = document.querySelector('.aaa-horizontal');\n  if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches || innerWidth < 760) return;\n  const track = root.querySelector('.aaa-horizontal__track');\n  const update = () => {\n    const r = root.getBoundingClientRect();\n    const progress = Math.min(1, Math.max(0, -r.top / (root.offsetHeight - innerHeight)));\n    track.style.transform = `translateX(${-progress * (track.scrollWidth - innerWidth + innerWidth * .16)}px)`;\n  };\n  addEventListener('scroll', update, { passive: true }); update();\n})();\n(() => {\n  const root=document.querySelector('.aaa-horizontal'), track=root&&root.querySelector('.aaa-horizontal__track');\n  if(!root||!track||innerWidth<760||matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  let t=0,last=performance.now();\n  const tick=(now)=>{const dt=Math.min(50,now-last);last=now;t+=dt*.00012;if(t>1)t=0;track.style.transform=`translateX(${-t*(track.scrollWidth-innerWidth*1.1)}px)`;requestAnimationFrame(tick);};\n  requestAnimationFrame(tick);\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "scroll horizontal",
+        "storytelling",
+        "carrossel horizontal",
+        "secoes",
+        "jornada"
+      ]
+    },
+    {
+      "id": "aaa-image-mask",
+      "name": "Imagem com máscara editorial",
+      "category": "image",
+      "tags": [
+        "imagem",
+        "mask",
+        "clip",
+        "editorial",
+        "reveal",
+        "portfolio"
+      ],
+      "description": "Imagem revelada por uma máscara diagonal, com escala lenta e legenda sobreposta.",
+      "best_for": "Portfólio, moda, arquitetura, estudo de caso.",
+      "tier": "AAA",
+      "html": "<figure class=\"aaa-mask\" data-aaa-mask><div class=\"aaa-mask__img\" role=\"img\" aria-label=\"Composição abstrata\"></div><figcaption><span>PROJETO 01</span><strong>Atlas / Identidade</strong></figcaption></figure>",
+      "css": ".aaa-mask{width:min(960px,92vw);margin:10vh auto;display:block}\n.aaa-mask{position:relative;margin:0;max-width:960px;aspect-ratio:16/10;overflow:hidden;background:#111;clip-path:inset(0 100% 0 0);transition:clip-path 1.15s cubic-bezier(.7,0,.2,1)}\n.aaa-mask.is-in{clip-path:inset(0)}\n.aaa-mask__img{position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,#f5e7c8,#a4783f 32%,#1d1a15 70%);transform:scale(1.14);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}\n.aaa-mask.is-in .aaa-mask__img{transform:scale(1)}\n.aaa-mask figcaption{position:absolute;left:24px;right:24px;bottom:22px;display:flex;justify-content:space-between;align-items:end;color:#f7f2e8;text-shadow:0 2px 18px #000}\n.aaa-mask figcaption span{font:700 10px/1 ui-monospace,monospace;letter-spacing:.2em}\n.aaa-mask figcaption strong{font:700 clamp(18px,3vw,30px)/1 system-ui,sans-serif}\n@media (prefers-reduced-motion:reduce){.aaa-mask{clip-path:none}.aaa-mask__img{transform:none;transition:none}}\n\n}\n.aaa-mask::after{content:\"\";position:absolute;inset:-30%;background:linear-gradient(110deg,transparent 35%,#ffffff22 50%,transparent 65%);transform:translateX(-60%) rotate(6deg);animation:aaa-mask-sweep 7s ease-in-out infinite;pointer-events:none}\n@keyframes aaa-mask-sweep{50%{transform:translateX(60%) rotate(6deg)}}\n.aaa-mask__img::after{content:\"\";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,#ffffff22,transparent 42%);animation:aaa-mask-breathe 7s ease-in-out infinite}\n@keyframes aaa-mask-breathe{50%{background:radial-gradient(circle at 70% 60%,#ffffff33,transparent 48%)}}\n.aaa-mask__img{animation:aaa-mask-ken 8s ease-in-out infinite}\n@keyframes aaa-mask-ken{0%,100%{transform:scale(1.14) translate(0,0)}50%{transform:scale(1.22) translate(2%,-1%)}}\n\n.aaa-mask::after{animation:none!important;content:\"\";position:absolute;inset:-50%;background:linear-gradient(105deg,transparent 30%,#ffffff66 48%,transparent 66%);transform:translateX(-80%) rotate(8deg);animation:aaa-mask-slide 4.5s ease-in-out infinite!important;pointer-events:none;z-index:2}\n@keyframes aaa-mask-slide{0%,100%{transform:translateX(-80%) rotate(8deg)}50%{transform:translateX(80%) rotate(8deg)}}\n\n.aaa-mask{clip-path:inset(0);animation:aaa-mask-reveal 6s ease-in-out infinite}\n@keyframes aaa-mask-reveal{0%,8%{clip-path:inset(0 100% 0 0)}25%,100%{clip-path:inset(0)}}\n",
+      "js": "(() => {\n  const el = document.querySelector('[data-aaa-mask]');\n  if (!el) return;\n  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('is-in'); return; }\n  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { el.classList.add('is-in'); io.unobserve(el); } }), { threshold: .3 });\n  io.observe(el);\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "mascara",
+        "imagem revelada",
+        "clip path",
+        "foto revelando",
+        "editorial"
+      ]
+    },
+    {
+      "id": "aaa-cursor-blend",
+      "name": "Cursor com blend cinematográfico",
+      "category": "interaction",
+      "tags": [
+        "cursor",
+        "blend",
+        "mix",
+        "interaction",
+        "hero",
+        "agency"
+      ],
+      "description": "Um círculo de luz com mix-blend-mode segue o cursor e reage a links.",
+      "best_for": "Agência, portfólio, site experimental.",
+      "tier": "AAA",
+      "html": "<main class=\"aaa-blend\"><div class=\"aaa-blend__dot\" aria-hidden=\"true\"></div><h2>Não é um site. É uma <em>presença</em>.</h2><a href=\"#contato\">Falar com o estúdio</a></main>",
+      "css": ".aaa-blend{position:relative;min-height:66vh;display:grid;place-content:center;gap:20px;text-align:center;padding:40px;background:#050506;color:#f2eee5;overflow:hidden;cursor:none}\n.aaa-blend__dot{position:fixed;left:0;top:0;width:150px;height:150px;border-radius:50%;background:#c8ff3d;mix-blend-mode:difference;pointer-events:none;transform:translate(-50%,-50%);transition:width .25s,height .25s;z-index:5}\n.aaa-blend h2{position:relative;max-width:12ch;margin:0 auto;font:800 clamp(44px,8vw,104px)/.9 system-ui,sans-serif;letter-spacing:-.065em;z-index:1}\n.aaa-blend h2 em{font-style:normal;color:#c8ff3d;mix-blend-mode:difference}\n.aaa-blend a{position:relative;z-index:1;justify-self:center;color:#f2eee5;font:600 14px/1 system-ui,sans-serif;text-decoration:underline;text-underline-offset:6px}\n@media (pointer:coarse){.aaa-blend{cursor:auto}.aaa-blend__dot{display:none}}\n@media (prefers-reduced-motion:reduce){.aaa-blend__dot{display:none}}\n\n}",
+      "js": "(() => {\n  const root = document.querySelector('.aaa-blend'), dot = root && root.querySelector('.aaa-blend__dot');\n  if (!root || !dot || matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches) return;\n  root.addEventListener('pointermove', (e) => { dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px'; });\n  root.querySelectorAll('a,h2').forEach((el) => { el.addEventListener('pointerenter', () => { dot.style.width = '260px'; dot.style.height = '260px'; }); el.addEventListener('pointerleave', () => { dot.style.width = '150px'; dot.style.height = '150px'; }); });\n})();\n(() => {\n  const root=document.querySelector('.aaa-blend'),dot=root&&root.querySelector('.aaa-blend__dot');\n  if(!root||!dot||matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  let manual=false,t=0; root.addEventListener('pointermove',()=>{manual=true},{passive:true});\n  const loop=()=>{if(!manual){t+=.012;dot.style.left=(50+Math.cos(t)*22)+'%';dot.style.top=(50+Math.sin(t*1.3)*20)+'%';}requestAnimationFrame(loop);};loop();\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "cursor",
+        "blend",
+        "luz do mouse",
+        "spotlight",
+        "interacao"
+      ]
+    },
+    {
+      "id": "aaa-testimonial-carousel",
+      "name": "Carrossel 3D de depoimentos",
+      "category": "social",
+      "tags": [
+        "depoimentos",
+        "carousel",
+        "3d",
+        "social proof",
+        "cards"
+      ],
+      "description": "Cartões de depoimento em perspectiva com navegação e rotação automática.",
+      "best_for": "Prova social, vendas, SaaS, mentoria.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-testi\"><div class=\"aaa-testi__stage\" data-aaa-testi><article class=\"aaa-testi__card\"><p>“Parece que o site foi feito por um estúdio.”</p><b>Marina · Fundadora</b></article><article class=\"aaa-testi__card\"><p>“A página vendeu antes do pitch.”</p><b>Rafael · Consultor</b></article><article class=\"aaa-testi__card\"><p>“O detalhe que faltava no nosso lançamento.”</p><b>Bia · Criadora</b></article></div><button data-aaa-next>Próximo</button></section>",
+      "css": ".aaa-testi{min-height:62vh;display:grid;place-items:center;gap:26px;padding:40px 20px;background:#0b0c10;color:#f4f0e7;perspective:1100px}\n.aaa-testi__stage{position:relative;width:min(420px,82vw);height:280px;transform-style:preserve-3d}\n.aaa-testi__card{position:absolute;inset:0;padding:32px;border:1px solid #ffffff1f;border-radius:24px;background:linear-gradient(150deg,#1a1e28,#0b0c10);box-shadow:0 30px 70px #0008;backface-visibility:hidden;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s;display:flex;flex-direction:column;justify-content:space-between}\n.aaa-testi__card p{margin:0;font:500 clamp(21px,3vw,28px)/1.3 Georgia,serif;letter-spacing:-.02em}\n.aaa-testi__card b{font:700 12px/1 system-ui,sans-serif;color:#c8ff3d}\n.aaa-testi button{border:1px solid #ffffff33;border-radius:999px;background:transparent;color:#f4f0e7;padding:11px 16px;font:600 13px/1 system-ui,sans-serif;cursor:pointer}\n@media (prefers-reduced-motion:reduce){.aaa-testi__card{transition:none}}\n\n}\n.aaa-testi__card::after{content:\"\";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #c8ff3d33;animation:aaa-testi-glow 3s ease-in-out infinite;pointer-events:none}\n@keyframes aaa-testi-glow{50%{box-shadow:inset 0 0 0 1px #c8ff3dcc,0 0 40px #c8ff3d22}}",
+      "js": "(() => {\n  const stage = document.querySelector('[data-aaa-testi]');\n  if (!stage) return;\n  const cards = [...stage.children]; let i = 0;\n  const place = () => cards.forEach((c, n) => { const d = (n - i + cards.length) % cards.length; const x = d === 0 ? 0 : d === 1 ? 150 : -150; const z = d === 0 ? 0 : -160; const r = d === 0 ? 0 : d === 1 ? 18 : -18; c.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${r}deg)`; c.style.opacity = d > 1 ? .2 : 1; c.style.zIndex = d === 0 ? 3 : 1; });\n  place();\n  document.querySelector('[data-aaa-next]')?.addEventListener('click', () => { i = (i + 1) % cards.length; place(); });\n})();\n(() => {\n  const stage=document.querySelector('[data-aaa-testi]'); if(!stage) return;\n  const cards=[...stage.children]; let i=0;\n  const place=()=>cards.forEach((c,n)=>{const d=(n-i+cards.length)%cards.length;const x=d===0?0:d===1?150:-150;const z=d===0?0:-160;const r=d===0?0:d===1?18:-18;c.style.transform=`translateX(${x}px) translateZ(${z}px) rotateY(${r}deg)`;c.style.opacity=d>1?.2:1;c.style.zIndex=d===0?3:1;});\n  place();\n  document.querySelector('[data-aaa-next]')?.addEventListener('click',()=>{i=(i+1)%cards.length;place();});\n  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(()=>{i=(i+1)%cards.length;place();},2600);\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "depoimentos",
+        "carrossel 3d",
+        "prova social",
+        "clientes",
+        "avaliacoes"
+      ]
+    },
+    {
+      "id": "aaa-scroll-progress",
+      "name": "Progresso de leitura cinematográfico",
+      "category": "navigation",
+      "tags": [
+        "progress",
+        "scroll",
+        "nav",
+        "reading",
+        "sticky"
+      ],
+      "description": "Barra superior que mostra o progresso exato da página e reage à seção atual.",
+      "best_for": "Páginas de vendas longas, artigos, documentação.",
+      "tier": "AAA",
+      "html": "<div class=\"aaa-progress\"><i data-aaa-progress></i></div><header class=\"aaa-progress__nav\"><b>JHOW</b><span>Manifesto</span></header>",
+      "css": ".aaa-progress{position:fixed;left:0;top:0;width:100%;height:3px;background:#ffffff1a;z-index:60}.aaa-progress i{display:block;width:0;height:100%;background:#c8ff3d;box-shadow:0 0 16px #c8ff3d}\n.aaa-progress__nav{position:fixed;left:50%;top:14px;translate:-50% 0;display:flex;gap:20px;align-items:center;padding:9px 16px;border:1px solid #ffffff24;border-radius:999px;background:#0b0c10cc;color:#f4f0e7;backdrop-filter:blur(14px);z-index:59;font:700 12px/1 system-ui,sans-serif}\n.aaa-progress__nav span{color:#a7a297;font-weight:500}\n@media (prefers-reduced-motion:reduce){.aaa-progress i{transition:none}}\n\n}",
+      "js": "(() => {\n  const bar = document.querySelector('[data-aaa-progress]');\n  if (!bar) return;\n  const paint = () => { const max = document.documentElement.scrollHeight - innerHeight; bar.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%'; };\n  addEventListener('scroll', paint, { passive: true }); paint();\n})();\n(() => {\n  const bar=document.querySelector('[data-aaa-progress]'); if(!bar) return;\n  const paint=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?(scrollY/max)*100:0)+'%';};\n  addEventListener('scroll',paint,{passive:true});paint();\n  if(document.documentElement.scrollHeight<=innerHeight+4&&!matchMedia('(prefers-reduced-motion: reduce)').matches){\n    let t=0;setInterval(()=>{t=(t+.8)%100;bar.style.width=t+'%';},80);\n  }\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "barra de progresso",
+        "progresso de leitura",
+        "scroll",
+        "navegacao"
+      ]
+    },
+    {
+      "id": "aaa-video-hero",
+      "name": "Hero com vídeo cinematográfico",
+      "category": "hero",
+      "tags": [
+        "video",
+        "hero",
+        "cinematic",
+        "background",
+        "overlay",
+        "premium"
+      ],
+      "description": "Vídeo de fundo com overlay, tipografia grande e CTA; inclui poster e fallback de gradiente.",
+      "best_for": "Lançamento, evento, produto físico, agência.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-video\"><video autoplay muted loop playsinline poster=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900'%3E%3Crect width='1600' height='900' fill='%23101420'/%3E%3C/svg%3E\"><source src=\"https://jhowbot.com.br/downloads/virada-digital-reel.mp4\" preload=\"metadata\" type=\"video/mp4\"></video><div class=\"aaa-video__shade\"></div><div class=\"aaa-video__copy\"><span>FILM / 2026</span><h2>O próximo capítulo começa aqui.</h2><a href=\"#convite\">Assistir ao manifesto ↗</a></div></section>",
+      "css": ".aaa-video{position:relative;min-height:76vh;display:grid;align-items:end;overflow:hidden;background:#101420;color:#f6f1e7}\n.aaa-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78}\n.aaa-video__shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 20%,#0009 100%),radial-gradient(circle at 50% 20%,#0000,#0007)}\n.aaa-video__copy{position:relative;z-index:1;padding:clamp(28px,6vw,80px);max-width:1000px}\n.aaa-video__copy span{font:700 11px/1 ui-monospace,monospace;letter-spacing:.3em;color:#c8ff3d}\n.aaa-video__copy h2{max-width:11ch;margin:18px 0 22px;font:800 clamp(44px,8vw,110px)/.9 system-ui,sans-serif;letter-spacing:-.07em}\n.aaa-video__copy a{color:#f6f1e7;font:600 14px/1 system-ui,sans-serif;text-decoration:underline;text-underline-offset:6px}\n@media (prefers-reduced-motion:reduce){.aaa-video video{display:none}.aaa-video{background:linear-gradient(145deg,#1b2333,#080a0f)}}\n\n}\n.aaa-video::after{content:\"\";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,#c8ff3d44,transparent 25%,#6d5cff44,transparent 55%);animation:aaa-video-sweep 12s linear infinite;z-index:0;pointer-events:none;opacity:.7;mix-blend-mode:screen}\n@keyframes aaa-video-sweep{to{transform:rotate(1turn)}}\n",
+      "js": "\n(() => {\n  const v=document.querySelector('.aaa-video video');\n  if(!v) return;\n  v.muted=true; v.play?.().catch(()=>{});\n})();\n",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "video hero",
+        "video de fundo",
+        "cinematografico",
+        "reel",
+        "filme"
+      ]
+    },
+    {
+      "id": "aaa-pricing-toggle",
+      "name": "Pricing toggle com troca de plano",
+      "category": "sales",
+      "tags": [
+        "pricing",
+        "toggle",
+        "mensal",
+        "anual",
+        "vendas",
+        "saas"
+      ],
+      "description": "Alternância mensal/anual com preço animado, selo de economia e card destacado.",
+      "best_for": "SaaS, mentoria, assinatura, página de planos.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-toggle\"><div class=\"aaa-toggle__head\"><h2>Um plano para cada ambição.</h2><div class=\"aaa-toggle__switch\" role=\"group\" aria-label=\"Periodicidade\"><button class=\"is-on\" data-aaa-period=\"month\">Mensal</button><button data-aaa-period=\"year\">Anual <em>-20%</em></button></div></div><div class=\"aaa-toggle__card\"><span>PRO</span><strong data-aaa-price>R$ 97</strong><small data-aaa-note>/mês</small><ul><li>Páginas ilimitadas</li><li>Biblioteca AAA</li><li>Suporte</li></ul><a href=\"#assinar\">Começar agora</a></div></section>",
+      "css": ".aaa-toggle{padding:56px 20px;background:#f4eee3;color:#0b0b0b;text-align:center}\n.aaa-toggle__head h2{margin:0 0 22px;font:800 clamp(34px,5vw,64px)/1 system-ui,sans-serif;letter-spacing:-.055em}\n.aaa-toggle__switch{display:inline-flex;padding:4px;border:2px solid #0b0b0b;border-radius:999px;background:#fff;gap:2px}\n.aaa-toggle__switch button{border:0;border-radius:999px;padding:9px 16px;background:transparent;font:700 13px/1 system-ui,sans-serif;cursor:pointer}\n.aaa-toggle__switch button.is-on{background:#0b0b0b;color:#c8ff3d}\n.aaa-toggle__switch em{font-style:normal;color:#6d5cff;font-size:10px}\n.aaa-toggle__card{max-width:360px;margin:26px auto 0;padding:30px;border:2px solid #0b0b0b;border-radius:22px;background:#fff;text-align:left;box-shadow:8px 8px 0 #0b0b0b}\n.aaa-toggle__card span{font:800 11px/1 ui-monospace,monospace;letter-spacing:.18em;color:#6d5cff}\n.aaa-toggle__card strong{display:block;margin:16px 0 2px;font:800 54px/1 system-ui,sans-serif;letter-spacing:-.06em;transition:transform .3s}\n.aaa-toggle__card small{color:#5b554b;font:500 13px/1 system-ui,sans-serif}\n.aaa-toggle__card ul{margin:18px 0 22px;padding:0;list-style:none;font:400 14px/1.9 system-ui,sans-serif;color:#5b554b}\n.aaa-toggle__card li::before{content:\"✓\";color:#0b0b0b;margin-right:8px}\n.aaa-toggle__card a{display:block;padding:13px;border-radius:10px;background:#c8ff3d;color:#0b0b0b;text-align:center;text-decoration:none;font:800 14px/1 system-ui,sans-serif}\n\n}\n.aaa-toggle__card{position:relative;overflow:hidden}\n.aaa-toggle__card::after{content:\"\";position:absolute;inset:-40%;background:linear-gradient(110deg,transparent 40%,#c8ff3d55 50%,transparent 60%);animation:aaa-price-sheen 5s ease-in-out infinite;pointer-events:none}\n@keyframes aaa-price-sheen{50%{transform:translateX(50%) rotate(8deg)}}\n.aaa-toggle__switch button.is-on{animation:aaa-price-pulse 2s ease-in-out infinite}\n@keyframes aaa-price-pulse{50%{box-shadow:0 0 18px #c8ff3d88}}",
+      "js": "(() => {\n  const price = document.querySelector('[data-aaa-price]'), note = document.querySelector('[data-aaa-note]');\n  if (!price) return;\n  const plans = { month: ['R$ 97', '/mês'], year: ['R$ 77', '/mês · cobrado anual'] };\n  document.querySelectorAll('[data-aaa-period]').forEach((btn) => btn.addEventListener('click', () => {\n    document.querySelectorAll('[data-aaa-period]').forEach((b) => b.classList.toggle('is-on', b === btn));\n    const [value, suffix] = plans[btn.dataset.aaaPeriod] || plans.month;\n    price.textContent = value; if (note) note.textContent = suffix;\n  }));\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "preco",
+        "pricing",
+        "planos",
+        "mensal anual",
+        "assinatura",
+        "oferta"
+      ]
+    },
+    {
+      "id": "aaa-hotspots",
+      "name": "Produto com hotspots",
+      "category": "product",
+      "tags": [
+        "produto",
+        "hotspot",
+        "interativo",
+        "ecommerce",
+        "detalhes"
+      ],
+      "description": "Imagem de produto com pontos interativos que explicam detalhes ao clicar.",
+      "best_for": "E-commerce, produto físico, landing de hardware.",
+      "tier": "AAA",
+      "html": "<div class=\"aaa-hot\"><div class=\"aaa-hot__visual\"><div class=\"aaa-hot__object\"></div><button class=\"aaa-hot__point\" style=\"left:30%;top:32%\" data-aaa-point=\"Cabo em tecido\" aria-label=\"Detalhe 1\">+</button><button class=\"aaa-hot__point\" style=\"left:68%;top:58%\" data-aaa-point=\"Acabamento fosco\" aria-label=\"Detalhe 2\">+</button><div class=\"aaa-hot__tip\" data-aaa-tip>Clique em um ponto</div></div></div>",
+      "css": ".aaa-hot{padding:32px;background:#0b0c10;color:#f4f0e7}\n.aaa-hot__visual{position:relative;aspect-ratio:16/10;max-width:900px;margin:auto;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#343746,#0b0c10 70%)}\n.aaa-hot__object{position:absolute;left:28%;top:20%;width:44%;height:60%;border-radius:40% 60% 48% 52%/55% 45% 55% 45%;background:linear-gradient(150deg,#d8d4c7,#6f7280 55%,#17191f);box-shadow:0 30px 80px #000a}\n.aaa-hot__point{position:absolute;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff55;background:#c8ff3d;color:#0b0b0b;font:800 18px/1 system-ui;cursor:pointer;transform:translate(-50%,-50%);box-shadow:0 0 0 8px #c8ff3d22}\n.aaa-hot__tip{position:absolute;left:24px;bottom:22px;padding:10px 14px;border-radius:10px;background:#0b0b0bcc;border:1px solid #ffffff24;font:600 13px/1 system-ui;backdrop-filter:blur(8px)}\n@media (prefers-reduced-motion:reduce){.aaa-hot__point{transition:none}}\n\n}\n.aaa-hot__point{animation:aaa-hot-pulse 1.8s ease-in-out infinite}\n.aaa-hot__point:nth-of-type(2){animation-delay:-.9s}\n@keyframes aaa-hot-pulse{50%{box-shadow:0 0 0 18px #c8ff3d00,0 0 0 9px #c8ff3d55}}",
+      "js": "(() => {\n  const tip = document.querySelector('[data-aaa-tip]');\n  document.querySelectorAll('[data-aaa-point]').forEach((b) => b.addEventListener('click', () => { if (tip) tip.textContent = b.dataset.aaaPoint || ''; }));\n})();\n(() => {\n  const points=[...document.querySelectorAll('[data-aaa-point]')],tip=document.querySelector('[data-aaa-tip]'); if(!points.length) return;\n  let i=0; const show=()=>{const b=points[i%points.length];if(tip)tip.textContent=b.dataset.aaaPoint||'';i++;};\n  points.forEach(b=>b.addEventListener('click',()=>{if(tip)tip.textContent=b.dataset.aaaPoint||''}));\n  show(); setInterval(show,2600);\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "hotspots",
+        "produto interativo",
+        "pontos",
+        "detalhes do produto"
+      ]
+    },
+    {
+      "id": "aaa-diagonal-sections",
+      "name": "Transição diagonal entre seções",
+      "category": "transitions",
+      "tags": [
+        "diagonal",
+        "secoes",
+        "transicao",
+        "layout",
+        "editorial"
+      ],
+      "description": "Seções cortadas em diagonal com conteúdo revelado e transição de cor.",
+      "best_for": "Landing editorial, agência, portfólio.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-diag a\"><div><span>01</span><h2>Estratégia antes do pixel.</h2></div></section><section class=\"aaa-diag b\"><div><span>02</span><h2>Direção que se sente.</h2></div></section>",
+      "css": ".aaa-diag{position:relative;min-height:58vh;display:grid;place-items:center;padding:60px 24px;color:#f4f0e7;overflow:hidden}\n.aaa-diag.a{background:#10141d;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}\n.aaa-diag.b{margin-top:-7vh;background:#c8ff3d;color:#0b0b0b;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}\n.aaa-diag div{max-width:820px;text-align:center}\n.aaa-diag span{font:700 11px/1 ui-monospace,monospace;letter-spacing:.26em;opacity:.6}\n.aaa-diag h2{margin:18px 0 0;font:800 clamp(38px,6vw,82px)/.95 system-ui,sans-serif;letter-spacing:-.06em}\n@media (prefers-reduced-motion:reduce){.aaa-diag.a,.aaa-diag.b{clip-path:none;margin-top:0}}\n\n}\n.aaa-diag.a{background:linear-gradient(120deg,#10141d,#1c2b5e,#10141d);background-size:220% 220%;animation:aaa-diag-move 10s ease-in-out infinite}\n.aaa-diag.b{background:linear-gradient(120deg,#c8ff3d,#8fe32a,#c8ff3d);background-size:220% 220%;animation:aaa-diag-move 8s ease-in-out infinite reverse}\n@keyframes aaa-diag-move{50%{background-position:100% 50%}}",
+      "js": "",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "diagonal",
+        "secoes",
+        "transicao",
+        "corte"
+      ]
+    },
+    {
+      "id": "aaa-mesh-gradient",
+      "name": "Mesh gradient animado",
+      "category": "background",
+      "tags": [
+        "mesh",
+        "gradient",
+        "background",
+        "blobs",
+        "hero",
+        "vibrante"
+      ],
+      "description": "Fundo mesh com blobs coloridos que se movem lentamente e reagem ao ponteiro.",
+      "best_for": "Hero vibrante, produto criativo, evento.",
+      "tier": "AAA",
+      "html": "<div class=\"aaa-mesh\" data-aaa-mesh><div class=\"aaa-mesh__b b1\"></div><div class=\"aaa-mesh__b b2\"></div><div class=\"aaa-mesh__b b3\"></div><div class=\"aaa-mesh__b b4\"></div><div class=\"aaa-mesh__copy\"><span>JHOW / MOTION</span><h2>Cor com intenção.</h2></div></div>",
+      "css": ".aaa-mesh{--mx:0;--my:0;position:relative;min-height:66vh;display:grid;place-items:center;overflow:hidden;background:#0d0b12;color:#fff;isolation:isolate}\n.aaa-mesh__b{position:absolute;width:52vw;aspect-ratio:1;border-radius:50%;filter:blur(64px);mix-blend-mode:screen;opacity:.65;transform:translate(calc(var(--mx) * 20px),calc(var(--my) * 20px));transition:transform .3s ease-out}\n.aaa-mesh__b.b1{background:#ff4f8b;left:-12%;top:-18%;animation:aaa-mesh 14s ease-in-out infinite alternate}\n.aaa-mesh__b.b2{background:#5b4dff;right:-16%;top:-10%;animation:aaa-mesh 18s ease-in-out -4s infinite alternate-reverse}\n.aaa-mesh__b.b3{background:#2fffd0;left:16%;bottom:-30%;animation:aaa-mesh 16s ease-in-out -8s infinite alternate}\n.aaa-mesh__b.b4{background:#ffb84f;right:8%;bottom:-26%;animation:aaa-mesh 20s ease-in-out -2s infinite alternate-reverse}\n.aaa-mesh__copy{position:relative;text-align:center;z-index:1;padding:20px}\n.aaa-mesh__copy span{font:700 11px/1 ui-monospace,monospace;letter-spacing:.3em;color:#c8ff3d}\n.aaa-mesh__copy h2{margin:16px 0 0;font:800 clamp(48px,9vw,120px)/.86 system-ui,sans-serif;letter-spacing:-.075em}\n@keyframes aaa-mesh{to{transform:translate(6%,-7%) scale(1.14)}}\n@media (prefers-reduced-motion:reduce){.aaa-mesh__b{animation:none;transform:none}}\n\n}",
+      "js": "(() => {\n  const root = document.querySelector('[data-aaa-mesh]');\n  if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  root.addEventListener('pointermove', (e) => { const r = root.getBoundingClientRect(); root.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3)); root.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3)); }, { passive: true });\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "mesh",
+        "gradiente",
+        "fundo colorido",
+        "blobs",
+        "aurora colorida"
+      ]
+    },
+    {
+      "id": "aaa-portfolio-hover",
+      "name": "Lista de portfólio com preview",
+      "category": "interaction",
+      "tags": [
+        "portfolio",
+        "hover",
+        "preview",
+        "lista",
+        "agencia",
+        "cursor"
+      ],
+      "description": "Lista editorial em que cada projeto revela uma imagem de preview que segue o cursor.",
+      "best_for": "Portfólio, estúdio, agência, seleção de trabalhos.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-portfolio\"><span>SELECTED WORK / 2026</span><ul data-aaa-portfolio><li data-aaa-preview=\"radial-gradient(circle at 30% 30%,#f1d4a7,#7d4e2c 55%,#1a1410)\"><a href=\"#1\">Atlas Studio <b>Brand / Web</b></a></li><li data-aaa-preview=\"radial-gradient(circle at 65% 30%,#9cc7ff,#3c4c9a 50%,#0d1020)\"><a href=\"#2\">Nocturne <b>3D / Film</b></a></li><li data-aaa-preview=\"radial-gradient(circle at 40% 60%,#c8ff3d,#4d6b1f 55%,#10130a)\"><a href=\"#3\">Field Notes <b>Editorial</b></a></li></ul><div class=\"aaa-portfolio__preview\" data-aaa-preview-box aria-hidden=\"true\"></div></section>",
+      "css": ".aaa-portfolio{position:relative;padding:60px clamp(20px,6vw,90px);background:#f1ece2;color:#111;overflow:hidden}\n.aaa-portfolio>span{font:700 10px/1 ui-monospace,monospace;letter-spacing:.28em;color:#5d574d}\n.aaa-portfolio ul{margin:30px 0 0;padding:0;list-style:none;border-top:1px solid #1113}\n.aaa-portfolio li{border-bottom:1px solid #1113}\n.aaa-portfolio a{display:flex;justify-content:space-between;gap:20px;padding:24px 0;color:inherit;text-decoration:none;font:500 clamp(28px,5vw,58px)/1 Georgia,serif;letter-spacing:-.04em;transition:transform .3s,opacity .3s}\n.aaa-portfolio li:hover a{transform:translateX(10px);opacity:.7}\n.aaa-portfolio b{font:600 11px/1 system-ui,sans-serif;letter-spacing:.12em;color:#5d574d;align-self:center;white-space:nowrap}\n.aaa-portfolio__preview{position:fixed;left:0;top:0;width:240px;height:300px;border-radius:16px;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.9) rotate(-4deg);transition:opacity .25s,transform .25s;z-index:20;background:#222;box-shadow:0 30px 60px #0005;overflow:hidden}\n.aaa-portfolio__preview.is-on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}\n@media (hover:none){.aaa-portfolio__preview{display:none}}\n@media (prefers-reduced-motion:reduce){.aaa-portfolio a{transition:none}}\n\n}\n.aaa-portfolio__preview{animation:aaa-portfolio-float 5s ease-in-out infinite}\n.aaa-portfolio li:hover a{animation:aaa-portfolio-link .5s ease}\n@keyframes aaa-portfolio-float{50%{transform:translate(-50%,-50%) scale(1.04) rotate(-1deg)}}",
+      "js": "(() => {\n  const list = document.querySelector('[data-aaa-portfolio]'), box = document.querySelector('[data-aaa-preview-box]');\n  if (!list || !box || matchMedia('(pointer: coarse)').matches) return;\n  list.querySelectorAll('[data-aaa-preview]').forEach((item) => {\n    item.addEventListener('pointerenter', () => { box.style.background = item.dataset.aaaPreview || '#222'; box.classList.add('is-on'); });\n    item.addEventListener('pointerleave', () => box.classList.remove('is-on'));\n    item.addEventListener('pointermove', (e) => { box.style.left = e.clientX + 'px'; box.style.top = e.clientY + 'px'; });\n  });\n})();\n(() => {\n  const items=[...document.querySelectorAll('[data-aaa-preview]')],box=document.querySelector('[data-aaa-preview-box]'); if(!items.length||!box) return;\n  let i=0; const show=()=>{const item=items[i%items.length];box.style.background=item.dataset.aaaPreview||'#222';box.style.left='50%';box.style.top='50%';box.classList.add('is-on');i++;};\n  if(matchMedia('(pointer: coarse)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches){show();return;}\n  let manual=false; items.forEach(item=>item.addEventListener('pointerenter',()=>{manual=true;box.style.background=item.dataset.aaaPreview||'#222';box.classList.add('is-on')}));\n  show(); setInterval(()=>{if(!manual)show();},2800);\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "portfolio",
+        "preview",
+        "trabalhos",
+        "hover",
+        "agencia"
+      ]
+    },
+    {
+      "id": "aaa-canvas-wave",
+      "name": "Canvas de onda generativa",
+      "category": "canvas",
+      "tags": [
+        "canvas",
+        "onda",
+        "generative",
+        "background",
+        "hero",
+        "particulas"
+      ],
+      "description": "Canvas leve com ondas generativas em movimento contínuo, bom para fundo de hero.",
+      "best_for": "Hero tech, produto, evento, site experimental.",
+      "tier": "AAA",
+      "html": "<canvas class=\"aaa-wave\" aria-label=\"Fundo generativo animado\"></canvas>",
+      "css": ".aaa-wave{display:block;width:100%;height:58vh;background:#07080b}\n\n}",
+      "js": "(() => {\n  const canvas = document.querySelector('canvas.aaa-wave');\n  if (!canvas) return;\n  const ctx = canvas.getContext('2d');\n  let raf = 0, t = 0;\n  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;\n  const draw = () => {\n    const dpr = Math.min(devicePixelRatio || 1, 2);\n    canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;\n    ctx.scale(dpr, dpr); ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);\n    for (let line = 0; line < 26; line++) {\n      ctx.beginPath();\n      for (let x = 0; x <= canvas.clientWidth; x += 8) {\n        const y = canvas.clientHeight * .5 + Math.sin(x * .008 + t + line * .18) * (30 + line * 2) + Math.cos(x * .003 - t * .7) * 24;\n        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);\n      }\n      ctx.strokeStyle = `hsla(${100 + line * 8}, 90%, 60%, ${.06 + line * .004})`;\n      ctx.lineWidth = 1; ctx.stroke();\n    }\n    if (!reduce) { t += .008; raf = requestAnimationFrame(draw); }\n  };\n  draw();\n  addEventListener('resize', () => { if (!reduce) { cancelAnimationFrame(raf); t = 0; draw(); } }, { passive: true });\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "ondas",
+        "canvas",
+        "particulas",
+        "generativo",
+        "linhas"
+      ]
+    },
+    {
+      "id": "aaa-page-reveal",
+      "name": "Reveal de página com painéis",
+      "category": "transitions",
+      "tags": [
+        "transition",
+        "reveal",
+        "panels",
+        "page",
+        "cinematic"
+      ],
+      "description": "Entrada de página com painéis verticais que abrem como cortinas.",
+      "best_for": "Abertura de site, link entre páginas, apresentação.",
+      "tier": "AAA",
+      "html": "<div class=\"aaa-reveal\" data-aaa-reveal><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><div class=\"aaa-reveal__content\"><span>JHOW / STUDIO</span><h2>Bem-vindo ao próximo nível.</h2></div></div>",
+      "css": ".aaa-reveal{position:relative;min-height:72vh;display:grid;place-items:center;overflow:hidden;background:#0b0c10;color:#f4f0e7}\n.aaa-reveal i{position:absolute;top:0;bottom:0;width:20.2%;background:#141821;transform:translateY(0);animation:aaa-panel 1.2s cubic-bezier(.76,0,.24,1) forwards;animation-delay:calc(var(--i) * 90ms)}\n.aaa-reveal i:nth-child(odd){background:#1b202b}\n.aaa-reveal__content{position:relative;z-index:2;text-align:center;padding:24px}\n.aaa-reveal__content span{font:700 11px/1 ui-monospace,monospace;letter-spacing:.3em;color:#c8ff3d}\n.aaa-reveal__content h2{margin:18px 0 0;font:800 clamp(42px,8vw,104px)/.9 system-ui,sans-serif;letter-spacing:-.07em}\n@keyframes aaa-panel{to{transform:translateY(-100%)}}\n@media (prefers-reduced-motion:reduce){.aaa-reveal i{display:none}}\n\n}\n.aaa-reveal i{animation-iteration-count:infinite;animation-duration:1.6s;animation-delay:calc(var(--i) * 90ms + 4s)}\n.aaa-reveal i{animation-duration:1.4s;animation-delay:calc(var(--i) * 70ms + 1.5s);animation-iteration-count:infinite}\n",
+      "js": "",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/",
+          "note": "referência de direção cinematográfica"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/",
+          "note": "referência de sites 3D e motion"
+        }
+      ],
+      "license": "Implementação original JHOW, inspirada em referências públicas; não copie assets ou código de terceiros.",
+      "aliases": [
+        "transicao de pagina",
+        "cortina",
+        "paineis",
+        "reveal",
+        "abertura"
+      ]
+    },
+    {
+      "id": "aaa-webgl-chrome",
+      "name": "Esfera cromada WebGL",
+      "category": "webgl",
+      "tags": [
+        "webgl",
+        "threejs",
+        "3d",
+        "chrome",
+        "hero",
+        "cinematic",
+        "aaa"
+      ],
+      "description": "Cena WebGL real com esfera metálica, anéis, partículas e iluminação cinematográfica; reage ao ponteiro e roda sozinha.",
+      "best_for": "Hero de produto premium, agência, lançamento, site cinematográfico.",
+      "tier": "AAA",
+      "html": "<section class=\"aaa-webgl\" data-aaa-webgl>\n  <canvas class=\"aaa-webgl__canvas\" aria-hidden=\"true\"></canvas>\n  <div class=\"aaa-webgl__fallback\" aria-hidden=\"true\"></div>\n  <div class=\"aaa-webgl__copy\">\n    <span>REAL-TIME / WEBGL</span>\n    <h2>Matéria<br><em>digital.</em></h2>\n    <p>Uma cena 3D de verdade, não um gradiente fingindo ser profundidade.</p>\n    <a href=\"#briefing\">Iniciar projeto ↗</a>\n  </div>\n  <div class=\"aaa-webgl__meta\">THREE.JS · 60FPS</div>\n</section>",
+      "css": ".aaa-webgl{position:relative;min-height:86vh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(circle at 70% 40%,#182038,#07080b 62%);color:#f5f1e8;isolation:isolate}\n.aaa-webgl__canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}\n.aaa-webgl__fallback{position:absolute;right:12%;top:16%;width:min(40vw,460px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff,#cfd7e6 12%,#56627a 38%,#0b0d13 70%);box-shadow:0 0 100px #8aa2ff33,inset -20px -30px 60px #000;animation:aaa-webgl-fallback 8s ease-in-out infinite;display:none}\n.aaa-webgl.no-webgl .aaa-webgl__fallback{display:block}\n.aaa-webgl__copy{position:relative;z-index:2;max-width:760px;padding:clamp(28px,7vw,100px);pointer-events:none}\n.aaa-webgl__copy span{font:700 11px/1 ui-monospace,monospace;letter-spacing:.32em;color:#c8ff3d}\n.aaa-webgl__copy h2{margin:20px 0 18px;font:800 clamp(54px,9vw,128px)/.84 system-ui,sans-serif;letter-spacing:-.075em}\n.aaa-webgl__copy h2 em{font-style:normal;color:transparent;-webkit-text-stroke:1px #f5f1e8}\n.aaa-webgl__copy p{max-width:40ch;margin:0 0 26px;color:#b8b5ac;font:400 16px/1.55 system-ui,sans-serif}\n.aaa-webgl__copy a{pointer-events:auto;display:inline-flex;padding:13px 18px;border:1px solid #ffffff44;border-radius:999px;color:#f5f1e8;text-decoration:none;font:700 13px/1 system-ui,sans-serif;background:#ffffff0a;backdrop-filter:blur(10px)}\n.aaa-webgl__meta{position:absolute;right:24px;bottom:20px;font:600 10px/1 ui-monospace,monospace;letter-spacing:.18em;color:#ffffff66;z-index:2}\n@keyframes aaa-webgl-fallback{50%{transform:translateY(-14px) rotate(8deg)}}\n@media (max-width:760px){.aaa-webgl__fallback{right:-20%;top:8%;width:70vw;opacity:.5}.aaa-webgl__canvas{opacity:.65}}\n@media (prefers-reduced-motion:reduce){.aaa-webgl__fallback{animation:none}}",
+      "js": "(async () => {\n  const root=document.querySelector('[data-aaa-webgl]'); if(!root) return;\n  const canvas=root.querySelector('.aaa-webgl__canvas');\n  try {\n    const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');\n    const {RoomEnvironment}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js');\n    const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});\n    renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));\n    renderer.outputColorSpace=THREE.SRGBColorSpace;\n    renderer.toneMapping=THREE.ACESFilmicToneMapping;\n    renderer.toneMappingExposure=1.15;\n    const scene=new THREE.Scene();\n    const pmrem=new THREE.PMREMGenerator(renderer);\n    scene.environment=pmrem.fromScene(new RoomEnvironment(), .04).texture; const camera=new THREE.PerspectiveCamera(38,1,.1,100); camera.position.set(0,0,7);\n    const group=new THREE.Group(); group.position.set(2.1,.1,0); scene.add(group);\n    const mat=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:1,roughness:.06,clearcoat:1,clearcoatRoughness:.04});\n    const sphere=new THREE.Mesh(new THREE.SphereGeometry(1.65,128,128),mat); group.add(sphere);\n    const ringMat=new THREE.MeshBasicMaterial({color:0xc8ff3d,transparent:true,opacity:.65,side:THREE.DoubleSide});\n    const ring=new THREE.Mesh(new THREE.TorusGeometry(2.25,.012,8,220),ringMat); ring.rotation.x=1.15; ring.rotation.y=.25; group.add(ring);\n    const ring2=ring.clone(); ring2.scale.setScalar(1.18); ring2.rotation.x=1.7; ring2.rotation.y=-.4; ring2.material=ringMat.clone(); ring2.material.color.set(0x8aa2ff); group.add(ring2);\n    const count=900,pos=new Float32Array(count*3);\n    for(let i=0;i<count;i++){const r=3.2+Math.random()*4,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);pos[i*3]=Math.sin(b)*Math.cos(a)*r;pos[i*3+1]=Math.cos(b)*r*.7;pos[i*3+2]=Math.sin(b)*Math.sin(a)*r;}\n    const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3));\n    const points=new THREE.Points(pg,new THREE.PointsMaterial({color:0x9db4ff,size:.018,transparent:true,opacity:.65})); scene.add(points);\n    scene.add(new THREE.AmbientLight(0xffffff,.35));\n    const l1=new THREE.PointLight(0xffffff,85,20); l1.position.set(4,4,5); scene.add(l1);\n    const l2=new THREE.PointLight(0x6d5cff,70,18); l2.position.set(-4,-2,3); scene.add(l2);\n    const l3=new THREE.PointLight(0xc8ff3d,35,16); l3.position.set(2,-4,2); scene.add(l3);\n    let t=0,px=0,py=0,tx=0,ty=0,raf=0;\n    const resize=()=>{const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};\n    resize(); addEventListener('resize',resize,{passive:true});\n    root.addEventListener('pointermove',(e)=>{const r=root.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=(e.clientY-r.top)/r.height*2-1;},{passive:true});\n    const loop=(now)=>{const dt=Math.min(40,now-(loop.last||now));loop.last=now;t+=dt*.001;px+=(tx-px)*.05;py+=(ty-py)*.05;group.rotation.y=t*.28+px*.35;group.rotation.x=py*.28;group.position.y=.1+Math.sin(t*.7)*.08;points.rotation.y=-t*.02;ring.rotation.z=t*.18;ring2.rotation.z=-t*.24;renderer.render(scene,camera);raf=requestAnimationFrame(loop);};\n    requestAnimationFrame(loop);\n  } catch(err) { root.classList.add('no-webgl'); }\n})();",
+      "source": [
+        {
+          "title": "GetLayers AI",
+          "url": "https://www.getlayers.ai/"
+        },
+        {
+          "title": "MotionSites",
+          "url": "https://motionsites.ai/"
+        }
+      ],
+      "license": "Implementação original JHOW com Three.js (MIT).",
+      "aliases": [
+        "esfera cromada",
+        "esfera metalica",
+        "chrome",
+        "metal liquido",
+        "3d real",
+        "webgl",
+        "orbita",
+        "planeta"
+      ]
+    }
+  ],
+  "aaa_count": 21
+}

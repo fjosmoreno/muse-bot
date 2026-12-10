@@ -32,10 +32,10 @@ _FORBIDDEN_ENV = frozenset({
     "DYLD_LIBRARY_PATH", "DYLD_FRAMEWORK_PATH", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
     "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "NODE_OPTIONS",
     "NODE_EXTRA_CA_CERTS", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR",
-    "COMSPEC", "SHELL", "SYSTEMROOT", "WINDIR", "HERMES_HOME", "MUSE_HOME", "MUSE_ENGINE",
+    "COMSPEC", "SHELL", "SYSTEMROOT", "WINDIR", "HERMES_HOME", "JHOW_HOME", "JHOW_ENGINE",
     "BROWSER", "GIT_ASKPASS", "SSH_AUTH_SOCK",
 })
-_FORBIDDEN_ENV_PREFIXES = ("COMPANION_", "HERMES_", "MUSE_", "MUSEBOT_", "PYTHON", "LD_", "DYLD_", "GIT_SSH", "SSH_")
+_FORBIDDEN_ENV_PREFIXES = ("COMPANION_", "HERMES_", "JHOW_", "JHOWBOT_", "PYTHON", "LD_", "DYLD_", "GIT_SSH", "SSH_")
 _LOCK = threading.Lock()
 
 
@@ -77,13 +77,13 @@ def _write_keys(rows: list[dict[str, Any]]) -> None:
 
 
 def _store():
-    from muse.tools.vault_cdp import get_vault_store
+    from jhow.tools.vault_cdp import get_vault_store
 
     return get_vault_store()
 
 
 def payload() -> dict[str, Any]:
-    from muse.config_store import get_env_value
+    from jhow.config_store import get_env_value
 
     logins = [m.to_dict() for m in _store().list_items() if m.kind == "login"]
     keys = [{**k, "set": bool(get_env_value(k["env"]))} for k in _read_keys()]
@@ -92,7 +92,7 @@ def payload() -> dict[str, Any]:
 
 
 def add_login(label: str, origin: str, identifier: str, password: str) -> dict[str, Any]:
-    from muse.tools.vault_cdp import VaultError, normalize_origin
+    from jhow.tools.vault_cdp import VaultError, normalize_origin
 
     identifier, password = str(identifier or "").strip(), str(password or "")
     if not identifier or not password:
@@ -114,7 +114,7 @@ def add_login(label: str, origin: str, identifier: str, password: str) -> dict[s
 
 
 def add_key(label: str, env: str, value: str) -> dict[str, Any]:
-    from muse.config_store import save_env_value
+    from jhow.config_store import save_env_value
 
     env, value = str(env or "").strip().upper(), str(value or "").strip()
     if not _ENV.match(env):
@@ -136,7 +136,7 @@ def remove(kind: str, item: str) -> dict[str, Any]:
     if kind == "login":
         _store().remove_item(item)
     elif kind == "key":
-        from muse.config_store import remove_env_value
+        from jhow.config_store import remove_env_value
 
         with _LOCK:
             rows = _read_keys()
@@ -173,7 +173,7 @@ def _handle_request(args: dict[str, Any], **_: Any) -> str:
             return json.dumps({"success": False, "error": "env 要写这个密钥用的环境变量名，比如 GITHUB_TOKEN"}, ensure_ascii=False)
         if not is_allowed_env_name(env):
             return json.dumps({"success": False, "error": "这个环境变量属于系统或运行配置，不能在这里请求"}, ensure_ascii=False)
-        from muse.config_store import get_env_value
+        from jhow.config_store import get_env_value
 
         if get_env_value(env):
             return json.dumps({"success": True, "exists": True, "note": f"{env} 已经设好了，直接用"}, ensure_ascii=False)

@@ -107,7 +107,7 @@ struct SharedFile: Identifiable {
     let url: URL
 }
 
-/// A file in the chat, as Muse shows one: its first page (a tap opens it whole), then its icon,
+/// A file in the chat, as Jhow shows one: its first page (a tap opens it whole), then its icon,
 /// name and kind, and ··· to open, share or copy it. A kind with no page (a zip) is the row alone.
 @MainActor
 struct FileCard: View {
@@ -123,7 +123,7 @@ struct FileCard: View {
     @State private var shareCleanupFolder: URL?
     @State private var problem: String?
 
-    private var name: String { item.name ?? "文件" }
+    private var name: String { item.name ?? "Arquivo" }
     private var kind: FileKind { FileKind.of(name) }
     private var remote: URL? { resolvedURL(item.url, baseURL: baseURL) }
     /// Its page kept on this iPhone: the chat opens with it drawn.
@@ -175,8 +175,8 @@ struct FileCard: View {
                 .accessibilityHidden(true)
                 .sheet(item: $sharing, onDismiss: { sharing = nil; cleanupSharedFile() }) { ShareSheet(items: [$0.url]) }
         }
-        .alert("文件", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
-            Button("好", role: .cancel) { problem = nil }
+        .alert("Arquivo", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
+            Button("Ok", role: .cancel) { problem = nil }
         } message: { Text(problem ?? "") }
     }
 
@@ -613,9 +613,9 @@ struct AudioCard: View {
                     .frame(width: 44, height: 44).background(CompanionPalette.primary, in: Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(playback.playing ? "暂停" : "播放「\(FileKinds.title(item.name ?? "音频"))」")
+            .accessibilityLabel(playback.playing ? "Pausar" : "播放「\(FileKinds.title(item.name ?? "Áudio"))」")
             VStack(alignment: .leading, spacing: 6) {
-                Text(FileKinds.title(item.name ?? "音频")).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                Text(FileKinds.title(item.name ?? "Áudio")).font(.system(size: 15, weight: .semibold)).lineLimit(1)
                 ProgressView(value: playback.progress).tint(CompanionPalette.primary)
                 Text(playback.time).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }

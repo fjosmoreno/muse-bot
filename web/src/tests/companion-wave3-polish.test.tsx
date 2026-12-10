@@ -40,10 +40,10 @@ import {
   saveDraft,
   subscribeDrafts,
 } from "@/companion/draftStore";
-import { ArtifactProvider, useArtifact } from "@/companion/muse/ArtifactContext";
-import { ArtifactPane } from "@/companion/muse/ArtifactPane";
-import { MuseDrawer } from "@/companion/muse/Drawer";
-import { SideChatSheet } from "@/companion/muse/SideChatSheet";
+import { ArtifactProvider, useArtifact } from "@/companion/jhow/ArtifactContext";
+import { ArtifactPane } from "@/companion/jhow/ArtifactPane";
+import { JhowDrawer } from "@/companion/jhow/Drawer";
+import { SideChatSheet } from "@/companion/jhow/SideChatSheet";
 import MarkdownTextRenderer, {
   extractTableMatrix,
   tableMatrixToCsv,
@@ -145,7 +145,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("Wave 3.1: Draft persistence, [草稿] badge, history recall, and char count", () => {
+describe("Wave 3.1: Draft persistence, [Rascunho] badge, history recall, and char count", () => {
   it("persists per-chat drafts and quotes with 30-chat LRU eviction and storage sync", () => {
     const listener = vi.fn();
     const unsub = subscribeDrafts(listener);
@@ -203,13 +203,13 @@ describe("Wave 3.1: Draft persistence, [草稿] badge, history recall, and char 
     unsub();
   });
 
-  it("shows [草稿] badge in MuseDrawer for side chats with unsent drafts", () => {
+  it("shows [Rascunho] badge in JhowDrawer for side chats with unsent drafts", () => {
     saveDraft("s1", "还没发出的长草稿", null, Date.now());
     render(
-      <MuseDrawer
+      <JhowDrawer
         open
         onClose={vi.fn()}
-        name="Muse"
+        name="Jhow"
         current="chat"
         activeChatId={null}
         order={["chat", "feed", "ideas", "goals", "creations"]}
@@ -225,7 +225,7 @@ describe("Wave 3.1: Draft persistence, [草稿] badge, history recall, and char 
     );
 
     expect(screen.getAllByTestId("drawer-draft-badge")).toHaveLength(1);
-    expect(screen.getByText("[草稿]")).toBeInTheDocument();
+    expect(screen.getByText("[Rascunho]")).toBeInTheDocument();
 
     act(() => {
       clearDraft("s1");
@@ -254,7 +254,7 @@ describe("Wave 3.1: Draft persistence, [草稿] badge, history recall, and char 
       />,
     );
 
-    const box = screen.getByRole("textbox", { name: "发消息" }) as HTMLTextAreaElement;
+    const box = screen.getByRole("textbox", { name: "Enviar mensagem" }) as HTMLTextAreaElement;
     // Caret in the middle does NOT hijack ArrowUp
     box.setSelectionRange(3, 3);
     fireEvent.keyDown(box, { key: "ArrowUp" });
@@ -352,13 +352,13 @@ describe("Wave 3.2: Canvas Live Edit Mode, Split View, In-Place Save, and Refine
       .mockResolvedValueOnce({
         items: [],
         counts: { image: 0, video: 0, document: 1, audio: 0 },
-        saved_id: "文档/live-demo.html",
+        saved_id: "conhecimento/live-demo.html",
         updated: false,
       })
       .mockResolvedValueOnce({
         items: [],
         counts: { image: 0, video: 0, document: 1, audio: 0 },
-        saved_id: "文档/live-demo.html",
+        saved_id: "conhecimento/live-demo.html",
         updated: true,
       });
 
@@ -391,13 +391,13 @@ describe("Wave 3.2: Canvas Live Edit Mode, Split View, In-Place Save, and Refine
       fireEvent.click(screen.getByRole("button", { name: "open-live" }));
       const pane = await screen.findByTestId("artifact-pane-desktop");
 
-      // Wide desktop shows 预览 | 编辑 | 分屏
-      expect(within(pane).getByRole("tab", { name: "预览" })).toBeInTheDocument();
-      expect(within(pane).getByRole("tab", { name: "编辑" })).toBeInTheDocument();
-      expect(within(pane).getByRole("tab", { name: "分屏" })).toBeInTheDocument();
+      // Wide desktop shows Pré-visualizar | Editar | Tela dividida
+      expect(within(pane).getByRole("tab", { name: "Pré-visualizar" })).toBeInTheDocument();
+      expect(within(pane).getByRole("tab", { name: "Editar" })).toBeInTheDocument();
+      expect(within(pane).getByRole("tab", { name: "Tela dividida" })).toBeInTheDocument();
 
       // Switch to split view
-      fireEvent.click(within(pane).getByRole("tab", { name: "分屏" }));
+      fireEvent.click(within(pane).getByRole("tab", { name: "Tela dividida" }));
       expect(within(pane).getByTestId("artifact-split-view")).toBeInTheDocument();
 
       const editor = within(pane).getByTestId("artifact-code-editor") as HTMLTextAreaElement;
@@ -416,7 +416,7 @@ describe("Wave 3.2: Canvas Live Edit Mode, Split View, In-Place Save, and Refine
       // Edit source -> dirty badge + debounced live iframe update
       vi.useFakeTimers();
       fireEvent.change(editor, { target: { value: "<div>\n<h1>实时修改版</h1>\n</div>" } });
-      expect(within(pane).getByTestId("artifact-dirty-badge")).toHaveTextContent("已修改");
+      expect(within(pane).getByTestId("artifact-dirty-badge")).toHaveTextContent("Modificado");
 
       act(() => {
         vi.advanceTimersByTime(260);
@@ -426,15 +426,15 @@ describe("Wave 3.2: Canvas Live Edit Mode, Split View, In-Place Save, and Refine
       vi.useRealTimers();
 
       // Copy & Download use edited code
-      fireEvent.click(within(pane).getByRole("button", { name: "复制源码" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Copiar código-fonte" }));
       await waitFor(() =>
         expect(navigator.clipboard.writeText).toHaveBeenCalledWith("<div>\n<h1>实时修改版</h1>\n</div>"),
       );
-      fireEvent.click(within(pane).getByRole("button", { name: "下载" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Baixar" }));
       expect(dl.downloadedNames).toEqual(["交互原型.html"]);
 
       // First save creates new creation without id
-      fireEvent.click(within(pane).getByRole("button", { name: "存入资源库" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Salvar na biblioteca de recursos" }));
       await waitFor(() =>
         expect(requestMutation).toHaveBeenNthCalledWith(1, "companion.creations.save", {
           title: "交互原型",
@@ -442,24 +442,24 @@ describe("Wave 3.2: Canvas Live Edit Mode, Split View, In-Place Save, and Refine
           format: "html",
         }),
       );
-      expect(await within(pane).findByRole("button", { name: "已存入资源库" })).toBeInTheDocument();
+      expect(await within(pane).findByRole("button", { name: "Salvo na biblioteca de recursos" })).toBeInTheDocument();
 
-      // Subsequent edit + save updates in place with saved_id -> 已更新资源库
+      // Subsequent edit + save updates in place with saved_id -> Biblioteca de recursos atualizada
       fireEvent.change(editor, { target: { value: "<div>\n<h1>第三版</h1>\n</div>" } });
-      fireEvent.click(within(pane).getByRole("button", { name: "更新资源库" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Atualizar biblioteca de recursos" }));
       await waitFor(() =>
         expect(requestMutation).toHaveBeenNthCalledWith(2, "companion.creations.save", {
-          id: "文档/live-demo.html",
+          id: "conhecimento/live-demo.html",
           title: "交互原型",
           content: "<div>\n<h1>第三版</h1>\n</div>",
           format: "html",
         }),
       );
-      expect(await within(pane).findByRole("button", { name: "已更新资源库" })).toBeInTheDocument();
+      expect(await within(pane).findByRole("button", { name: "Biblioteca de recursos atualizada" })).toBeInTheDocument();
       expect(within(pane).queryByTestId("artifact-dirty-badge")).toBeNull();
 
       // Refine carries edited source as quote
-      fireEvent.click(within(pane).getByRole("button", { name: "让伙伴继续完善" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Deixar o parceiro continuar aprimorando" }));
       expect(onRefine).toHaveBeenCalledWith(
         "请帮我继续完善「交互原型」：",
         expect.stringContaining("<h1>第三版</h1>"),
@@ -468,7 +468,7 @@ describe("Wave 3.2: Canvas Live Edit Mode, Split View, In-Place Save, and Refine
       // Subsequent unsaved edit can be reverted to the saved baseline, clearing dirty badge
       fireEvent.change(editor, { target: { value: "<div>\n<h1>未保存草稿</h1>\n</div>" } });
       expect(within(pane).getByTestId("artifact-dirty-badge")).toBeInTheDocument();
-      fireEvent.click(within(pane).getByRole("button", { name: "还原" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Restaurar" }));
       expect(editor.value).toBe("<div>\n<h1>第三版</h1>\n</div>");
       expect(within(pane).queryByTestId("artifact-dirty-badge")).toBeNull();
     } finally {
@@ -580,18 +580,18 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
       id: "doc-1",
     });
 
-    await saveCreationArtifact(mockClient, { id: "文档/a.md", title: "A", content: "v2", format: "md" });
+    await saveCreationArtifact(mockClient, { id: "conhecimento/a.md", title: "A", content: "v2", format: "md" });
     expect(requestMutation).toHaveBeenCalledWith("companion.creations.save", {
-      id: "文档/a.md",
+      id: "conhecimento/a.md",
       title: "A",
       content: "v2",
       format: "md",
     });
 
-    await importCreationToKnowledge(mockClient, "文档/a.md", { replaceExisting: true });
+    await importCreationToKnowledge(mockClient, "conhecimento/a.md", { replaceExisting: true });
     expect(requestMutation).toHaveBeenCalledWith("companion.knowledge.change", {
       action: "import_creation",
-      creation_id: "文档/a.md",
+      creation_id: "conhecimento/a.md",
       replace_existing: true,
     });
   });
@@ -690,7 +690,7 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
       }),
     );
 
-    fireEvent.click(within(popover).getByRole("button", { name: "恢复默认" }));
+    fireEvent.click(within(popover).getByRole("button", { name: "Restaurar padrão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.chats.change", {
         id: "c1",
@@ -707,8 +707,8 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
     fireEvent.click(ctxBtn);
 
     const ctxPopover = screen.getByTestId("chat-context-popover");
-    expect(ctxPopover).toHaveTextContent("已有摘要检查点");
-    fireEvent.click(within(ctxPopover).getByRole("button", { name: /立即压缩上下文/ }));
+    expect(ctxPopover).toHaveTextContent("Ponto de verificação de resumo existente");
+    fireEvent.click(within(ctxPopover).getByRole("button", { name: /Compactar contexto agora/ }));
     expect(onCompact).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId("chat-context-popover")).toBeNull();
 
@@ -742,16 +742,16 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
     expect(emptyContainer.firstChild).toBeNull();
   });
 
-  it("supports pinned ordering, collapsible archived group, prune empty chats in MuseDrawer, and pin/archive in SideChatSheet", () => {
+  it("supports pinned ordering, collapsible archived group, prune empty chats in JhowDrawer, and pin/archive in SideChatSheet", () => {
     const onPinChat = vi.fn();
     const onArchiveChat = vi.fn();
     const onPruneEmptyChats = vi.fn();
 
     render(
-      <MuseDrawer
+      <JhowDrawer
         open
         onClose={vi.fn()}
-        name="Muse"
+        name="Jhow"
         current="chat"
         activeChatId={null}
         order={["chat", "feed", "ideas", "goals", "creations"]}
@@ -775,7 +775,7 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
     );
 
     // Pinned chat appears first in the active list
-    const list = screen.getByRole("list", { name: "旁聊列表" });
+    const list = screen.getByRole("list", { name: "Lista de chats paralelos" });
     const items = within(list).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("置顶项目");
     expect(within(items[0]).getByTestId("drawer-pin-icon")).toBeInTheDocument();
@@ -785,12 +785,12 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
     expect(onPinChat).toHaveBeenCalledWith("c-normal", true);
 
     // Prune empty button
-    fireEvent.click(screen.getByRole("button", { name: "清理空旁聊" }));
+    fireEvent.click(screen.getByRole("button", { name: "Limpar conversas paralelas vazias" }));
     expect(onPruneEmptyChats).toHaveBeenCalledTimes(1);
 
     // Archived group starts collapsed and expands on click
     expect(screen.queryByText("历史归档")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /已归档 \(1\)/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Arquivados \(1\)/ }));
     expect(screen.getByText("历史归档")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "取消归档「历史归档」" }));
     expect(onArchiveChat).toHaveBeenCalledWith("c-archived", false);
@@ -807,9 +807,9 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
         onDelete={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "置顶旁聊" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fixar chat paralelo" }));
     expect(onPinChat).toHaveBeenCalledWith("c-normal", true);
-    fireEvent.click(screen.getByRole("button", { name: "归档旁聊" }));
+    fireEvent.click(screen.getByRole("button", { name: "Arquivar chat paralelo" }));
     expect(onArchiveChat).toHaveBeenCalledWith("c-normal", true);
   });
 });
@@ -820,8 +820,8 @@ describe("Wave 3.4: GFM Table Toolbar and Long-Reply Outline / Collapse", () => 
     try {
       expect(tableMatrixToTsv(["指标", "数值"], [["延迟\tms", "12\n3"]])).toBe("指标\t数值\n延迟 ms\t12 3");
       expect(tableMatrixToMarkdown(["A|B", "C"], [["1", "2"]])).toBe("| A\\|B | C |\n| --- | --- |\n| 1 | 2 |");
-      expect(tableMatrixToCsv(["名称", "说明"], [["甲", '含"引号",逗号']])).toBe(
-        '\uFEFF名称,说明\r\n甲,"含""引号"",逗号"',
+      expect(tableMatrixToCsv(["Nome", "说明"], [["甲", '含"引号",逗号']])).toBe(
+        '\uFEFFNome,说明\r\n甲,"含""引号"",逗号"',
       );
       expect(extractTableMatrix(null)).toEqual({ headers: [], rows: [] });
 
@@ -834,19 +834,19 @@ describe("Wave 3.4: GFM Table Toolbar and Long-Reply Outline / Collapse", () => 
       const tableRegion = screen.getByTestId("markdown-data-table");
       expect(within(tableRegion).getByTestId("markdown-table-toolbar")).toHaveTextContent("2×3");
 
-      fireEvent.click(within(tableRegion).getByRole("button", { name: "复制表格" }));
+      fireEvent.click(within(tableRegion).getByRole("button", { name: "Copiar tabela" }));
       await waitFor(() =>
         expect(navigator.clipboard.writeText).toHaveBeenCalledWith("框架\t语言\t体积\nReact\tTS\t42KB\nVite\tTS\t12KB"),
       );
 
-      fireEvent.click(within(tableRegion).getByRole("button", { name: "复制 MD" }));
+      fireEvent.click(within(tableRegion).getByRole("button", { name: "Copiar MD" }));
       await waitFor(() =>
         expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
           "| 框架 | 语言 | 体积 |\n| --- | --- | --- |\n| React | TS | 42KB |\n| Vite | TS | 12KB |",
         ),
       );
 
-      fireEvent.click(within(tableRegion).getByRole("button", { name: "下载 CSV" }));
+      fireEvent.click(within(tableRegion).getByRole("button", { name: "Baixar CSV" }));
       expect(dl.downloadedNames).toEqual(["table.csv"]);
     } finally {
       dl.restore();
@@ -892,7 +892,7 @@ describe("Wave 3.4: GFM Table Toolbar and Long-Reply Outline / Collapse", () => 
     );
     await screen.findByText("正文介绍。");
 
-    const outlineBtn = screen.getByRole("button", { name: /目录 \(3 节\)/ });
+    const outlineBtn = screen.getByRole("button", { name: /Índice \(3 节\)/ });
     fireEvent.click(outlineBtn);
     const nav = screen.getByTestId("reply-outline-nav");
     expect(within(nav).getByRole("button", { name: "第一章 背景" })).toBeInTheDocument();
@@ -900,7 +900,7 @@ describe("Wave 3.4: GFM Table Toolbar and Long-Reply Outline / Collapse", () => 
     expect(within(nav).getByRole("button", { name: "第二章 实施路线" })).toBeInTheDocument();
 
     // Collapse & expand
-    fireEvent.click(screen.getByRole("button", { name: "收起长文" }));
+    fireEvent.click(screen.getByRole("button", { name: "Recolher texto longo" }));
     expect(screen.getByTestId("reply-collapsed-fade")).toBeInTheDocument();
 
     // Clicking a heading while collapsed auto-expands
@@ -939,7 +939,7 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
     char_count: 900,
     chunk_count: 2,
     content_sha256: "sha-w3",
-    origin: "creation:文档/design.md",
+    origin: "creation:conhecimento/design.md",
     created_at: Math.floor(Date.now() / 1000) - 100,
     updated_at: Math.floor(Date.now() / 1000) - 50,
   };
@@ -980,7 +980,7 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
 
     renderWithClient(<KnowledgeVault active onQuoteToAsk={onQuoteToAsk} />);
     const openBtn = await screen.findByRole("button", { name: "阅读「设计规范」全部章节分块" });
-    expect(screen.getByText(/作品导入/)).toBeInTheDocument();
+    expect(screen.getByText(/Importar obra/)).toBeInTheDocument();
 
     fireEvent.click(openBtn);
     await waitFor(() =>
@@ -996,30 +996,30 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
     expect(chunks[1]).toHaveTextContent("动效时长");
 
     // Copy chunk
-    fireEvent.click(within(chunks[0]).getByRole("button", { name: "复制片段" }));
+    fireEvent.click(within(chunks[0]).getByRole("button", { name: "Copiar trecho" }));
     await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith("主题色采用暖瓷色调。"));
 
     // Quote to ask from reader
-    fireEvent.click(within(chunks[1]).getByRole("button", { name: "引用去提问" }));
+    fireEvent.click(within(chunks[1]).getByRole("button", { name: "Citar para perguntar" }));
     expect(onQuoteToAsk).toHaveBeenCalledWith(
-      expect.stringContaining("[知识库 · 设计规范 / 动效时长]"),
+      expect.stringContaining("[Base de conhecimento · 设计规范 / 动效时长]"),
       "结合「设计规范」的这段内容，",
     );
 
-    // Search hit card also offers 复制片段 & 引用去提问
-    const searchBox = screen.getByRole("searchbox", { name: "检索知识库" });
+    // Search hit card also offers Copiar trecho & Citar para perguntar
+    const searchBox = screen.getByRole("searchbox", { name: "Pesquisar na base de conhecimento" });
     fireEvent.change(searchBox, { target: { value: "暖瓷" } });
     fireEvent.submit(searchBox.closest("form")!);
-    const quoteHitBtn = await screen.findByRole("button", { name: "引用去提问" });
+    const quoteHitBtn = await screen.findByRole("button", { name: "Citar para perguntar" });
     fireEvent.click(quoteHitBtn);
     expect(onQuoteToAsk).toHaveBeenCalledTimes(2);
   });
 
-  it("supports sectionRequest jumping to 知识库 and overwrite re-import in CreationsView", async () => {
+  it("supports sectionRequest jumping to Base de conhecimento and overwrite re-import in CreationsView", async () => {
     const creations: CreationsPayload = {
       items: [
         {
-          id: "文档/plan.md",
+          id: "conhecimento/plan.md",
           kind: "document",
           name: "plan.md",
           title: "迭代计划",
@@ -1027,7 +1027,7 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
           prompt: null,
           size: 512,
           created_at: new Date().toISOString(),
-          url: "/f/文档/plan.md",
+          url: "/f/conhecimento/plan.md",
         },
       ],
       counts: { image: 0, video: 0, document: 1, audio: 0 },
@@ -1053,13 +1053,13 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
     await waitFor(() =>
       expect(requestMutation).toHaveBeenLastCalledWith("companion.knowledge.change", {
         action: "import_creation",
-        creation_id: "文档/plan.md",
+        creation_id: "conhecimento/plan.md",
         replace_existing: true,
       }),
     );
     expect(await screen.findByText(/已覆盖更新知识库中的「迭代计划」/)).toBeInTheDocument();
 
-    // sectionRequest switches straight to 知识库
+    // sectionRequest switches straight to Base de conhecimento
     rerender(
       <ClientProvider client={mockClient} token="tok-w3">
         <CreationsView active sectionRequest={{ section: "knowledge", at: Date.now() }} />
@@ -1068,7 +1068,7 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
     expect(await screen.findByTestId("knowledge-vault")).toBeInTheDocument();
   });
 
-  it("exposes 用量统计, 外观设置, 知识库, and 清理空旁聊 in CommandPalette", () => {
+  it("exposes Estatísticas de uso, Configurações de aparência, Base de conhecimento, and Limpar conversas paralelas vazias in CommandPalette", () => {
     const onOpenSettings = vi.fn();
     const onOpenAppearance = vi.fn();
     const onOpenKnowledge = vi.fn();
@@ -1078,11 +1078,11 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
       <CommandPalette
         token="tok"
         activeChatId="main"
-        activeChatTitle="主要聊天"
+        activeChatTitle="Chat"
         sideChats={[
           makeChat("s1", { title: "普通旁聊" }),
-          makeChat("s2", { title: "置顶旁聊", pinned: true }),
-          makeChat("s3", { title: "已归档旁聊", archived: true }),
+          makeChat("s2", { title: "Fixar chat paralelo", pinned: true }),
+          makeChat("s3", { title: "Chats paralelos arquivados", archived: true }),
         ]}
         helpers={[]}
         emptySideChatCount={2}
@@ -1101,19 +1101,19 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
       />,
     );
 
-    expect(screen.getByRole("option", { name: /📌 置顶旁聊/ })).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: /已归档旁聊/ })).toBeNull();
+    expect(screen.getByRole("option", { name: /📌 Fixar chat paralelo/ })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Chats paralelos arquivados/ })).toBeNull();
 
-    fireEvent.click(screen.getByRole("option", { name: /用量统计/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Estatísticas de uso/ }));
     expect(onOpenSettings).toHaveBeenCalledWith("usage");
 
-    fireEvent.click(screen.getByRole("option", { name: /外观设置/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Configurações de aparência/ }));
     expect(onOpenAppearance).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("option", { name: /知识库/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Base de conhecimento/ }));
     expect(onOpenKnowledge).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("option", { name: /清理空旁聊/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Limpar conversas paralelas vazias/ }));
     expect(onPruneEmptyChats).toHaveBeenCalledTimes(1);
   });
 });
@@ -1176,8 +1176,8 @@ describe("Wave 3.6: UsagePanel Cache Savings Card and 14-Day SVG Stacked Trend C
     fireEvent.keyDown(earlierBar, { key: "Enter" });
     fireEvent.click(earlierBar);
     const detail = screen.getByTestId("usage-day-detail");
-    expect(detail).toHaveTextContent("2026-11-15 · 3 次请求");
-    expect(detail).toHaveTextContent("新输入 8000 · 缓存 1.2 万 · 输出 4000");
+    expect(detail).toHaveTextContent("2026-11-15 · 3 solicitações");
+    expect(detail).toHaveTextContent("Nova entrada 8000 · cache 1.2 万 · Saída 4000");
 
     // Zero-activity day bar (backend sends cost: 0.0), sub-cent savings, and empty today period with 14-day analytics
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
@@ -1197,12 +1197,12 @@ describe("Wave 3.6: UsagePanel Cache Savings Card and 14-Day SVG Stacked Trend C
     );
     cleanup();
     renderWithClient(<UsagePanel active />);
-    expect(await screen.findByText("不到 1 分钱")).toBeInTheDocument();
-    expect(screen.getByTestId("usage-day-detail")).toHaveTextContent("不到 1 分钱");
-    expect(screen.getByText(/下方可查看近 14 天用量趋势/)).toBeInTheDocument();
+    expect(await screen.findByText("Menos de 1 centavo")).toBeInTheDocument();
+    expect(screen.getByTestId("usage-day-detail")).toHaveTextContent("Menos de 1 centavo");
+    expect(screen.getByText(/Abaixo você pode ver a tendência de uso dos últimos 14 天用量趋势/)).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("usage-day-bar-2026-11-26"));
-    expect(screen.getByTestId("usage-day-detail")).toHaveTextContent("2026-11-26 · 0 次请求");
-    expect(screen.getByTestId("usage-day-detail")).not.toHaveTextContent("不到 1 分钱");
+    expect(screen.getByTestId("usage-day-detail")).toHaveTextContent("2026-11-26 · 0 solicitações");
+    expect(screen.getByTestId("usage-day-detail")).not.toHaveTextContent("Menos de 1 centavo");
 
     // Standalone empty daily chart returns null cleanly
     const { container } = render(<DailyUsageChart daily={[]} />);
@@ -1216,7 +1216,7 @@ describe("Wave 3.5b: Knowledge reader error/retry and CompanionScreen desktop Cm
       id: "doc-empty",
       title: "空白文档",
       filename: "empty.txt",
-      collection: "默认",
+      collection: "Padrão",
       mime: "text/plain",
       size_bytes: 0,
       char_count: 0,
@@ -1230,8 +1230,8 @@ describe("Wave 3.5b: Knowledge reader error/retry and CompanionScreen desktop Cm
       new Response(
         JSON.stringify({
           documents: [emptyDoc],
-          collections: ["默认"],
-          collection_counts: { 默认: 1 },
+          collections: ["Padrão"],
+          collection_counts: { Padrão: 1 },
           stats: { doc_count: 1, chunk_count: 0, total_bytes: 0 },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
@@ -1246,8 +1246,8 @@ describe("Wave 3.5b: Knowledge reader error/retry and CompanionScreen desktop Cm
     const sheet = await screen.findByTestId("knowledge-reader-sheet");
     expect(await within(sheet).findByRole("alert")).toHaveTextContent("读取分块失败：读取超时");
 
-    fireEvent.click(within(sheet).getByRole("button", { name: "重试" }));
-    expect(await within(sheet).findByText("该文档暂无可读分块")).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Tentar novamente" }));
+    expect(await within(sheet).findByText("Este documento não tem blocos legíveis no momento")).toBeInTheDocument();
   });
 
   it("does not leak preset default reasoning_effort into ChatModelBar reset and respects router.enabled", async () => {
@@ -1318,7 +1318,7 @@ describe("Wave 3.5b: Knowledge reader error/retry and CompanionScreen desktop Cm
     fireEvent.click(capsule);
     const popover = screen.getByTestId("chat-model-popover");
     // When router.enabled is true, global default shows models.default ("pro"), not stale fixed ("flash").
-    const followDefaultBtn = within(popover).getByRole("button", { name: /跟随全局默认/ });
+    const followDefaultBtn = within(popover).getByRole("button", { name: /Seguir padrão global/ });
     expect(followDefaultBtn).toHaveTextContent("pro");
 
     // Resetting to global default must send reasoning_effort: null instead of leaking preset default "high".

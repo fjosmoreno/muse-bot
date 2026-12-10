@@ -30,7 +30,7 @@ final class Wave4FeatureTests: XCTestCase {
         let decoded = try JSONDecoder().decode(KnowledgeDocument.self, from: urlDocData)
         XCTAssertEqual(decoded.id, "kb_url_01")
         XCTAssertEqual(decoded.origin, "url")
-        XCTAssertEqual(decoded.originLabel, "网页抓取")
+        XCTAssertEqual(decoded.originLabel, "Captura de página")
         XCTAssertTrue(decoded.isWebOrigin)
         XCTAssertEqual(decoded.sourceURL?.host, "docs.swift.org")
 
@@ -166,13 +166,13 @@ final class Wave4FeatureTests: XCTestCase {
               "id": "bm_001",
               "chat_id": "main-01",
               "key": "websocket:main-01",
-              "chat_title": "主要聊天",
+              "chat_title": "Conversa principal",
               "turn_id": "turn-42",
               "role": "assistant",
               "text": "建议使用 SQLite WAL 模式并加 busy_timeout=5000。",
               "speaker": "小橘",
               "note": "数据库调优重点",
-              "tags": ["SQLite", "性能"],
+              "tags": ["SQLite", "Desempenho"],
               "message_at_ms": 1793400000000,
               "created_at_ms": 1793400010000,
               "updated_at_ms": 1793400020000,
@@ -186,7 +186,7 @@ final class Wave4FeatureTests: XCTestCase {
               "turn_id": "turn-99",
               "role": "user",
               "text": "帮我总结这段日志",
-              "speaker": "我",
+              "speaker": "Eu",
               "note": "",
               "tags": [],
               "message_at_ms": 1793390000000,
@@ -195,13 +195,13 @@ final class Wave4FeatureTests: XCTestCase {
               "chat_exists": false
             }
           ],
-          "tags": ["SQLite", "性能"],
+          "tags": ["SQLite", "Desempenho"],
           "count": 2
         }
         """.utf8)
         let decoded = try JSONDecoder().decode(BookmarksPayload.self, from: payloadData)
         XCTAssertEqual(decoded.count, 2)
-        XCTAssertEqual(decoded.tags, ["SQLite", "性能"])
+        XCTAssertEqual(decoded.tags, ["SQLite", "Desempenho"])
         XCTAssertEqual(decoded.bookmarks[0].id, "bm_001")
         XCTAssertTrue(decoded.bookmarks[0].chatExists)
         XCTAssertFalse(decoded.bookmarks[0].isUser)
@@ -216,7 +216,7 @@ final class Wave4FeatureTests: XCTestCase {
         XCTAssertTrue(store.isBookmarked(chatID: "deleted-side", turnID: "turn-99", role: "user"))
 
         let quote = BookmarksSheet.formatBookmarkQuote(decoded.bookmarks[0], companionName: "小橘")
-        XCTAssertTrue(quote.contains("主要聊天"))
+        XCTAssertTrue(quote.contains("Conversa principal"))
         XCTAssertTrue(quote.contains("SQLite WAL"))
 
         // Repeated identical composeDraft calls must bump draftRevision so Skill "用一次" always navigates.

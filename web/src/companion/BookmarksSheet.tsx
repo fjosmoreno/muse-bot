@@ -25,7 +25,7 @@ import {
   updateBookmark,
   type MessageBookmark,
 } from "./companion-api";
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 import { dayLabel } from "./presentation";
 
 const SEARCH_DEBOUNCE_MS = 200;
@@ -294,7 +294,7 @@ export function BookmarksSheet({
     : availableTags;
 
   return (
-    <MuseSheet open={open} onClose={onClose} title="我的收藏">
+    <JhowSheet open={open} onClose={onClose} title={"Meus favoritos"}>
       <div className="flex flex-col gap-3 pb-3" data-testid="bookmarks-sheet">
         {/* Live search */}
         <div className="relative flex items-center">
@@ -303,8 +303,8 @@ export function BookmarksSheet({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="搜索收藏消息"
-            placeholder="搜索收藏正文、备注、标签或对话标题…"
+            aria-label={"Pesquisar mensagens favoritas"}
+            placeholder={"Pesquisar conteúdo, notas, tags ou título da conversa dos favoritos…"}
             className="c-card min-h-10 w-full rounded-full pl-10 pr-10 text-[14px] outline-none placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-[color:var(--c-primary)]"
           />
           {searching ? (
@@ -316,7 +316,7 @@ export function BookmarksSheet({
             <button
               type="button"
               onClick={() => setQuery("")}
-              aria-label="清空收藏搜索"
+              aria-label={"Limpar pesquisa de favoritos"}
               className="c-muted absolute right-1.5 grid h-7 w-7 place-items-center rounded-full"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -329,7 +329,7 @@ export function BookmarksSheet({
           <div
             data-testid="bookmark-tag-filter"
             role="tablist"
-            aria-label="按标签筛选收藏"
+            aria-label={"Filtrar favoritos por tag"}
             className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
           >
             <button
@@ -344,7 +344,7 @@ export function BookmarksSheet({
                   : { background: "var(--c-fill)", color: "var(--c-text)" }
               }
             >
-              全部
+              Todos
             </button>
             {visibleTags.map((tag) => {
               const active = selectedTag === tag;
@@ -379,7 +379,7 @@ export function BookmarksSheet({
               onClick={() => setActionError(null)}
               className="c-muted shrink-0 text-[12px]"
             >
-              关闭
+              Fechar
             </button>
           </div>
         )}
@@ -387,39 +387,39 @@ export function BookmarksSheet({
         {error ? (
           <div className="c-card flex items-center gap-3 rounded-2xl px-4 py-3.5" role="alert">
             <AlertCircle className="c-danger h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="c-danger min-w-0 flex-1 text-[13px]">读取收藏失败：{error}</span>
+            <span className="c-danger min-w-0 flex-1 text-[13px]">Falha ao ler favoritos:{error}</span>
             <button
               type="button"
               onClick={() => runFetch(query, selectedTag)}
               className="c-pressable shrink-0 rounded-full px-3 py-1 text-[12.5px] font-semibold"
               style={{ background: "var(--c-fill)" }}
             >
-              重试
+              Tentar novamente
             </button>
           </div>
         ) : loading && bookmarks.length === 0 ? (
           <div className="flex items-center justify-center gap-2 py-10 text-[13.5px] c-muted" role="status">
             <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            正在读取收藏…
+            Lendo favoritos…
           </div>
         ) : bookmarks.length === 0 ? (
           <div className="c-card flex flex-col items-center gap-1.5 rounded-2xl px-5 py-9 text-center">
             <Star className="c-muted h-7 w-7 opacity-60" aria-hidden="true" />
             <p className="text-[15px] font-medium">
               {selectedTag
-                ? `标签 #${selectedTag} 下暂无收藏`
+                ? `Nenhum favorito em #${selectedTag}`
                 : trimmedQuery
-                  ? `没有找到与「${trimmedQuery}」相关的收藏`
-                  : "还没有收藏的消息"}
+                  ? `Nenhum trecho de conhecimento relacionado a 「${trimmedQuery}」favoritos relacionados`
+                  : "Ainda não há mensagens favoritas"}
             </p>
             <p className="c-muted max-w-xs text-[13px] leading-relaxed">
               {selectedTag || trimmedQuery
-                ? "试试切换标签或清空搜索条件查看全部收藏。"
-                : "悬停或长按任意聊天消息，点星标即可跨会话沉淀重要回答与方案。"}
+                ? "Tente alternar as abas ou limpar os critérios de busca para ver todos os favoritos."
+                : "Passe o mouse ou pressione e segure qualquer mensagem do chat e toque na estrela para salvar respostas e soluções importantes entre conversas."}
             </p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-2.5" aria-label="收藏消息列表">
+          <ul className="flex flex-col gap-2.5" aria-label={"Lista de mensagens favoritas"}>
             {bookmarks.map((item) => {
               const isUser = item.role === "user";
               const isEditing = editingId === item.id;
@@ -446,17 +446,17 @@ export function BookmarksSheet({
                           : { background: "var(--c-fill)", color: "var(--c-text)" }
                       }
                     >
-                      {isUser ? "我" : item.speaker || "伙伴"}
+                      {isUser ? "Eu" : item.speaker || "Parceiro"}
                     </span>
                     <span
                       className="c-muted max-w-[160px] truncate rounded-full px-2 py-0.5 text-[11px]"
                       style={{ background: "var(--c-fill)" }}
                     >
-                      {item.chat_title || "主要聊天"}
+                      {item.chat_title || "Conversa principal"}
                     </span>
                     {!item.chat_exists && (
                       <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                        原会话已删除
+                        A conversa original foi excluída
                       </span>
                     )}
                     <span className="c-muted ml-auto shrink-0 tabular-nums">{when}</span>
@@ -481,12 +481,12 @@ export function BookmarksSheet({
                         {isExpanded ? (
                           <>
                             <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                            收起快照
+                            Recolher snapshot
                           </>
                         ) : (
                           <>
                             <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                            展开完整快照
+                            Expandir snapshot completo
                           </>
                         )}
                       </button>
@@ -500,13 +500,13 @@ export function BookmarksSheet({
                       className="flex items-center gap-1.5 rounded-xl bg-amber-500/12 px-2.5 py-1.5 text-[12px] text-amber-800 dark:text-amber-200"
                     >
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>原会话已删除，无法跳转；你仍可完整阅读或复制上方消息快照。</span>
+                      <span>A conversa original foi excluída e não é possível navegar até ela; você ainda pode ler ou copiar o snapshot da mensagem acima por completo.</span>
                     </div>
                   )}
 
                   {/* Read-only #tags badges */}
                   {!isEditing && itemTags.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5" aria-label="收藏标签">
+                    <div className="flex flex-wrap items-center gap-1.5" aria-label={"Tags de favoritos"}>
                       {itemTags.map((tag) => (
                         <button
                           key={tag}
@@ -538,8 +538,8 @@ export function BookmarksSheet({
                           }
                         }}
                         maxLength={240}
-                        aria-label="编辑收藏备注"
-                        placeholder="写一条备注，方便以后查找…"
+                        aria-label={"Editar nota do favorito"}
+                        placeholder={"Escreva uma nota para facilitar a busca depois…"}
                         autoFocus
                         className="min-h-9 w-full rounded-xl bg-transparent px-2 text-[13px] outline-none ring-1 ring-[var(--c-border)] focus:ring-2 focus:ring-[var(--c-primary)]"
                       />
@@ -556,7 +556,7 @@ export function BookmarksSheet({
                                 #{tag}
                                 <button
                                   type="button"
-                                  aria-label={`删除标签 ${tag}`}
+                                  aria-label={`Excluir tag ${tag}`}
                                   onClick={() => removeDraftTag(tag)}
                                   className="grid h-4 w-4 place-items-center rounded-full hover:bg-black/10"
                                 >
@@ -582,11 +582,11 @@ export function BookmarksSheet({
                             }}
                             disabled={tagsDraft.length >= MAX_TAGS_PER_BOOKMARK}
                             maxLength={64}
-                            aria-label="添加收藏标签"
+                            aria-label={"Adicionar tag ao favorito"}
                             placeholder={
                               tagsDraft.length >= MAX_TAGS_PER_BOOKMARK
-                                ? `最多 ${MAX_TAGS_PER_BOOKMARK} 个标签`
-                                : "添加标签（如 架构、灵感），回车添加…"
+                                ? `Máximo de ${MAX_TAGS_PER_BOOKMARK} tags`
+                                : "Adicionar tag (ex.: arquitetura, inspiração), pressione Enter para adicionar…"
                             }
                             className="min-h-8 min-w-0 flex-1 rounded-xl bg-transparent px-2 text-[12.5px] outline-none ring-1 ring-[var(--c-border)] focus:ring-2 focus:ring-[var(--c-primary)] disabled:opacity-50"
                           />
@@ -594,12 +594,12 @@ export function BookmarksSheet({
                             type="button"
                             disabled={!tagInput.trim() || tagsDraft.length >= MAX_TAGS_PER_BOOKMARK}
                             onClick={commitTagInput}
-                            aria-label="添加标签"
+                            aria-label={"Adicionar tag"}
                             className="c-pressable inline-flex min-h-8 shrink-0 items-center gap-0.5 rounded-full px-2.5 text-[12px] font-medium disabled:opacity-45"
                             style={{ background: "var(--c-surface)" }}
                           >
                             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                            添加
+                            Adicionar
                           </button>
                         </div>
                       </div>
@@ -612,7 +612,7 @@ export function BookmarksSheet({
                           className="c-pressable rounded-full px-3 py-1 text-[12px]"
                           style={{ background: "var(--c-surface)" }}
                         >
-                          取消
+                          Cancelar
                         </button>
                         <button
                           type="button"
@@ -620,7 +620,7 @@ export function BookmarksSheet({
                           onClick={() => void saveNote(item)}
                           className="c-primary rounded-full px-3.5 py-1 text-[12px] font-semibold disabled:opacity-50"
                         >
-                          {savingNoteId === item.id ? "保存中…" : "保存备注"}
+                          {savingNoteId === item.id ? "Salvando…" : "Salvar nota"}
                         </button>
                       </div>
                     </div>
@@ -629,7 +629,7 @@ export function BookmarksSheet({
                       className="rounded-xl px-2.5 py-1.5 text-[12.5px] leading-snug"
                       style={{ background: "var(--c-fill)" }}
                     >
-                      <span className="c-muted font-medium">备注：</span>
+                      <span className="c-muted font-medium">Nota:</span>
                       <span>{item.note}</span>
                     </div>
                   ) : null}
@@ -647,7 +647,7 @@ export function BookmarksSheet({
                       }
                     >
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      {item.chat_exists ? "跳转原对话" : "原会话已删"}
+                      {item.chat_exists ? "Ir para a conversa original" : "Conversa original excluída"}
                     </button>
 
                     <button
@@ -661,7 +661,7 @@ export function BookmarksSheet({
                       ) : (
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
-                      {isCopied ? "已复制" : "复制正文"}
+                      {isCopied ? "Copiado" : "Copiar texto"}
                     </button>
 
                     <button
@@ -671,7 +671,7 @@ export function BookmarksSheet({
                       style={{ background: "var(--c-fill)" }}
                     >
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                      {item.note ? "编辑备注" : "添加备注"}
+                      {item.note ? "Editar nota" : "Adicionar nota"}
                     </button>
 
                     <button
@@ -679,10 +679,10 @@ export function BookmarksSheet({
                       disabled={isRemoving}
                       onClick={() => void handleRemove(item)}
                       className="c-pressable c-muted ml-auto inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[12px] font-medium hover:c-danger disabled:opacity-50"
-                      aria-label={`取消收藏「${item.text.slice(0, 16)}」`}
+                      aria-label={`Remover dos favoritos「${item.text.slice(0, 16)}」`}
                     >
                       <StarOff className="h-3.5 w-3.5" aria-hidden="true" />
-                      {isRemoving ? "移除中…" : "取消收藏"}
+                      {isRemoving ? "Removendo…" : "Remover dos favoritos"}
                     </button>
                   </div>
                 </li>
@@ -691,6 +691,6 @@ export function BookmarksSheet({
           </ul>
         )}
       </div>
-    </MuseSheet>
+    </JhowSheet>
   );
 }

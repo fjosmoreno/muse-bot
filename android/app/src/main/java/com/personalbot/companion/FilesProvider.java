@@ -145,7 +145,7 @@ public class FilesProvider extends ContentProvider {
 
     /** A file name without folders, illegal characters, or a leading dot ("报告.pdf" stays, "../x" doesn't). */
     static String safeName(String name) {
-        if (name == null) return "文件";
+        if (name == null) return "arquivo";
         StringBuilder cleaned = new StringBuilder(name.length());
         for (int i = 0; i < name.length(); i++) {
             char c = name.charAt(i);
@@ -159,7 +159,7 @@ public class FilesProvider extends ContentProvider {
         String clean = cleaned.toString().trim();
         while (clean.startsWith(".")) clean = clean.substring(1).trim();
         while (clean.endsWith(".")) clean = clean.substring(0, clean.length() - 1).trim();
-        if (clean.isEmpty()) return "文件";
+        if (clean.isEmpty()) return "arquivo";
         if (clean.getBytes(StandardCharsets.UTF_8).length <= 180) return clean;
         int dot = clean.lastIndexOf('.');
         String ext = dot > 0 && clean.length() - dot <= 12 ? clean.substring(dot) : "";
@@ -167,7 +167,7 @@ public class FilesProvider extends ContentProvider {
         while (!stem.isEmpty() && (stem + ext).getBytes(StandardCharsets.UTF_8).length > 180) {
             stem = stem.substring(0, stem.length() - 1);
         }
-        return stem.isEmpty() ? "文件" + ext : stem + ext;
+        return stem.isEmpty() ? "arquivo" + ext : stem + ext;
     }
 
     static String cleanMime(String mimeType) {

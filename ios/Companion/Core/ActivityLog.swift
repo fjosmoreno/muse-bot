@@ -1,6 +1,6 @@
 import Foundation
 
-/// 做过的事 on the companion's page, listed as Muse lists tasks: each turn that did something (used
+/// 做过的事 on the companion's page, listed as Jhow lists tasks: each turn that did something (used
 /// a tool) is one task — what was asked, what came of it, its steps — and so is each scheduled run.
 struct ActivityStep: Identifiable, Equatable {
     let id: String
@@ -202,15 +202,15 @@ enum ApprovalWords {
     }
 
     static let titles = [
-        "send_email": "邮件", "forward_email": "转发邮件", "delete_emails": "删除邮件", "email_command": "邮件操作", "delete_event": "删除日程",
+        "send_email": "E-mail", "forward_email": "转发邮件", "delete_emails": "删除邮件", "email_command": "邮件操作", "delete_event": "删除日程",
         "browser_submit": "在网页上点按钮", "browser_upload": "上传文件到网页", "run_command": "运行命令", "goal_plan": "调整计划",
-        "send_private": "把信息发到网站", "browse": "打开网页", "payment": "付款或下单", "connector_read": "读取连接的服务",
+        "send_private": "把信息发到网站", "browse": "打开网页", "payment": "Pagar ou fazer pedido", "connector_read": "读取连接的服务",
         "connector_write": "在连接的服务里修改", "schedule": "设定时任务",
     ]
 
     static func title(_ approval: JSONValue) -> String {
         // A press that may buy something reads as what it is, whatever kind of click it was held as.
-        if approval["context"]["browser"]["paying"].boolValue { return titles["payment"] ?? "付款或下单" }
+        if approval["context"]["browser"]["paying"].boolValue { return titles["payment"] ?? "Pagar ou fazer pedido" }
         return titles[action(approval)] ?? "操作确认"
     }
 
@@ -254,21 +254,21 @@ enum ApprovalWords {
     /// 已允许一次 / 始终允许 / 已被拒…, and whether it was a yes.
     static func outcome(_ approval: JSONValue) -> (label: String, allowed: Bool?) {
         switch approval["status"].stringValue {
-        case "pending": return ("等你确认", nil)
-        case "rejected": return ("已被拒", false)
+        case "pending": return ("Aguardando sua confirmação", nil)
+        case "rejected": return ("Recusado", false)
         case "failed": return ("已允许 · 没有成功", true)
         default:
             switch approval["scope"].stringValue {
-            case "24h": return ("24 小时内允许", true)
-            case "always": return ("始终允许", true)
+            case "24h": return ("Permitir por 24 horas", true)
+            case "always": return ("Sempre permitir", true)
             default: return ("已允许一次", true)
             }
         }
     }
 
     static func argumentLabel(_ key: String) -> String {
-        ["recipients": "收件人", "to": "收件人", "cc": "抄送", "bcc": "密送", "subject": "主题", "body": "正文", "command": "命令", "reason": "原因",
-         "paths": "文件", "attachments": "附件", "element": "点击", "email_id": "原邮件", "email_ids": "邮件", "event_id": "日程", "url": "网站", "protocol": "协议"][key] ?? key
+        ["recipients": "Destinatários", "to": "Destinatários", "cc": "抄送", "bcc": "密送", "subject": "主题", "body": "Corpo", "command": "命令", "reason": "原因",
+         "paths": "Arquivo", "attachments": "附件", "element": "点击", "email_id": "原邮件", "email_ids": "E-mail", "event_id": "日程", "url": "网站", "protocol": "协议"][key] ?? key
     }
 
     static func argumentText(_ value: JSONValue) -> String {

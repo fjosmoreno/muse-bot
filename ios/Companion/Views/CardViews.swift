@@ -158,7 +158,7 @@ struct NativeCardView: View {
         for (terms, icon) in [( ["thunder", "storm", "雷"], "cloud.bolt.rain"), (["snow", "雪"], "cloud.snow"),
                              (["rain", "shower", "雨"], "cloud.rain"), (["fog", "mist", "雾", "霾"], "cloud.fog"),
                              (["wind", "风"], "wind"), (["moon", "night", "夜"], "moon.stars"),
-                             (["partly", "多云"], "cloud.sun"), (["cloud", "阴", "云"], "cloud"), (["sun", "clear", "晴"], "sun.max")] {
+                             (["partly", "多云"], "cloud.sun"), (["cloud", "阴", "云"], "cloud"), (["sun", "clear", "Limpo"], "sun.max")] {
             if terms.contains(where: { text.contains($0) }) { return icon }
         }
         return "cloud.sun"
@@ -206,7 +206,7 @@ struct NativeCardView: View {
                     Label(item["text"].stringValue, systemImage: done ? "checkmark.circle.fill" : "circle")
                         .strikethrough(done).foregroundStyle(done ? Color.secondary : Color.primary)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                }.buttonStyle(.plain).accessibilityValue(done ? "已完成" : "未完成")
+                }.buttonStyle(.plain).accessibilityValue(done ? "Concluído" : "未完成")
             }
         }
     }
@@ -335,7 +335,7 @@ struct NativeCardView: View {
 
     private var webPlaceholder: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(card.type == "ui" || card.type == "widget" ? "互动内容" : "需要在网页版继续", systemImage: "rectangle.and.hand.point.up.left")
+            Label(card.type == "ui" || card.type == "widget" ? "Conteúdo interativo" : "需要在网页版继续", systemImage: "rectangle.and.hand.point.up.left")
                 .font(.headline)
             Text(data["summary"].string ?? data["reason"].string ?? "这张卡片的完整内容可以在网页版中打开。")
                 .font(.subheadline).foregroundStyle(.secondary)
@@ -443,8 +443,8 @@ struct NativeApprovalView: View {
     private var title: String { ApprovalWords.title(approval) }
     private var confirm: String {
         if approval["context"]["browser"]["paying"].boolValue { return "确认付款" }
-        return ["send_email": "发送", "forward_email": "转发", "delete_emails": "删除", "delete_event": "删除", "browser_submit": "点吧",
-         "browser_upload": "上传", "run_command": "运行", "goal_plan": "用新计划", "send_private": "允许发送", "payment": "确认付款"][action] ?? "允许"
+        return ["send_email": "发送", "forward_email": "转发", "delete_emails": "Excluir", "delete_event": "Excluir", "browser_submit": "点吧",
+         "browser_upload": "Enviar", "run_command": "运行", "goal_plan": "用新计划", "send_private": "允许发送", "payment": "确认付款"][action] ?? "允许"
     }
     private var subject: String {
         if ["send_email", "forward_email"].contains(action) {
@@ -467,7 +467,7 @@ struct NativeApprovalView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Label(title, systemImage: "hand.raised.fill").font(.headline)
-            if approval["status"].stringValue == "pending" { Text("等你确认").font(.subheadline).foregroundStyle(CompanionPalette.primary) }
+            if approval["status"].stringValue == "pending" { Text("Aguardando sua confirmação").font(.subheadline).foregroundStyle(CompanionPalette.primary) }
             if let summary = ApprovalWords.browserSummary(approval) {
                 Text(summary).font(.body).fixedSize(horizontal: false, vertical: true)
             }
@@ -592,12 +592,12 @@ private struct NativeConnectCardView: View {
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(displayName).font(.headline)
-                    Text(isConnected ? "已连接" : (reason ?? preset["description"].nonemptyString ?? "连上后才能接着做"))
+                    Text(isConnected ? "Conectado" : (reason ?? preset["description"].nonemptyString ?? "连上后才能接着做"))
                         .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer(minLength: 0)
                 if isConnected {
-                    Label("已连接", systemImage: "checkmark.circle.fill")
+                    Label("Conectado", systemImage: "checkmark.circle.fill")
                         .font(.footnote.weight(.medium)).foregroundStyle(.secondary)
                 }
             }
@@ -641,7 +641,7 @@ private struct NativeConnectCardView: View {
                     } label: {
                         HStack(spacing: 6) {
                             if busy { ProgressView().controlSize(.small) }
-                            Text(busy ? "连接中…" : (fields.isEmpty ? "连接" : "保存并连接"))
+                            Text(busy ? "连接中…" : (fields.isEmpty ? "Conectar" : "保存并连接"))
                                 .font(.system(size: 15, weight: .semibold))
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -653,7 +653,7 @@ private struct NativeConnectCardView: View {
                     .disabled(missingRequired || busy)
 
                     if fields.isEmpty {
-                        Button("设置", action: openSettings)
+                        Button("Ajustes", action: openSettings)
                             .font(.subheadline)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)

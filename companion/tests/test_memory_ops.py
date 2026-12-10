@@ -76,7 +76,7 @@ class MemoryOpsTest(unittest.TestCase):
         self.mem_dir = self.folder / "memories"
         self.disk_store = FakeDiskMemoryStore(self.mem_dir)
 
-        import muse.tools.memory_store as mem_store
+        import jhow.tools.memory_store as mem_store
 
         self.enterContext(mock.patch.object(mem_store, "load_on_disk_store", side_effect=lambda *a, **kw: self.disk_store))
         self.enterContext(mock.patch.object(mem_store, "get_memory_dir", side_effect=lambda *a, **kw: self.mem_dir))

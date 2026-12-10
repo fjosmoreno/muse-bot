@@ -36,8 +36,8 @@ export function AttachmentTile({ attachment, className, inline = false, variant 
           key: `inline:${idx}:${url}`,
           kind: "image",
           url,
-          name: url === attachment.url ? (attachment.name || label) : `图片 ${idx + 1}`,
-          title: url === attachment.url ? (attachment.name || label) : `图片 ${idx + 1}`,
+          name: url === attachment.url ? (attachment.name || label) : `Imagem ${idx + 1}`,
+          title: url === attachment.url ? (attachment.name || label) : `Imagem ${idx + 1}`,
         }));
         const startIndex = Math.max(0, urls.indexOf(attachment.url));
         openViewer(items, startIndex);

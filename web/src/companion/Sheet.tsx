@@ -48,7 +48,7 @@ export function Sheet({
               </div>
               <DialogPrimitive.Close
                 className="c-pressable -mr-2 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full"
-                aria-label="关闭"
+                aria-label={"Fechar"}
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </DialogPrimitive.Close>

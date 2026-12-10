@@ -297,7 +297,7 @@ final class MediaLibrary {
     }
 
     /**
-     * A picture or video into the phone's gallery (相册 → Muse Bot), as the iPhone app saves to 照片.
+     * A picture or video into the phone's gallery (相册 → JHOW BOT), as the iPhone app saves to 照片.
      * Android 10 and later need no permission for this.
      */
     static void saveToGallery(Context context, String url, String fallbackName, String hintMime) throws Exception {
@@ -326,7 +326,7 @@ final class MediaLibrary {
             values.put(MediaStore.MediaColumns.MIME_TYPE, finalMime);
             if (Build.VERSION.SDK_INT >= 29) {
                 values.put(MediaStore.MediaColumns.RELATIVE_PATH,
-                        (video ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES) + "/Muse Bot");
+                        (video ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES) + "/JHOW BOT");
                 values.put(MediaStore.MediaColumns.IS_PENDING, 1);
             }
             Uri collection = video ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;

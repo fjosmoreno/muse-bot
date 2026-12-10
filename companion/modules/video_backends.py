@@ -19,13 +19,13 @@ import httpx
 from . import net_safety
 
 try:
-    from muse.media._common import get_secret as get_secret_str
+    from jhow.media._common import get_secret as get_secret_str
 except ImportError:
     def get_secret_str(name: str) -> str:
         return os.environ.get(name, "")
 
 try:
-    from muse.media.video import (
+    from jhow.media.video import (
         VideoGenProvider,
         error_response,
         register_video_gen_provider,
@@ -59,7 +59,7 @@ _DEADLINE_S = 900.0
 
 def _settings(backend: str) -> dict[str, Any]:
     try:
-        from muse.config_store import load_config
+        from jhow.config_store import load_config
 
         section = (load_config().get("video_gen") or {}).get(backend)
     except Exception:

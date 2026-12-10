@@ -50,8 +50,8 @@ class TtsError(ValueError):
 def tts_available() -> bool:
     """Return True when ``edge_tts`` is importable or an OpenAI-compatible TTS key is configured."""
     try:
-        from muse.media._common import get_secret, load_media_section
-        from muse.media.tts import _has_edge_tts
+        from jhow.media._common import get_secret, load_media_section
+        from jhow.media.tts import _has_edge_tts
     except Exception:
         return False
 
@@ -108,8 +108,8 @@ def clean_text_for_speech(text: str) -> str:
 
 
 def _resolve_provider_and_voice(payload: dict[str, Any]) -> tuple[str, str, Optional[str], Optional[float]]:
-    from muse.media._common import get_secret, load_media_section
-    from muse.media.tts import DEFAULT_EDGE_TTS_VOICE, DEFAULT_OPENAI_TTS_VOICE, _has_edge_tts
+    from jhow.media._common import get_secret, load_media_section
+    from jhow.media.tts import DEFAULT_EDGE_TTS_VOICE, DEFAULT_OPENAI_TTS_VOICE, _has_edge_tts
 
     tts_cfg = load_media_section("tts")
     provider = str(payload.get("provider") or tts_cfg.get("provider") or "").strip().lower()
@@ -149,11 +149,11 @@ def _resolve_provider_and_voice(payload: dict[str, Any]) -> tuple[str, str, Opti
 
 
 def _effective_model(provider: str, model: Optional[str]) -> str:
-    """与 ``muse.media.tts`` 实际选型一致：edge 不区分模型，OpenAI 兼容引擎按 请求 → 配置 → 默认 取值。"""
+    """与 ``jhow.media.tts`` 实际选型一致：edge 不区分模型，OpenAI 兼容引擎按 请求 → 配置 → 默认 取值。"""
     if provider == "edge":
         return ""
-    from muse.media._common import load_media_section
-    from muse.media.tts import DEFAULT_OPENAI_TTS_MODEL
+    from jhow.media._common import load_media_section
+    from jhow.media.tts import DEFAULT_OPENAI_TTS_MODEL
 
     osec = load_media_section("tts").get("openai")
     cfg_model = str(osec.get("model") or "").strip() if isinstance(osec, dict) else ""
@@ -182,8 +182,8 @@ def _friendly_error_zh(raw_error: str) -> str:
 
 
 def audio_cache_dir() -> Path:
-    """Return the cached TTS audio directory ``<MUSE_HOME>/cache/audio``."""
-    from muse.media._common import get_media_cache_dir
+    """Return the cached TTS audio directory ``<JHOW_HOME>/cache/audio``."""
+    from jhow.media._common import get_media_cache_dir
 
     return get_media_cache_dir("audio")
 
@@ -246,7 +246,7 @@ def synthesize(adapter: Any, payload: dict[str, Any]) -> dict[str, Any]:
     if not cleaned:
         raise TtsError(400, "没有可以朗读的文字内容")
 
-    from muse.media.tts import text_to_speech
+    from jhow.media.tts import text_to_speech
 
     provider, voice, model, speed = _resolve_provider_and_voice(payload)
     digest = _cache_key(provider, voice, cleaned, speed=speed, model=_effective_model(provider, model))

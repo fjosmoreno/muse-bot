@@ -128,8 +128,8 @@ struct ChatView: View {
     private var chatGoal: GoalState? { isIsolatedHelperChat ? store.helperGoal : store.currentGoal }
     private var chatActivityLabel: String {
         if !isIsolatedHelperChat { return store.activityLabel }
-        if chatApprovals.contains(where: { $0["status"].stringValue == "pending" }) { return "等你确认" }
-        return Presentation.currentActivity(messages: chatMessages, streaming: chatRunning)?.label ?? (store.connected ? "正在做事" : "等待连接")
+        if chatApprovals.contains(where: { $0["status"].stringValue == "pending" }) { return "Aguardando sua confirmação" }
+        return Presentation.currentActivity(messages: chatMessages, streaming: chatRunning)?.label ?? (store.connected ? "正在做事" : "Aguardando conexão")
     }
 
     private var entries: [ThreadEntry] {
@@ -333,7 +333,7 @@ struct ChatView: View {
                 let candidate = messenger.speaker(message).name ?? messenger.title
                 return candidate.isEmpty ? store.companionName : candidate
             }()
-            let speakerName = message.role == "user" ? "我" : resolvedSpeaker
+            let speakerName = message.role == "user" ? "Eu" : resolvedSpeaker
             MessageRow(store: store, message: message,
                        answerable: answerable == message.id,
                        isRunning: chatRunning,
@@ -944,7 +944,7 @@ struct ChatView: View {
                 HStack {
                     Label("正在录音，点麦克风结束", systemImage: "waveform").foregroundStyle(.red).font(.caption)
                     Spacer()
-                    Button("取消") { voice.cancel() }.frame(minHeight: 44)
+                    Button("Cancelar") { voice.cancel() }.frame(minHeight: 44)
                 }
             }
             if !isIsolatedHelperChat && store.queuedCount > 0 {
@@ -953,7 +953,7 @@ struct ChatView: View {
             VStack(alignment: .leading, spacing: 0) {
                 TextField("发消息", text: $text, axis: .vertical)
                     .lineLimit(1...6).focused($focused).padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 4)
-                    .accessibilityLabel("消息内容")
+                    .accessibilityLabel("Conteúdo da mensagem")
                 HStack(alignment: .center, spacing: 6) {
                     Button { focused = false; activeSheet = .attach; Haptics.selection() } label: {
                         Image(systemName: "plus").font(.system(size: 18, weight: .medium)).frame(width: 36, height: 36)
@@ -1283,7 +1283,7 @@ struct ChatView: View {
         defer { encoding = false; photos = [] }
         for item in selection {
             guard drafts.count < Self.maxAttachments else {
-                setComposerError("一次最多添加 \(Self.maxAttachments) 个附件。")
+                setComposerError("Máximo de \(Self.maxAttachments) anexos por mensagem.")
                 break
             }
             do {
@@ -1306,7 +1306,7 @@ struct ChatView: View {
     private func openChosenPicker() {
         let choice = attachChoice; attachChoice = nil
         guard choice == nil || drafts.count < Self.maxAttachments else {
-            setComposerError("一次最多添加 \(Self.maxAttachments) 个附件。")
+            setComposerError("Máximo de \(Self.maxAttachments) anexos por mensagem.")
             return
         }
         switch choice {
@@ -1325,7 +1325,7 @@ struct ChatView: View {
     /// A photo or video tapped in the ＋ panel's strip.
     private func importAsset(_ asset: PHAsset) async {
         guard drafts.count < Self.maxAttachments else {
-            setComposerError("一次最多添加 \(Self.maxAttachments) 个附件。")
+            setComposerError("Máximo de \(Self.maxAttachments) anexos por mensagem.")
             return
         }
         let chat = activeChatID
@@ -1347,11 +1347,11 @@ struct ChatView: View {
     private func importShot(_ shot: CameraPicker.Shot) async {
         if case .video(let cleanupURL) = shot, drafts.count >= Self.maxAttachments {
             try? FileManager.default.removeItem(at: cleanupURL)
-            setComposerError("一次最多添加 \(Self.maxAttachments) 个附件。")
+            setComposerError("Máximo de \(Self.maxAttachments) anexos por mensagem.")
             return
         }
         guard drafts.count < Self.maxAttachments else {
-            setComposerError("一次最多添加 \(Self.maxAttachments) 个附件。")
+            setComposerError("Máximo de \(Self.maxAttachments) anexos por mensagem.")
             return
         }
         let chat = activeChatID
@@ -1381,7 +1381,7 @@ struct ChatView: View {
         do {
             for url in try result.get() {
                 guard drafts.count < Self.maxAttachments else {
-                    setComposerError("一次最多添加 \(Self.maxAttachments) 个附件。")
+                    setComposerError("Máximo de \(Self.maxAttachments) anexos por mensagem.")
                     break
                 }
                 let access = url.startAccessingSecurityScopedResource()
@@ -1505,7 +1505,7 @@ private struct MessageRow: View, Equatable {
                 )
                 .contextMenu {
                     Button("引用", systemImage: "quote.bubble", action: onQuote)
-                    Button("复制", systemImage: "doc.on.doc") { UIPasteboard.general.string = message.content; Haptics.selection() }
+                    Button("Copiar", systemImage: "doc.on.doc") { UIPasteboard.general.string = message.content; Haptics.selection() }
                     Button("选择文字", systemImage: "selection.pin.in.out") {
                         onSelect(isUser ? UserQuote.parse(message.content).content : ReplyContent.textWithoutCards(message.content))
                     }
@@ -1524,11 +1524,11 @@ private struct MessageRow: View, Equatable {
                     if message.deliveryStatus == "failed" {
                         Button("重新发送", systemImage: "arrow.clockwise") { Task { await store.retryMessage(message, chatID: chatID) } }
                     }
-                    Button("删除", systemImage: "trash", role: .destructive) { Task { await store.deleteMessage(message, chatID: chatID) } }
+                    Button("Excluir", systemImage: "trash", role: .destructive) { Task { await store.deleteMessage(message, chatID: chatID) } }
                 }
                 .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in Haptics.hold() })
                 .accessibilityAction(named: Text("引用"), onQuote)
-                .accessibilityAction(named: Text("复制")) { UIPasteboard.general.string = message.content }
+                .accessibilityAction(named: Text("Copiar")) { UIPasteboard.general.string = message.content }
             }
         }.id("message-" + message.id)
     }
@@ -1536,7 +1536,7 @@ private struct MessageRow: View, Equatable {
     @ViewBuilder private var sourceLabel: some View {
         if message.source?["kind"].stringValue == "helper" {
             // A helper speaking for itself (in a chat that handed it work): its drawn face and name, as the web.
-            let label = message.source?["label"].stringValue ?? "帮手"
+            let label = message.source?["label"].stringValue ?? "Ajudantes"
             let words = label.split(separator: " ", maxSplits: 1).map(String.init)
             HStack(spacing: 6) {
                 EmojiIcon(emoji: words.first ?? "🤖", size: 20)
@@ -1707,7 +1707,7 @@ private struct ReplyActions: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            action(copied ? "checkmark" : "doc.on.doc", copied ? "已复制" : "复制") {
+            action(copied ? "checkmark" : "doc.on.doc", copied ? "Copiado" : "Copiar") {
                 UIPasteboard.general.string = ReplyContent.textWithoutCards(message.content)
                 Haptics.selection()
                 copied = true
@@ -1843,7 +1843,7 @@ private struct SelectTextSheet: View {
             }
             .navigationTitle("选择文字").navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } }
                 ToolbarItemGroup(placement: .primaryAction) {
                     if let onQuote {
                         Button("引用追问") {
@@ -1893,7 +1893,7 @@ private struct ChatCodeBlock: View {
                             title: title, language: lang, code: saved?.content ?? configuration.content, creationID: saved?.creationID
                         )
                     } label: {
-                        Label("预览", systemImage: "eye").font(.caption.weight(.medium))
+                        Label("Pré-visualizar", systemImage: "eye").font(.caption.weight(.medium))
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(CompanionPalette.primary)
@@ -1905,7 +1905,7 @@ private struct ChatCodeBlock: View {
                     copied = true
                     Task { try? await Task.sleep(for: .seconds(1.5)); copied = false }
                 } label: {
-                    Label(copied ? "已复制" : "复制", systemImage: copied ? "checkmark" : "doc.on.doc").font(.caption)
+                    Label(copied ? "Copiado" : "Copiar", systemImage: copied ? "checkmark" : "doc.on.doc").font(.caption)
                 }
                 .buttonStyle(.plain).foregroundStyle(.secondary)
                 .accessibilityLabel(copied ? "已复制代码" : "复制代码")
@@ -2053,7 +2053,7 @@ private struct CitationSourcesSheet: View {
             .navigationTitle("参考来源（\(context.sources.count)）")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } }
             }
         }
         .inAppLinks()
@@ -2119,7 +2119,7 @@ private struct CitationSourcesSheet: View {
                 HStack(spacing: 10) {
                     Button {
                         Haptics.selection()
-                        let title = source.title.isEmpty ? "知识库文档" : source.title
+                        let title = source.title.isEmpty ? "Documentos da base" : source.title
                         readingDocument = KnowledgeDocument(id: docID, title: title, filename: title)
                     } label: {
                         Label("阅读知识库原文", systemImage: "books.vertical.fill")
@@ -2135,7 +2135,7 @@ private struct CitationSourcesSheet: View {
 
                     if !source.snippet.isEmpty {
                         Button {
-                            let title = source.title.isEmpty ? "知识库文档" : source.title
+                            let title = source.title.isEmpty ? "Documentos da base" : source.title
                             let quote = LibraryScreen.formatKnowledgeQuote(title: title, heading: "", content: source.snippet)
                             store.composeDraft("请结合知识库《\(title)》的这段内容展开说明：", quote: quote)
                             Haptics.selection()
@@ -2259,7 +2259,7 @@ private struct EditMessageSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }.disabled(busy)
+                    Button("Cancelar") { dismiss() }.disabled(busy)
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button(busy ? "发送中…" : "重发") {

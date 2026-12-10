@@ -1,4 +1,4 @@
-"""Static validation for the Muse Bot Android shell (`android/`).
+"""Static validation for the JHOW BOT Android shell (`android/`).
 
 Checks AndroidManifest.xml, resource XML/bitmap integrity, setup.html structure
 and JS bridge calls, Java source syntax/balance/imports, security invariants,
@@ -411,7 +411,7 @@ def check_scripts() -> None:
     assert b"\r" not in e2e_py, "android/scripts/emulator_e2e.py must use LF line endings"
     e2e_text = e2e_py.decode("utf-8")
     assert not re.search(
-        r"^\s*(?:from|import)\s+(?:muse|companion|httpx|starlette|uvicorn|yaml|ruamel|requests|appium|uiautomator2)\b",
+        r"^\s*(?:from|import)\s+(?:jhow|companion|httpx|starlette|uvicorn|yaml|ruamel|requests|appium|uiautomator2)\b",
         e2e_text,
         re.M,
     ), "android/scripts/emulator_e2e.py must stay 100% Python stdlib-only"
@@ -421,7 +421,7 @@ def check_scripts() -> None:
     parsed_args = emulator_e2e.build_parser().parse_args(
         [
             "--apk",
-            "android/dist/muse-bot.apk",
+            "android/dist/jhow-bot.apk",
             "--server-port",
             "8766",
             "--pair-code",
@@ -448,7 +448,7 @@ def check_scripts() -> None:
     assert len(hit_fatal) == 1 and len(hit_anr) == 1
 
     assert emulator_e2e.verify_shared_text_in_ui_xml(
-        '<hierarchy><node class="android.widget.EditText" text="MuseAndroidE2EShareCheck" /></hierarchy>'
+        '<hierarchy><node class="android.widget.EditText" text="JhowAndroidE2EShareCheck" /></hierarchy>'
     )
     assert not emulator_e2e.verify_shared_text_in_ui_xml(
         '<hierarchy><node class="android.widget.EditText" text="other" /></hierarchy>'

@@ -57,11 +57,11 @@ describe("CardView", () => {
 
   it("sends a choice once and then shows it picked", () => {
     const send = vi.fn();
-    const card = parseCard({ type: "choices", title: "哪天去？", options: ["周六", { label: "周日", send: "改成周日吧" }] })!;
+    const card = parseCard({ type: "choices", title: "哪天去？", options: ["Sábado", { label: "Domingo", send: "改成周日吧" }] })!;
     render(<CardView card={card} send={send} stateKey="m1:0" />);
-    fireEvent.click(screen.getByRole("button", { name: "周日" }));
+    fireEvent.click(screen.getByRole("button", { name: "Domingo" }));
     expect(send).toHaveBeenCalledWith("改成周日吧");
-    fireEvent.click(screen.getByRole("button", { name: "周六" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sábado" }));
     expect(send).toHaveBeenCalledTimes(1);
   });
 
@@ -108,7 +108,7 @@ describe("CardView", () => {
 
   it("formats multi-choice answers", () => {
     const card = parseCard({ type: "form", fields: [{ name: "f", label: "口味", kind: "multi", options: ["日料", "火锅"] }] })!;
-    expect(card.type === "form" && formMessage(card, { f: ["日料", "火锅"] })).toBe("我填好了\n口味：日料、火锅");
+    expect(card.type === "form" && formMessage(card, { f: ["日料", "火锅"] })).toBe("Preenchi\n口味：日料、火锅");
   });
 });
 

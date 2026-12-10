@@ -12,9 +12,9 @@ from types import SimpleNamespace
 from unittest import mock
 
 from _loader import chat_store, load, temp_dir
-from muse.db import MuseDB, close_all
-from muse.paths import muse_home_override
-from muse.runtime import close_all_shared_dbs
+from jhow.db import JhowDB, close_all
+from jhow.paths import jhow_home_override
+from jhow.runtime import close_all_shared_dbs
 
 
 class ChatSearchV2Test(unittest.TestCase):
@@ -30,7 +30,7 @@ class ChatSearchV2Test(unittest.TestCase):
         self.store.ensure(self.cron)
         self.store.set_title(self.side, "架构评审")
         idx = self.store._read_index()
-        idx[self.helper]["helper"] = "研究员"
+        idx[self.helper]["helper"] = "Pesquisador"
         idx[self.desk]["desk"] = True
         self.store._write_index(idx)
         self.addCleanup(self._cleanup)
@@ -54,8 +54,8 @@ class ChatSearchV2Test(unittest.TestCase):
 
     def test_fts5_and_chatstore_merge_dedup_filters_and_match_offsets(self) -> None:
         home = temp_dir("companion-search-home-")
-        with muse_home_override(home):
-            db = MuseDB(home / "muse.db")
+        with jhow_home_override(home):
+            db = JhowDB(home / "jhow.db")
             try:
                 s_main = db.get_or_create_active_session(self.main, source="companion")["id"]
                 s_side = db.get_or_create_active_session(self.side, source="companion")["id"]
@@ -63,13 +63,13 @@ class ChatSearchV2Test(unittest.TestCase):
                 s_desk = db.get_or_create_active_session(self.desk, source="companion")["id"]
                 s_cron = db.get_or_create_active_session(self.cron, source="cron")["id"]
 
-                # Overlapping message in BOTH MuseDB and ChatStore -> must deduplicate by (chat_id, turn_id, role)
+                # Overlapping message in BOTH JhowDB and ChatStore -> must deduplicate by (chat_id, turn_id, role)
                 db.append_message(
                     s_main, self.main, "user", "Perplexity 风格引用与 perplexity 检索对比", turn_id="t1",
                 )
                 self._add(self.main, "user_message", "Perplexity 风格引用与 perplexity 检索对比", 1000, turn_id="t1")
 
-                # Message ONLY in MuseDB (tests FTS5 trigram + CJK LIKE path directly)
+                # Message ONLY in JhowDB (tests FTS5 trigram + CJK LIKE path directly)
                 db.append_message(
                     s_side, self.side, "assistant", "关于猫的饮食和架构设计，建议用 Perplexity 风格引用。", turn_id="t2",
                 )
@@ -85,7 +85,7 @@ class ChatSearchV2Test(unittest.TestCase):
                 db.append_message(s_cron, self.cron, "assistant", "cron hidden Perplexity", turn_id="t6")
                 self._add(self.cron, "message", "cron hidden Perplexity", 6000, turn_id="t6")
 
-                # Card markup inside MuseDB must not false-match
+                # Card markup inside JhowDB must not false-match
                 db.append_message(s_main, self.main, "assistant", "看卡片\n```ui\n<div>SecretTokenXYZ</div>\n```", turn_id="t7")
 
                 # 1) Default scope="all": includes main + side (3 unique hits), excludes helper/desk/cron, zero dupes!
@@ -98,8 +98,8 @@ class ChatSearchV2Test(unittest.TestCase):
                 # Verify full backward-compatible + v2 fields and multi-match offsets
                 t1_hit = next(h for h in res_all["hits"] if h["turn_id"] == "t1")
                 self.assertEqual(t1_hit["key"], f"websocket:{self.main}")
-                self.assertEqual(t1_hit["title"], "主要聊天")
-                self.assertEqual(t1_hit["chat_title"], "主要聊天")
+                self.assertEqual(t1_hit["title"], "Chat principal")
+                self.assertEqual(t1_hit["chat_title"], "Chat principal")
                 self.assertTrue(t1_hit["main"])
                 self.assertEqual(t1_hit["helper"], "")
                 self.assertEqual(t1_hit["snippet"], t1_hit["text"])
@@ -118,7 +118,7 @@ class ChatSearchV2Test(unittest.TestCase):
 
                 res_helpers = self.search_mod.search(self.store, "perplexity", self.main, scope="helpers", db=db)
                 self.assertEqual(len(res_helpers["hits"]), 1)
-                self.assertEqual(res_helpers["hits"][0]["helper"], "研究员")
+                self.assertEqual(res_helpers["hits"][0]["helper"], "Pesquisador")
 
                 # 3) Single-chat filter (including websocket: prefix) & role filter ("user" / "reply")
                 res_chat = self.search_mod.search(
@@ -129,7 +129,7 @@ class ChatSearchV2Test(unittest.TestCase):
                 res_user = self.search_mod.search(self.store, "perplexity", self.main, role="user", db=db)
                 self.assertEqual([(h["turn_id"], h["role"]) for h in res_user["hits"]], [("t1", "user")])
 
-                # 4) 1-char CJK LIKE query via MuseDB + ChatStore
+                # 4) 1-char CJK LIKE query via JhowDB + ChatStore
                 res_cjk = self.search_mod.search(self.store, "猫", self.main, db=db)
                 self.assertEqual({h["turn_id"] for h in res_cjk["hits"]}, {"t2", "t3"})
                 for h in res_cjk["hits"]:
@@ -137,7 +137,7 @@ class ChatSearchV2Test(unittest.TestCase):
                     s, e = h["matches"][0]
                     self.assertEqual(h["snippet"][s:e], "猫")
 
-                # 5) Card UI markup excluded even from MuseDB hits
+                # 5) Card UI markup excluded even from JhowDB hits
                 self.assertEqual(self.search_mod.search(self.store, "SecretTokenXYZ", self.main, db=db)["hits"], [])
 
                 # 6) Limit + more flag
@@ -186,7 +186,7 @@ class TtsApiTest(unittest.TestCase):
     def test_tts_available_and_synthesize_caching_and_errors(self) -> None:
         from companion.media import MediaStore, child_file
 
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             adapter = SimpleNamespace(media=MediaStore(Path(tmp) / "companion"))
 
             # Empty / card-only text -> 400
@@ -196,14 +196,14 @@ class TtsApiTest(unittest.TestCase):
 
             # tts_available checks edge_tts or OpenAI key
             with (
-                mock.patch("muse.media.tts._has_edge_tts", return_value=False),
-                mock.patch("muse.media._common.get_secret", return_value=""),
-                mock.patch("muse.media._common.load_media_section", return_value={}),
+                mock.patch("jhow.media.tts._has_edge_tts", return_value=False),
+                mock.patch("jhow.media._common.get_secret", return_value=""),
+                mock.patch("jhow.media._common.load_media_section", return_value={}),
             ):
                 self.assertFalse(self.tts_api.tts_available())
             with (
-                mock.patch("muse.media.tts._has_edge_tts", return_value=True),
-                mock.patch("muse.media._common.load_media_section", return_value={}),
+                mock.patch("jhow.media.tts._has_edge_tts", return_value=True),
+                mock.patch("jhow.media._common.load_media_section", return_value={}),
             ):
                 self.assertTrue(self.tts_api.tts_available())
 
@@ -214,7 +214,7 @@ class TtsApiTest(unittest.TestCase):
                 Path(output_path).write_bytes(b"ID3-FAKE-MP3-AUDIO-DATA")
                 return {"success": True, "file_path": output_path, "provider": provider or "edge"}
 
-            with mock.patch("muse.media.tts.text_to_speech", side_effect=fake_tts):
+            with mock.patch("jhow.media.tts.text_to_speech", side_effect=fake_tts):
                 first = self.tts_api.synthesize(
                     adapter, {"text": "**你好**，这是一条朗读测试。", "provider": "edge", "voice": "zh-CN-XiaoxiaoNeural"},
                 )
@@ -225,7 +225,7 @@ class TtsApiTest(unittest.TestCase):
                 self.assertEqual(len(calls), 1)
                 self.assertFalse(adapter.media.root.exists())
 
-                # Cache file created under <MUSE_HOME>/cache/audio/tts_<hash>.mp3
+                # Cache file created under <JHOW_HOME>/cache/audio/tts_<hash>.mp3
                 audio_files = list((Path(tmp) / "cache" / "audio").glob("tts_*.mp3"))
                 self.assertEqual(len(audio_files), 1)
                 self.assertEqual(audio_files[0].read_bytes(), b"ID3-FAKE-MP3-AUDIO-DATA")
@@ -248,7 +248,7 @@ class TtsApiTest(unittest.TestCase):
 
             # Failure raises TtsError(503) with Chinese message
             with mock.patch(
-                "muse.media.tts.text_to_speech",
+                "jhow.media.tts.text_to_speech",
                 return_value={"success": False, "error": "edge-tts package is not installed"},
             ):
                 with self.assertRaises(self.tts_api.TtsError) as fail_cm:
@@ -273,7 +273,7 @@ class FollowupsTest(unittest.TestCase):
 
         code_sugs = self.followups.heuristic_followups("帮我写排序", "```python\ndef sort_items(a):\n    return sorted(a)\n```")
         self.assertEqual(len(code_sugs), 3)
-        self.assertTrue(any("测试" in s or "代码" in s for s in code_sugs))
+        self.assertTrue(any("teste" in s or "código" in s for s in code_sugs))
 
         cite_sugs = self.followups.heuristic_followups(
             "调研一下方案",
@@ -281,19 +281,19 @@ class FollowupsTest(unittest.TestCase):
             sources=[{"id": 1, "title": "Paper", "url": "https://example.com"}],
         )
         self.assertEqual(len(cite_sugs), 3)
-        self.assertTrue(any("来源" in s or "摘要" in s for s in cite_sugs))
+        self.assertTrue(any("fontes" in s or "verificação" in s for s in cite_sugs))
 
         cmp_sugs = self.followups.heuristic_followups("对比方案 A 和方案 B 优缺点", "方案 A 更便宜，方案 B 更稳。")
         self.assertEqual(len(cmp_sugs), 3)
-        self.assertTrue(any("方案" in s for s in cmp_sugs))
+        self.assertTrue(any("recomendação" in s or "custos" in s or "opção" in s for s in cmp_sugs))
 
         step_sugs = self.followups.heuristic_followups("怎么部署？", "1. 安装依赖\n2. 初始化配置\n3. 启动服务")
         self.assertEqual(len(step_sugs), 3)
-        self.assertTrue(any("第一步" in s or "清单" in s for s in step_sugs))
+        self.assertTrue(any("passo" in s or "checklist" in s for s in step_sugs))
 
         sum_sugs = self.followups.heuristic_followups("帮我总结这篇文档", "以上是会议纪要核心提炼。")
         self.assertEqual(len(sum_sugs), 3)
-        self.assertTrue(any("结论" in s or "口语" in s for s in sum_sugs))
+        self.assertTrue(any("conclusões" in s or "linguagem" in s for s in sum_sugs))
 
     def test_quick_model_llm_timeout_fallback_and_lru_cache(self) -> None:
         self.store.append(
@@ -333,7 +333,7 @@ class FollowupsTest(unittest.TestCase):
                 "_resolve_quick_model_target",
                 return_value={"provider": "m-fast", "model": "gpt-4o-mini"},
             ),
-            mock.patch("muse.llm.auxiliary.async_call_llm", side_effect=fake_llm) as mock_llm,
+            mock.patch("jhow.llm.auxiliary.async_call_llm", side_effect=fake_llm) as mock_llm,
         ):
             r1 = asyncio.run(self.followups.get_followups(self.store, self.chat_id, turn_id="t-1"))
             self.assertEqual(r1["chat_id"], self.chat_id)
@@ -359,12 +359,12 @@ class FollowupsTest(unittest.TestCase):
                 "_resolve_quick_model_target",
                 return_value={"provider": "m-fast", "model": "gpt-4o-mini"},
             ),
-            mock.patch("muse.llm.auxiliary.async_call_llm", side_effect=failing_llm),
+            mock.patch("jhow.llm.auxiliary.async_call_llm", side_effect=failing_llm),
         ):
             r2 = asyncio.run(self.followups.get_followups(self.store, self.chat_id))
             self.assertEqual(r2["turn_id"], "t-2")
             self.assertEqual(len(r2["suggestions"]), 3)
-            self.assertTrue(any("测试" in s or "代码" in s for s in r2["suggestions"]))
+            self.assertTrue(any("teste" in s or "código" in s for s in r2["suggestions"]))
 
         # 3) LRU cap enforcement (128 entries)
         for i in range(self.followups.CACHE_MAX_SIZE + 10):
@@ -390,12 +390,12 @@ class IntelHttpRoutesTest(unittest.TestCase):
         real_followups.clear_cache()
         self.addCleanup(real_followups.clear_cache)
 
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             folder = Path(tmp) / "companion-http"
             folder.mkdir(parents=True, exist_ok=True)
             web_dist = folder / "web-dist"
             web_dist.mkdir(parents=True, exist_ok=True)
-            (web_dist / "companion.html").write_text("<!doctype html><title>Muse Bot</title>\n", encoding="utf-8")
+            (web_dist / "companion.html").write_text("<!doctype html><title>JHOW BOT</title>\n", encoding="utf-8")
 
             class _StubAdapter:
                 def __init__(self) -> None:
@@ -497,7 +497,7 @@ class IntelHttpRoutesTest(unittest.TestCase):
                     Path(output_path).write_bytes(b"ID3-HTTP-TTS-MP3")
                     return {"success": True, "file_path": output_path, "provider": provider or "edge"}
 
-                with mock.patch("muse.media.tts.text_to_speech", side_effect=fake_tts):
+                with mock.patch("jhow.media.tts.text_to_speech", side_effect=fake_tts):
                     t1 = client.post(
                         "/api/webui/companion/tts",
                         json={"text": "测试神经语音朗读。", "provider": "edge"},

@@ -6,7 +6,7 @@ import { useClient } from "@/providers/ClientProvider";
 
 import { readKnowledgeDocument, type KnowledgeDocumentDetail } from "./companion-api";
 import { fileSize } from "./fileKinds";
-import { MuseSheet } from "./muse/Sheet";
+import { JhowSheet } from "./jhow/Sheet";
 
 /**
  * Lazy-loaded modal sheet that fetches and displays original Knowledge Vault chunks
@@ -85,10 +85,10 @@ export function KnowledgeCitationSheet({
     });
   };
 
-  const title = detail?.document.title || label || "知识库原文分块";
+  const title = detail?.document.title || label || "Trecho da base de conhecimento";
 
   return (
-    <MuseSheet open={docId !== null} onClose={onClose} title={title}>
+    <JhowSheet open={docId !== null} onClose={onClose} title={title}>
       {docId && (
         <div className="flex flex-col gap-3 pb-3" data-testid="knowledge-citation-sheet">
           {detail?.document && (
@@ -98,10 +98,10 @@ export function KnowledgeCitationSheet({
                 style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
               >
                 <BookOpen className="h-3 w-3" aria-hidden="true" />
-                {detail.document.collection || "默认"}
+                {detail.document.collection || "Geral"}
               </span>
               <span>{detail.document.filename}</span>
-              <span>· {detail.chunks.length} 个分块</span>
+              <span>· {detail.chunks.length} fragmentos</span>
               <span>· {fileSize(detail.document.size_bytes)}</span>
             </div>
           )}
@@ -109,25 +109,25 @@ export function KnowledgeCitationSheet({
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-10 text-[13.5px] c-muted" role="status">
               <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-              正在加载原文分块…
+              Carregando fragmentos do texto original…
             </div>
           ) : error ? (
             <div className="c-card flex items-center gap-2 rounded-2xl p-3.5 text-[13px] c-danger" role="alert">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1">读取知识库文档失败：{error}</span>
+              <span className="min-w-0 flex-1">Falha ao ler o documento da base de conhecimento:{error}</span>
               <button
                 type="button"
                 onClick={() => loadDocument(docId)}
                 className="c-pressable rounded-full px-3 py-1 text-[12px] font-semibold"
                 style={{ background: "var(--c-fill)", color: "var(--c-text)" }}
               >
-                重试
+                Tentar novamente
               </button>
             </div>
           ) : !detail || detail.chunks.length === 0 ? (
-            <p className="c-muted py-8 text-center text-[13.5px]">该知识文档暂无可读分块</p>
+            <p className="c-muted py-8 text-center text-[13.5px]">Este documento de conhecimento ainda não tem fragmentos legíveis</p>
           ) : (
-            <ul className="flex flex-col gap-2.5" aria-label="知识库原文分块">
+            <ul className="flex flex-col gap-2.5" aria-label={"Fragmentos do texto original da base de conhecimento"}>
               {detail.chunks.map((chunk) => {
                 const key = `cite:${docId}:${chunk.chunk_index}`;
                 const isCopied = copiedKey === key;
@@ -139,10 +139,10 @@ export function KnowledgeCitationSheet({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate text-[13px] font-semibold">
-                        {chunk.heading || `第 ${chunk.chunk_index + 1} 段`}
+                        {chunk.heading || `Parágrafo ${chunk.chunk_index + 1} segmento`}
                       </span>
                       <span className="c-muted shrink-0 text-[11px] tabular-nums">
-                        分块 #{chunk.chunk_index + 1}
+                        Fragmento #{chunk.chunk_index + 1}
                       </span>
                     </div>
                     <p className="whitespace-pre-wrap break-words text-[13.5px] leading-relaxed">
@@ -160,21 +160,21 @@ export function KnowledgeCitationSheet({
                         ) : (
                           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
-                        {isCopied ? "已复制" : "复制片段"}
+                        {isCopied ? "Copiado" : "Copiar trecho"}
                       </button>
                       {onQuoteToAsk && (
                         <button
                           type="button"
                           onClick={() => {
-                            const header = chunk.heading ? `[知识库 · ${title} / ${chunk.heading}]` : `[知识库 · ${title}]`;
+                            const header = chunk.heading ? `[Base de conhecimento · ${title} / ${chunk.heading}]` : `[Base de conhecimento · ${title}]`;
                             const quote = `${header}\n${chunk.content.trim().slice(0, 600)}`;
                             onClose();
-                            onQuoteToAsk(quote, `结合「${title}」的这段内容，`);
+                            onQuoteToAsk(quote, `Combinar com este trecho de «${title}»`);
                           }}
                           className="c-primary inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-[12px] font-semibold"
                         >
                           <MessageSquareQuote className="h-3.5 w-3.5" aria-hidden="true" />
-                          引用去提问
+                          Citar para perguntar
                         </button>
                       )}
                     </div>
@@ -185,6 +185,6 @@ export function KnowledgeCitationSheet({
           )}
         </div>
       )}
-    </MuseSheet>
+    </JhowSheet>
   );
 }

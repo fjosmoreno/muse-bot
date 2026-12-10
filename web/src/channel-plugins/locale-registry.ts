@@ -11,7 +11,7 @@ type ChannelMessagesModule = {
 
 type ChannelMessagesLoader = () => Promise<ChannelMessagesModule>;
 
-// Messaging channels (and their translations) are not part of Muse Bot.
+// Messaging channels (and their translations) are not part of JHOW BOT.
 const modules: Record<string, () => Promise<ChannelMessagesModule>> = {};
 
 const loadersByChannel = new Map<

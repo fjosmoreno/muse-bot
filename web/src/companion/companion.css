@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Jhow Display";
+  src: url("/fonts/orbitron.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
 /* Companion mode: a warm, texting look whose colors follow the companion's own look.
    These defaults are the orange cat's palette (warm porcelain); theme.ts computes the same
    tokens from any other avatar's color at runtime. Components only reference the classes below. */
@@ -14,6 +21,7 @@
 }
 
 .companion {
+  --font-display: "Jhow Display", "Orbitron", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --c-bg: #f8f3ef;
   --c-surface: #fffefd;
   --c-surface-elevated: #ffffff;
@@ -36,11 +44,11 @@
   --c-bubble-agent: #fffefd;
   --c-bubble-user: #322822;
   --c-bubble-user-text: #fbf5f2;
-  --c-primary: #bd5a02;
-  --c-primary-text: #ffffff;
+  --c-primary: #8BFF3C;
+  --c-primary-text: #07120a;
   /* The companion's own color, for small touches (online dot ring, highlights). */
-  --c-accent: #e67f3b;
-  --c-accent-soft: #fee1d1;
+  --c-accent: #8BFF3C;
+  --c-accent-soft: #dfffd0;
   /* Secondary buttons, icon chips, inset tracks. */
   --c-fill: #efe7e0;
   --c-tab-selected: #eee6df;
@@ -57,7 +65,7 @@
   --c-scrim: rgb(30 24 20 / 0.36);
   --c-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* nanoMuse's token names for the screens ported from it, following the companion's colors:
+  /* nanoJhow's token names for the screens ported from it, following the companion's colors:
      its blue accent is the companion's primary, its black "ink" (selected tab, send) too. */
   --om-bg: var(--c-bg);
   --om-surface: var(--c-surface);
@@ -103,10 +111,10 @@
   --c-bubble-agent: #231d19;
   --c-bubble-user: #703f1f;
   --c-bubble-user-text: #faf4f1;
-  --c-primary: #ed8642;
-  --c-primary-text: #1b1511;
-  --c-accent: #fb9250;
-  --c-accent-soft: #422615;
+  --c-primary: #8BFF3C;
+  --c-primary-text: #07120a;
+  --c-accent: #A5FF6A;
+  --c-accent-soft: #16330f;
   --c-fill: #2e2622;
   --c-tab-selected: #2f2723;
   --c-segment: #0d0806;
@@ -198,7 +206,7 @@
   outline-offset: 2px;
 }
 
-/* Flat, as on nanoMuse: its replies are paper with a hairline edge; the user's are ink. */
+/* Flat, as on nanoJhow: its replies are paper with a hairline edge; the user's are ink. */
 .companion .c-bubble-agent {
   background: var(--c-sheen), var(--c-glass-soft);
   color: var(--c-text);
@@ -612,7 +620,7 @@
   .companion .animate-pulse { animation: none !important; }
 }
 
-/* nanoMuse's motion (vendor/nanomuse-web/web/src/index.css): sheets rise, the face breathes. */
+/* nanoJhow's motion (vendor/nanojhow-web/web/src/index.css): sheets rise, the face breathes. */
 @keyframes om-sheet { from { transform: translateY(100%); } to { transform: none; } }
 .companion .sheet-in { animation: om-sheet 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes om-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -635,3 +643,146 @@
 
 /* 动态: links in a post read as the companion color, not underlined. */
 .companion .feed-body a { color: var(--c-primary); text-decoration: none; font-weight: 500; }
+
+
+/* JHOW BOT brand: a sharper, more technical display voice on headings and the companion name. */
+.companion h1,
+.companion h2,
+.companion h3,
+.companion .font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.015em;
+}
+
+.companion ::selection {
+  background: rgb(139 255 60 / 0.28);
+}
+
+
+/* JHOW alive: a floating face with a breathing neon ring. */
+@keyframes jhow-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes jhow-ring {
+  0%,100% { box-shadow: 0 0 14px 2px rgb(139 255 60 / .35); }
+  50% { box-shadow: 0 0 28px 7px rgb(139 255 60 / .55); }
+}
+.jhow-face { animation: jhow-float 3.2s ease-in-out infinite; }
+.jhow-face-ring { animation: jhow-ring 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .jhow-face, .jhow-face-ring { animation: none; }
+}
+
+
+/* Chat agent rig: the layered JHOW face, blinking and looking around. */
+.jhow-rig { position: relative; display: block; flex: none; overflow: visible; contain: layout paint; transform: translateZ(0); }
+.jhow-rig-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center 45%; pointer-events: none; user-select: none; backface-visibility: hidden; }
+.jhow-rig-head-group { position: absolute; inset: 0; transform-origin: 50% 53%; will-change: transform; }
+.jhow-rig-arm-left { transform-origin: 27.9% 56.7%; will-change: transform; }
+.jhow-rig-arm-right { transform-origin: 72.1% 56.7%; will-change: transform; }
+.jhow-rig-eyes { transform-origin: 50% 50%; }
+.jhow-rig-lids { transform: scaleY(0); transform-origin: 50% 0%; }
+@media (prefers-reduced-motion: reduce) {
+  .jhow-rig-head-group, .jhow-rig-arm-left, .jhow-rig-arm-right, .jhow-rig-eyes { transform: none !important; }
+  .jhow-rig-lids { transform: scaleY(0) !important; }
+}
+
+/* Home connections: two slow marquee rows of service logos. */
+.jhow-connections{width:100%;max-width:900px;margin-top:26px;padding:16px 0 2px;text-align:left}
+.jhow-connections>header{display:flex;align-items:end;justify-content:space-between;gap:18px;padding:0 4px 12px}
+.jhow-connections__eyebrow{font:700 10px/1 ui-monospace,monospace;letter-spacing:.24em;color:var(--c-primary)}
+.jhow-connections h3{margin:7px 0 0;font:700 18px/1.15 system-ui,sans-serif;letter-spacing:-.03em}
+.jhow-connections header p{max-width:410px;margin:0;color:var(--c-muted);font-size:11.5px;line-height:1.5}
+.jhow-connections header b{color:var(--c-text);font-weight:650}
+.jhow-connections__viewport{position:relative;overflow:hidden;border:1px solid var(--c-border);border-radius:18px;background:color-mix(in oklab,var(--c-surface) 82%,transparent);padding:12px 0;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.jhow-connections__row{display:flex;width:max-content;gap:10px;padding:3px 0;animation:jhow-connections-scroll 36s linear infinite}
+.jhow-connections__row+.jhow-connections__row{margin-top:8px;animation-direction:reverse;animation-duration:44s;opacity:.72}
+.jhow-connections__viewport:hover .jhow-connections__row{animation-play-state:paused}
+.jhow-connection{display:flex;align-items:center;gap:7px;min-width:max-content;padding:5px 9px 5px 5px;border:1px solid var(--c-border);border-radius:12px;background:var(--c-surface)}
+.jhow-connection__tile{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:#fff;box-shadow:0 1px 4px #0001;overflow:hidden}
+.jhow-connection__tile img{width:18px;height:18px;object-fit:contain}
+.jhow-connection__tile b{font:800 13px/1 system-ui;color:currentColor}
+.jhow-connection small{font:600 10.5px/1 system-ui;color:var(--c-text);white-space:nowrap}
+.jhow-connections footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 4px 0;color:var(--c-muted);font-size:10.5px}
+.jhow-connections footer span:last-child{margin-left:auto}
+.jhow-connections .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.dot--native{background:#0F9D58}.dot--mcp{background:#EA4B71}.dot--browser{background:#4285F4}
+@keyframes jhow-connections-scroll{to{transform:translateX(-50%)}}
+@media (max-width:700px){.jhow-connections>header{display:block}.jhow-connections header p{margin-top:8px}.jhow-connections footer span:last-child{display:none}}
+@media (prefers-reduced-motion:reduce){.jhow-connections__row{animation:none}.jhow-connections__viewport{overflow-x:auto}}
+
+/* ── Apple-grade chat polish, keeping the existing structure ───────────────── */
+.companion {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background:
+    radial-gradient(90% 55% at 50% -10%, rgb(255 255 255 / .75), transparent 70%),
+    radial-gradient(60% 40% at 100% 20%, rgb(200 255 61 / .07), transparent 70%),
+    var(--c-bg);
+}
+.companion ::selection { background: rgb(200 255 61 / .38); color: var(--c-text); }
+.companion .c-bubble-text {
+  font-size: 15.5px;
+  line-height: 1.55;
+  letter-spacing: -.006em;
+}
+.companion .c-bubble-agent,
+.companion .c-bubble-user {
+  border-radius: 20px;
+  transition: box-shadow .25s cubic-bezier(.22,1,.36,1), transform .25s cubic-bezier(.22,1,.36,1);
+}
+.companion .c-bubble-agent {
+  background: rgb(255 254 252 / .92);
+  border: .5px solid rgb(30 24 20 / .09);
+  box-shadow: 0 1px 1px rgb(30 24 20 / .03), 0 8px 26px -14px rgb(30 24 20 / .28);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+.companion .c-bubble-user {
+  background: linear-gradient(145deg, #3a3029, #251e19);
+  border: .5px solid rgb(255 255 255 / .10);
+  box-shadow: 0 1px 1px rgb(30 24 20 / .06), 0 10px 24px -14px rgb(30 24 20 / .5);
+}
+.companion .c-bubble-text :is(p, ul, ol):first-child { margin-top: 0; }
+.companion .c-bubble-text :is(p, ul, ol):last-child { margin-bottom: 0; }
+.companion .c-bubble-text :not(pre) > code {
+  border-radius: 6px;
+  padding: .15em .38em;
+  background: rgb(30 24 20 / .055);
+}
+.companion .c-card {
+  border-radius: 18px;
+  border-color: rgb(30 24 20 / .07);
+  background: rgb(255 254 252 / .86);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+.companion .c-composer-shell {
+  border-radius: 26px !important;
+  border: .5px solid rgb(30 24 20 / .13) !important;
+  background: rgb(255 254 252 / .82) !important;
+  box-shadow:
+    0 1px 1px rgb(30 24 20 / .04),
+    0 12px 28px -14px rgb(30 24 20 / .30),
+    0 32px 70px -30px rgb(30 24 20 / .24) !important;
+  backdrop-filter: blur(28px) saturate(1.45);
+}
+.companion .c-composer-shell:focus-within {
+  border-color: rgb(139 255 60 / .62) !important;
+  box-shadow:
+    0 0 0 3px rgb(139 255 60 / .16),
+    0 12px 28px -14px rgb(30 24 20 / .30) !important;
+}
+.companion textarea { font-size: 16px !important; line-height: 1.45 !important; letter-spacing: -.01em; }
+.companion button, .companion a { -webkit-tap-highlight-color: transparent; }
+.companion :is(button, a, textarea):focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--c-primary) 75%, black);
+  outline-offset: 2px;
+}
+.companion .c-glass-panel {
+  background: rgb(255 254 252 / .78) !important;
+  backdrop-filter: blur(24px) saturate(1.35);
+  border: .5px solid rgb(30 24 20 / .10);
+  box-shadow: 0 18px 48px -22px rgb(30 24 20 / .35);
+}
+.companion .c-rise { animation-timing-function: cubic-bezier(.22,1,.36,1) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .companion .c-bubble-agent, .companion .c-bubble-user, .companion .c-composer-shell { transition: none; }
+}

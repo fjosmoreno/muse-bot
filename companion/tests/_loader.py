@@ -1,8 +1,8 @@
 """Loads the companion's modules for a test, cut off from real user data.
 
 Each call gets fresh copies of the modules in a package of its own whose ``paths`` module points at
-a new temporary folder, and ``MUSE_HOME`` defaults to an isolated temporary directory so nothing a
-test writes reaches ``muse-home`` or ``hermes-home``. Runs 100% standalone without any ``hermes/``
+a new temporary folder, and ``JHOW_HOME`` defaults to an isolated temporary directory so nothing a
+test writes reaches ``jhow-home`` or ``hermes-home``. Runs 100% standalone without any ``hermes/``
 source tree.
 """
 
@@ -42,7 +42,7 @@ def temp_dir(prefix: str = "companion-test-") -> Path:
 def _setup_test_paths() -> None:
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
-    os.environ.setdefault("MUSE_HOME", str(temp_dir("companion-muse-home-")))
+    os.environ.setdefault("JHOW_HOME", str(temp_dir("companion-jhow-home-")))
 
 
 _setup_test_paths()

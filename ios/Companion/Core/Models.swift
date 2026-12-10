@@ -126,7 +126,7 @@ struct CitationSource: Identifiable, Codable, Equatable, Sendable {
 
     var displayDomain: String {
         if !domain.isEmpty { return domain }
-        if isKnowledge { return "知识库" }
+        if isKnowledge { return "Base de conhecimento" }
         if let host = URL(string: url)?.host, !host.isEmpty {
             return host.hasPrefix("www.") && host.count > 4 ? String(host.dropFirst(4)) : host
         }
@@ -470,7 +470,7 @@ struct ChatSummary: Identifiable, Codable, Equatable, Sendable {
 
     var displayTitle: String {
         let trimmed = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "新的旁聊" : trimmed
+        return trimmed.isEmpty ? "Nova conversa paralela" : trimmed
     }
 
     init(
@@ -573,7 +573,7 @@ struct PinnedKnowledgeContextItem: Identifiable, Codable, Equatable, Sendable {
     var collection: String
     var chars: Int
 
-    init(id: String, title: String = "", collection: String = "默认", chars: Int = 0) {
+    init(id: String, title: String = "", collection: String = "Padrão", chars: Int = 0) {
         self.id = id
         self.title = title
         self.collection = collection
@@ -583,8 +583,8 @@ struct PinnedKnowledgeContextItem: Identifiable, Codable, Equatable, Sendable {
     init(json: JSONValue) {
         self.init(
             id: json["id"].nonemptyString ?? "",
-            title: json["title"].nonemptyString ?? "知识库文档",
-            collection: json["collection"].nonemptyString ?? "默认",
+            title: json["title"].nonemptyString ?? "Documentos da base",
+            collection: json["collection"].nonemptyString ?? "Padrão",
             chars: json["chars"].intValue ?? 0
         )
     }

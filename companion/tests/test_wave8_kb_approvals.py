@@ -18,7 +18,7 @@ from unittest import mock
 from starlette.testclient import TestClient
 
 from _loader import chat_store, temp_dir  # noqa: E402
-from muse.paths import muse_home_override
+from jhow.paths import jhow_home_override
 from test_auth_devices import _companion_pkg
 
 
@@ -44,7 +44,7 @@ class _FakeAdapter:
         self.reports: list[tuple[str, str]] = []
 
     def companion_name(self) -> str:
-        return "伙伴"
+        return "Parceiro"
 
     async def emit_approval_updated(self, record) -> None:
         self.emitted.append((record.id, record.status))
@@ -129,7 +129,7 @@ class ApprovalExpiryAndGrantTests(unittest.TestCase):
         self.assertEqual(decided.status, self.mod.REJECTED)
         self.assertFalse(self._granted())
 
-        # 执行成功：写入 24h 授权。
+        # 执行成功：写入 24h chave。
         ok = self._mail_card()
         with mock.patch.object(self.approvals, "_execute_record", mock.AsyncMock(return_value='{"ok": true}')):
             decided = asyncio.run(self.approvals.decide(ok.id, True, "24h"))
@@ -240,7 +240,7 @@ class KnowledgeContentEditTests(unittest.TestCase):
         self.kb = knowledge
 
     def test_update_content_rechunks_and_reindexes_fts(self):
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             doc = self.kb.ingest_bytes("notes.md", "# 旧章节\n\n旧词ALPHAQX 只在旧版本里出现。".encode("utf-8"))
             self.assertTrue(self.kb.search_knowledge("ALPHAQX"))
             paragraphs = [f"第{idx}段：新词BRAVOZK 的详细说明，" + "补充描述内容。" * 40 for idx in range(8)]
@@ -274,7 +274,7 @@ class KnowledgeContentEditTests(unittest.TestCase):
             self.assertEqual(n_chunks, updated["chunk_count"])
 
     def test_update_content_validation_errors(self):
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             doc = self.kb.ingest_bytes("plain.txt", "原始文本内容".encode("utf-8"))
             with self.assertRaisesRegex(ValueError, "不能为空"):
                 self.kb.update_content(doc["id"], "   \n\t  ")
@@ -296,7 +296,7 @@ class KnowledgeContentEditTests(unittest.TestCase):
                 self.kb.update_content(docx["id"], "试图改写")
 
     def test_update_content_scrubs_url_secrets(self):
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             doc = self.kb.ingest_bytes("links.md", "链接备忘".encode("utf-8"))
             updated = self.kb.update_content(
                 doc["id"], "接口 https://api.example.invalid/v1?api_key=PLACEHOLDERVALUE123 备忘"
@@ -307,7 +307,7 @@ class KnowledgeContentEditTests(unittest.TestCase):
             self.assertEqual(updated["content_sha256"], hashlib.sha256(content.encode("utf-8")).hexdigest())
 
     def test_read_reconstructs_legacy_documents_without_body(self):
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             paragraphs = [f"段落{idx}：" + "可检索的知识正文。" * 30 for idx in range(6)]
             text = "# 总标题\n\n" + "\n\n".join(paragraphs)
             doc = self.kb.ingest_bytes("legacy.md", text.encode("utf-8"))
@@ -370,7 +370,7 @@ class KnowledgeContentWsTests(unittest.TestCase):
     def test_ws_update_content_and_read(self):
         from companion.modules import knowledge
 
-        with tempfile.TemporaryDirectory() as tmp, muse_home_override(tmp):
+        with tempfile.TemporaryDirectory() as tmp, jhow_home_override(tmp):
             doc = knowledge.ingest_bytes("memo.md", "# 备忘\n\n旧内容CHARLIEWQ".encode("utf-8"))
             docx = knowledge.ingest_bytes("sheet.docx", _minimal_docx("不可编辑的正文"))
             with TestClient(self.app, client=("127.0.0.1", 51234), base_url="http://127.0.0.1:8766") as client:

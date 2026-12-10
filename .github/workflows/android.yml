@@ -1,6 +1,6 @@
 name: Build Android
 
-# The Android app (android/): an installable APK when Android files change (or manually), under Artifacts → muse-bot-android,
+# The Android app (android/): an installable APK when Android files change (or manually), under Artifacts → jhow-bot-android,
 # plus a live Android 14 (API 34) KVM emulator end-to-end verification job (install, cold start, pairing, share intent, 0 crashes).
 on:
   workflow_dispatch:
@@ -77,7 +77,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0, node24
         with:
-          name: muse-bot-android
+          name: jhow-bot-android
           path: android/dist/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -159,7 +159,7 @@ jobs:
           fi
           "$SDK/emulator/emulator" -list-avds
           "$SDK/emulator/emulator" -list-avds | grep -qx "test"
-      - name: Boot Android 34 emulator, start live musebot server, and run E2E checks
+      - name: Boot Android 34 emulator, start live jhow server, and run E2E checks
         run: |
           set -euo pipefail
           export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
@@ -168,11 +168,11 @@ jobs:
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           export PATH="$JAVA_HOME/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
           OUT_DIR="$GITHUB_WORKSPACE/android/build/e2e-artifacts"
-          MUSE_E2E_HOME="/tmp/muse-android-e2e"
-          rm -rf "$OUT_DIR" "$MUSE_E2E_HOME"
-          mkdir -p "$OUT_DIR" "$MUSE_E2E_HOME/companion"
+          JHOW_E2E_HOME="/tmp/jhow-android-e2e"
+          rm -rf "$OUT_DIR" "$JHOW_E2E_HOME"
+          mkdir -p "$OUT_DIR" "$JHOW_E2E_HOME/companion"
 
-          cat > "$MUSE_E2E_HOME/companion/companion.json" <<'EOF'
+          cat > "$JHOW_E2E_HOME/companion/companion.json" <<'EOF'
           {
             "schema_version": 1,
             "name": "伙伴",
@@ -182,7 +182,7 @@ jobs:
           }
           EOF
 
-          "$GITHUB_WORKSPACE/.venv/bin/musebot" serve --host 127.0.0.1 --port 8766 --home "$MUSE_E2E_HOME" > "$OUT_DIR/musebot-server.log" 2>&1 &
+          "$GITHUB_WORKSPACE/.venv/bin/jhow" serve --host 127.0.0.1 --port 8766 --home "$JHOW_E2E_HOME" > "$OUT_DIR/jhow-server.log" 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true; adb emu kill 2>/dev/null || true' EXIT
 
@@ -196,8 +196,8 @@ jobs:
             sleep 1
           done
           if [ "$SERVER_READY" -ne 1 ]; then
-            echo "ERROR: musebot serve did not become ready on port 8766" >&2
-            cat "$OUT_DIR/musebot-server.log" >&2 || true
+            echo "ERROR: jhow serve did not become ready on port 8766" >&2
+            cat "$OUT_DIR/jhow-server.log" >&2 || true
             exit 1
           fi
 
@@ -232,7 +232,7 @@ jobs:
             --apk "$APK_PATH" \
             --server-port 8766 \
             --pair-code "$PAIR_LINK" \
-            --server-home "$MUSE_E2E_HOME" \
+            --server-home "$JHOW_E2E_HOME" \
             --out-dir "$OUT_DIR" \
             --emulator-pid "$EMULATOR_PID" \
             --emulator-log "$OUT_DIR/emulator.log"
@@ -240,13 +240,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0, node24
         with:
-          name: muse-bot-android-e2e
+          name: jhow-bot-android-e2e
           path: |
             android/build/e2e-artifacts/*.png
             android/build/e2e-artifacts/*.xml
             android/build/e2e-artifacts/logcat.txt
             android/build/e2e-artifacts/summary.json
             android/build/e2e-artifacts/emulator.log
-            android/build/e2e-artifacts/musebot-server.log
+            android/build/e2e-artifacts/jhow-server.log
           if-no-files-found: warn
           retention-days: 14

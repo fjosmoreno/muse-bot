@@ -1,10 +1,10 @@
-"""换形象 by describing it, as Muse does: the user says what the companion should look like (in the
+"""换形象 by describing it, as Jhow does: the user says what the companion should look like (in the
 main chat, "把虚拟形象改为……"), and the companion draws it with the image model set in 模型.
 
 First four candidates are drawn at once and shown in the chat as a card of pictures; the user picks
 one (``avatar_pick``), and the rest is made from that one. One character, full-body on a plain background in the app's style (soft, rounded,
 a simple friendly face, like the default cat Adam); then the same character in two more moods,
-drawn from that first picture so it stays recognisably the same (Muse keeps one look across every
+drawn from that first picture so it stays recognisably the same (Jhow keeps one look across every
 expression the same way, from a single reference picture). The background is cut away, the three
 pictures become one look in the avatar library (``avatars``, kind "image", with ``working`` and
 ``happy`` moods the app shows while it works and when it is pleased), copies go to 资源库, and the
@@ -76,7 +76,7 @@ def make(description: str, name: str = "", reference: str = "", edit_current: bo
             raise ValueError("不能用这个文件做参考图")
     reference = reference if reference and Path(reference).is_file() else ""
     if reference:
-        # First what the picture shows, in words (as Muse does): the drawing keeps to the details.
+        # First what the picture shows, in words (as Jhow does): the drawing keeps to the details.
         details = _details_of(reference)
         if details:
             description = f"{description}. Details from the reference picture: {details}"[:1200]
@@ -252,7 +252,7 @@ def _run_coro_sync(coro: Any) -> Any:
 
 def _details_of(picture: str) -> str:
     """The character in a reference picture, described for drawing it again."""
-    from muse.media.vision import vision_analyze_tool
+    from jhow.media.vision import vision_analyze_tool
 
     ask = (
         "Describe the main character in this picture for an illustrator who must redraw it faithfully: "
