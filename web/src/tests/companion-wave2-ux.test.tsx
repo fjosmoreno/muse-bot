@@ -274,7 +274,7 @@ describe("Wave 2 UX upgrades", () => {
       expect(extLink.getAttribute("href")).toBe("https://react.dev/reference");
       expect(extLink.getAttribute("target")).toBe("_blank");
 
-      fireEvent.click(screen.getByRole("button", { name: /\[2\] 知识库：项目规划/ }));
+      fireEvent.click(screen.getByRole("button", { name: /\[2\] Base de conhecimento：项目规划/ }));
       expect(screen.getByText("Fontes de referência (2）")).toBeTruthy();
       expect(screen.getByText("Entradas da base de conhecimento")).toBeTruthy();
       expect(screen.getByText("Fontes da web")).toBeTruthy();
@@ -311,7 +311,7 @@ describe("Wave 2 UX upgrades", () => {
     it("prefers Android native shareText on Android and downloads in browsers", async () => {
       expect(
         parseExportFilename("attachment; filename*=UTF-8''%E5%AF%B9%E8%AF%9D%201.md", "fallback", "c1"),
-      ).toBe("conversa 1.md");
+      ).toBe("对话 1.md");
 
       const shareText = vi.fn();
       const haptic = vi.fn();
@@ -699,7 +699,7 @@ describe("Wave 2 UX upgrades", () => {
       expect(haptic).toHaveBeenCalledWith("light");
 
       // Test unpinning and error handling branch
-      const unpinBtns = screen.getAllByRole("button", { name: "Cancelar fixação de" });
+      const unpinBtns = screen.getAllByRole("button", { name: "Desafixar" });
       reqMutation.mockRejectedValueOnce(new Error("pin failed"));
       fireEvent.click(unpinBtns[0]);
       expect(await screen.findByText("pin failed")).toBeTruthy();
@@ -936,7 +936,7 @@ describe("Wave 2 UX upgrades", () => {
       expect(onMessageAction).toHaveBeenCalledWith("copy", userMsg, "user");
       fireEvent.click(screen.getAllByRole("button", { name: "Citar" })[0]);
       fireEvent.click(screen.getByRole("button", { name: "Gerar novamente" }));
-      fireEvent.click(screen.getAllByRole("button", { name: "Excluir chave" })[0]);
+      fireEvent.click(screen.getAllByRole("button", { name: "Excluir" })[0]);
 
       // Inline edit error + cancel + Meta+Enter
       fireEvent.click(screen.getByRole("button", { name: "Editar e reenviar" }));
@@ -1015,7 +1015,7 @@ describe("Wave 2 UX upgrades", () => {
       expect(onRename).toHaveBeenCalledWith("s1", "新标题");
 
       fireEvent.click(screen.getByRole("button", { name: "Excluir este chat paralelo" }));
-      fireEvent.click(screen.getByRole("button", { name: "Excluir chave" }));
+      fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
       expect(onDelete).toHaveBeenCalledWith("s1");
     });
 
@@ -1119,7 +1119,7 @@ describe("Wave 2 UX upgrades", () => {
         const res = await exportThread("tok", "c1", { title: "Assunto" });
         expect(res.method).toBe("clipboard");
         expect(writeText).toHaveBeenCalledWith("# Fallback copy");
-        await expect(exportThread("tok", "c1")).rejects.toThrow("Falha na exportação (HTTP 500）");
+        await expect(exportThread("tok", "c1")).rejects.toThrow("Falha na exportação (HTTP 500)");
       } finally {
         throwingClick.mockRestore();
         URL.createObjectURL = origCreate;

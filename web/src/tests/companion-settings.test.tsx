@@ -51,28 +51,28 @@ const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 afterEach(cleanup);
 
 describe("SettingsScreen", () => {
-  it("opens pages with a back button that returns to um dispositivo já conectado abra Configurações, then to the chat", async () => {
+  it("opens pages with a back button that returns to Configurações, then to the chat", async () => {
     const onClose = open();
-    expect(title()).toBe("um dispositivo já conectado abra Configurações");
+    expect(title()).toBe("Configurações");
     await act(async () => {});
 
     fireEvent.click(await screen.findByRole("button", { name: /Dispositivos/ }));
     expect(title()).toBe("Dispositivos");
     await act(async () => {});
-    fireEvent.click(screen.getByRole("button", { name: "返回设置" }));
-    expect(title()).toBe("um dispositivo já conectado abra Configurações");
+    fireEvent.click(screen.getByRole("button", { name: "Voltar para Configurações" }));
+    expect(title()).toBe("Configurações");
     await act(async () => {});
 
-    fireEvent.click(screen.getByRole("button", { name: "Desativado" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("opened on a page directly, back leads to um dispositivo já conectado abra Configurações; Escape steps back too", async () => {
+  it("opened on a page directly, back leads to Configurações; Escape steps back too", async () => {
     const onClose = open("devices");
     expect(title()).toBe("Dispositivos");
     await act(async () => {});
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(title()).toBe("um dispositivo já conectado abra Configurações");
+    expect(title()).toBe("Configurações");
     await act(async () => {});
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalled();

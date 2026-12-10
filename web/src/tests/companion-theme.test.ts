@@ -14,9 +14,9 @@ describe("themeFromAccent", () => {
     }
   });
 
-  it("gives the orange cat an ivory page and amber buttons", () => {
+  it("gives the default lime look a pale page and readable buttons", () => {
     const { light } = themeFromAccent(DEFAULT_ACCENT);
-    expect(light["--c-bg"]).toMatch(/^#f[5-9a-f]f[0-9a-f]e[0-9a-f]$/);
+    expect(light["--c-bg"]).toBe("#f1f6f2");
     expect(contrast(light["--c-primary"], "#ffffff")).toBeGreaterThanOrEqual(4.5);
   });
 });

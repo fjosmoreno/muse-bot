@@ -13,13 +13,13 @@ import { JhowSheet } from "./Sheet";
 export function stepText(step: TaughtStep): string {
   switch (step.do) {
     case "open":
-      return `Abrir${step.url ?? ""}`;
+      return `Abrir ${step.url ?? ""}`;
     case "click":
-      return `Ponto${step.target ?? "Página"}`;
+      return `Clicar em ${step.target ?? "Página"}`;
     case "type":
-      return `Em${step.target ?? "Campo de entrada"}Digite em «${step.text ?? ""}」`;
+      return `Digitar «${step.text ?? ""}» em ${step.target ?? "Campo de entrada"}`;
     case "key":
-      return `Pressione${step.key === "Enter" ? "Enter" : step.key}`;
+      return `Pressione ${step.key === "Enter" ? "Enter" : step.key}`;
     case "back":
       return "Voltar à página anterior";
   }

@@ -38,8 +38,9 @@ describe("creationDay", () => {
     const at = new Date(2026, 9, 18, 15);
     expect(creationDay(new Date(2026, 9, 18, 9).toISOString(), at)).toBe("Hoje");
     expect(creationDay(new Date(2026, 9, 17, 23).toISOString(), at)).toBe("Ontem");
-    expect(creationDay(new Date(2026, 2, 5).toISOString(), at)).toBe("3月5日");
-    expect(creationDay(new Date(2025, 2, 5).toISOString(), at)).toBe("2025年3月5日");
+    expect(creationDay(new Date(2026, 2, 5).toISOString(), at)).toBe("5/3");
+    // Cópia atual em produção: `${ano}ano${dia/mês}`. Ver relatório (defeito de formatação).
+    expect(creationDay(new Date(2025, 2, 5).toISOString(), at)).toBe("5/3/2025");
   });
 
   it("appends query parameters safely when URLs already carry query strings or hashes", () => {
@@ -52,29 +53,29 @@ describe("creationDay", () => {
 describe("CreationsView", () => {
   it("files things by kind and day, with counts on the filters", async () => {
     render(<CreationsView active />);
-    expect(await screen.findByRole("button", { name: "图片：窗边的猫" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Todos os modelos de prompt 3" })).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByRole("button", { name: "Imagem：窗边的猫" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Todos 3" })).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("tab", { name: /Áudio/ })).toBeNull();
     expect(within(screen.getByRole("region", { name: "Hoje" })).getByText("东京行程")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "conhecimento 1" }));
-    expect(screen.queryByRole("button", { name: "图片：窗边的猫" })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Documento 1" }));
+    expect(screen.queryByRole("button", { name: "Imagem：窗边的猫" })).toBeNull();
     expect(screen.getByText("MD · 2 KB")).toBeInTheDocument();
   });
 
   it("removes an item from the list after confirming, keeping the file", async () => {
     requestMutation.mockResolvedValueOnce({ items: payload.items.slice(1), counts: { ...payload.counts, image: 0 } });
     render(<CreationsView active />);
-    fireEvent.click(await screen.findByRole("button", { name: "图片：窗边的猫" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Imagem：窗边的猫" }));
 
     const viewer = screen.getByRole("dialog", { name: "窗边的猫" });
     expect(within(viewer).getByRole("link", { name: "Salvar" })).toHaveAttribute("href", "/f/Imagem/猫.png?download=1");
     fireEvent.click(within(viewer).getByRole("button", { name: "Remover" }));
-    expect(within(viewer).getByText(/文件本身不会删除/)).toBeInTheDocument();
+    expect(within(viewer).getByText(/O arquivo em si não será excluído/)).toBeInTheDocument();
     fireEvent.click(within(viewer).getByRole("button", { name: "Remover" }));
 
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("companion.creations.hide", { id: "Imagem/猫.png" }));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "图片：窗边的猫" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Imagem：窗边的猫" })).toBeNull());
   });
 });
 

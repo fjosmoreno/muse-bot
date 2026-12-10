@@ -339,7 +339,7 @@ describe("Wave 3.1: Draft persistence, [Rascunho] badge, history recall, and cha
         />
       </ClientProvider>,
     );
-    expect(screen.getByTestId("composer-char-count")).toHaveTextContent("612 字");
+    expect(screen.getByTestId("composer-char-count")).toHaveTextContent("612 caracteres");
   });
 });
 
@@ -421,7 +421,7 @@ describe("Wave 3.2: Canvas Live Edit Mode, Split View, In-Place Save, and Refine
       act(() => {
         vi.advanceTimersByTime(260);
       });
-      const iframe = within(pane).getByTitle("HTML 预览：交互原型") as HTMLIFrameElement;
+      const iframe = within(pane).getByTitle("Pré-visualização HTML:交互原型") as HTMLIFrameElement;
       expect(iframe.getAttribute("srcdoc")).toContain("实时修改版");
       vi.useRealTimers();
 
@@ -461,7 +461,7 @@ describe("Wave 3.2: Canvas Live Edit Mode, Split View, In-Place Save, and Refine
       // Refine carries edited source as quote
       fireEvent.click(within(pane).getByRole("button", { name: "Deixar o parceiro continuar aprimorando" }));
       expect(onRefine).toHaveBeenCalledWith(
-        "请帮我继续完善「交互原型」：",
+        "Por favor, me ajude a continuar melhorando「交互原型」：",
         expect.stringContaining("<h1>第三版</h1>"),
       );
 
@@ -680,7 +680,7 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
       }),
     );
 
-    fireEvent.click(within(popover).getByRole("radio", { name: "高" }));
+    fireEvent.click(within(popover).getByRole("radio", { name: "Alto" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.chats.change", {
         id: "c1",
@@ -781,7 +781,7 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
     expect(within(items[0]).getByTestId("drawer-pin-icon")).toBeInTheDocument();
 
     // Quick pin toggle
-    fireEvent.click(screen.getByRole("button", { name: "置顶「普通讨论」" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fixar「普通讨论」" }));
     expect(onPinChat).toHaveBeenCalledWith("c-normal", true);
 
     // Prune empty button
@@ -792,7 +792,7 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
     expect(screen.queryByText("历史归档")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Arquivados \(1\)/ }));
     expect(screen.getByText("历史归档")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "取消归档「历史归档」" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar arquivamento「历史归档」" }));
     expect(onArchiveChat).toHaveBeenCalledWith("c-archived", false);
 
     // SideChatSheet pin/archive actions
@@ -892,7 +892,7 @@ describe("Wave 3.4: GFM Table Toolbar and Long-Reply Outline / Collapse", () => 
     );
     await screen.findByText("正文介绍。");
 
-    const outlineBtn = screen.getByRole("button", { name: /Índice \(3 节\)/ });
+    const outlineBtn = screen.getByRole("button", { name: /Índice \(3 seções\)/ });
     fireEvent.click(outlineBtn);
     const nav = screen.getByTestId("reply-outline-nav");
     expect(within(nav).getByRole("button", { name: "第一章 背景" })).toBeInTheDocument();
@@ -979,7 +979,7 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
     const onQuoteToAsk = vi.fn();
 
     renderWithClient(<KnowledgeVault active onQuoteToAsk={onQuoteToAsk} />);
-    const openBtn = await screen.findByRole("button", { name: "阅读「设计规范」全部章节分块" });
+    const openBtn = await screen.findByRole("button", { name: "Ler「设计规范」todos os capítulos em blocos" });
     expect(screen.getByText(/Importar obra/)).toBeInTheDocument();
 
     fireEvent.click(openBtn);
@@ -1003,7 +1003,7 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
     fireEvent.click(within(chunks[1]).getByRole("button", { name: "Citar para perguntar" }));
     expect(onQuoteToAsk).toHaveBeenCalledWith(
       expect.stringContaining("[Base de conhecimento · 设计规范 / 动效时长]"),
-      "结合「设计规范」的这段内容，",
+      "Combinar com este trecho de «设计规范»",
     );
 
     // Search hit card also offers Copiar trecho & Citar para perguntar
@@ -1045,11 +1045,11 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
     await screen.findByText("迭代计划");
 
     // First import
-    fireEvent.click(screen.getByRole("button", { name: "将「迭代计划」加入知识库" }));
-    expect(await screen.findByText(/已将「迭代计划」加入知识库/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar «迭代计划» à base de conhecimento" }));
+    expect(await screen.findByText(/«迭代计划» adicionado à base de conhecimento/)).toBeInTheDocument();
 
     // Second click re-imports with replace_existing: true
-    fireEvent.click(screen.getByRole("button", { name: "重新导入并覆盖「迭代计划」到知识库" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reimportar e substituir «迭代计划» na base de conhecimento" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenLastCalledWith("companion.knowledge.change", {
         action: "import_creation",
@@ -1057,7 +1057,7 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
         replace_existing: true,
       }),
     );
-    expect(await screen.findByText(/已覆盖更新知识库中的「迭代计划」/)).toBeInTheDocument();
+    expect(await screen.findByText("Base de conhecimento atualizada com «迭代计划」（3 blocos)")).toBeInTheDocument();
 
     // sectionRequest switches straight to Base de conhecimento
     rerender(
@@ -1159,14 +1159,14 @@ describe("Wave 3.6: UsagePanel Cache Savings Card and 14-Day SVG Stacked Trend C
 
     const cacheCard = await screen.findByTestId("usage-cache-savings-card");
     expect(cacheCard).toHaveTextContent("68%");
-    expect(cacheCard).toHaveTextContent("约 ¥1.45");
+    expect(cacheCard).toHaveTextContent("aprox. ¥1.45");
 
     const chart = screen.getByTestId("usage-daily-chart");
     expect(chart.querySelector("svg")).not.toBeNull();
     // Day 14 cost (1.68) already includes media_cost on backend; must NOT double-add 0.50 into 2.18.
     const latestDetail = screen.getByTestId("usage-day-detail");
     expect(latestDetail).toHaveTextContent("2026-11-27");
-    expect(latestDetail).toHaveTextContent("约 ¥1.68");
+    expect(latestDetail).toHaveTextContent("aprox. ¥1.68");
     expect(latestDetail).not.toHaveTextContent("¥2.18");
 
     // Hover/click/focus/keyboard an earlier day bar to inspect exact breakdown
@@ -1176,8 +1176,8 @@ describe("Wave 3.6: UsagePanel Cache Savings Card and 14-Day SVG Stacked Trend C
     fireEvent.keyDown(earlierBar, { key: "Enter" });
     fireEvent.click(earlierBar);
     const detail = screen.getByTestId("usage-day-detail");
-    expect(detail).toHaveTextContent("2026-11-15 · 3 solicitações");
-    expect(detail).toHaveTextContent("Nova entrada 8000 · cache 1.2 万 · Saída 4000");
+    expect(detail).toHaveTextContent("2026-11-15 · 3 requisição");
+    expect(detail).toHaveTextContent("Nova entrada 8000 · cache 12 mil · saída 4000");
 
     // Zero-activity day bar (backend sends cost: 0.0), sub-cent savings, and empty today period with 14-day analytics
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
@@ -1199,9 +1199,9 @@ describe("Wave 3.6: UsagePanel Cache Savings Card and 14-Day SVG Stacked Trend C
     renderWithClient(<UsagePanel active />);
     expect(await screen.findByText("Menos de 1 centavo")).toBeInTheDocument();
     expect(screen.getByTestId("usage-day-detail")).toHaveTextContent("Menos de 1 centavo");
-    expect(screen.getByText(/Abaixo você pode ver a tendência de uso dos últimos 14 天用量趋势/)).toBeInTheDocument();
+    expect(screen.getByText(/Abaixo você pode ver a tendência de uso dos últimos 14 dias e a economia com cache/)).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("usage-day-bar-2026-11-26"));
-    expect(screen.getByTestId("usage-day-detail")).toHaveTextContent("2026-11-26 · 0 solicitações");
+    expect(screen.getByTestId("usage-day-detail")).toHaveTextContent("2026-11-26 · 0 requisição");
     expect(screen.getByTestId("usage-day-detail")).not.toHaveTextContent("Menos de 1 centavo");
 
     // Standalone empty daily chart returns null cleanly
@@ -1242,9 +1242,9 @@ describe("Wave 3.5b: Knowledge reader error/retry and CompanionScreen desktop Cm
       .mockResolvedValueOnce({ document: emptyDoc, chunks: [] });
 
     renderWithClient(<KnowledgeVault active />);
-    fireEvent.click(await screen.findByRole("button", { name: "阅读「空白文档」全部章节分块" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ler「空白文档」todos os capítulos em blocos" }));
     const sheet = await screen.findByTestId("knowledge-reader-sheet");
-    expect(await within(sheet).findByRole("alert")).toHaveTextContent("读取分块失败：读取超时");
+    expect(await within(sheet).findByRole("alert")).toHaveTextContent("Falha ao ler blocos:读取超时");
 
     fireEvent.click(within(sheet).getByRole("button", { name: "Tentar novamente" }));
     expect(await within(sheet).findByText("Este documento não tem blocos legíveis no momento")).toBeInTheDocument();
@@ -1313,7 +1313,7 @@ describe("Wave 3.5b: Knowledge reader error/retry and CompanionScreen desktop Cm
 
     const capsule = screen.getByTestId("chat-model-capsule");
     expect(capsule).toHaveTextContent("pro");
-    expect(capsule).not.toHaveTextContent("· 高");
+    expect(capsule).not.toHaveTextContent("· Alto");
 
     fireEvent.click(capsule);
     const popover = screen.getByTestId("chat-model-popover");

@@ -103,7 +103,7 @@ describe("currentActivity", () => {
     expect(rawToolName("mcp__icloud-calendar__list_events", "icloud-calendar")).toBe("list_events");
     expect(rawToolName("mcp__google_workspace__list_files", "google-workspace")).toBe("list_files");
     expect(rawToolName("mcp_brave_search_web", "brave-search")).toBe("web");
-    expect(describeToolCall("mcp__icloud-calendar__create_event", { title: "周会" })).toBe("添加了日程「周会」");
+    expect(describeToolCall("mcp__icloud-calendar__create_event", { title: "周会" })).toBe("Adicionou o agendamento «周会」");
   });
 
   it("reports typing once reply text streams, thinking otherwise", () => {
@@ -234,7 +234,7 @@ describe("approvals", () => {
       ],
     });
     expect(approvalCallIds([clicks])).toEqual(["c-held"]);
-    expect(activityLog([], [], [clicks]).map((entry) => entry.title)).toEqual(["在网页上点了「下一页」"]);
+    expect(activityLog([], [], [clicks]).map((entry) => entry.title)).toEqual(["Clicou em « na página下一页」"]);
 
     const held = { ...approval("apv_9", "c-held", "pending"), tool_name: "mcp_browser_browser_click", arguments: { element: "提交订单" }, action: "browser_submit" };
     expect(approvalKind(held)).toBe("browser_submit");
@@ -265,7 +265,7 @@ describe("activityLog", () => {
     const job = { id: "j1", name: "Boletim matinal", state: { run_history: [{ run_at_ms: 200, status: "ok" }, { run_at_ms: 400, status: "error" }] } };
     expect(activityLog([approval], [job]).map((entry) => [entry.title, entry.status])).toEqual([
       ["Boletim matinal", "Ocorreu um erro"],
-      ["Enviar e-mail 给 sarah@example.com 「周六爬山」", "Concluído"],
+      ["Enviar e-mail Para sarah@example.com 「周六爬山」", "Concluído"],
       ["Boletim matinal", "Executado"],
     ]);
 
@@ -286,7 +286,7 @@ describe("activityLog", () => {
     };
     expect(activityLog([toStringApproval], [currentSchemaJob]).map((entry) => [entry.title, entry.status])).toEqual([
       ["晚报", "Ignorado"],
-      ["Enviar e-mail 给 a@example.com、b@example.com 「提醒」", "Concluído"],
+      ["Enviar e-mail Para a@example.com、b@example.com 「提醒」", "Concluído"],
       ["晚报", "Executado"],
     ]);
   });
@@ -308,8 +308,8 @@ describe("activityLog", () => {
     ];
     expect(activityLog([], [], messages).map((entry) => [entry.title, entry.status, entry.activity])).toEqual([
       ["Visualizou a página jma.go.jp", "", "read"],
-      ["添加了日程「爬山」", "", "app"],
-      ["搜索了「东京 十月 天气」", "", "search"],
+      ["Adicionou o agendamento «爬山」", "", "app"],
+      ["Pesquisou «东京 十月 天气」", "", "search"],
     ]);
   });
 });
@@ -320,6 +320,6 @@ describe("dayLabel", () => {
     expect(dayLabel(new Date(2026, 9, 20, 9, 5).getTime(), now)).toBe("Hoje 09:05");
     expect(dayLabel(new Date(2026, 9, 19, 20, 43).getTime(), now)).toBe("Ontem 20:43");
     expect(dayLabel(new Date(2026, 9, 21, 8, 30).getTime(), now)).toBe("Amanhã 08:30");
-    expect(dayLabel(new Date(2026, 9, 23, 8, 30).getTime(), now)).toBe("10月23日 08:30");
+    expect(dayLabel(new Date(2026, 9, 23, 8, 30).getTime(), now)).toBe("23/10 08:30");
   });
 });

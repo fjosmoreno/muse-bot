@@ -21,21 +21,21 @@ vi.mock("@/companion/companion-api", async (original) => ({
 beforeEach(() => requestMutation.mockReset());
 afterEach(cleanup);
 
-describe("um dispositivo já conectado abra Configurações → Permissões", () => {
+describe("Configurações → Permissões", () => {
   it("shows each kind's level in a dropdown, paying without Permitir, and changes one", async () => {
     requestMutation.mockResolvedValue({ kinds: [{ ...kinds[0], level: "ask" }, kinds[1]] });
     render(<PermissionLevels />);
-    fireEvent.click(await screen.findByRole("button", { name: "付款：询问我" }));
+    fireEvent.click(await screen.findByRole("button", { name: "付款：Pergunte-me" }));
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Proibido", "Pergunte-me"]);
     fireEvent.pointerDown(document.body); // a tap elsewhere puts the menu away
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "打开网页：允许" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir página web：Permitir" }));
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Proibido", "Pergunte-me", "Permitir"]);
     await act(async () => fireEvent.click(screen.getByRole("option", { name: "Pergunte-me" })));
     await vi.waitFor(() => expect(requestMutation).toHaveBeenCalledWith("companion.permissions.set", { kind: "browse", level: "ask" }));
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     // The page shows the level the server saved.
-    expect(await screen.findByRole("button", { name: "打开网页：询问我" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Abrir página web：Pergunte-me" })).toBeInTheDocument();
     expect(screen.queryByText(/不用再问/)).not.toBeInTheDocument();
   });
 });

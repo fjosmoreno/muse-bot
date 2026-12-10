@@ -98,7 +98,7 @@ describe("ModelPanel", () => {
     fireEvent.change(await screen.findByRole("combobox", { name: "Uso diário" }), { target: { value: "pro" } });
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("companion.models.update", { changes: { default: "pro" } }));
 
-    expect(await screen.findAllByText("DeepSeek · 思考高")).toHaveLength(1);
+    expect(await screen.findAllByText("DeepSeek · Pensando Alto")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: /^pro/ }));
     expect(onOpenModel).toHaveBeenCalledWith("pro");
   });
@@ -150,7 +150,7 @@ describe("model kinds", () => {
     );
     render(<ModelPanel active onOpenModel={() => {}} />);
     fireEvent.click(await screen.findByRole("radio", { name: "Imagem 2" }));
-    fireEvent.click(screen.getByRole("button", { name: "添加图像模型" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar modelo de imagem" }));
 
     const sheet = within(await screen.findByRole("dialog"));
     expect(await sheet.findByRole("button", { name: /智谱 GLM/ })).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe("model kinds", () => {
     fireEvent.click(sheet.getByRole("button", { name: /智谱 GLM/ }));
     expect(await screen.findByRole("radio", { name: /CogView-4/ })).toHaveAttribute("aria-checked", "true");
 
-    const add = screen.getByRole("button", { name: "Adicionar modelo de" });
+    const add = screen.getByRole("button", { name: "Adicionar" });
     expect(add).toBeDisabled();
     fireEvent.change(screen.getByPlaceholderText("Colar API key"), { target: { value: "k-123" } });
     fireEvent.click(add);
@@ -190,14 +190,14 @@ describe("subscriptions", () => {
     fireEvent.click(await sheet.findByRole("button", { name: /ChatGPT 订阅/ }));
 
     expect(sheet.queryByPlaceholderText("Colar API key")).toBeNull();
-    fireEvent.click(sheet.getByRole("button", { name: "用 ChatGPT Entrar com conta" }));
+    fireEvent.click(sheet.getByRole("button", { name: "Usar ChatGPT Entrar com conta" }));
     expect(await sheet.findByText("ABCD-1234")).toBeInTheDocument();
     expect(sheet.getByRole("link", { name: /Abrir página de login/ })).toHaveAttribute("href", "https://auth.openai.com/codex/device");
 
     expect(await sheet.findByText("Já conectado ChatGPT Conta", {}, { timeout: 4000 })).toBeInTheDocument();
     expect(await sheet.findByRole("radio", { name: /GPT-6 Sol/ })).toHaveAttribute("aria-checked", "true");
     expect(sheet.getByText("Cota de membro")).toBeInTheDocument();
-    fireEvent.click(sheet.getByRole("button", { name: "Adicionar modelo de" }));
+    fireEvent.click(sheet.getByRole("button", { name: "Adicionar" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.models.add", { kind: "text", vendor: "chatgpt", model: "gpt-6-sol", api_key: "" }, 60_000),
     );
@@ -230,8 +230,8 @@ describe("ModelDetail", () => {
     requestMutation.mockResolvedValue(payload);
     render(<ModelDetail name="pro" />);
 
-    expect(await screen.findByRole("radio", { name: "高" })).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(screen.getByRole("radio", { name: "Desativado" }));
+    expect(await screen.findByRole("radio", { name: "Alto" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "Fechar" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.models.update", { changes: { presets: { pro: { reasoning_effort: "none" } } } }),
     );
@@ -258,8 +258,8 @@ describe("ModelDetail", () => {
 
 describe("usage numbers", () => {
   it("reads like a person would say them", () => {
-    expect([formatTokens(980), formatTokens(123_456), formatTokens(250_000_000)]).toEqual(["980", "12.3 万", "2.5 亿"]);
-    expect([formatCost(null), formatCost(0.004), formatCost(1.234)]).toEqual([null, "Menos de 1 centavo", "约 ¥1.23"]);
+    expect([formatTokens(980), formatTokens(123_456), formatTokens(250_000_000)]).toEqual(["980", "123,5 mil", "250 milhões"]);
+    expect([formatCost(null), formatCost(0.004), formatCost(1.234)]).toEqual([null, "Menos de 1 centavo", "aprox. ¥1.23"]);
   });
 });
 
@@ -269,7 +269,7 @@ describe("Uso with some models unpriced", () => {
     const period = { by_model: [row("deepseek-flash", null), row("glm", 0.09)], by_source: { user: 2020 }, cost: 0.09 };
     fetchUsage.mockResolvedValue({ today: period, week: period });
     render(<UsagePanel active />);
-    expect(await screen.findByText("约 ¥0.09，不含 deepseek-flash（没填价格）")).toBeInTheDocument();
+    expect(await screen.findByText("aprox. ¥0.09，excluindo deepseek-flash（preço não preenchido）")).toBeInTheDocument();
   });
 });
 
@@ -277,14 +277,14 @@ describe("prices in their own style", () => {
   it("puts tokens, seconds, clips and pictures each in one short line", () => {
     expect(priceSummary({ unit: "mtok", rows: [{ spec: "", input: 2.1, output: 8.4, cached: 0.42 }] })).toEqual({
       main: "¥2.1 / ¥8.4",
-      rows: ["Acerto do cache ¥0.42"],
+      rows: ["Acerto de cache ¥0.42"],
     });
     expect(priceSummary({ unit: "second", rows: [{ spec: "768P", price: 0.26 }, { spec: "480P", price: 0.16 }] })).toEqual({
-      main: "¥0.16/秒起",
-      rows: ["768P ¥0.26/秒", "480P ¥0.16/秒"],
+      main: "¥0.16/segundosa partir de",
+      rows: ["768P ¥0.26/segundos", "480P ¥0.16/segundos"],
     });
-    expect(priceSummary({ unit: "video", rows: [{ spec: "768P·6秒", price: 1.35 }] })?.main).toBe("¥1.35/条");
-    expect(priceSummary({ unit: "image", rows: [{ spec: "", price: 0.025 }] })?.main).toBe("¥0.025/张");
+    expect(priceSummary({ unit: "video", rows: [{ spec: "768P·6秒", price: 1.35 }] })?.main).toBe("¥1.35/itens");
+    expect(priceSummary({ unit: "image", rows: [{ spec: "", price: 0.025 }] })?.main).toBe("¥0.025/itens");
     expect(priceSummary(null)).toBeNull();
   });
 });
@@ -302,9 +302,9 @@ describe("Uso of pictures and clips", () => {
     };
     fetchUsage.mockResolvedValue({ today: period, week: period });
     render(<UsagePanel active />);
-    expect(await screen.findByText("Executou 4 vídeos, total 16 秒")).toBeInTheDocument();
+    expect(await screen.findByText("Criou 4 vídeos, total 16 segundos")).toBeInTheDocument();
     expect(screen.getByText("Sem preço")).toBeInTheDocument();
-    expect(screen.getByText("约 ¥4.16，不含 画（没填价格）")).toBeInTheDocument();
+    expect(screen.getByText("aprox. ¥4.16，excluindo 画（preço não preenchido）")).toBeInTheDocument();
   });
 });
 
@@ -324,10 +324,10 @@ describe("Verificar ID e preço", () => {
     fireEvent.click(await screen.findByRole("button", { name: /MiniMax/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Verificar ID e preço/ }));
     expect(requestMutation).toHaveBeenCalledWith("companion.models.check", { vendor: "minimax", kind: "video" }, 150_000);
-    expect(screen.getByText(/LendoMiniMax官网的模型和价格/)).toBeInTheDocument();
+    expect(screen.getByText(/Lendo modelos e preços de MiniMax no site oficial/)).toBeInTheDocument();
     finish({ models: [lite, { ...old, missing: true }], checked: { at: Date.now() / 1000, sources: [] }, can_check: true });
-    expect(await screen.findByText("¥0.16/秒起")).toBeInTheDocument();
-    expect(screen.getByText("768P ¥0.26/秒 · 480P ¥0.16/秒")).toBeInTheDocument();
+    expect(await screen.findByText("¥0.16/segundosa partir de")).toBeInTheDocument();
+    expect(screen.getByText("768P ¥0.26/segundos · 480P ¥0.16/segundos")).toBeInTheDocument();
     expect(screen.getByText(/Verificado conforme o site oficial · Agora mesmo/)).toBeInTheDocument();
     expect(screen.getByText(/Não encontrei mais no site oficial/)).toBeInTheDocument();
   });
@@ -370,7 +370,7 @@ describe("Uso on a subscription", () => {
     render(<UsagePanel active />);
     expect(await screen.findAllByText("Cota de membro")).toHaveLength(2);
     // The headline and the clip: nothing left out of the estimate.
-    expect(screen.getAllByText("约 ¥0.50")).toHaveLength(2);
+    expect(screen.getAllByText("aprox. ¥0.50")).toHaveLength(2);
   });
 });
 

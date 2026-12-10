@@ -215,7 +215,7 @@ describe("ChatThread streaming cursor & screen-reader completion announcement", 
       <ChatThread items={chatItems(completedMessages, 1_700_000_010_000)} typing={false} routes={new Map()} onDecide={vi.fn()} companionName="小糯" />,
     );
     expect(container.querySelector("[data-streaming-cursor]")).toBeNull();
-    expect(screen.getByRole("status")).toHaveTextContent("小糯回复：试试桂花拿铁，暖胃又清香。");
+    expect(screen.getByRole("status")).toHaveTextContent("小糯: Resposta:试试桂花拿铁，暖胃又清香。");
   });
 });
 
@@ -229,12 +229,12 @@ describe("Interactive Brain memory notice pill & StatusSheet initialPane", () =>
     ];
     const items = chatItems(messages, 1_700_000_010_000);
     const memNotice = items.find((item) => item.type === "notice" && item.kind === "memory");
-    expect(memNotice).toMatchObject({ type: "notice", kind: "memory", text: "✓ 已记住：不吃香菜", note: "不吃香菜" });
+    expect(memNotice).toMatchObject({ type: "notice", kind: "memory", text: "✓ Lembrado: 不吃香菜", note: "不吃香菜" });
 
     const onOpenMemory = vi.fn();
     render(<ChatThread items={items} typing={false} routes={new Map()} onDecide={vi.fn()} onOpenMemory={onOpenMemory} />);
 
-    const pillButton = screen.getByRole("button", { name: "✓ 已记住：不吃香菜，查看记忆" });
+    const pillButton = screen.getByRole("button", { name: "✓ Lembrado: 不吃香菜，ver memória" });
     expect(pillButton).toBeInTheDocument();
     fireEvent.click(pillButton);
     expect(onOpenMemory).toHaveBeenCalledTimes(1);
@@ -296,7 +296,7 @@ describe("MessageActions timestamp, Composer tactile controls, and motion-reduce
     const timeEl = screen.getByTestId("message-timestamp");
     expect(timeEl.tagName).toBe("TIME");
     expect(timeEl).toHaveTextContent(dayLabel(ts + 5_000));
-    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["Citar", "Copiar", "Ouvir", "Gerar novamente", "Excluir chave"]);
+    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["Citar", "Copiar", "Ouvir", "Gerar novamente", "Excluir"]);
   });
 
   it("triggers subtle haptic feedback on Composer send and stop, and applies motion-reduce to skeletons", async () => {
@@ -441,7 +441,7 @@ describe("Scroll-to-latest pill & jump-to-message from search hits", () => {
       />,
     );
 
-    const unreadPill = screen.getByRole("button", { name: "Voltar ao mais recente1 nova(s) resposta(s)" });
+    const unreadPill = screen.getByRole("button", { name: "Voltar ao mais recente,1 nova(s) resposta(s)" });
     expect(unreadPill).toHaveTextContent("1 nova(s) resposta(s)");
 
     fireEvent.click(unreadPill);

@@ -50,7 +50,7 @@ describe("HelpersScreen", () => {
     fetchHelpers.mockResolvedValue(payload([helper({ working: true })]));
     const onOpenChat = vi.fn();
     render(<HelpersScreen active onOpenChat={onOpenChat} />);
-    fireEvent.click(await screen.findByRole("button", { name: /记账.*在做/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /记账.*Trabalhando/ }));
     expect(onOpenChat).toHaveBeenCalledWith("c1");
   });
 
@@ -59,7 +59,7 @@ describe("HelpersScreen", () => {
     requestMutation.mockResolvedValue(payload([helper({ name: "新帮手", setup: true, chat_id: "c9" })], { opened: "c9" }));
     const onOpenChat = vi.fn();
     render(<HelpersScreen active onOpenChat={onOpenChat} />);
-    fireEvent.click(await screen.findByRole("button", { name: "novo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Novo" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Novo assistente" }));
     fireEvent.click(screen.getByRole("button", { name: /Conversando para configurar um novo ajudante/ }));
     await waitFor(() => expect(onOpenChat).toHaveBeenCalledWith("c9"));
@@ -71,7 +71,7 @@ describe("HelpersScreen", () => {
     requestMutation.mockResolvedValue(payload([helper({ name: "邮件分拣", setup: true, chat_id: "c8" })], { opened: "c8" }));
     const onOpenChat = vi.fn();
     render(<HelpersScreen active onOpenChat={onOpenChat} />);
-    fireEvent.click(await screen.findByRole("button", { name: "novo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Novo" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Novo assistente" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Do que o novo assistente é responsável" }), { target: { value: " 邮件分拣 " } });
     fireEvent.click(screen.getByRole("button", { name: /Criar e deixar ele propor um plano/ }));
@@ -84,7 +84,7 @@ describe("HelpersScreen", () => {
     requestMutation.mockResolvedValue(payload([helper({ name: "比价", chat_id: "c7" })], { opened: "c7" }));
     const onOpenChat = vi.fn();
     render(<HelpersScreen active onOpenChat={onOpenChat} />);
-    fireEvent.click(await screen.findByRole("button", { name: "novo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Novo" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Novo assistente" }));
     fireEvent.click(screen.getByRole("button", { name: /比价/ }));
     await waitFor(() => expect(onOpenChat).toHaveBeenCalledWith("c7"));
@@ -118,7 +118,7 @@ describe("the conversation list", () => {
     const now = new Date(2026, 9, 26, 21, 30);
     expect(chatTime(new Date(2026, 9, 26, 9, 5).getTime(), now)).toBe("09:05");
     expect(chatTime(new Date(2026, 9, 25, 9, 5).getTime(), now)).toBe("Ontem");
-    expect(chatTime(new Date(2026, 9, 1).getTime(), now)).toBe("10/1");
+    expect(chatTime(new Date(2026, 9, 1).getTime(), now)).toBe("1/10");
   });
 });
 
@@ -130,7 +130,7 @@ describe("habits", () => {
     render(<HelperProfileSheet chatId="c1" onClose={vi.fn()} onChanged={vi.fn()} onDeleted={vi.fn()} />);
     expect(await screen.findByText("行程别排太紧")).toBeInTheDocument();
     expect(screen.getByText(/Descoberto aos poucos/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "忘掉：行程别排太紧" }));
+    fireEvent.click(screen.getByRole("button", { name: "Esquecer:行程别排太紧" }));
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("companion.helpers.change", { action: "habit_remove", id: "h1", habit: "x1" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Contar um hábito a ele" }), { target: { value: "金额保留两位小数" } });
     fireEvent.click(screen.getByRole("button", { name: "Lembrar" }));
@@ -152,9 +152,9 @@ describe("deleting a helper", () => {
     fireEvent.pointerUp(row, { clientX: 180, clientY: 12 });
     fireEvent.click(row);
     expect(onOpenChat).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Excluir chave" }));
-    expect(screen.getByText("删除「记账」？")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: "Excluir chave" }).at(-1)!);
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
+    expect(screen.getByText("Excluir「记账」？")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Excluir" }).at(-1)!);
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("companion.helpers.change", { action: "delete", id: "h1" }));
   });
 });
@@ -184,7 +184,7 @@ describe("HelperProfileSheet", () => {
     render(<HelperProfileSheet chatId="c1" onClose={vi.fn()} onChanged={vi.fn()} onDeleted={vi.fn()} />);
     fireEvent.click(await screen.findByRole("button", { name: "Editar perfil" }));
     expect(screen.getByText("Do que ele cuida")).toBeInTheDocument();
-    expect(screen.getByText(/它每次做事都会照着这里来/)).toBeInTheDocument();
+    expect(screen.getByText(/Ele seguirá isto sempre que executar uma tarefa/)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("option", { name: "glm" })).toBeInTheDocument());
     fireEvent.change(screen.getByRole("combobox", { name: "Qual modelo usar" }), { target: { value: "glm" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
@@ -218,14 +218,14 @@ describe("helper routines and sharing", () => {
     fetchHelpers.mockResolvedValue(payload([]));
     requestMutation.mockResolvedValue(payload([helper({ name: "读书" })]));
     render(<HelpersScreen active onOpenChat={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "novo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Novo" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Importar configurações" }));
     const box = screen.getByRole("textbox", { name: "Configuração do ajudante" });
     fireEvent.change(box, { target: { value: "随便写的" } });
     expect(screen.getByText("Isto não parece ser uma configuração de ajudante.")).toBeInTheDocument();
     fireEvent.change(box, { target: { value: '看看这个：{"helper":1,"name":"读书","emoji":"📚","title":"每周读书笔记","instructions":"每周一本"}' } });
     fireEvent.click(screen.getByRole("button", { name: /Próximo/ }));
-    expect(screen.getByRole("textbox", { name: "um nome" })).toHaveValue("读书");
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("读书");
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.helpers.change", expect.objectContaining({ action: "create", name: "读书", title: "每周读书笔记" })),

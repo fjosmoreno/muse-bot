@@ -30,12 +30,12 @@ describe("long-press on a message", () => {
     expect(screen.getByText("那就周六吧")).toBeInTheDocument();
   });
 
-  it("offers Citar / Copiar / Excluir chave after holding, and says which message", () => {
+  it("offers Citar / Copiar / Excluir after holding, and says which message", () => {
     vi.useFakeTimers();
     const onAction = thread();
     fireEvent.pointerDown(screen.getByText("好，周六去。"), { button: 0, clientX: 10, clientY: 10 });
     act(() => vi.advanceTimersByTime(500));
-    fireEvent.click(screen.getByRole("menuitem", { name: /Excluir chave/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Excluir/ }));
     expect(onAction).toHaveBeenCalledWith("delete", expect.objectContaining({ id: "a" }), "reply");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });

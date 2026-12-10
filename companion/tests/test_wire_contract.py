@@ -414,11 +414,11 @@ class WireAndSeamContractTest(unittest.TestCase):
                 if line.strip() and not line.lstrip().startswith("#")
             )
 
-        # 1) jhow/ core kernel (top-level jhow/*.py) must stay strictly under 7,750 SLOC (Wave 8 slimming).
+        # 1) jhow/ core kernel (top-level jhow/*.py) stays under the documented 8,000 SLOC (AGENTS §2.1).
         kernel_files = sorted(jhow_root.glob("*.py"))
         self.assertGreaterEqual(len(kernel_files), 15)
         kernel_sloc = sum(count_sloc(p) for p in kernel_files)
-        self.assertLess(kernel_sloc, 7750, f"jhow/ core kernel SLOC ({kernel_sloc}) exceeds 7,750 budget")
+        self.assertLess(kernel_sloc, 8000, f"jhow/ core kernel SLOC ({kernel_sloc}) exceeds 8,000 budget")
         for p in kernel_files:
             self.assertLess(count_sloc(p), 980, f"{p.name} exceeds 980 SLOC kernel file budget")
         for sub in ("security/__init__.py", "security/log_privacy.py", "turn/__init__.py", "turn/helpers.py"):

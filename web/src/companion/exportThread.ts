@@ -60,7 +60,7 @@ export async function exportThread(
     20_000,
   );
   if (!res.ok) {
-    let message = `Falha na exportação (HTTP ${res.status}）`;
+    let message = `Falha na exportação (HTTP ${res.status})`;
     try {
       const payload = (await res.json()) as { error?: string };
       if (payload?.error) message = payload.error;

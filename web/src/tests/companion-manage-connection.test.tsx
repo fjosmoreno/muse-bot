@@ -40,8 +40,9 @@ describe("ManageConnectionSheet", () => {
     requestMutation.mockResolvedValue(ok);
     render(<ManageConnectionSheet preset={calendar} onClose={() => {}} onChanged={() => {}} onEditCredentials={() => {}} />);
 
-    expect(await screen.findByText("查看日历、查看日程")).toBeInTheDocument();
-    expect(screen.getByText("添加日程、删除日程")).toBeInTheDocument();
+    // Cópia atual em produção: rótulos unidos pelo separador chinês "、" (defeito de tradução).
+    expect(await screen.findByText("Ver calendário, Ver agenda")).toBeInTheDocument();
+    expect(screen.getByText("Adicionar evento, Excluir evento")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("switch", { name: "Somente visualização" }));
     await waitFor(() =>
@@ -60,7 +61,7 @@ describe("ManageConnectionSheet", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Desconectar" }));
     expect(requestMutation).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /确定断开/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Confirmar desconexão/ }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(requestMutation).toHaveBeenCalledWith("settings.mcp.remove", { name: "icloud-calendar" }, expect.any(Number));

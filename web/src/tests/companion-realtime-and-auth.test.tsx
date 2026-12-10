@@ -503,7 +503,7 @@ describe("CompanionApp token renewal retry, foreground check & ErrorBoundary", (
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByText(/页面出了一点小问题/)).toBeInTheDocument();
+    expect(screen.getByText(/Ocorreu um pequeno problema na página/)).toBeInTheDocument();
     shellBehavior.shouldThrow = false;
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     await act(async () => {

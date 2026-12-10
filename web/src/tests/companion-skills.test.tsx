@@ -31,14 +31,14 @@ describe("SkillsPanel", () => {
     render(<SkillsPanel onDraft={onDraft} onTeach={vi.fn()} />);
     expect(await screen.findByText("market data comparison")).toBeInTheDocument();
     expect(screen.queryByText("arxiv")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /integrado 1 个/ }));
+    fireEvent.click(screen.getByRole("button", { name: /integrado 1/ }));
     expect(screen.getByText("arxiv")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /market data comparison/ }));
     expect(requestMutation).toHaveBeenCalledWith("companion.skills.change", { action: "read", name: "market-data-comparison" });
     expect(await screen.findByRole("button", { name: "Editar etapas" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Usar uma vez" }));
-    expect(onDraft).toHaveBeenCalledWith("用「market-data-comparison」技能：");
+    expect(onDraft).toHaveBeenCalledWith("Usar a habilidade «market-data-comparison»:");
   });
 
   it("opens teaching from the top", async () => {
@@ -58,7 +58,11 @@ describe("TeachSheet", () => {
   ];
 
   it("words the steps", () => {
-    expect(steps.map(stepText)).toEqual(["Abrir https://kyfw.12306.cn", "点 按钮「查询」", "在输入框「密码」里输入「（密码，不记录）」"]);
+    expect(steps.map(stepText)).toEqual([
+      "Abrir https://kyfw.12306.cn",
+      "Clicar em 按钮「查询」",
+      "Digitar «（密码，不记录）» em 输入框「密码」",
+    ]);
   });
 
   it("turns the steps into a skill to read before saving it", async () => {
@@ -71,7 +75,7 @@ describe("TeachSheet", () => {
     expect(requestMutation).toHaveBeenCalledWith("companion.skills.change", { action: "draft", goal: "查高铁", steps }, 180_000);
     expect(await screen.findByRole("textbox", { name: "Nome da habilidade" })).toHaveValue("check-train");
     fireEvent.click(screen.getByRole("button", { name: "Salvar habilidade" }));
-    expect(await screen.findByText(/Aprendicheck-train」/)).toBeInTheDocument();
+    expect(await screen.findByText(/Aprendi "check-train"/)).toBeInTheDocument();
     expect(requestMutation).toHaveBeenLastCalledWith("companion.skills.change", expect.objectContaining({ action: "save", name: "check-train", new: true }));
   });
 });

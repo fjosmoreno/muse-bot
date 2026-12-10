@@ -236,7 +236,7 @@ class ContextAndCompactionTest(unittest.TestCase):
             msgs.append({"role": "tool", "tool_call_id": f"tc_{i}", "tool_name": "web_extract", "content": body})
             msgs.append({"role": "assistant", "content": f"done {i}"})
 
-        res = ContextCompactor(tier1_threshold=1_000).tier1_prune(msgs)
+        res = ContextCompactor(tier1_threshold=1_000, tier1_keep_recent_turns=4).tier1_prune(msgs)
         self.assertTrue(res.compacted)
         self.assertEqual(res.pruned_tool_outputs, 2)
         self.assertEqual(res.evicted_images, 2)
@@ -273,7 +273,7 @@ class ContextAndCompactionTest(unittest.TestCase):
                     self.assertEqual(older[-1]["role"], "assistant")
                     return "- 已汇总前 2 轮搜索与结论"
 
-                res = await ContextCompactor().tier2_compact(
+                res = await ContextCompactor(tier2_keep_recent_turns=4).tier2_compact(
                     rows, db=db, session_id=sid, chat_id="c1", turn_id="t5",
                     context_window=200, summarizer=fake_summarizer,
                     emit_event=lambda ev: asyncio.sleep(0, result=emitted.append(ev)),

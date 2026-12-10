@@ -379,7 +379,7 @@ class TriggerTestActionAndResourceLeakFixesTest(unittest.TestCase):
                 self.assertTrue(res_hook["ok"], res_hook)
                 tr_hook = res_hook["result"]["test_result"]
                 self.assertTrue(tr_hook["ok"])
-                self.assertIn("测试事件", tr_hook["message"])
+                self.assertIn("Evento de teste", tr_hook["message"])
                 self.assertIn("preview", tr_hook)
                 hook_saved = next(t for t in self.triggers_mod._read() if t["id"] == hook_trig["id"])
                 self.assertEqual(len(hook_saved["payload"]), 1)

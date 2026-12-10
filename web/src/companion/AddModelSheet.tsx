@@ -811,7 +811,7 @@ export function AddModelSheet({
               {!subscription && (checking || checkedAt || canCheck || priceUnitHint(listed.map((m) => m.price))) && (
                 <p className="c-muted -mt-0.5 text-[11.5px] leading-snug">
                   {checking
-                    ? `Lendo${vendor.name}Modelos e preços do site oficial, cerca de meio minuto…`
+                    ? `Lendo modelos e preços de ${vendor.name} no site oficial, cerca de meio minuto…`
                     : [
                         checkedAt ? `Verificado conforme o site oficial · ${ago(checkedAt.at)}` : canCheck ? "Ainda não conferido com o site oficial, modelos e preços podem não estar atualizados" : null,
                         priceUnitHint(listed.map((m) => m.price)),

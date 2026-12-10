@@ -67,7 +67,7 @@ export function creationDay(iso: string, now = new Date()): string {
   if (date.getTime() >= start.getTime()) return "Hoje";
   if (date.getTime() >= start.getTime() - dayMs) return "Ontem";
   const label = `${date.getDate()}/${date.getMonth() + 1}`;
-  return date.getFullYear() === now.getFullYear() ? label : `${date.getFullYear()}ano${label}`;
+  return date.getFullYear() === now.getFullYear() ? label : `${label}/${date.getFullYear()}`;
 }
 
 function extensionLabel(name: string): string {

@@ -238,6 +238,13 @@ export default defineConfig(({ mode }) => {
       globals: true,
       setupFiles: ["./src/tests/setup.ts"],
       include: ["src/**/*.{test,spec}.{ts,tsx}"],
+      // A suíte abre muitos módulos JSX e diagramas com import preguiçoso; num disco lento os 5 s
+      // padrão estouram quando o vitest roda vários arquivos em paralelo. O limite continua curto.
+      testTimeout: 20_000,
+      hookTimeout: 20_000,
+      // Metade dos núcleos: a suíte carrega muitos módulos e, num disco lento, rodar um arquivo por
+      // núcleo faz testes alheios ao defeito estourarem o tempo.
+      maxWorkers: 4,
       coverage: {
         provider: "v8",
         include: ["src/**/*.{ts,tsx}"],

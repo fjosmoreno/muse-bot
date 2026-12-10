@@ -628,9 +628,9 @@ describe("Wave 8 Bug 6 & Feature 6: KnowledgeVault race guard, delete-closes-rea
     await screen.findByText("可编辑笔记");
 
     // Start slow read for binaryDoc, close, then open editableDoc -> stale slow response must NOT overwrite.
-    fireEvent.click(screen.getByRole("button", { name: /阅读「只读PDF」/ }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "只读PDF" })).getByRole("button", { name: "Desativado" }));
-    fireEvent.click(screen.getByRole("button", { name: /阅读「可编辑笔记」/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Ler「只读PDF」/ }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "只读PDF" })).getByRole("button", { name: "Fechar" }));
+    fireEvent.click(screen.getByRole("button", { name: /Ler「可编辑笔记」/ }));
 
     await screen.findByText("旧内容正文");
     await act(async () => {
@@ -675,17 +675,17 @@ describe("Wave 8 Bug 6 & Feature 6: KnowledgeVault race guard, delete-closes-rea
     expect(screen.getByText("新增核心词 Wave8Token")).toBeInTheDocument();
 
     // Non-editable binary PDF hides Editar conteúdo button (reads document.editable === false).
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Desativado" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fechar" }));
     requestMutation.mockResolvedValueOnce({
       document: { ...binaryDoc, editable: false },
       chunks: [{ chunk_index: 0, heading: "第1页", content: "PDF 抽取文本" }],
     });
-    fireEvent.click(screen.getByRole("button", { name: /阅读「只读PDF」/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Ler「只读PDF」/ }));
     await screen.findByText("PDF 抽取文本");
     expect(screen.queryByTestId("knowledge-edit-content-btn")).toBeNull();
 
     // Deleting the currently open document automatically closes the reader sheet.
-    fireEvent.click(screen.getByRole("button", { name: /删除「只读PDF」/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Excluir「只读PDF」/ }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() => expect(screen.queryByTestId("knowledge-reader-sheet")).toBeNull());
 
@@ -796,8 +796,8 @@ describe("Wave 8 Feature 2: BookmarksSheet #tags filtering & multi-tag editing",
     await waitFor(() => expect(screen.queryByText("零耦合设计建议")).toBeNull());
     expect(screen.getByText("周五发版清单")).toBeInTheDocument();
 
-    // Back to Todos os modelos de prompt, edit bm1 tags: remove 重点, add 性能
-    fireEvent.click(within(tagFilter).getByRole("tab", { name: "Todos os modelos de prompt" }));
+    // Back to Todos, edit bm1 tags: remove 重点, add 性能
+    fireEvent.click(within(tagFilter).getByRole("tab", { name: "Todos" }));
     await screen.findByText("零耦合设计建议");
     fireEvent.click(screen.getByRole("button", { name: "Editar nota" }));
     const tagsEditor = screen.getByTestId("bookmark-tags-editor");

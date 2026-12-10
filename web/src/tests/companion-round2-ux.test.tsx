@@ -245,7 +245,7 @@ describe("GoalsScreen inline confirmation & proposal error feedback", () => {
       />,
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "用小糯的计划" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Usar小糯plano de" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("网络断开，没能更新计划");
   });
 });
@@ -275,7 +275,7 @@ describe("SoulMemoryPane race guard, dirty-edit prompt, and tidyMemory", () => {
     // Tidy memory action
     fireEvent.click(screen.getByRole("button", { name: "Organizar" }));
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("companion.memory.tidy", {}, 180_000));
-    expect(await screen.findByText("Organizou 2 处")).toBeInTheDocument();
+    expect(await screen.findByText("Organizou 2 locais")).toBeInTheDocument();
 
     // Dirty edit guard when switching tabs
     fireEvent.change(screen.getByRole("textbox", { name: "MEMORY.md" }), {
@@ -340,7 +340,7 @@ describe("AddModelSheet, PermissionLevels, DevicesPanel, and NotificationsAction
       </PageSheet>,
     );
 
-    const trigger = await screen.findByRole("button", { name: "运行命令：询问我" });
+    const trigger = await screen.findByRole("button", { name: "Executar comando：Pergunte-me" });
     expect(trigger).toHaveTextContent("Pergunte-me");
 
     fireEvent.click(trigger);
@@ -355,7 +355,7 @@ describe("AddModelSheet, PermissionLevels, DevicesPanel, and NotificationsAction
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole("option", { name: "Permitir" }));
     expect(await screen.findByText("保存权限失败")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "运行命令：询问我" })).toHaveTextContent("Pergunte-me");
+    expect(screen.getByRole("button", { name: "Executar comando：Pergunte-me" })).toHaveTextContent("Pergunte-me");
   });
 
   it("shows explicit error & retry in DevicesPanel when fetchDevices fails instead of claiming localhost", async () => {
@@ -406,7 +406,7 @@ describe("AddModelSheet, PermissionLevels, DevicesPanel, and NotificationsAction
       await act(async () => {
         vi.advanceTimersByTime(4_100);
       });
-      expect(screen.getByText(/后台通知服务未就绪/)).toBeInTheDocument();
+      expect(screen.getByText(/O serviço de notificações em segundo plano não está pronto/)).toBeInTheDocument();
     } finally {
       Object.defineProperty(window, "isSecureContext", { configurable: true, value: originalSecure });
       Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: originalSw });
@@ -454,7 +454,7 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
     expect(await screen.findByText("flux-schnell")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Verificar preço" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Excluir chave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.models.remove", { name: "flux-schnell" }),
@@ -507,7 +507,7 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
     expect(screen.queryByRole("button", { name: "按住说话" })).toBeNull();
     const skillBtn = await screen.findByRole("button", { name: /周报汇总/ });
     fireEvent.click(skillBtn);
-    expect(onChange).toHaveBeenCalledWith("用「周报汇总」技能帮我：");
+    expect(onChange).toHaveBeenCalledWith("Usar a habilidade «周报汇总» para me ajudar:");
   });
 
   it("renders IdeasView empty state when ideas list is empty", async () => {
@@ -527,13 +527,13 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
 
     try {
       render(<Onboarding companion={baseCompanion} onDone={vi.fn()} />);
-      await waitFor(() => expect(screen.getByLabelText("第 1 passos, total 6 步")).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByLabelText("Parágrafo 1 passos, total 6 passos")).toBeInTheDocument());
 
       const next = () => fireEvent.click(screen.getByRole("button", { name: /Iniciar|Próximo/ }));
       next(); // look
       next(); // personality
       next(); // model
-      expect(screen.getByText("先给小糯配一个对话模型")).toBeInTheDocument();
+      expect(screen.getByText("Primeiro dê um nome ao 小糯 e configure um modelo de conversa")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Selecionar e adicionar modelo" })).toBeInTheDocument();
 
       next(); // proactive
@@ -794,7 +794,7 @@ describe("ModelPanel, ApprovalCard, Composer, Onboarding, Viewer, StatusSheet & 
         </div>,
       );
 
-      expect(await screen.findByRole("alert")).toHaveTextContent("这一页没加载出来");
+      expect(await screen.findByRole("alert")).toHaveTextContent("Esta página não carregou");
       expect(screen.getByText("主聊天保持正常")).toBeInTheDocument();
 
       shouldFail = false;

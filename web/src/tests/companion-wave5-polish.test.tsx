@@ -229,11 +229,11 @@ describe("Wave 5.1: Prompt Snippets API, PromptsPanel, Settings & CommandPalette
     expect(onDraft).toHaveBeenCalledWith("请帮我润色以下文字，使其更自然清晰：\n");
 
     // Open new snippet sheet and test validation
-    fireEvent.click(screen.getByRole("button", { name: "novo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Novo" }));
     const sheet = await screen.findByTestId("snippet-editor-sheet");
     fireEvent.change(within(sheet).getByRole("textbox", { name: "Nome do prompt" }), { target: { value: "周报提炼" } });
     fireEvent.change(within(sheet).getByRole("textbox", { name: "Comando de ativação" }), { target: { value: "/stop" } });
-    expect(within(sheet).getByRole("alert")).toHaveTextContent("系统保留指令");
+    expect(within(sheet).getByRole("alert")).toHaveTextContent("/stop é um comando reservado do sistema");
 
     fireEvent.change(within(sheet).getByRole("textbox", { name: "Comando de ativação" }), { target: { value: "polish" } });
     expect(within(sheet).getByRole("alert")).toHaveTextContent("Já existe um comando com esse nome");
@@ -254,7 +254,7 @@ describe("Wave 5.1: Prompt Snippets API, PromptsPanel, Settings & CommandPalette
     );
 
     // 2-step delete
-    fireEvent.click(screen.getByRole("button", { name: "Excluir chave 周报提炼" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir 周报提炼" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.snippets.change", { action: "delete", id: "s3" }),
@@ -345,7 +345,7 @@ describe("Wave 5.2: Zero-secret Profile Backup export (Browser + Android) and dr
     expect(screen.getByTestId("backup-security-shield")).toHaveTextContent(".env");
 
     fireEvent.click(screen.getByRole("button", { name: "Apenas núcleo" }));
-    fireEvent.click(screen.getByRole("button", { name: /Exportação de backup com um clique (3 módulos)/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Exportação de backup com um clique \(3 módulos\)/ }));
 
     await screen.findByTestId("backup-export-result");
     expect(saveTextFile).toHaveBeenCalledWith(
@@ -360,7 +360,7 @@ describe("Wave 5.2: Zero-secret Profile Backup export (Browser + Android) and dr
     const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:backup");
     const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
     fireEvent.click(screen.getByRole("button", { name: "Selecionar tudo" }));
-    fireEvent.click(screen.getByRole("button", { name: /Exportação de backup com um clique (8 módulos)/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Exportação de backup com um clique \(8 módulos\)/ }));
     await waitFor(() => expect(createUrl).toHaveBeenCalled());
     await waitFor(() => expect(revokeUrl).toHaveBeenCalled(), { timeout: 3000 });
   });
@@ -397,7 +397,7 @@ describe("Wave 5.2: Zero-secret Profile Backup export (Browser + Android) and dr
       type: "application/json",
     });
     fireEvent.change(fileInput, { target: { files: [badSecretFile] } });
-    expect(await screen.findByRole("alert")).toHaveTextContent("疑似敏感密钥字段");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Campo suspeito de chave sensível");
     expect(requestMutation).not.toHaveBeenCalled();
 
     // 2. Wrong schema rejected
@@ -412,7 +412,7 @@ describe("Wave 5.2: Zero-secret Profile Backup export (Browser + Android) and dr
     fireEvent.change(fileInput, { target: { files: [validFile] } });
 
     const previewCard = await screen.findByTestId("backup-import-preview");
-    expect(previewCard).toHaveTextContent("5 项");
+    expect(previewCard).toHaveTextContent("5 itens");
     expect(previewCard).toHaveTextContent("帮手模型已回退默认");
 
     fireEvent.click(screen.getByRole("radio", { name: "Restauração com substituição" }));
@@ -513,7 +513,7 @@ describe("Wave 5.4: Feed search/filter/day-grouping/Viewer/like-race + Helpers &
     const yesterdayTs = now.getTime() - 86_400_000;
     expect(feedDayGroup(todayTs, now).label).toBe("Hoje");
     expect(feedDayGroup(yesterdayTs, now).label).toBe("Ontem");
-    expect(feedPostQuote({ id: "p", ts: todayTs, title: "标题", body: "Ver[官网](https://example.com)Detalhes", area: "ai", image: null, prompt: "" })).toContain("动态「标题」：查看官网详情");
+    expect(feedPostQuote({ id: "p", ts: todayTs, title: "标题", body: "Ver[官网](https://example.com)Detalhes", area: "ai", image: null, prompt: "" })).toContain("Dinâmica「标题」：Ver官网Detalhes");
 
     // Initial load error shows retry button instead of blank screen
     const onRetryLoad = vi.fn();
@@ -574,12 +574,12 @@ describe("Wave 5.4: Feed search/filter/day-grouping/Viewer/like-race + Helpers &
     expect(headings).toEqual(["Hoje", "Ontem"]);
 
     // Click image -> Viewer dialog opens
-    fireEvent.click(screen.getByRole("button", { name: "查看大图：大模型推理提速" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ver imagem ampliada:大模型推理提速" }));
     expect(await screen.findByRole("dialog", { name: "大模型推理提速" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Desativado" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
 
     // Side-chat deep discuss button
-    fireEvent.click(screen.getByRole("button", { name: "新开旁聊深聊：大模型推理提速" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir novo chat paralelo aprofundado:大模型推理提速" }));
     expect(onDiscussInSideChat).toHaveBeenCalledWith(postsData.posts[0]);
 
     // Rapid like -> unlike race: first stale response resolves AFTER second, must be ignored!
@@ -629,7 +629,7 @@ describe("Wave 5.4: Feed search/filter/day-grouping/Viewer/like-race + Helpers &
     // Search in HelpersScreen
     renderWithClient(<HelpersScreen active onOpenChat={vi.fn()} />);
     await screen.findByText("记账");
-    fireEvent.change(screen.getByRole("searchbox", { name: "Pesquisar ajudantes ou chats em grupo" }), { target: { value: "Tradução" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Pesquisar ajudantes ou chats em grupo" }), { target: { value: "翻译" } });
     expect(screen.queryByText("记账")).toBeNull();
     expect(screen.getByText("翻译官")).toBeInTheDocument();
     cleanup();
@@ -657,18 +657,18 @@ describe("Wave 5.4: Feed search/filter/day-grouping/Viewer/like-race + Helpers &
 
     // Delete helper failure surfaces alert and does NOT close sheet
     fireEvent.click(screen.getByRole("button", { name: "Excluir este assistente" }));
-    fireEvent.click(screen.getByRole("button", { name: "Excluir chave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("删除受限");
     expect(onClose).not.toHaveBeenCalled();
 
     // Edit shows invalid model warning
     fireEvent.click(screen.getByRole("button", { name: "Editar perfil" }));
-    expect(await screen.findByText(/O modelo da configuração original «removed-model」已不存在/)).toBeInTheDocument();
+    expect(await screen.findByText(/O modelo da configuração original «removed-model» não existe mais/)).toBeInTheDocument();
     cleanup();
 
     // GroupSheet dynamic max hint (max_group = 8 -> "选 2~8 个帮手")
     renderWithClient(<GroupSheet open group={null} onClose={vi.fn()} onSaved={vi.fn()} />);
-    expect(await screen.findByText(/选 2~8 个帮手/)).toBeInTheDocument();
+    expect(await screen.findByText(/Escolha de 2 a8 ajudantes/)).toBeInTheDocument();
   });
 
   it("renders group quick @ mention bar in LiveScreen and IdeasView quick actions (Fazer imediatamente / Preencher no campo de entrada / Definir como meta)", async () => {
@@ -843,7 +843,7 @@ describe("Wave 5.5: ProactivePanel quiet hours/timezone, ManageConnectionSheet, 
 
     // Re-test connection button
     fireEvent.click(screen.getByRole("button", { name: "Testar conexão novamente" }));
-    expect(await screen.findByText(/Teste de conexão aprovado 2 capacidades encontradas/)).toBeInTheDocument();
+    expect(await screen.findByText(/Teste de conexão aprovado, 2 capacidades encontradas/)).toBeInTheDocument();
     cleanup();
 
     // MoreServices hot_reload.ok === false still calls onChanged(payload)
@@ -857,10 +857,10 @@ describe("Wave 5.5: ProactivePanel quiet hours/timezone, ManageConnectionSheet, 
       <MoreServicesSheet open presets={[]} onClose={vi.fn()} onConnect={vi.fn()} onChanged={onChanged} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Adicionar um você mesmo" }));
-    fireEvent.change(screen.getByPlaceholderText("Por exemplo:notes"), { target: { value: "notes" } });
+    fireEvent.change(screen.getByPlaceholderText("Por exemplo: notes"), { target: { value: "notes" } });
     fireEvent.change(screen.getByPlaceholderText("https://example.com/mcp"), { target: { value: "https://example.com/mcp" } });
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar modelo de" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("已添加，但需稍后重连");
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Adicionado, mas 需稍后重连");
     expect(onChanged).toHaveBeenCalledTimes(1);
     cleanup();
 

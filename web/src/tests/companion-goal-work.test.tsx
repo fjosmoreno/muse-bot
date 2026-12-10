@@ -56,8 +56,8 @@ describe("a goal's work", () => {
     fireEvent.click(await screen.findByText("整理一份 MacBook 选购建议"));
     expect(screen.getByText(/AdamEm andamento · Pesquisando/)).toBeInTheDocument();
     const rows = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
-    const record = rows.filter((t) => /做出了文件|交给「比价」|做完了第 1 步/.test(t));
-    expect(record[0]).toMatch(/做出了文件/);
+    const record = rows.filter((t) => /Criou o arquivo|交给「比价」|做完了第 1 步/.test(t));
+    expect(record[0]).toMatch(/Criou o arquivo/);
     expect(record[2]).toMatch(/做完了第 1 步/);
     fireEvent.click(screen.getByRole("button", { name: /Criou o arquivo:MacBook 选购建议\.md/ }));
     expect(onOpenCreations).toHaveBeenCalled();

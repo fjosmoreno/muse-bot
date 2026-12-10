@@ -77,8 +77,8 @@ describe("files in the chat", () => {
     render(<FileCard item={{ kind: "file", url: "/api/media/a/b", name: "周末徒步计划.md" }} onOpen={onOpen} />);
     expect(screen.getByText("周末徒步计划")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/早上 7:30 出发/)).toBeInTheDocument());
-    expect(screen.getByText(/conhecimento · \d+(\.\d)? B/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("link", { name: "打开文档「周末徒步计划」" }));
+    expect(screen.getByText(/Documento · \d+(\.\d)? B/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Abrir Documento: «周末徒步计划»" }));
     expect(onOpen).toHaveBeenCalled();
   });
 
@@ -146,7 +146,7 @@ describe("files in the chat", () => {
     expect(empty).toEqual({ text: "", bytes: 0 });
 
     render(<FileCard item={{ kind: "file", url: "/api/media/a/empty.md", name: "空笔记.md" }} onOpen={vi.fn()} />);
-    expect(await screen.findByText("conhecimento · 0 B")).toBeInTheDocument();
+    expect(await screen.findByText("Documento · 0 B")).toBeInTheDocument();
   });
 });
 
@@ -196,7 +196,7 @@ describe("what it saved about the user", () => {
     ];
     const items = chatItems(messages, 5);
     const kinds = items.filter((item) => item.type !== "day").map((item) => (item.type === "notice" ? item.text : item.type));
-    expect(kinds).toEqual(["user", "reply", "✓ 已记住：不吃香菜", "user"]);
+    expect(kinds).toEqual(["user", "reply", "✓ Lembrado: 不吃香菜", "user"]);
   });
 });
 
@@ -249,16 +249,16 @@ describe("what a turn did", () => {
 
   it("shows how many steps and how long under the turn's reply, and lists them on a tap", () => {
     render(<ChatThread items={chatItems(messages, 80_000)} typing={false} routes={new Map()} onDecide={vi.fn()} />);
-    const chip = screen.getByRole("button", { name: /Executou 2 步 · Tempo 1 分 12 秒 · uma etapa falhou/ });
+    const chip = screen.getByRole("button", { name: /Executou 2 etapas · Tempo 1 minuto 12 segundos · uma etapa falhou/ });
     fireEvent.click(chip);
     expect(chip).toHaveAttribute("aria-expanded", "true");
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getByText(/(falhou)/)).toBeInTheDocument();
+    expect(screen.getByText(/\(falhou\)/)).toBeInTheDocument();
   });
 
   it("waits until the turn is over", () => {
     render(<ChatThread items={chatItems(messages, 80_000)} typing routes={new Map()} onDecide={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /Executou 2 步/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Executou 2 etapas/ })).not.toBeInTheDocument();
   });
 });
 
@@ -281,6 +281,6 @@ describe("a document while it is written", () => {
   it("is shown above the working line while it works", () => {
     const draft = { id: "p", name: "周末计划.md", content: "# 周末\n- 爬山", done: true };
     render(<ChatThread items={[]} typing draft={draft} routes={new Map()} onDecide={vi.fn()} />);
-    expect(screen.getByRole("status", { name: "已写好「周末计划」" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Escrito「周末计划」" })).toBeInTheDocument();
   });
 });

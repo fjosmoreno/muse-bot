@@ -356,7 +356,7 @@ export function ModelPanel({ active, onOpenModel }: { active: boolean; onOpenMod
                   value={settings.fixed ?? ""}
                   disabled={busy}
                   options={[
-                    { value: "", label: data.default ? `Padrão (${data.default}）` : "Padrão" },
+                    { value: "", label: data.default ? `Padrão (${data.default})` : "Padrão" },
                     ...names.map((name) => ({ value: name, label: name })),
                   ]}
                   onChange={(fixed) => void save({ fixed: fixed || null })}

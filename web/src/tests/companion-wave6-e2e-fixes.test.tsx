@@ -60,7 +60,7 @@ describe("Wave 6: Feed crash resilience, timestamp fallbacks, search input CSS, 
       posts: dirtyPosts,
     };
 
-    expect(feedPostQuote(dirtyPosts[0])).toBe("动态「」");
+    expect(feedPostQuote(dirtyPosts[0])).toBe("Dinâmica「」");
 
     const { container } = render(
       <ClientProvider client={mockClient} token="tok-w6">
@@ -100,8 +100,8 @@ describe("Wave 6: Feed crash resilience, timestamp fallbacks, search input CSS, 
     }
 
     // Seconds vs milliseconds compatibility
-    expect(ago(fiveMinAgoSec, nowMs)).toBe("5minutos");
-    expect(ago(nowMs - 5 * 60_000, nowMs)).toBe("5minutos");
+    expect(ago(fiveMinAgoSec, nowMs)).toBe("5 minutos");
+    expect(ago(nowMs - 5 * 60_000, nowMs)).toBe("5 minutos");
     expect(feedDayGroup(fiveMinAgoSec, now).label).toBe("Hoje");
     expect(feedDayGroup(yesterdaySec, now).label).toBe("Ontem");
 

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { describeCapabilities, SettingsScreen } from "@/companion/Settings";
@@ -183,7 +183,7 @@ describe("JhowDrawer multi-keyword search, centered snippets, and recent searche
     expect(search).toHaveBeenCalledWith("杭州 雨伞");
     expect(screen.getByText("杭州").tagName).toBe("B");
     expect(screen.getByText("雨伞").tagName).toBe("B");
-    expect(screen.getByText("我")).toBeInTheDocument();
+    expect(screen.getByText("Eu")).toBeInTheDocument();
     expect(screen.getByText("周末出行")).toBeInTheDocument();
 
     // Tapping a hit saves recent search and invokes onOpenHit(hit) unchanged
@@ -282,7 +282,7 @@ describe("SettingsScreen runtime capabilities & diagnostics", () => {
     expect(await screen.findByText("Equipe")).toBeInTheDocument();
     expect(await screen.findByText(/SenseVoice/)).toBeInTheDocument();
     expect(screen.getByText("Servidor não ativado")).toBeInTheDocument();
-    expect(screen.getByText(/遇到登录或验证码时可随时交给你接手/)).toBeInTheDocument();
+    expect(screen.getByText(/login ou código de verificação.*passar o controle para você/)).toBeInTheDocument();
   });
 });
 
@@ -361,7 +361,9 @@ describe("Secondary tabs cohesive empty states, error-retry cards, and active pr
     expect(await screen.findByText("Não foi possível carregar a lista de objetivos")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByText("学会游泳")).toBeInTheDocument();
-    expect(screen.getByText("Em andamento")).toBeInTheDocument();
+    // The list has its own static "Em andamento" section header; the live badge must be on the goal itself.
+    const goalCard = screen.getByText("学会游泳").closest('[data-testid="goal-card"]') as HTMLElement;
+    expect(within(goalCard).getByText("Em andamento")).toBeInTheDocument();
     cleanup();
 
     const emptyHelpers: HelpersPayload = { helpers: [], templates: [], max: 12, groups: [], max_group: 6 };
@@ -439,8 +441,8 @@ describe("SoulMemoryPane memory provenance and fade explanation", () => {
     render(<SoulMemoryPane />);
     fireEvent.click(screen.getByRole("button", { name: /MEMORY\.md/ }));
 
-    expect(await screen.findByText(/记忆来源与自然淡化/)).toBeInTheDocument();
-    expect(await screen.findByText(/1 itens escritos por você · 2 条自动提炼/)).toBeInTheDocument();
+    expect(await screen.findByText(/Origem da memória e desvanecimento natural/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 itens escritos por você · 2 \(extraído automaticamente\)/)).toBeInTheDocument();
     expect(screen.getAllByText("Escrito por você").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("Aprendido no chat")).toBeInTheDocument();
     expect(screen.getByText("Já desvanecido")).toBeInTheDocument();

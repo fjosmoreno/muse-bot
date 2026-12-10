@@ -238,7 +238,7 @@ describe("Wave 4.1: KnowledgeVault URL ingest, source backlink/refresh, and filt
     const urlInput = screen.getByRole("textbox", { name: "Cole o link da página para importar" });
     fireEvent.change(urlInput, { target: { value: "javascript:alert(1)" } });
     fireEvent.submit(screen.getByTestId("knowledge-url-form"));
-    expect(await screen.findByRole("alert")).toHaveTextContent("http:// 或 https://");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/começando com http:\/\/ ou https:\/\//);
     expect(requestMutation).not.toHaveBeenCalled();
 
     // Select collection "技术" + search query "FTS5"
@@ -272,7 +272,7 @@ describe("Wave 4.1: KnowledgeVault URL ingest, source backlink/refresh, and filt
     await waitFor(() => expect(fetchSpy.mock.calls.length).toBeGreaterThan(fetchesBeforeIngest));
 
     // One-click re-fetch sync button
-    fireEvent.click(screen.getByRole("button", { name: "重新抓取「SQLite FTS5 手册」" }));
+    fireEvent.click(screen.getByRole("button", { name: "Recapturar「SQLite FTS5 手册」" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith(
         "companion.knowledge.change",
@@ -293,7 +293,7 @@ describe("Wave 4.1: KnowledgeVault URL ingest, source backlink/refresh, and filt
     await waitFor(() => expect(fetchSpy.mock.calls.length).toBeGreaterThan(fetchesBeforeUpload + 1));
 
     // Open reader sheet and verify web link & re-fetch button inside reader
-    fireEvent.click(screen.getByRole("button", { name: "阅读「SQLite FTS5 手册」全部章节分块" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ler「SQLite FTS5 手册」todos os capítulos em blocos" }));
     const reader = await screen.findByTestId("knowledge-reader-sheet");
     expect(within(reader).getByRole("link", { name: "Ver original" })).toHaveAttribute("href", "https://sqlite.org/fts5.html");
     expect(within(reader).getByRole("button", { name: "Recapturar" })).toBeInTheDocument();
@@ -780,7 +780,7 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
 
     // Clicking deleted-chat bookmark shows friendly notice and does NOT jump/close
     fireEvent.click(within(cards[1]).getByRole("button", { name: "Conversa original excluída" }));
-    expect(await within(cards[1]).findByText(/原会话已删除，无法跳转/)).toBeInTheDocument();
+    expect(await within(cards[1]).findByText(/A conversa original foi excluída e não é possível navegar/)).toBeInTheDocument();
     expect(onJump).not.toHaveBeenCalled();
 
     // Copy snapshot text
@@ -847,10 +847,10 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
     const searchBox = screen.getByRole("searchbox", { name: "Pesquisar mensagens favoritas" });
     fireEvent.change(searchBox, { target: { value: "找不到" } });
     await waitFor(() => expect(edgeFetch).toHaveBeenCalledWith(expect.stringContaining("q="), expect.anything()));
-    expect(await screen.findByText("没有找到与「找不到」相关的收藏")).toBeInTheDocument();
+    expect(await screen.findByText(/Nenhum trecho de conhecimento relacionado a 「找不到」/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Limpar pesquisa de favoritos" }));
     const userCard = await screen.findByTestId("bookmark-card");
-    expect(userCard).toHaveTextContent("我");
+    expect(userCard).toHaveTextContent("Eu");
 
     // Expand and collapse long snapshot
     fireEvent.click(within(userCard).getByRole("button", { name: "Expandir snapshot completo" }));
@@ -871,7 +871,7 @@ describe("Wave 4.3: Cross-session Message Bookmarks full pipeline", () => {
     requestMutation.mockRejectedValueOnce(new Error("保存备注失败"));
     fireEvent.keyDown(editBox2, { key: "Enter", isComposing: false });
     expect(await screen.findByText("保存备注失败")).toBeInTheDocument();
-    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Desativado" }));
+    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Fechar" }));
     expect(screen.queryByText("保存备注失败")).toBeNull();
 
     // Closing resets internal state
@@ -1037,22 +1037,25 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
 
     // Short 2-char title "跑步" does NOT falsely trigger Em andamento when not bracketed
     await screen.findByText("完成第四波 Web 打磨");
-    expect(screen.queryByText("Em andamento")).not.toBeInTheDocument();
+    // The list's own "Em andamento" section header is static; no goal row may be marked live.
+    for (const card of screen.getAllByTestId("goal-card")) {
+      expect(within(card).queryByText("Em andamento")).not.toBeInTheDocument();
+    }
 
     // Routine job: manual run now
     fireEvent.click(await screen.findByRole("button", { name: "Executar agora 晚间复盘" }));
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("automation.run", { id: "job-1" }, 20_000));
-    expect(await screen.findByText(/已触发「晚间复盘」立即运行/)).toBeInTheDocument();
+    expect(await screen.findByText(/Acionado「晚间复盘」executar agora/)).toBeInTheDocument();
 
     // Routine job: two-step delete confirmation
-    fireEvent.click(screen.getByRole("button", { name: "Excluir tarefa de rotina 晚间复盘" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir tarefa de rotina晚间复盘" }));
     expect(requestMutation).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() => expect(requestMutation).toHaveBeenCalledWith("automation.delete", { id: "job-1" }, 20_000));
 
     // Open Goal A -> delete step 2 via two-step confirm -> IME guard on addStep -> switch to Goal B resets editing/newStep
     fireEvent.click(screen.getByText("完成第四波 Web 打磨"));
-    fireEvent.click(screen.getByRole("button", { name: "Excluir o 2 步" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir o 2 passos" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.goals.change", {
@@ -1072,7 +1075,7 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
     // Open edit mode on Goal A, close and open Goal B -> editing & newStep reset!
     fireEvent.click(screen.getByText("Editar"));
     expect(screen.getByText("Concluir")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Desativado" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     fireEvent.click(screen.getByText("跑步"));
     expect(screen.queryByText("Concluir")).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Adicionar etapa" })).toHaveValue("");
@@ -1101,7 +1104,7 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
     renderWithClient(<TriggerList name="Parceiro" active />);
     await screen.findByText("部署通知");
 
-    fireEvent.click(screen.getByRole("button", { name: "Testar 部署通知" }));
+    fireEvent.click(screen.getByRole("button", { name: "Testar部署通知" }));
     const testBanner = await screen.findByTestId("trigger-test-result");
     expect(testBanner).toHaveTextContent("Webhook 试跑成功");
     expect(testBanner).toHaveTextContent("HTTP 200 · payload delivered");
@@ -1120,7 +1123,7 @@ describe("Wave 4.4: SkillsPanel, GoalsScreen & TriggerList polish", () => {
     vi.useRealTimers();
 
     // Delete requires two-step confirm
-    fireEvent.click(screen.getByRole("button", { name: "Excluir chave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     expect(requestMutation).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
@@ -1205,7 +1208,7 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Mudar nome" }));
-    const nameInput = screen.getByRole("textbox", { name: "um nome" });
+    const nameInput = screen.getByRole("textbox", { name: "Nome" });
     fireEvent.change(nameInput, { target: { value: "新名字" } });
     fireEvent.keyDown(nameInput, { key: "Enter", isComposing: true });
     expect(onUpdate).not.toHaveBeenCalled();
@@ -1225,14 +1228,14 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
       .mockResolvedValueOnce({ logins: [], keys: [] });
 
     renderWithClient(<VaultPanel />);
-    fireEvent.click(await screen.findByRole("button", { name: "Excluir chave GitHub 的登录" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Excluir login GitHub" }));
     expect(requestMutation).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
       expect(requestMutation).toHaveBeenCalledWith("companion.vault.change", { action: "remove", kind: "login", id: "l1" }),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Excluir chave GitHub Token 的密钥" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir chave GitHub Token" }));
     expect(requestMutation).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
@@ -1267,7 +1270,7 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
 
     // Generate expired pair code -> shows expired warning + Gerar novamente button
     fireEvent.click(screen.getByRole("button", { name: "Gerar código de pareamento" }));
-    expect(await screen.findByText(/配对码已过期/)).toBeInTheDocument();
+    expect(await screen.findByText(/O código de pareamento expirou/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Gerar novamente" })).toBeInTheDocument();
   });
 

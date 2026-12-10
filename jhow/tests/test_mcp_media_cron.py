@@ -766,7 +766,7 @@ class Phase2RewiringAndRegistryIntegrationTest(unittest.TestCase):
 
         reg = create_default_tool_registry()
         names = {e.name for e in reg.list_entries(check_availability=False)}
-        self.assertEqual(len(names), 32)
+        self.assertEqual(len(names), 34)
         self.assertIsNotNone(reg.get("tool_search"))
         for expected in (
             "deep_research",

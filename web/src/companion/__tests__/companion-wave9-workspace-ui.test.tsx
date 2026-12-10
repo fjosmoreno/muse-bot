@@ -245,13 +245,13 @@ describe("Wave 9 navigation: tab pills, frosted drawer and command palette", () 
     const nav = screen.getByRole("navigation", { name: "Navegação principal" });
     const buttons = within(nav).getAllByRole("button");
     expect(buttons).toHaveLength(6);
-    for (const prefix of ["Atualizações", "Ideias", "Objetivo", "Assistente", "Biblioteca de recursos"]) {
+    for (const prefix of ["Feed", "Ideias", "Metas", "Equipe", "Criar"]) {
       expect(nav.querySelector(`button[aria-label^="${prefix}"]`)).not.toBeNull();
     }
-    expect(within(nav).getByRole("button", { name: "目标（2）" })).toBeTruthy();
-    expect(within(nav).getByRole("button", { name: "Atualizações" }).getAttribute("aria-current")).toBe("page");
+    expect(within(nav).getByRole("button", { name: "Metas（2）" })).toBeTruthy();
+    expect(within(nav).getByRole("button", { name: "Feed" }).getAttribute("aria-current")).toBe("page");
     const labels = within(nav).getAllByTestId("tabbar-label");
-    expect(labels.map((el) => el.textContent)).toEqual(["Conversar", "Atualizações", "Ideias", "Objetivo", "Assistente", "Biblioteca de recursos"]);
+    expect(labels.map((el) => el.textContent)).toEqual(["Chat", "Feed", "Ideias", "Metas", "Equipe", "Criar"]);
     expect(labels.every((el) => el.getAttribute("aria-hidden") === "true")).toBe(true);
     fireEvent.click(within(nav).getByRole("button", { name: "Ideias" }));
     expect(onTab).toHaveBeenCalledWith("ideas");
@@ -285,7 +285,7 @@ describe("Wave 9 navigation: tab pills, frosted drawer and command palette", () 
     const tabs = within(aside).getByRole("list", { name: "Abas" });
     const bars = within(tabs).getAllByTestId("drawer-tab-active-bar");
     expect(bars).toHaveLength(1);
-    expect(bars[0].closest("button")?.textContent).toContain("Objetivo");
+    expect(bars[0].closest("button")?.textContent).toContain("Metas");
     expect(within(aside).getByTestId("drawer-export-trigger")).toBeTruthy();
     expect(within(aside).getByRole("button", { name: "饮食记录" })).toBeTruthy();
   });
@@ -318,7 +318,7 @@ describe("Wave 9 navigation: tab pills, frosted drawer and command palette", () 
     const hints = within(dialog).getByTestId("command-palette-hints");
     expect(hints.textContent).toContain("Mover");
     expect(hints.textContent).toContain("Executar");
-    expect(hints.textContent).toContain("Desativado");
+    expect(hints.textContent).toContain("Fechar");
     const newSide = within(dialog).getByRole("option", { name: /Nova conversa paralela/ });
     expect(newSide.querySelector("kbd")?.textContent).toMatch(/⇧O/);
     fireEvent.click(newSide);

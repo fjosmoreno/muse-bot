@@ -30,9 +30,9 @@ describe("ApprovalCard", () => {
         onDecide={onDecide}
       />,
     );
-    const twentyFourBtn = screen.getByRole("button", { name: "24 小时内「发给 a@x.com」都允许" });
-    expect(screen.getByRole("button", { name: "发送，仅这次" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "「发给 a@x.com」一直允许" })).toBeInTheDocument();
+    const twentyFourBtn = screen.getByRole("button", { name: "Permitir tudo por 24 horas: 「Enviar para a@x.com」" });
+    expect(screen.getByRole("button", { name: "Enviar, apenas desta vez" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Permitir sempre: 「Enviar para a@x.com」" })).toBeInTheDocument();
     fireEvent.click(twentyFourBtn);
     await waitFor(() => {
       expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: "apv" }), "approve", "24h");
@@ -54,7 +54,7 @@ describe("ApprovalCard", () => {
       />,
     );
     expect(screen.getByText(/页面上点「立即购买」/)).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "付款或下单，等你确认" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Pagar ou fazer pedido，aguardando sua confirmação" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Confirmar pagamento" })).toBeInTheDocument();
     expect(screen.queryByText("立即购买")).not.toBeInTheDocument();
     expect(screen.queryByText(/goto_url/)).not.toBeInTheDocument();
@@ -74,7 +74,7 @@ describe("ApprovalCard", () => {
     );
     expect(screen.getByText("forms.example.com")).toBeInTheDocument();
     expect(screen.getByText("张三 13800000000")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "「发到 forms.example.com」一直允许" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Permitir sempre: 「Enviar para forms.example.com」" })).toBeInTheDocument();
   });
 
   it("normalizes `to` comma-separated recipients and numeric `email_ids`", () => {
@@ -90,7 +90,7 @@ describe("ApprovalCard", () => {
       />,
     );
     expect(screen.getByText("alice@example.com、bob@example.com")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "24 小时内「发给 alice@example.com、bob@example.com」都允许" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Permitir tudo por 24 horas: 「Enviar para alice@example.com、bob@example.com」" })).toBeInTheDocument();
     unmount();
 
     render(
@@ -103,6 +103,6 @@ describe("ApprovalCard", () => {
         onDecide={vi.fn(async () => {})}
       />,
     );
-    expect(screen.getByText("3 封")).toBeInTheDocument();
+    expect(screen.getByText("3 mensagens")).toBeInTheDocument();
   });
 });

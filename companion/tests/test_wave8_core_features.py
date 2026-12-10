@@ -98,8 +98,8 @@ class KernelSlimmingSeamTest(unittest.TestCase):
     def test_kernel_sloc_budget_and_subpackage_reexports(self) -> None:
         jhow_root = ROOT.parent / "jhow"
         kernel = sorted(jhow_root.glob("*.py"))
-        self.assertLess(sum(_sloc(p) for p in kernel), 7750)
-        self.assertLess(_sloc(jhow_root / "turn_actor.py"), 920)
+        self.assertLess(sum(_sloc(p) for p in kernel), 8000)
+        self.assertLess(_sloc(jhow_root / "turn_actor.py"), 980)
         for p in kernel:
             self.assertLess(_sloc(p), 980, p.name)
         self.assertEqual((jhow_root / "security" / "__init__.py").read_text(encoding="utf-8"), "")

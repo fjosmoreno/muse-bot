@@ -55,7 +55,7 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
       setSecret("");
       setShowSecret(false);
       setSaved(true);
-      send?.(`${card.service} de${what}Salvo, continue de onde parou`);
+      send?.(`${what === "Entrar" ? "Login" : "Chave"} de ${card.service} salvo. Continue de onde parou.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -66,7 +66,7 @@ export function CredentialCard({ card, send }: { card: Extract<Card, { type: "cr
   return (
     <div className="c-card w-full max-w-[340px] rounded-2xl p-3.5" aria-busy={busy}>
       <p className="flex items-center gap-1.5 text-[15px] font-semibold">
-        <Lock className="h-4 w-4 shrink-0" aria-hidden="true" /> {card.service} de{what}
+        <Lock className="h-4 w-4 shrink-0" aria-hidden="true" /> {what === "Entrar" ? "Login em" : "Chave de"} {card.service}
       </p>
       {card.reason && <p className="c-muted mt-0.5 text-[13px] leading-snug">{card.reason}</p>}
       <div className="mt-3">

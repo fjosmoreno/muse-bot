@@ -60,7 +60,7 @@ describe("JhowDrawer", () => {
     expect(props.onClose).toHaveBeenCalled();
   });
 
-  it("closes when swiped back to the left, but not from a side chat (its own swipe shows Excluir chave)", () => {
+  it("closes when swiped back to the left, but not from a side chat (its own swipe shows Excluir)", () => {
     vi.useFakeTimers();
     const props = drawer();
     const swipe = (el: Element) => {
@@ -79,14 +79,14 @@ describe("JhowDrawer", () => {
   it("lists the tabs and the side chats under the companion's name", () => {
     drawer();
     expect(screen.getByRole("heading", { name: "Adam" })).toBeInTheDocument();
-    for (const label of ["Chat", "Atualizações", "Ideias", "Objetivo", "Biblioteca de recursos"]) expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
+    for (const label of ["Chat", "Feed", "Ideias", "Metas", "Criar"]) expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "饮食记录" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "最近股票怎么样" })).toBeInTheDocument();
   });
 
   it("opens a tab or a side chat on a tap", () => {
     const props = drawer();
-    fireEvent.click(screen.getByRole("button", { name: "Atualizações" }));
+    fireEvent.click(screen.getByRole("button", { name: "Feed" }));
     expect(props.onTab).toHaveBeenCalledWith("feed");
     fireEvent.click(screen.getByRole("button", { name: "饮食记录" }));
     expect(props.onOpenChat).toHaveBeenCalledWith("a");
@@ -98,7 +98,7 @@ describe("JhowDrawer", () => {
     expect(screen.queryByRole("button", { name: "饮食记录" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Novo chat paralelo" }));
     expect(props.onNewChat).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "um dispositivo já conectado abra Configurações" }));
+    fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
     expect(props.onOpenSettings).toHaveBeenCalled();
   });
 
@@ -110,7 +110,7 @@ describe("JhowDrawer", () => {
     fireEvent.pointerUp(row, { clientX: 100, clientY: 12 });
     fireEvent.click(row); // the click that ends a swipe does not open the chat
     expect(props.onOpenChat).not.toHaveBeenCalled();
-    fireEvent.click(screen.getAllByRole("button", { name: "Excluir chave" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Excluir" })[0]);
     expect(props.onDeleteChat).toHaveBeenCalledWith("a");
   });
 

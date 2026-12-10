@@ -169,7 +169,7 @@ describe("Wave 9 PR-W1: Frosted JhowHeader, Bento EmptyThread & Claude-style thr
 
     render(<ChatThread items={chatItems(messages, 20_000)} typing={false} routes={new Map()} onDecide={vi.fn()} />);
 
-    const chip = screen.getByRole("button", { name: /Executou 2 步/ });
+    const chip = screen.getByRole("button", { name: /Executou 2 etapas/ });
     expect(screen.queryByTestId("task-timeline-card")).toBeNull();
 
     fireEvent.click(chip);
@@ -249,7 +249,8 @@ describe("Wave 9 PR-W1: Unified floating Composer command deck, SourcesBar, Mess
 
     // Raycast-style slash overlay header & monospace /cmd keycaps
     const slashHeader = screen.getByTestId("slash-menu-header");
-    expect(slashHeader).toHaveTextContent("Selecionar arquivo de backup");
+    expect(slashHeader).toHaveTextContent("Comandos rápidos");
+    expect(slashHeader).toHaveTextContent("Selecionar");
     expect(slashHeader).toHaveTextContent("Confirmar");
     expect(screen.getByRole("list", { name: "Comandos rápidos" }).querySelectorAll("kbd").length).toBeGreaterThan(0);
   });
@@ -268,7 +269,7 @@ describe("Wave 9 PR-W1: Unified floating Composer command deck, SourcesBar, Mess
 
     expect(screen.getByLabelText("Fontes de referência")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "[1] react.dev：React 指南" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "[2] 知识库：本地设计规范" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "[2] Base de conhecimento：本地设计规范" })).toBeInTheDocument();
 
     const allBtn = screen.getByRole("button", { name: /Ver tudo 4 fontes/ });
     expect(within(allBtn).getByTestId("sources-stack-avatars").children).toHaveLength(3);
@@ -303,7 +304,7 @@ describe("Wave 9 PR-W1: Unified floating Composer command deck, SourcesBar, Mess
       "Copiar",
       "Ouvir",
       "Gerar novamente",
-      "Excluir chave",
+      "Excluir",
     ]);
   });
 

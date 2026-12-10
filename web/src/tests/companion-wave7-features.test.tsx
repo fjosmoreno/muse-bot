@@ -408,8 +408,8 @@ describe("Wave 7 Bug 1: No duplicate orange cat in empty chat & semantic icons i
       />,
     );
     const emptyThread = await screen.findByTestId("empty-thread");
-    expect(emptyThread.querySelectorAll('[data-pet-view="true"]')).toHaveLength(0);
-    expect(container.querySelectorAll('[data-pet-view="true"]')).toHaveLength(1);
+    expect(emptyThread.querySelectorAll('[data-pet-view="true"], .jhow-rig')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-pet-view="true"], .jhow-rig')).toHaveLength(1);
   });
 
   it("replaces duplicate CompanionPet with semantic icons in Creations, KnowledgeVault, Connections, and Ideas empty states", async () => {
@@ -841,7 +841,7 @@ describe("Wave 7 Bug 6: Failed send keeps attachments, voice transcript ref avoi
 
     expect(rollbackSpy).toHaveBeenCalledTimes(1);
     const errBanner = await screen.findByTestId("chat-action-error");
-    expect(errBanner).toHaveTextContent("重新生成失败：后端模型暂时不可用");
+    expect(errBanner).toHaveTextContent("Falha ao regenerar:后端模型暂时不可用");
     fireEvent.click(within(errBanner).getByRole("button", { name: "Fechar aviso de erro de operação" }));
     expect(screen.queryByTestId("chat-action-error")).toBeNull();
   });
@@ -859,7 +859,7 @@ describe("Wave 7 Bug 6: Failed send keeps attachments, voice transcript ref avoi
 
     fireEvent.click(screen.getAllByRole("button", { name: "Bifurcar conversa paralela daqui" })[0]);
     const errAlert = await screen.findByTestId("shell-action-error");
-    expect(errAlert).toHaveTextContent("分叉旁聊失败：分叉超限");
+    expect(errAlert).toHaveTextContent("Falha ao bifurcar chat lateral:分叉超限");
   });
 });
 
@@ -967,7 +967,7 @@ describe("Wave 7 Feature 1: Model provenance badge (model_meta) & Regenerate wit
     );
 
     const badge = screen.getByTestId("reply-model-badge");
-    expect(badge).toHaveTextContent("由 claude-sonnet Resposta");
+    expect(badge).toHaveTextContent("Respondido por claude-sonnet");
     expect(badge).toHaveTextContent("Raciocínio alto");
     expect(screen.getByTestId("reply-model-fallback")).toHaveTextContent("O modelo original falhou, alternado para o reserva");
 
@@ -1068,7 +1068,7 @@ describe("Wave 7 Feature 2: Per-chat custom instructions & pinned knowledge docu
 
     await screen.findByText("知识文档 6");
     // Deleted doc id is pruned so counter shows 1 / 5
-    expect(screen.getByTestId("pinned-knowledge-counter")).toHaveTextContent("Selecionados 1 / 5");
+    expect(screen.getByTestId("pinned-knowledge-counter")).toHaveTextContent("Selecionado 1 / 5");
 
     // Click quick template "+ Conclusão concisa"
     fireEvent.click(screen.getByRole("button", { name: "+ Conclusão concisa" }));
@@ -1078,7 +1078,7 @@ describe("Wave 7 Feature 2: Per-chat custom instructions & pinned knowledge docu
     for (const idx of [2, 3, 4, 5]) {
       fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(`知识文档 ${idx}`) }));
     }
-    expect(screen.getByTestId("pinned-knowledge-counter")).toHaveTextContent("Selecionados 5 / 5");
+    expect(screen.getByTestId("pinned-knowledge-counter")).toHaveTextContent("Selecionado 5 / 5");
     expect(screen.getByRole("checkbox", { name: /知识文档 6/ })).toBeDisabled();
 
     // Save calls companion.chats.change action="set_instructions"
@@ -1151,17 +1151,17 @@ describe("Wave 7 Feature 2: Per-chat custom instructions & pinned knowledge docu
     );
 
     const capsule = screen.getByTestId("chat-instructions-capsule");
-    expect(capsule).toHaveTextContent("Instruções · Conhecimento 2");
+    expect(capsule).toHaveTextContent("Instrução · Conhecimento 2");
     fireEvent.click(capsule);
     expect(onOpenInstructions).toHaveBeenCalledTimes(1);
 
     // Context popover shows active instructions & pinned knowledge docs summary
     fireEvent.click(screen.getByTestId("chat-context-capsule"));
     expect(screen.getByText(/Instruções exclusivas desta sessão ativadas/)).toBeInTheDocument();
-    expect(screen.getByText(/Fixado 2 documento(s) de conhecimento/)).toBeInTheDocument();
+    expect(screen.getByText(/Fixado 2 documento\(s\) de conhecimento/)).toBeInTheDocument();
 
     // SideChatSheet also exposes instructions button
-    const sideInstrBtn = screen.getByRole("button", { name: /会话指令与置顶知识（已设指令 · Conhecimento 2）/ });
+    const sideInstrBtn = screen.getByRole("button", { name: /Instruções da sessão e conhecimento fixado（Instrução definida · Conhecimento 2）/ });
     fireEvent.click(sideInstrBtn);
     expect(onOpenInstructions).toHaveBeenCalledWith(session);
   });
@@ -1194,7 +1194,7 @@ describe("Wave 7 Feature 3: Dynamic prompt snippet variables ({{date}}, {{time}}
       "发布检查",
       { now: fixedNow, clipboard: "v2.0.1" },
     );
-    expect(expanded.text).toBe("Data=2026-11-30 Hora=09:05 Dia da semana=segunda-feira 完整=2026-11-30 09:05 Área de transferência=v2.0.1 Assunto=发布检查");
+    expect(expanded.text).toBe("Data=2026-11-30 Hora=09:05 Dia da semana=Segunda-feira 完整=2026-11-30 09:05 Área de transferência=v2.0.1 Assunto=发布检查");
     expect(expanded.cursorEnd).toBe(expanded.text.length);
 
     // Async resolve reads clipboard
@@ -1250,7 +1250,7 @@ describe("Wave 7 Feature 3: Dynamic prompt snippet variables ({{date}}, {{time}}
     // Verify PromptsPanel editor has one-click variable insertion capsules
     rerender(<PromptsPanel active />);
     const panel = await screen.findByTestId("prompts-panel");
-    fireEvent.click(within(panel).getByRole("button", { name: "novo" }));
+    fireEvent.click(within(panel).getByRole("button", { name: "Novo" }));
     const editor = await screen.findByTestId("snippet-editor-sheet");
     const varBar = within(editor).getByTestId("snippet-var-bar");
 

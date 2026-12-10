@@ -334,9 +334,9 @@ export function ApprovalCard({
                 {expired
                   ? "Expirou"
                   : busy === "approve" && scope === "once"
-                    ? `${copy.confirm}Processando…`
+                    ? "Processando…"
                     : standing.length
-                      ? `${copy.confirm}，apenas desta vez`
+                      ? `${copy.confirm}, apenas desta vez`
                       : copy.confirm}
               </button>
               {!expired &&
@@ -353,7 +353,7 @@ export function ApprovalCard({
                       <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                     )}
                     <span className="truncate">
-                      {busy === "approve" && scope === option ? `${copy.confirm}Processando…` : standingLabel(option, subject)}
+                      {busy === "approve" && scope === option ? "Processando…" : standingLabel(option, subject)}
                     </span>
                   </button>
                 ))}
@@ -379,7 +379,7 @@ export function ApprovalCard({
               )}
             </div>
           ) : (
-            <StatusLine approval={approval} done={approval.scope && approval.scope !== "once" ? `${copy.done}，${SCOPE_LABELS[approval.scope]}Não perguntar novamente` : copy.done} />
+            <StatusLine approval={approval} done={approval.scope && approval.scope !== "once" ? `${copy.done}, ${SCOPE_LABELS[approval.scope]}: não perguntar novamente` : copy.done} />
           )}
           {error && (
             <div className="mt-2.5 flex items-start gap-2 rounded-xl px-3 py-2 text-[13px]" style={{ background: "var(--c-fill)" }} role="alert">

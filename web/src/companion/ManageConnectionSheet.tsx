@@ -228,13 +228,13 @@ export function ManageConnectionSheet({
               {reading.length > 0 && (
                 <p>
                   <span className="c-muted">Ver:</span>
-                  {reading.map((entry) => entry.label).join("、")}
+                  {reading.map((entry) => entry.label).join(", ")}
                 </p>
               )}
               {acting.length > 0 && (
                 <p style={viewOnly ? { opacity: 0.45, textDecoration: "line-through" } : undefined}>
                   <span className="c-muted">Ação:</span>
-                  {acting.map((entry) => entry.label).join("、")}
+                  {acting.map((entry) => entry.label).join(", ")}
                 </p>
               )}
               {toolEntries.length === 0 ? (

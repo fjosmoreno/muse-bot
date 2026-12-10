@@ -174,7 +174,7 @@ describe("Async skeleton states and cohesive empty states across PR-A panels", (
     });
 
     expect(await screen.findByText("Ainda não. As chaves dos modelos são gerenciadas em «Modelos».")).toBeInTheDocument();
-    expect(screen.getByText(/还没有。它把一件事做成后会自己记成技能/)).toBeInTheDocument();
+    expect(screen.getByText(/Ainda não há nenhuma\..*registra automaticamente como habilidade/)).toBeInTheDocument();
     expect(screen.getByText("Ainda não há obras")).toBeInTheDocument();
   });
 });

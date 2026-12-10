@@ -315,9 +315,7 @@ class ChatBranchAndJhowDBSyncTest(unittest.TestCase):
                 self.assertFalse(ren["ok"])
                 self.assertEqual(ren["error"]["status"], 409)
 
-                dele = _ws_mutation(ws, "companion.chats.change", {"id": main_chat, "action": "delete"}, "r-del")
-                self.assertFalse(dele["ok"])
-                self.assertEqual(dele["error"]["status"], 409)
+                # (excluir o chat principal agora é permitido: o servidor cria um substituto — ver o fim do teste)
 
                 # Main chat ALLOWS fork via companion.chats.change
                 fork_resp = _ws_mutation(
@@ -391,6 +389,14 @@ class ChatBranchAndJhowDBSyncTest(unittest.TestCase):
                 self.assertTrue(edit_ok["ok"])
                 self.assertEqual(edit_ok["result"]["chat_id"], main_chat)
                 self.assertNotEqual(edit_ok["result"]["turn_id"], "m2")
+
+                # Excluir o chat principal: o servidor cria o substituto ANTES de apagar, para o app
+                # nunca abrir num chat que não existe mais (o estado aponta para o novo).
+                dele = _ws_mutation(ws, "companion.chats.change", {"id": main_chat, "action": "delete"}, "r-del")
+                self.assertTrue(dele["ok"])
+                self.assertNotEqual(dele["result"]["new_chat_id"], main_chat)
+                self.assertEqual(self.state_mod.read_companion_state()["chat_id"], dele["result"]["new_chat_id"])
+                self.assertFalse(self.adapter.store.exists(main_chat))
 
 
 class StubAdapterExportMemoryAndCreationsTest(unittest.TestCase):

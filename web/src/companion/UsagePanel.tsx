@@ -13,9 +13,13 @@ const SOURCES: { key: string; label: string }[] = [
   { key: "dream", label: "Organizar memória" },
 ];
 
+/** Whole tokens up to 10 mil, then a short pt-BR form with comma decimals: "123,5 mil". */
 export function formatTokens(n: number): string {
-  if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(1)}100 milhões`;
-  if (n >= 10_000) return `${(n / 10_000).toFixed(1)}10 mil`;
+  const compact = (value: number, unit: string) =>
+    `${value.toFixed(1).replace(".", ",").replace(/,0$/, "")} ${unit}`;
+  if (n >= 1_000_000_000) return compact(n / 1_000_000_000, "bilhões");
+  if (n >= 1_000_000) return compact(n / 1_000_000, "milhões");
+  if (n >= 10_000) return compact(n / 1_000, "mil");
   return String(n);
 }
 

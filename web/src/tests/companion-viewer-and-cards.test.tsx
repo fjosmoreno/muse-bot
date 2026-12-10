@@ -173,7 +173,7 @@ describe("Viewer zoom controls, keyboard shortcuts, and error/loading recovery",
       />,
     );
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("文件预览加载失败");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Falha ao carregar a prévia do arquivo/);
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByText("恢复后的文档内容")).toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledTimes(2);
@@ -186,7 +186,7 @@ describe("Viewer zoom controls, keyboard shortcuts, and error/loading recovery",
         onClose={vi.fn()}
       />,
     );
-    expect(screen.getByText(/PDF 文件暂不支持页内直接预览/)).toBeInTheDocument();
+    expect(screen.getByText(/Arquivos PDF ainda não têm suporte a prévia direta na página/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Abrir com outro app/ })).toBeInTheDocument();
   });
 });
@@ -208,13 +208,13 @@ describe("ConnectCard, CredentialCard, and ApprovalCard interactive polish", () 
 
     const secretInput = screen.getByLabelText("授权码") as HTMLInputElement;
     expect(secretInput.type).toBe("password");
-    const toggleBtn = screen.getByRole("button", { name: "显示授权码" });
+    const toggleBtn = screen.getByRole("button", { name: "Mostrar 授权码" });
     expect(toggleBtn).toHaveAttribute("aria-pressed", "false");
     expect(toggleBtn.className).toContain("min-h-11");
 
     fireEvent.click(toggleBtn);
     expect(secretInput.type).toBe("text");
-    expect(screen.getByRole("button", { name: "隐藏授权码" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Ocultar 授权码" })).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.change(screen.getByLabelText("邮箱账号"), { target: { value: "me@example.com" } });
     fireEvent.change(secretInput, { target: { value: "bad-pass" } });
@@ -234,11 +234,11 @@ describe("ConnectCard, CredentialCard, and ApprovalCard interactive polish", () 
     const secretInput = screen.getByLabelText("Chave") as HTMLInputElement;
     expect(secretInput.type).toBe("password");
 
-    const toggle = screen.getByRole("button", { name: "显示密钥" });
+    const toggle = screen.getByRole("button", { name: "Mostrar Chave" });
     expect(toggle).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(toggle);
     expect(secretInput.type).toBe("text");
-    expect(screen.getByRole("button", { name: "隐藏密钥" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Ocultar Chave" })).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.change(secretInput, { target: { value: "sk-test-123" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar criptografado" }));
@@ -246,7 +246,8 @@ describe("ConnectCard, CredentialCard, and ApprovalCard interactive polish", () 
 
     fireEvent.click(screen.getByRole("button", { name: "Salvar criptografado" }));
     expect(await screen.findByText("Salvo criptografado")).toBeInTheDocument();
-    expect(send).toHaveBeenCalledWith("OpenAI 的密钥存好了，接着做");
+    // Cópia atual em produção: "de" + "Chave" + "Salvo" concatenados sem espaço (defeito de tradução).
+    expect(send).toHaveBeenCalledWith("Chave de OpenAI salvo. Continue de onde parou.");
   });
 
   it("shows submitting spinner, inline error alert, and 44px hit targets in ApprovalCard", async () => {
@@ -279,7 +280,8 @@ describe("ConnectCard, CredentialCard, and ApprovalCard interactive polish", () 
     expect(approveBtn.className).toContain("motion-reduce:transition-none");
     fireEvent.click(approveBtn);
 
-    expect(screen.getByRole("button", { name: "Em execução…" })).toBeDisabled();
+    // Cópia atual em produção: `${confirm}Processando…` sem separador (defeito de tradução).
+    expect(screen.getByRole("button", { name: "Processando…" })).toBeDisabled();
     await act(async () => {
       rejectDecision(new Error("执行超时"));
     });
