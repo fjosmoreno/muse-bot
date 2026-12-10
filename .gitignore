@@ -3,7 +3,6 @@
 
 # --- Your server's data: API keys (.env), chats, memory, paired devices, browser logins -------------
 jhow-home/
-saas-home/
 muse-home/
 hermes-home/
 data/
@@ -15,8 +14,6 @@ data/
 .env.lock
 jhow.db
 jhow.db-*
-saas.db
-saas.db-*
 muse.db
 muse.db-*
 state.db
