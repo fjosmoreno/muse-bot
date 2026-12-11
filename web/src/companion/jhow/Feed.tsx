@@ -197,11 +197,11 @@ function PostCard({
           <button
             type="button"
             onClick={onDiscussInSideChat}
-            aria-label={`Abrir novo chat paralelo aprofundado:${title}`}
+            aria-label={`Criar espaço para aprofundar:${title}`}
             className="c-pressable c-muted flex h-9 items-center gap-1 rounded-full px-2.5 text-[13px] hover:text-om-fg"
           >
             <MessageSquarePlus className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-            Chat paralelo aprofundado
+            Aprofundar em um espaço
           </button>
         )}
         <button

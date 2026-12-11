@@ -61,7 +61,7 @@ export function SideChatSheet({
   };
 
   return (
-    <JhowSheet open={chat !== null} onClose={onClose} title={"Configurações de chat paralelo"}>
+    <JhowSheet open={chat !== null} onClose={onClose} title={"Configurações do espaço"}>
       {chat && (
         <div className="flex flex-col gap-3 pb-2" data-testid="side-chat-sheet">
           <input
@@ -69,7 +69,7 @@ export function SideChatSheet({
             onChange={(e) => setName(e.target.value)}
             maxLength={30}
             placeholder={"Nome"}
-            aria-label={"Nome do chat paralelo"}
+            aria-label={"Nome do espaço"}
             className="c-card min-h-11 w-full rounded-2xl px-3.5 text-[16px] outline-none"
           />
           <button
@@ -99,7 +99,7 @@ export function SideChatSheet({
                       : { background: "var(--c-fill)" }
                   }
                 >
-                  {chat.pinned ? "Desafixar" : "Fixar chat paralelo"}
+                  {chat.pinned ? "Desafixar" : "Fixar espaço"}
                 </button>
               )}
               {onArchive && (
@@ -112,7 +112,7 @@ export function SideChatSheet({
                   className="c-pressable min-h-11 flex-1 rounded-full text-[14.5px] font-medium"
                   style={{ background: "var(--c-fill)" }}
                 >
-                  {chat.archived ? "Cancelar arquivamento" : "Arquivar chat paralelo"}
+                  {chat.archived ? "Cancelar arquivamento" : "Arquivar espaço"}
                 </button>
               )}
             </div>
@@ -264,7 +264,7 @@ export function SideChatSheet({
             </div>
           ) : (
             <button type="button" onClick={() => setConfirmDelete(true)} className="c-danger min-h-10 text-[14px]">
-              Excluir este chat paralelo
+              Excluir este espaço
             </button>
           )}
         </div>

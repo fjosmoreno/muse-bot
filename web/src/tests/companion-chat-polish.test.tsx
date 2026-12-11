@@ -516,7 +516,7 @@ describe("Scroll-to-latest pill & jump-to-message from search hits", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" }), { target: { value: "杨公堤" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar espaços e histórico de conversas" }), { target: { value: "杨公堤" } });
     await act(async () => {
       vi.advanceTimersByTime(400);
       await Promise.resolve();

@@ -169,7 +169,7 @@ describe("JhowDrawer multi-keyword search, centered snippets, and recent searche
       />,
     );
 
-    const input = screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" });
+    const input = screen.getByRole("textbox", { name: "Pesquisar espaços e histórico de conversas" });
     // Multi-keyword filtering on side chats
     fireEvent.change(input, { target: { value: "周末 露营" } });
     expect(screen.getByRole("button", { name: "周末计划" })).toBeInTheDocument();
@@ -235,10 +235,10 @@ describe("JhowDrawer multi-keyword search, centered snippets, and recent searche
 
     expect(screen.getByText("Pesquisas recentes")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "杭州 雨伞" }));
-    expect(screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" })).toHaveValue("杭州 雨伞");
+    expect(screen.getByRole("textbox", { name: "Pesquisar espaços e histórico de conversas" })).toHaveValue("杭州 雨伞");
 
     fireEvent.click(screen.getByRole("button", { name: "Limpar pesquisa" }));
-    expect(screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" })).toHaveValue("");
+    expect(screen.getByRole("textbox", { name: "Pesquisar espaços e histórico de conversas" })).toHaveValue("");
 
     fireEvent.click(screen.getByRole("button", { name: "Limpar pesquisas recentes" }));
     expect(screen.queryByText("Pesquisas recentes")).not.toBeInTheDocument();

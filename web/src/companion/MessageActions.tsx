@@ -205,7 +205,7 @@ export function Pressable({
             <ToolbarButton icon={<Pencil className="h-3.5 w-3.5" />} label={"Editar e reenviar"} onClick={() => choose("edit")} />
           )}
           {extra.includes("fork") && (
-            <ToolbarButton icon={<GitBranch className="h-3.5 w-3.5" />} label={"Bifurcar conversa paralela daqui"} onClick={() => choose("fork")} />
+            <ToolbarButton icon={<GitBranch className="h-3.5 w-3.5" />} label={"Criar espaço a partir daqui"} onClick={() => choose("fork")} />
           )}
           <ToolbarButton
             icon={
@@ -269,7 +269,7 @@ export function Pressable({
             <ActionButton icon={<Pencil className="h-4 w-4" />} label={"Editar e reenviar"} onClick={() => choose("edit")} />
           )}
           {extra.includes("fork") && (
-            <ActionButton icon={<GitBranch className="h-4 w-4" />} label={"Bifurcar conversa paralela daqui"} onClick={() => choose("fork")} />
+            <ActionButton icon={<GitBranch className="h-4 w-4" />} label={"Criar espaço a partir daqui"} onClick={() => choose("fork")} />
           )}
           <ActionButton icon={<Copy className="h-4 w-4" />} label={"Copiar"} onClick={() => choose("copy")} />
           {extra.includes("bookmark") && (

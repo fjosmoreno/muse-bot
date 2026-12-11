@@ -342,6 +342,7 @@ export function JhowDrawer({
   name,
   current,
   activeChatId,
+  mainChatId,
   order,
   onReorder,
   onTab,
@@ -371,6 +372,8 @@ export function JhowDrawer({
   /** The tab showing (null while a side chat is open). */
   current: JhowTab | null;
   activeChatId: string | null;
+  /** O chat principal: o único que sempre existe; os demais são espaços criados à mão. */
+  mainChatId?: string;
   order: JhowTab[];
   onReorder: (order: JhowTab[]) => void;
   onTab: (tab: JhowTab) => void;
@@ -567,7 +570,7 @@ export function JhowDrawer({
       ).length,
     [sideChats],
   );
-  const label = (chat: ChatSummary) => chat.title || chat.preview.slice(0, 16) || "Novo chat paralelo";
+  const label = (chat: ChatSummary) => chat.title || chat.preview.slice(0, 16) || "Novo espaço";
 
   const canBulk = Boolean((onBulkChats || onMoveChats) && (activeChats.length > 0 || archivedChats.length > 0));
   const selectableChats = useMemo(
@@ -789,8 +792,18 @@ export function JhowDrawer({
               [Rascunho]
             </span>
           )}
-          <span className={`min-w-0 flex-1 truncate ${archivedRow ? "text-[13.5px]" : "text-[14.5px]"} leading-snug`}>
-            {label(chat)}
+          <span className="flex min-w-0 flex-1 items-center gap-1.5">
+            <span className={`min-w-0 truncate ${archivedRow ? "text-[13.5px]" : "text-[14.5px]"} leading-snug`}>
+              {label(chat)}
+            </span>
+            {mainChatId === chat.chatId && (
+              <span
+                className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                style={{ background: "var(--c-accent-soft)", color: "var(--c-primary)" }}
+              >
+                Principal
+              </span>
+            )}
           </span>
         </span>
       </SwipeRow>
@@ -908,7 +921,7 @@ export function JhowDrawer({
           <div className="c-divider mx-2 my-3 border-t" />
           <div className="flex flex-wrap items-center justify-between gap-1.5 px-2 pb-1.5">
             <p className="c-muted text-[12px] font-semibold tracking-wide">
-              {bulkMode ? `Selecionados ${selectedIds.size} chats paralelos` : "Conversa paralela"}
+              {bulkMode ? `Selecionados ${selectedIds.size} espaços` : "Espaços"}
             </p>
             <div className="flex items-center gap-1">
               {bulkMode ? (
@@ -948,7 +961,7 @@ export function JhowDrawer({
                       type="button"
                       data-testid="drawer-new-folder-btn"
                       aria-label={"Nova pasta"}
-                      title={"Nova pasta de chats paralelos"}
+                      title={"Nova pasta de espaços"}
                       onClick={openCreateFolder}
                       className="c-muted c-pressable inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-medium"
                       style={{ background: "var(--c-fill)" }}
@@ -961,7 +974,7 @@ export function JhowDrawer({
                     <button
                       type="button"
                       data-testid="drawer-bulk-toggle"
-                      aria-label={"Gerenciar chats paralelos em lote"}
+                      aria-label={"Gerenciar espaços em lote"}
                       title={"Seleção múltipla em lote"}
                       onClick={() => {
                         setBulkMode(true);
@@ -983,7 +996,7 @@ export function JhowDrawer({
                       style={{ background: "var(--c-fill)" }}
                     >
                       <Trash2 className="h-3 w-3" aria-hidden="true" />
-                      Limpar conversas paralelas vazias
+                      Limpar espaços vazios
                     </button>
                   )}
                 </>
@@ -1065,7 +1078,7 @@ export function JhowDrawer({
 
           {activeChats.length === 0 && archivedChats.length === 0 && orderedFolders.length === 0 ? (
             <p className="c-muted px-3 py-2 text-[14px] leading-relaxed">
-              {tokens.length > 0 ? "Nenhum chat paralelo correspondente encontrado" : "Ainda não há chats paralelos"}
+              {tokens.length > 0 ? "Nenhum espaço correspondente encontrado" : "Ainda não há espaços"}
             </p>
           ) : (
             <>
@@ -1156,11 +1169,11 @@ export function JhowDrawer({
                         </div>
                         {expanded && (
                           folderChats.length > 0 ? (
-                            <ul className="flex flex-col gap-0.5 pl-2" aria-label={`Pasta ${folder.name} chat paralelo`}>
+                            <ul className="flex flex-col gap-0.5 pl-2" aria-label={`Pasta ${folder.name} espaços`}>
                               {folderChats.map((chat) => renderChatRow(chat, false))}
                             </ul>
                           ) : (
-                            <p className="c-muted px-6 py-1 text-[12px]">Nenhum chat paralelo</p>
+                            <p className="c-muted px-6 py-1 text-[12px]">Nenhum espaço</p>
                           )
                         )}
                       </section>
@@ -1170,7 +1183,7 @@ export function JhowDrawer({
                   {chatsByFolder.ungrouped.length > 0 && (
                     <section className="mt-1 flex flex-col gap-0.5">
                       <p className="c-muted px-3 py-0.5 text-[11.5px] font-medium">Sem grupo</p>
-                      <ul className="flex flex-col gap-0.5" aria-label={"Lista de chats paralelos"}>
+                      <ul className="flex flex-col gap-0.5" aria-label={"Lista de espaços"}>
                         {chatsByFolder.ungrouped.map((chat) => renderChatRow(chat, false))}
                       </ul>
                     </section>
@@ -1178,7 +1191,7 @@ export function JhowDrawer({
                 </div>
               ) : (
                 activeChats.length > 0 && (
-                  <ul className="flex flex-col gap-0.5" aria-label={"Lista de chats paralelos"}>
+                  <ul className="flex flex-col gap-0.5" aria-label={"Lista de espaços"}>
                     {activeChats.map((chat) => renderChatRow(chat, false))}
                   </ul>
                 )
@@ -1202,7 +1215,7 @@ export function JhowDrawer({
                     />
                   </button>
                   {(showArchived || tokens.length > 0) && (
-                    <ul className="mt-0.5 flex flex-col gap-0.5 opacity-80" aria-label={"Chats paralelos arquivados"}>
+                    <ul className="mt-0.5 flex flex-col gap-0.5 opacity-80" aria-label={"Espaços arquivados"}>
                       {archivedChats.map((chat) => renderChatRow(chat, true))}
                     </ul>
                   )}
@@ -1427,7 +1440,7 @@ export function JhowDrawer({
                 if (event.key === "Enter" && !event.nativeEvent.isComposing && query.trim()) rememberSearch(query);
               }}
               placeholder={"Pesquisar (separe vários termos com espaço)"}
-              aria-label={"Pesquisar chats paralelos e histórico de conversas"}
+              aria-label={"Pesquisar espaços e histórico de conversas"}
               className="min-w-0 flex-1 bg-transparent text-[16px] outline-none"
             />
             {query && (
@@ -1447,7 +1460,7 @@ export function JhowDrawer({
               onNewChat();
               onClose();
             }}
-            aria-label={"Novo chat paralelo"}
+            aria-label={"Criar espaço"}
             className="c-float c-pressable grid h-11 w-11 shrink-0 place-items-center rounded-full"
           >
             <SquarePen className="h-5 w-5" />

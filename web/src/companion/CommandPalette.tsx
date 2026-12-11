@@ -70,7 +70,7 @@ export interface CommandPaletteProps {
 const SCOPE_OPTIONS: Array<{ id: SearchScope; label: string }> = [
   { id: "all", label: "Todos" },
   { id: "main", label: "Conversa principal" },
-  { id: "sides", label: "Conversa paralela" },
+  { id: "sides", label: "Espaços" },
   { id: "helpers", label: "Assistente" },
 ];
 
@@ -324,12 +324,12 @@ export function CommandPalette({
       .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
     for (const chat of orderedSideChats.slice(0, 6)) {
-      const title = chat.title || "Conversa paralela sem nome";
+      const title = chat.title || "Espaço sem nome";
       items.push({
         id: `side:${chat.chatId}`,
-        section: "Conversas paralelas recentes",
+        section: "Espaços recentes",
         label: chat.pinned ? `📌 ${title}` : title,
-        detail: chat.preview || "Conversa paralela",
+        detail: chat.preview || "Espaço",
         keywords: `${title} chat lateral${chat.pinned ? " fixado no topo" : ""}`,
         icon: chat.pinned ? (
           <Pin className="h-4 w-4" style={{ color: "var(--c-primary)" }} aria-hidden="true" />
@@ -541,9 +541,9 @@ export function CommandPalette({
     items.push({
       id: "action:new-side",
       section: "Ações rápidas",
-      label: "Nova conversa paralela",
+      label: "Criar espaço",
       detail: "Cmd/Ctrl+Shift+O · Abrir uma conversa de tópico independente",
-      keywords: "novo chat paralelo new side chat",
+      keywords: "criar espaço novo espaço new space",
       icon: <Plus className="h-4 w-4" aria-hidden="true" />,
       shortcut: newSideShortcut,
       run: () => {
@@ -555,9 +555,9 @@ export function CommandPalette({
       items.push({
         id: "action:prune-empty",
         section: "Ações rápidas",
-        label: "Limpar conversas paralelas vazias",
-        detail: emptySideChatCount > 0 ? `É possível limpar ${emptySideChatCount} chats laterais vazios sem mensagens` : "Limpar com um clique conversas paralelas sem mensagens",
-        keywords: "limpar chats paralelos vazios prune empty chats",
+        label: "Limpar espaços vazios",
+        detail: emptySideChatCount > 0 ? `É possível limpar ${emptySideChatCount} chats laterais vazios sem mensagens` : "Limpar com um clique espaços sem mensagens",
+        keywords: "limpar espaços vazios prune empty spaces",
         icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
         run: () => {
           onClose();
@@ -760,7 +760,7 @@ export function CommandPalette({
             title={`${newSideShortcut}Abrir novo chat lateral a qualquer momento`}
           >
             <Keycap>{newSideShortcut}</Keycap>
-            <span className="c-muted text-[11px]">Nova conversa paralela</span>
+            <span className="c-muted text-[11px]">Criar espaço</span>
           </span>
         </div>
 

@@ -579,7 +579,7 @@ describe("Wave 5.4: Feed search/filter/day-grouping/Viewer/like-race + Helpers &
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
 
     // Side-chat deep discuss button
-    fireEvent.click(screen.getByRole("button", { name: "Abrir novo chat paralelo aprofundado:大模型推理提速" }));
+    fireEvent.click(screen.getByRole("button", { name: "Criar espaço para aprofundar:大模型推理提速" }));
     expect(onDiscussInSideChat).toHaveBeenCalledWith(postsData.posts[0]);
 
     // Rapid like -> unlike race: first stale response resolves AFTER second, must be ignored!

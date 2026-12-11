@@ -319,7 +319,7 @@ describe("Wave 9 navigation: tab pills, frosted drawer and command palette", () 
     expect(hints.textContent).toContain("Mover");
     expect(hints.textContent).toContain("Executar");
     expect(hints.textContent).toContain("Fechar");
-    const newSide = within(dialog).getByRole("option", { name: /Nova conversa paralela/ });
+    const newSide = within(dialog).getByRole("option", { name: /Criar espaço/ });
     expect(newSide.querySelector("kbd")?.textContent).toMatch(/⇧O/);
     fireEvent.click(newSide);
     expect(onNewSideChat).toHaveBeenCalled();

@@ -1457,7 +1457,7 @@ export function LiveScreen({
                 </button>
               )}
               {side ? (
-                <JhowRoundButton onClick={onEditSide} label={sideName ? "Perfil e configurações" : "Configurações de chat paralelo"}>
+                <JhowRoundButton onClick={onEditSide} label={sideName ? "Perfil e configurações" : "Configurações do espaço"}>
                   <Settings2 size={20} />
                 </JhowRoundButton>
               ) : tab === "feed" ? (
@@ -1748,7 +1748,7 @@ export function LiveScreen({
           <ChatInstructionsSheet
             open={instructionsOpen}
             chatId={chatId}
-            chatTitle={side ? effectiveSession.title || "Conversa paralela" : companion.name}
+            chatTitle={side ? effectiveSession.title || "Espaço" : companion.name}
             initialInstructions={effectiveInstructions}
             initialPinnedIds={effectivePinnedKnowledgeIds}
             onClose={() => setInstructionsOpen(false)}

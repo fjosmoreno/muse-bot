@@ -350,7 +350,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         if (id === sideChatId) setSideChatId(null);
         await refresh();
       } catch (err: unknown) {
-        setActionError(`Falha ao excluir chat paralelo:${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao excluir espaço:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         chatMutationRef.current = false;
       }
@@ -432,7 +432,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         await moveChatsToFolder(client, chatIds, folderId);
         await refresh();
       } catch (err: unknown) {
-        setActionError(`Falha ao mover chat paralelo:${err instanceof Error ? err.message : String(err)}`);
+        setActionError(`Falha ao mover espaço:${err instanceof Error ? err.message : String(err)}`);
       } finally {
         chatMutationRef.current = false;
       }
@@ -567,7 +567,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
                 ? `Assistente · ${openHelper.setup ? "Configurando" : openHelper.title || "Sem função definida"}`
                 : openGroup
                   ? `Chat em grupo · ${groupNames}`
-                  : `Chat paralelo · ${session.title || "Novo chat paralelo"}`
+                  : `Espaço · ${session.title || "Novo espaço"}`
           }
           sideName={openHelper?.name ?? openGroup?.name}
           chatApp={chatApp}
@@ -628,6 +628,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
           name={companion.name}
           current={tab}
           activeChatId={sideChatId}
+          mainChatId={chatId}
           order={order}
           onReorder={setOrder}
           onTab={openTab}
@@ -722,7 +723,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
           <ChatInstructionsSheet
             open={Boolean(instructionsChat)}
             chatId={instructionsChat.chatId}
-            chatTitle={instructionsChat.title || "Conversa paralela"}
+            chatTitle={instructionsChat.title || "Espaço"}
             initialInstructions={instructionsChat.systemInstructions ?? null}
             initialPinnedIds={instructionsChat.pinnedKnowledgeIds ?? []}
             onClose={() => setInstructionsChat(null)}

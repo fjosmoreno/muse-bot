@@ -626,7 +626,7 @@ describe("Wave 7 Bug 4: '/' shortcut keeps side chat intact and ignores events i
     fireEvent.click(menuBtn);
     const sideBtn = await screen.findByRole("button", { name: /^重构旁聊/ });
     fireEvent.click(sideBtn);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Configurações de chat paralelo" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Configurações do espaço" })).toBeInTheDocument());
 
     const composer = screen.getByLabelText("Enviar mensagem") as HTMLTextAreaElement;
     composer.blur();
@@ -635,7 +635,7 @@ describe("Wave 7 Bug 4: '/' shortcut keeps side chat intact and ignores events i
     // Press '/' on document body while inside side chat -> focuses composer AND stays on side chat
     fireEvent.keyDown(document.body, { key: "/" });
     await waitFor(() => expect(document.activeElement).toBe(composer));
-    expect(screen.getByRole("button", { name: "Configurações de chat paralelo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Configurações do espaço" })).toBeInTheDocument();
 
     // Press '/' from inside an element marked data-artifact-pane="true" -> does NOT steal focus
     composer.blur();
@@ -857,7 +857,7 @@ describe("Wave 7 Bug 6: Failed send keeps attachments, voice transcript ref avoi
     renderWithClient(<CompanionShell />);
     await screen.findByText("可以分叉的消息");
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Bifurcar conversa paralela daqui" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Criar espaço a partir daqui" })[0]);
     const errAlert = await screen.findByTestId("shell-action-error");
     expect(errAlert).toHaveTextContent("Falha ao bifurcar chat lateral:分叉超限");
   });

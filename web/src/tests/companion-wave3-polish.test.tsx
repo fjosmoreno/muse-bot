@@ -775,7 +775,7 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
     );
 
     // Pinned chat appears first in the active list
-    const list = screen.getByRole("list", { name: "Lista de chats paralelos" });
+    const list = screen.getByRole("list", { name: "Lista de espaços" });
     const items = within(list).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("置顶项目");
     expect(within(items[0]).getByTestId("drawer-pin-icon")).toBeInTheDocument();
@@ -785,7 +785,7 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
     expect(onPinChat).toHaveBeenCalledWith("c-normal", true);
 
     // Prune empty button
-    fireEvent.click(screen.getByRole("button", { name: "Limpar conversas paralelas vazias" }));
+    fireEvent.click(screen.getByRole("button", { name: "Limpar espaços vazios" }));
     expect(onPruneEmptyChats).toHaveBeenCalledTimes(1);
 
     // Archived group starts collapsed and expands on click
@@ -807,9 +807,9 @@ describe("Wave 3.3: Per-chat Model Picker, Context Watermark, Pin/Archive/Prune,
         onDelete={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Fixar chat paralelo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fixar espaço" }));
     expect(onPinChat).toHaveBeenCalledWith("c-normal", true);
-    fireEvent.click(screen.getByRole("button", { name: "Arquivar chat paralelo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Arquivar espaço" }));
     expect(onArchiveChat).toHaveBeenCalledWith("c-normal", true);
   });
 });
@@ -1068,7 +1068,7 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
     expect(await screen.findByTestId("knowledge-vault")).toBeInTheDocument();
   });
 
-  it("exposes Estatísticas de uso, Configurações de aparência, Base de conhecimento, and Limpar conversas paralelas vazias in CommandPalette", () => {
+  it("exposes Estatísticas de uso, Configurações de aparência, Base de conhecimento, and Limpar espaços vazios in CommandPalette", () => {
     const onOpenSettings = vi.fn();
     const onOpenAppearance = vi.fn();
     const onOpenKnowledge = vi.fn();
@@ -1081,8 +1081,8 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
         activeChatTitle="Chat"
         sideChats={[
           makeChat("s1", { title: "普通旁聊" }),
-          makeChat("s2", { title: "Fixar chat paralelo", pinned: true }),
-          makeChat("s3", { title: "Chats paralelos arquivados", archived: true }),
+          makeChat("s2", { title: "Fixar espaço", pinned: true }),
+          makeChat("s3", { title: "Espaços arquivados", archived: true }),
         ]}
         helpers={[]}
         emptySideChatCount={2}
@@ -1101,8 +1101,8 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
       />,
     );
 
-    expect(screen.getByRole("option", { name: /📌 Fixar chat paralelo/ })).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: /Chats paralelos arquivados/ })).toBeNull();
+    expect(screen.getByRole("option", { name: /📌 Fixar espaço/ })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Espaços arquivados/ })).toBeNull();
 
     fireEvent.click(screen.getByRole("option", { name: /Estatísticas de uso/ }));
     expect(onOpenSettings).toHaveBeenCalledWith("usage");
@@ -1113,7 +1113,7 @@ describe("Wave 3.5: Knowledge Vault Chunk Reader, Quote-to-Ask, Overwrite Re-imp
     fireEvent.click(screen.getByRole("option", { name: /Base de conhecimento/ }));
     expect(onOpenKnowledge).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("option", { name: /Limpar conversas paralelas vazias/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Limpar espaços vazios/ }));
     expect(onPruneEmptyChats).toHaveBeenCalledTimes(1);
   });
 });

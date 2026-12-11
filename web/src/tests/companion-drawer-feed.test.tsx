@@ -47,7 +47,7 @@ describe("JhowDrawer", () => {
     const hit = { chat_id: "main", chat_title: "Chat", role: "assistant" as const, text: "以后推荐菜都避开香菜。", turn_id: "t1", at_ms: 1 };
     const search = vi.fn(async () => [hit]);
     const props = drawer({ search, onOpenHit: vi.fn() });
-    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" }), { target: { value: "香菜" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar espaços e histórico de conversas" }), { target: { value: "香菜" } });
     expect(search).not.toHaveBeenCalled();
     await act(async () => {
       vi.advanceTimersByTime(400);
@@ -94,9 +94,9 @@ describe("JhowDrawer", () => {
 
   it("searches the side chats, and has settings and a new side chat at the bottom", () => {
     const props = drawer();
-    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar chats paralelos e histórico de conversas" }), { target: { value: "股票" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar espaços e histórico de conversas" }), { target: { value: "股票" } });
     expect(screen.queryByRole("button", { name: "饮食记录" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Novo chat paralelo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Criar espaço" }));
     expect(props.onNewChat).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
     expect(props.onOpenSettings).toHaveBeenCalled();

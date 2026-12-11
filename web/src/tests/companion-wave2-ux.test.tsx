@@ -202,7 +202,7 @@ describe("Wave 2 UX upgrades", () => {
       fireEvent.click(screen.getByRole("option", { name: /Mudar para tema escuro/ }));
       expect(onToggleTheme).toHaveBeenCalledTimes(1);
 
-      fireEvent.click(screen.getByRole("button", { name: "Conversa paralela" }));
+      fireEvent.click(screen.getByRole("button", { name: "Espaços" }));
       const searchBox = screen.getByLabelText("Pesquisar conversas ou inserir comandos");
       fireEvent.change(searchBox, { target: { value: "杭州" } });
 
@@ -511,7 +511,7 @@ describe("Wave 2 UX upgrades", () => {
         expect(onEditMessage).toHaveBeenCalledWith(userMsg, "> [!QUOTE]\n> 先前讨论\n\n修改后的问题");
       });
 
-      const forkButtons = screen.getAllByRole("button", { name: "Bifurcar conversa paralela daqui" });
+      const forkButtons = screen.getAllByRole("button", { name: "Criar espaço a partir daqui" });
       fireEvent.click(forkButtons[forkButtons.length - 1]);
       expect(onForkMessage).toHaveBeenCalledWith(replyMsg);
       expect(haptic).toHaveBeenCalledWith("light");
@@ -756,7 +756,7 @@ describe("Wave 2 UX upgrades", () => {
       fireEvent.click(screen.getByRole("option", { name: /Configurações de permissões/ }));
       expect(onOpenSettings).toHaveBeenCalledWith("permissions");
 
-      fireEvent.click(screen.getByRole("option", { name: /Nova conversa paralela/ }));
+      fireEvent.click(screen.getByRole("option", { name: /Criar espaço/ }));
       expect(onNewSideChat).toHaveBeenCalledTimes(1);
 
       const box = screen.getByLabelText("Pesquisar conversas ou inserir comandos");
@@ -1010,11 +1010,11 @@ describe("Wave 2 UX upgrades", () => {
       render(
         <SideChatSheet chat={chat} onClose={onClose} onRename={onRename} onDelete={onDelete} />,
       );
-      fireEvent.change(screen.getByLabelText("Nome do chat paralelo"), { target: { value: "新标题" } });
+      fireEvent.change(screen.getByLabelText("Nome do espaço"), { target: { value: "新标题" } });
       fireEvent.click(screen.getByRole("button", { name: "Renomear" }));
       expect(onRename).toHaveBeenCalledWith("s1", "新标题");
 
-      fireEvent.click(screen.getByRole("button", { name: "Excluir este chat paralelo" }));
+      fireEvent.click(screen.getByRole("button", { name: "Excluir este espaço" }));
       fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
       expect(onDelete).toHaveBeenCalledWith("s1");
     });
@@ -1075,7 +1075,7 @@ describe("Wave 2 UX upgrades", () => {
           onOpenHit={onOpenHit}
         />,
       );
-      const drawerSearchInput = screen.getByLabelText("Pesquisar chats paralelos e histórico de conversas");
+      const drawerSearchInput = screen.getByLabelText("Pesquisar espaços e histórico de conversas");
       fireEvent.change(drawerSearchInput, { target: { value: "测试 命中" } });
       await waitFor(() => expect(drawerSearch).toHaveBeenCalled());
       const boldHits = await screen.findAllByText((_, el) => el?.tagName === "B");
@@ -1352,7 +1352,7 @@ describe("Wave 2 UX upgrades", () => {
           onForkMessage={forkSpy}
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "Bifurcar conversa paralela daqui" }));
+      fireEvent.click(screen.getByRole("button", { name: "Criar espaço a partir daqui" }));
       expect(forkSpy).toHaveBeenCalledTimes(1);
       fireEvent.click(screen.getByRole("button", { name: "Editar e reenviar" }));
       fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
