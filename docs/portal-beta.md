@@ -38,3 +38,34 @@ python deploy/jhow-portal/manage.py reset <email>
 
 O banco do portal é `portal.db` (fora do git, como deve ser) e as credenciais do Google ficam em
 `google-oauth.json` (também fora do git).
+
+
+## Quando o Google para de funcionar (Gmail/Agenda/Drive)
+
+O portal guarda o `refresh_token` e o MCP do cliente renova sozinho — mas o Google pode invalidar:
+
+1. **App OAuth em modo TESTE** — o Google expira o refresh token **em 7 dias** (mesmo para usuários de
+   teste). É a causa mais comum: funciona por uma semana e "cai".
+2. **Segredo trocado/revogado** no Google Cloud → erro `invalid_client`.
+3. **Acesso removido** pela conta Google (senha alterada, permissões revogadas) → `invalid_grant`.
+
+Diagnóstico (no servidor, só leitura):
+
+```bash
+python3 /opt/jhow/portal/google-check.py <email-do-cliente>
+```
+
+Ele mostra: se a credencial existe, se tem refresh token, se o Google renova, e se o Gmail responde —
+com o erro exato (`invalid_grant`, `invalid_client`, escopo faltando). Não imprime token nem segredo.
+
+**Correção:**
+
+- `invalid_grant` → no painel, `/keys` → **Reconectar Google**. Para não repetir a cada 7 dias,
+  publique o app OAuth (**Tela de consentimento → Em produção**). Escopos de Gmail/Drive são
+  restritos e exigem a verificação do Google (semanas); enquanto não fizer, reconecte semanalmente.
+- `invalid_client` → trocar `/opt/jhow/portal/google-oauth.json` pelo JSON novo do Google Cloud.
+- Token válido mas o JHOW não lê e-mail → o problema é o MCP do cliente, não o Google:
+  `journalctl -u jhow-betaN -n 80` e conferir `config.yaml → mcp_servers.google-workspace`.
+
+O portal **não valida** o token ao mostrar "conectado" (ele só olha o arquivo); por isso a tela pode
+dizer conectado com a credencial já inválida — o `google-check.py` é que dá a resposta real.
