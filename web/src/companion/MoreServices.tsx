@@ -5,6 +5,7 @@ import { useClient } from "@/providers/ClientProvider";
 
 import { addService, type NewService } from "./companion-api";
 import { connectTitle, GOOGLE_OAUTH_PRESETS, isConnected, RECOMMENDED_GROUPS, ServiceLogo } from "./ConnectSheet";
+import { normalizeServiceName, normalizeServiceUrl } from "@/lib/service-url";
 import { Segmented } from "./Menu";
 import { Sheet } from "./Sheet";
 
@@ -57,8 +58,8 @@ export function MoreServicesSheet({
     <Sheet
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={adding ? "Adicionar um serviço você mesmo" : "Adicionar outro serviço"}
-      description={adding ? "Preencha o URL dele, ou o comando para iniciá-lo no servidor (serviço MCP)." : "Notion, GitHub, n8n e outros serviços, ou adicione um você mesmo."}
+      title={adding ? "Adicionar um servidor MCP" : "Adicionar outro serviço"}
+      description={adding ? "Conecte ferramentas por um servidor MCP (URL ou comando). Para uma API de modelo, use Configurações → Modelos → Adicionar modelo." : "Notion, GitHub, n8n e outros serviços, ou adicione um servidor MCP."}
     >
       {adding ? (
         <CustomServiceForm
@@ -105,7 +106,7 @@ export function MoreServicesSheet({
             className="c-pressable min-h-11 rounded-full text-[15px] font-medium"
             style={{ background: "var(--c-fill)" }}
           >
-            Adicionar um você mesmo
+            Adicionar um servidor MCP
           </button>
         </div>
       )}
@@ -128,6 +129,7 @@ function CustomServiceForm({
   const [url, setUrl] = useState("");
   const [token, setToken] = useState("");
   const [command, setCommand] = useState("");
+  const [apiKey, setApiKey] = useState("");
   const [env, setEnv] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -136,11 +138,35 @@ function CustomServiceForm({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (missing || busy) return;
+
+    if (kind === "command" && /^https?:\/\//i.test(command.trim())) {
+      setKind("url");
+      setUrl(normalizeServiceUrl(command.trim()));
+      setCommand("");
+      setError("Isso é uma URL. Mudei para a aba URL — confira o endereço e tente novamente.");
+      return;
+    }
+
+    const cleanName = normalizeServiceName(name);
+    if (!cleanName) {
+      setError("O nome deve usar letras minúsculas, números e hífen, começando por uma letra.");
+      return;
+    }
+    const cleanUrl = normalizeServiceUrl(url);
+    const commandEnv = [
+      kind === "command" && apiKey.trim() && !/^\s*API_KEY\s*=/m.test(env)
+        ? `API_KEY=${apiKey.trim()}`
+        : "",
+      env,
+    ].filter(Boolean).join("\n");
+
     setBusy(true);
     setError(null);
     try {
       const values: NewService =
-        kind === "url" ? { kind, name, url, token } : { kind, name, command, env };
+        kind === "url"
+          ? { kind, name: cleanName, url: cleanUrl, token }
+          : { kind, name: cleanName, command: command.trim(), env: commandEnv };
       const payload = await addService(client, values);
       if (payload.hot_reload?.ok === false) {
         onSynced(payload);
@@ -161,30 +187,37 @@ function CustomServiceForm({
         label={"Como conectar"}
         value={kind}
         options={[
-          { value: "url", label: "URL" },
-          { value: "command", label: "Comando" },
+          { value: "url", label: "URL (MCP)" },
+          { value: "command", label: "Comando local" },
         ]}
         onChange={setKind}
       />
+      <p className="c-muted text-[12px] leading-relaxed">
+        URL e Comando conectam servidores <strong>MCP</strong>. Para uma API de modelo (OpenAI
+        compatível), use <strong>Configurações → Modelos → Adicionar modelo</strong>.
+      </p>
       <label className="flex flex-col gap-1.5">
         <span className="text-[14px] font-medium">Nome</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={"Por exemplo: notes"} autoComplete="off"
+        <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => setName(normalizeServiceName(name))} placeholder={"Por exemplo: speek"} autoComplete="off"
           spellCheck={false} className={`${FIELD} min-h-11`} />
-        <span className="c-muted px-1 text-[12px]">letras minúsculas, números e hífen</span>
+        <span className="c-muted px-1 text-[12px]">Vira um identificador: letras minúsculas, números e hífen</span>
       </label>
       {kind === "url" ? (
         <>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-medium">URL</span>
-            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/mcp"
+            <span className="text-[14px] font-medium">URL do servidor MCP</span>
+            <input value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => setUrl(normalizeServiceUrl(url))} placeholder="https://servidor.exemplo.com/mcp"
               autoComplete="off" spellCheck={false} className={`${FIELD} min-h-11`} />
+            <span className="c-muted px-1 text-[12px]">
+              Use o endereço do servidor MCP (normalmente termina em /mcp ou /sse), não a página inicial do site.
+            </span>
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-[14px] font-medium">
-              Chave<span className="c-muted font-normal">(Opcional)</span>
+              Chave<span className="c-muted font-normal"> (opcional, enviada como Bearer)</span>
             </span>
             <input value={token} onChange={(e) => setToken(e.target.value)} type="password" autoComplete="off"
-              className={`${FIELD} min-h-11`} />
+              placeholder="Cole a chave de API" className={`${FIELD} min-h-11`} />
           </label>
         </>
       ) : (
@@ -196,10 +229,18 @@ function CustomServiceForm({
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-[14px] font-medium">
-              Configurações<span className="c-muted font-normal">(opcional, um nome=valor por linha)</span>
+              Chave da API<span className="c-muted font-normal"> (opcional, vira API_KEY)</span>
+            </span>
+            <input value={apiKey} onChange={(e) => setApiKey(e.target.value)} type="password" autoComplete="off"
+              placeholder="Cole a chave de API" className={`${FIELD} min-h-11`} />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[14px] font-medium">
+              Outras configurações<span className="c-muted font-normal"> (opcional, NOME=valor por linha)</span>
             </span>
             <textarea value={env} onChange={(e) => setEnv(e.target.value)} rows={3} placeholder="API_KEY=..."
               spellCheck={false} className={`${FIELD} py-2.5`} />
+            <span className="c-muted px-1 text-[12px]">Se colar só uma chave, ela vira API_KEY automaticamente.</span>
           </label>
         </>
       )}

@@ -8,6 +8,7 @@ import {
   Globe,
   Loader2,
   Mail,
+  Monitor,
   Plug,
   ShieldAlert,
   SquareTerminal,
@@ -41,6 +42,7 @@ const ACTIONS: Record<ApprovalAction, { title: string; confirm: string; done: st
   payment: { title: "Pagar ou fazer pedido", confirm: "Confirmar pagamento", done: "Confirmado" },
   connector_read: { title: "Ler serviços conectados", confirm: "Permitir", done: "Permitido" },
   connector_write: { title: "Modificar nos serviços conectados", confirm: "Permitir", done: "Permitido" },
+  desktop: { title: "Acessar arquivos/tela do computador", confirm: "Permitir", done: "Permitido" },
   schedule: { title: "Definir tarefa agendada", confirm: "Permitir", done: "Permitido" },
 };
 
@@ -75,6 +77,7 @@ function ActionIcon({ action, paying }: { action: ApprovalAction; paying?: boole
   if (action === "send_private") return <ShieldAlert className="h-4 w-4" />;
   if (action === "schedule") return <Clock className="h-4 w-4" />;
   if (action === "connector_read" || action === "connector_write") return <Plug className="h-4 w-4" />;
+  if (action === "desktop") return <Monitor className="h-4 w-4" />;
   return <Mail className="h-4 w-4" />;
 }
 

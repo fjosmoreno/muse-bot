@@ -1,0 +1,21 @@
+[Unit]
+Description=Jhow local speech-to-text (faster-whisper)
+After=network.target
+
+[Service]
+Type=simple
+User=jhow
+Group=jhow
+WorkingDirectory=/opt/jhow/app
+Environment=HOME=/var/lib/jhow
+Environment=PATH=/opt/jhow/venv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/jhow/venv/bin/python -B /opt/jhow/app/tools/stt_server.py
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

@@ -84,6 +84,31 @@ describe("JhowDrawer", () => {
     expect(screen.getByRole("button", { name: "最近股票怎么样" })).toBeInTheDocument();
   });
 
+  it("lists spaces shared with me and opens them inside the app", () => {
+    const shared = {
+      tenant: "beta3",
+      space_id: "sp_abc",
+      title: "Projeto compartilhado",
+      owner_email: "jessica@example.com",
+    };
+    const onOpenSharedSpace = vi.fn();
+    const props = drawer({ sharedWithMe: [shared], onOpenSharedSpace });
+    const link = screen.getByRole("link", { name: /Projeto compartilhado/ });
+    expect(link).toHaveAttribute("href", "/equipe/espaco/sp_abc?t=beta3");
+    expect(link).toHaveTextContent("Equipe");
+    expect(link).toHaveTextContent("de jessica@example.com");
+    fireEvent.click(link);
+    expect(onOpenSharedSpace).toHaveBeenCalledWith(expect.objectContaining({ space_id: "sp_abc" }));
+    expect(props.onClose).toHaveBeenCalled();
+  });
+
+  it("highlights a shared space with the Equipe badge", () => {
+    drawer({ sharedChatIds: new Set(["a"]) });
+    expect(screen.getByText("Equipe")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /饮食记录/ })).toHaveAttribute("data-shared", "true");
+    expect(screen.getByRole("button", { name: /最近股票怎么样/ })).not.toHaveAttribute("data-shared");
+  });
+
   it("opens a tab or a side chat on a tap", () => {
     const props = drawer();
     fireEvent.click(screen.getByRole("button", { name: "Feed" }));

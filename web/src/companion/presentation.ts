@@ -313,6 +313,7 @@ export type ApprovalAction =
   | "payment"
   | "connector_read"
   | "connector_write"
+  | "desktop"
   | "schedule";
 
 /** Tools that always wait for approval; browser clicks depend on what they click. */
@@ -612,6 +613,7 @@ const APPROVAL_VERBS: Record<ApprovalAction, string> = {
   payment: "Pagar ou fazer pedido",
   connector_read: "Ler serviços conectados",
   connector_write: "Modificar nos serviços conectados",
+  desktop: "Acessar arquivos/tela do computador",
   schedule: "Definir tarefa agendada",
 };
 

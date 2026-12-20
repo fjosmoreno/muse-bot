@@ -62,6 +62,7 @@ export const RECOMMENDED_GROUPS: { title: string; names: string[] }[] = [
   { title: "Diário", names: ["email", "icloud-calendar", "kuaidi100"] },
   { title: "Deslocamento", names: ["amap", "train-12306"] },
   { title: "Fazer por você", names: ["browser", "minimax"] },
+  { title: "Seus apps", names: ["speek"] },
   { title: "Casa", names: ["home-assistant"] },
 ];
 

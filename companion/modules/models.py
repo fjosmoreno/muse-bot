@@ -30,9 +30,9 @@ import contextlib
 import hashlib
 import json
 import logging
-import os
 import re
 import sqlite3
+import urllib.parse
 import threading
 import time
 from datetime import datetime, timedelta
@@ -471,7 +471,7 @@ def _service_for(base_url: str, api_key: str, key_env: Optional[str]) -> str:
                     and str(entry.get("base_url") or "").rstrip("/") == base_url), None)
     if service is None:
         if not api_key:
-            raise ValueError("这个服务第一次用，需要填 API key")
+            raise ValueError("Este serviço precisa de uma API key na primeira vez.")
         slug = re.sub(r"[^a-z0-9]+", "-", re.sub(r"^https?://", "", base_url).lower()).strip("-")[:30] or "service"
         service = f"svc-{slug}"
         env = key_env or f"COMPANION_KEY_{slug.upper().replace('-', '_')}"
@@ -505,6 +505,21 @@ def _unique(name: str, taken: set[str]) -> str:
     return next(f"{name} {i}" for i in range(2, 100) if f"{name} {i}" not in taken)
 
 
+def _normalize_base_url(raw: Any) -> str:
+    """Accept Http://, a bare domain, and a full URL from the form."""
+    url = str(raw or "").strip()
+    if not url:
+        return ""
+    if "://" not in url:
+        if re.match(r"^[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?::\d+)?(?:/.*)?$", url):
+            url = "https://" + url
+    parts = urllib.parse.urlsplit(url)
+    scheme = parts.scheme.lower()
+    if scheme not in ("http", "https") or not parts.hostname:
+        return ""
+    return urllib.parse.urlunsplit((scheme, parts.netloc, parts.path or "", parts.query, parts.fragment)).rstrip("/")
+
+
 def add_preset(values: dict[str, Any]) -> dict[str, Any]:
     """A new model: from a company in the catalog (``vendor`` + ``model``, its key once), or any
     OpenAI-compatible service (``base_url``). ``kind`` is text (default), image or video. A service
@@ -518,20 +533,22 @@ def add_preset(values: dict[str, Any]) -> dict[str, Any]:
     api_key = str(values.get("api_key") or "").strip()
     entry = vendor(vendor_id) if vendor_id and vendor_id != "custom" else None
     if vendor_id and vendor_id != "custom" and entry is None:
-        raise ValueError("没有这个服务商")
+        raise ValueError("Provedor não encontrado.")
     login = (entry or {}).get("login")
     if login:
         from .oauth_login import signed_in
 
         if not signed_in(login):
-            raise ValueError(f"先登录{entry['name']}")
+            raise ValueError(f"Entre na conta {entry['name']} primeiro.")
     base_url = "" if login else entry["base_url"] if entry else str(values.get("base_url") or "").strip().rstrip("/")
+    if base_url and not login:
+        base_url = _normalize_base_url(base_url)
     if kind not in ("text", *MEDIA_KINDS):
-        raise ValueError("kind 只能是 text、image 或 video")
+        raise ValueError("Tipo inválido: use text, image ou video.")
     if not login and not re.match(r"^https?://\S+$", base_url):
-        raise ValueError("服务地址要以 http:// 或 https:// 开头")
+        raise ValueError("O endereço do serviço precisa começar com http:// ou https://.")
     if not model or len(model) > 200:
-        raise ValueError("请选一个模型，或填写模型 ID")
+        raise ValueError("Escolha um modelo ou informe o ID.")
     if kind == "text" and not login and api_key:
         # Prove the key and the model now: a saved model whose key is refused only shows up at the
         # first message, and then it is the user's chat that fails.
@@ -559,7 +576,7 @@ def add_preset(values: dict[str, Any]) -> dict[str, Any]:
         data = read_models()
         taken = set(data["presets"]) | {n for k in MEDIA_KINDS for n in data["media"][k]["models"]}
         if values.get("name") and name in taken:
-            raise ValueError(f"已经有叫 {name} 的模型了")
+            raise ValueError(f"Já existe um modelo com o nome {name}.")
         name = _unique(name, taken)
         # A subscription runs on Hermes's signed-in provider; everything else on a service with a key.
         service = entry["provider"] if login else _service_for(base_url, api_key, entry["key_env"] if entry else None)

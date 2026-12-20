@@ -766,7 +766,7 @@ class Phase2RewiringAndRegistryIntegrationTest(unittest.TestCase):
 
         reg = create_default_tool_registry()
         names = {e.name for e in reg.list_entries(check_availability=False)}
-        self.assertEqual(len(names), 34)
+        self.assertEqual(len(names), 33)
         self.assertIsNotNone(reg.get("tool_search"))
         for expected in (
             "deep_research",
@@ -778,11 +778,11 @@ class Phase2RewiringAndRegistryIntegrationTest(unittest.TestCase):
             "video_generate",
             "text_to_speech",
             "cronjob_manage",
-            # Ferramentas próprias do JHOW (máquinas, equipe e navegador remoto).
+            # Ferramentas próprias do JHOW (máquinas, equipe e Desktop Bridge).
             "machine_list",
             "machine_rename",
-            "remote_browser",
-            "remote_shell",
+            "desktop",
+            "local_browser",
             "team_task_create",
             "team_task_read",
             "team_task_update",

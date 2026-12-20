@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#bfe6ff" />
+<title>JHOW BOT — Trabalhe leve. Voe mais longe.</title>
+<meta name="description" content="JHOW BOT: seu parceiro de IA com atitude. Conversa, lembra, executa no seu computador e resolve de verdade. Conheça o novo mascote." />
+<link rel="icon" type="image/png" href="/brand/companion_favicon_64.png" />
+<link rel="apple-touch-icon" href="/brand/companion_apple_touch.png" />
+<link rel="manifest" href="/home-manifest.json" />
+<meta name="apple-mobile-web-app-title" content="Jhow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/home.css?v=2" />
+</head>
+<body>
+<header class="site-nav" id="top">
+  <a class="brand" href="#top" aria-label="JHOW BOT — início">
+    <span class="brand-badge"><img src="/mascot/jhow-principal.webp" alt="" width="46" height="46" /></span>
+    <span class="brand-word">JHOW<small>BOT</small></span>
+  </a>
+  <nav class="nav-links" aria-label="Navegação principal">
+    <a href="#mascote">Mascote</a>
+    <a href="#funcoes">Funções</a>
+    <a href="#conexoes">Conexões</a>
+    <a href="#como">Como funciona</a>
+  </nav>
+  <a class="nav-cta" href="/companion.html">Abrir o JHOW <span aria-hidden="true">→</span></a>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="sky" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud cloud-a"></div>
+    <div class="cloud cloud-b"></div>
+    <div class="cloud cloud-c"></div>
+    <div class="cloud cloud-d"></div>
+    <span class="star star-a"></span><span class="star star-b"></span><span class="star star-c"></span><span class="star star-d"></span>
+    <div class="water"></div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-copy reveal">
+      <span class="eyebrow"><span class="pulse-dot"></span> Seu parceiro de IA</span>
+      <div id="hero-title-root"><h1 id="hero-title" class="hero-title">Trabalhe leve.<br /><em>Voe mais longe.</em></h1></div>
+      <p class="lead">O JHOW conversa, lembra, executa no seu computador e resolve o que trava o seu dia. Com atitude brasileira e sem firula.</p>
+      <div class="hero-actions">
+        <a class="btn btn-dark" href="/companion.html">Abrir o JHOW <span aria-hidden="true">→</span></a>
+        <a class="btn btn-glass" href="#mascote">Conhecer o mascote <span aria-hidden="true">↓</span></a>
+      </div>
+      <ul class="perks" aria-label="Destaques">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"/></svg><b>Memória que fica</b><span>do seu jeito</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h5l-1 9 9-12h-5l1-8Z"/></svg><b>Executa de verdade</b><span>no seu PC</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.9 7.7 7 10 4.1-2.3 7-5.6 7-10V6l-7-3Zm-1 13-3.2-3.2 1.5-1.5L11 12.9l4.4-4.4 1.5 1.5L11 16Z"/></svg><b>Seus dados</b><span>na sua máquina</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Zm1 4v5l4 2 1-2-3-1.5V7h-2Z"/></svg><b>24/7</b><span>sempre pronto</span></li>
+      </ul>
+
+      <div class="pose-picker glass" aria-label="Escolha um Jhow">
+        <div class="pose-head">
+          <span class="pose-kicker">Escolha o Jhow de hoje</span>
+          <strong id="pose-name">Jhow</strong>
+        </div>
+        <div class="pose-row">
+          <button class="pose-btn is-active" type="button" data-pose="principal" data-image="/mascot/jhow-principal.webp" data-name="Jhow" aria-label="Jhow principal" aria-pressed="true"><img src="/mascot/jhow-principal.webp" alt="" width="54" height="54" /></button>
+          <button class="pose-btn" type="button" data-pose="pointing" data-image="/mascot/jhow-pointing.webp" data-name="Jhow Ação" aria-label="Jhow Ação" aria-pressed="false"><img src="/mascot/jhow-pointing.webp" alt="" width="54" height="54" /></button>
+          <button class="pose-btn" type="button" data-pose="tablet" data-image="/mascot/jhow-tablet.webp" data-name="Jhow Estudo" aria-label="Jhow Estudo" aria-pressed="false"><img src="/mascot/jhow-tablet.webp" alt="" width="54" height="54" /></button>
+          <button class="pose-btn" type="button" data-pose="surf" data-image="/mascot/jhow-surf.webp" data-name="Jhow Surf" aria-label="Jhow Surf" aria-pressed="false"><img src="/mascot/jhow-surf.webp" alt="" width="54" height="54" /></button>
+          <button class="pose-btn" type="button" data-pose="dev" data-image="/mascot/jhow-dev.webp" data-name="Jhow Dev" aria-label="Jhow Dev" aria-pressed="false"><img src="/mascot/jhow-dev.webp" alt="" width="54" height="54" /></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-stage reveal">
+      <div class="mascot-glow" aria-hidden="true"></div>
+      <div class="mascot-card">
+        <span class="live-pill"><span></span> em movimento</span>
+        <video class="hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="/mascot/jhow-home-poster.webp" aria-label="Mascote Jhow se apresentando">
+          <source src="/mascot/jhow-home.mp4" type="video/mp4" />
+        </video>
+        <img class="hero-variant" src="/mascot/jhow-pointing.webp" alt="Jhow Ação" hidden />
+        <div class="stage-sheen" aria-hidden="true"></div>
+      </div>
+      <div class="float-card float-a">
+        <span class="float-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h5l-1 9 9-12h-5l1-8Z"/></svg></span>
+        <div><strong>Resolve de verdade</strong><small>no seu computador</small></div>
+      </div>
+      <div class="float-card float-b">
+        <span class="float-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"/></svg></span>
+        <div><strong>Memória que fica</strong><small>você não repete tudo</small></div>
+      </div>
+      <div class="float-card float-c">
+        <span class="float-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Zm1 4v5l4 2 1-2-3-1.5V7h-2Z"/></svg></span>
+        <div><strong>Sempre com você</strong><small>celular, Mac e navegador</small></div>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#mascote"><span class="mouse"></span> role para conhecer</a>
+</section>
+
+<section id="mascote" class="section mascots">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div><span class="tag">CONHEÇA O TIME</span><h2>Cinco jeitos de ser <em>Jhow.</em></h2></div>
+      <p>Um só parceiro, várias personalidades. Escolha a pose que combina com o seu momento.</p>
+    </div>
+    <div id="mascot-orbit-root" class="home-island home-orbit">
+      <div class="orbit-fallback" aria-hidden="true">
+        <img src="/mascot/jhow-principal.webp" alt="" /><img src="/mascot/jhow-pointing.webp" alt="" /><img src="/mascot/jhow-tablet.webp" alt="" /><img src="/mascot/jhow-surf.webp" alt="" /><img src="/mascot/jhow-dev.webp" alt="" />
+      </div>
+    </div>
+    <p class="section-note reveal">Passe o mouse ou toque nas cartas para conhecer cada Jhow.</p>
+    </div>
+  </div>
+</section>
+
+<section id="funcoes" class="section functions-section">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div><span class="tag">FUNÇÕES &amp; RECURSOS</span><h2>Resultado de verdade. <em>Sem complicação.</em></h2></div>
+      <p>O Jhow não é mais uma aba aberta. É um parceiro que conversa, lembra e executa no seu computador.</p>
+    </div>
+
+    <div class="benefit-grid">
+      <article class="benefit-card glass tilt reveal">
+        <span class="benefit-badge">Incluso</span>
+        <div class="benefit-art"><img src="/mascot/jhow-principal.webp" alt="Jhow principal" /></div>
+        <span class="benefit-num">01</span><h3>Conversa que resolve</h3>
+        <p>Você fala do jeito que fala. O Jhow entende o contexto e já entrega o próximo passo — sem prompt decorado.</p>
+      </article>
+      <article class="benefit-card glass tilt reveal">
+        <span class="benefit-badge">Incluso</span>
+        <div class="benefit-art"><img src="/mascot/jhow-dev.webp" alt="Jhow Dev" /></div>
+        <span class="benefit-num">02</span><h3>Automação que executa</h3>
+        <p>Ele abre sites, organiza arquivos, roda comandos e cuida de rotinas no seu computador.</p>
+      </article>
+      <article class="benefit-card glass tilt reveal">
+        <span class="benefit-badge">Incluso</span>
+        <div class="benefit-art"><img src="/mascot/jhow-tablet.webp" alt="Jhow Estudo" /></div>
+        <span class="benefit-num">03</span><h3>Memória que acompanha</h3>
+        <p>Nomes, gostos, datas e projetos ficam com ele. Você não repete sua vida a cada conversa.</p>
+      </article>
+      <article class="benefit-card glass tilt reveal">
+        <span class="benefit-badge">Conectado</span>
+        <div class="benefit-art"><img src="/mascot/jhow-pointing.webp" alt="Jhow Ação" /></div>
+        <span class="benefit-num">04</span><h3>Seus apps conectados</h3>
+        <p>WhatsApp, Notion, GitHub e o navegador — com permissão e isolamento por conta. Google Workspace está em verificação para liberação gradual.</p>
+      </article>
+      <article class="benefit-card glass tilt reveal">
+        <span class="benefit-badge">Criativo</span>
+        <div class="benefit-art"><img src="/mascot/jhow-surf.webp" alt="Jhow Surf" /></div>
+        <span class="benefit-num">05</span><h3>Criatividade sob demanda</h3>
+        <p>Transforme uma ideia em copy, imagem, apresentação, plano ou calendário em minutos.</p>
+      </article>
+      <article class="benefit-card benefit-highlight reveal">
+        <span class="benefit-badge">Comece agora</span>
+        <div class="benefit-highlight-art"><img src="/mascot/jhow-principal.webp" alt="Jhow" /></div>
+        <span class="benefit-num">01 min</span><h3>Pronto em um minuto</h3>
+        <p>Abra, converse, conecte o que importa. O Jhow cuida do resto.</p>
+        <a class="btn btn-light" href="/companion.html">Abrir o JHOW <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+
+    <div class="benefit-stats reveal" aria-label="Números do Jhow">
+      <div><b>24/7</b><span>sempre disponível</span></div>
+      <div><b>3</b><span>Mac, Dell e HP</span></div>
+      <div><b>+30</b><span>apps e serviços</span></div>
+      <div><b>100%</b><span>seus dados com você</span></div>
+    </div>
+
+    <div class="benefit-cta reveal">
+      <p><strong>Pare de repetir trabalho.</strong> Deixe o Jhow cuidar das tarefas enquanto você cuida do que importa.</p>
+      <a class="btn btn-dark" href="/companion.html">Quero meu Jhow <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+
+
+<section id="conexoes" class="section connections">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div><span class="tag">CONEXÕES</span><h2>Conecta. <em>Resolve.</em></h2></div>
+      <p>O JHOW conecta seus apps e o seu navegador — com permissão e isolamento por conta. Google Workspace está em verificação para liberação gradual.</p>
+    </div>
+    <div class="app-marquee reveal" aria-label="Aplicativos conectados">
+      <div class="app-track">
+        <span><img src="https://cdn.simpleicons.org/notion/111111" alt="" />Notion</span>
+        <span><img src="https://cdn.simpleicons.org/github/181717" alt="" />GitHub</span>
+        <span><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="" />Telegram</span>
+        <span><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="" />WhatsApp</span>
+        <span><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="" />Instagram</span>
+        <span><img src="https://cdn.simpleicons.org/figma/F24E1E" alt="" />Figma</span>
+        <span><img src="https://cdn.simpleicons.org/notion/111111" alt="" />Notion</span>
+        <span><img src="https://cdn.simpleicons.org/github/181717" alt="" />GitHub</span>
+        <span><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="" />Telegram</span>
+        <span><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="" />WhatsApp</span>
+        <span><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="" />Instagram</span>
+        <span><img src="https://cdn.simpleicons.org/figma/F24E1E" alt="" />Figma</span>
+      </div>
+    </div>
+    <div class="feature-grid three">
+      <article class="feature-card glass tilt reveal"><span class="feature-icon">◉</span><h3>Google Workspace <small style="font-size:10px;color:#2e668f;letter-spacing:.06em;text-transform:uppercase">em verificação</small></h3><p>Gmail, Agenda, Drive, Sheets e Tasks estão em processo de verificação pelo Google. A liberação para todos os usuários será gradual.</p></article>
+      <article class="feature-card glass tilt reveal"><span class="feature-icon">✦</span><h3>Apps de trabalho</h3><p>Notion, Trello, GitHub, WordPress, n8n e Telegram por conectores MCP, cada um com a própria conta.</p></article>
+      <article class="feature-card glass tilt reveal"><span class="feature-icon">↗</span><h3>Seu computador</h3><p>WhatsApp, Instagram, YouTube, Canva e outros sites via agente local. Antes de enviar, ele confirma.</p></article>
+    </div>
+    <p class="section-note reveal"><strong>Suas chaves, suas contas.</strong> O JHOW não usa o Mac de um usuário para outro.</p>
+  </div>
+</section>
+
+
+
+<section id="como" class="section steps">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div><span class="tag">COMO FUNCIONA</span><h2>Três passos. <em>Zero burocracia.</em></h2></div>
+      <p>Seu JHOW fica na sua máquina. Os dados e as chaves ficam com você.</p>
+    </div>
+    <ol class="step-grid">
+      <li class="step-card glass reveal"><span class="step-num">01</span><div class="step-art"><img src="/mascot/jhow-surf.webp" alt="" /></div><h3>Rode no seu computador</h3><p>O JHOW vive na sua máquina. Nada de mandar sua vida para servidores de terceiros.</p></li>
+      <li class="step-card glass reveal"><span class="step-num">02</span><div class="step-art"><img src="/mascot/jhow-pointing.webp" alt="" /></div><h3>Conecte o celular</h3><p>Abra o link e pareie uma vez. iPhone, Android ou navegador: o mesmo parceiro.</p></li>
+      <li class="step-card glass reveal"><span class="step-num">03</span><div class="step-art"><img src="/mascot/jhow-dev.webp" alt="" /></div><h3>Fale e deixe com ele</h3><p>Peça do jeito que você fala. Ele executa e devolve o resultado.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section cta-section">
+  <div class="cta-card reveal">
+    <div class="cta-copy">
+      <span class="tag">PRONTO PRA COMEÇAR?</span>
+      <h2>Chama o <em>Jhow.</em></h2>
+      <p>Um parceiro que pensa, executa e resolve. Leva menos de um minuto.</p>
+      <a class="btn btn-light" href="/companion.html">Conversar com o JHOW <span aria-hidden="true">→</span></a>
+      <div class="cta-points" aria-label="Destaques">
+        <span>✓ Seus dados ficam com você</span>
+        <span>✓ Feito no Brasil</span>
+        <span>✓ 24/7</span>
+      </div>
+      <span class="cta-hand">sem firula. de verdade.</span>
+    </div>
+    <div class="cta-art" aria-hidden="true">
+      <span class="cta-ring"></span>
+      <div class="cta-stage">
+        <video class="cta-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="/mascot/jhow-home-poster.webp">
+          <source src="/mascot/jhow-home.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <span class="cta-pill cta-pill-a"><img src="/mascot/jhow-pointing.webp" alt="" />Ação</span>
+      <span class="cta-pill cta-pill-b"><img src="/mascot/jhow-tablet.webp" alt="" />Estudo</span>
+      <span class="cta-pill cta-pill-c"><img src="/mascot/jhow-dev.webp" alt="" />Dev</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <span class="foot-brand"><img src="/mascot/jhow-principal.webp" alt="" width="34" height="34" /> JHOW<small>BOT</small></span>
+  <p>Feito no Brasil. Roda no seu computador. Seus dados ficam com você.</p>
+  <p class="tiny">© <span id="year"></span> JHOW BOT · atitude de IA · <a href="/legal/privacidade.html">Privacidade</a> · <a href="/legal/termos.html">Termos</a></p>
+</footer>
+<script src="/home.js?v=4" defer></script>
+<script type="module" src="/src/home-islands.tsx"></script>
+</body>
+</html>

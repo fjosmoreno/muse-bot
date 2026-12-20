@@ -27,6 +27,8 @@ from .streaming import (
     new_history_id, strip_card_fences, translate_retry_status,
 )
 from .tools.citations import get_turn_citations, turn_citations_scope
+from companion.modules.team_spaces import set_actor_shared_mode as _shared_set_mode
+from companion.modules.team_spaces import shared_chat_llm_messages as _shared_llm_messages
 from .turn import helpers as _th
 from .turn.helpers import (
     CANCELLED_TOOL_RESULT, CLARIFY_PLACEHOLDER, CLARIFY_TIMEOUT_S, SLASH_CONFIRM_TIMEOUT_S,
@@ -114,6 +116,10 @@ class ChatTurnActor:
         self.compactor = compactor or ContextCompactor()
         self.actor_kind: ActorKind = actor_kind
         self.helper_id, self.enabled_toolsets = helper_id, tuple(enabled_toolsets)
+        # A shared chat runs in team mode: no personal tools or memory.  The
+        # engine calls ``set_shared_mode`` whenever the team-space grants change.
+        self.shared_chat = False
+        self._team_original_toolsets: Optional[tuple[str, ...]] = None
         self.on_goal_control = on_goal_control
         self.goal_controller = goal_controller
         self._close_browser_fn = close_browser_fn
@@ -458,6 +464,9 @@ class ChatTurnActor:
         self._steer_queue.append(InboundMessage(text=text, turn_id=turn_id, files=list(files or [])))
         return self.active_turn_id
 
+    set_shared_mode = _shared_set_mode
+    _llm_messages = _shared_llm_messages
+
     async def submit_internal(self, text: str) -> str:
         return await self.submit(text, uuid.uuid4().hex, internal=True, emit_user_message=False)
 
@@ -539,7 +548,7 @@ class ChatTurnActor:
         try:
             session = self._active_session()
             res = await self.compactor.tier2_compact(
-                db_rows_to_llm_messages(self.db.get_messages(session["id"], active_only=True)),
+                self._llm_messages(self.db.get_messages(session["id"], active_only=True)),
                 db=self.db, session_id=session["id"], chat_id=self.chat_id, turn_id=turn_id,
                 context_window=self.context_window, existing_checkpoint=str(session.get("summary_checkpoint") or ""),
                 force=True, emit_event=lambda ev: self.sink.emit(self.chat_id, ev, persist=True),
@@ -611,6 +620,8 @@ class ChatTurnActor:
         t = (text or "").strip().lower()
         if not t:
             return False
+        if t.startswith(("[mensagem interna", "[esta mensagem")):
+            return False
         action = re.search(r"\b(entregue|entregar|salve|salvar|crie|criar|gere|gerar|faça|fazer|monte|montar)\b", t)
         artifact = re.search(r"\b(arquivo|html|vídeo|video|documento|imagem|skill|reels|página|pagina)\b", t)
         return bool(action and artifact) or bool(re.search(r"\b(me )?entregue\b", t))
@@ -677,13 +688,15 @@ class ChatTurnActor:
             self.chat_id, self.facing_chat_id, session_id, current_turn_id,
             self.actor_kind, self.helper_id, self.enabled_toolsets, scope,
         )
-        streamer = self._streamer = DraftSegmentStreamer(self.sink, self.chat_id, current_turn_id)
+        streamer = self._streamer = DraftSegmentStreamer(
+            self.sink, self.chat_id, current_turn_id, shared=self.shared_chat,
+        )
         turn_closed_by_clarify = False
         deferred_approval_hit = False
         pre_pending_apvs = self._pending_approval_ids()
         last_final_text = ""
         delivery_text = getattr(msg, "text", "")
-        delivery_required = self._delivery_requested(delivery_text) and not getattr(msg, "internal", False)
+        delivery_required = self._delivery_requested(delivery_text) and not getattr(msg, "internal", False) and not self.shared_chat
         delivery_nudged = False
         delivery_artifact_path: str | None = None
         delivery_media = bool(re.search(r"\b(v[ií]deo|video|mp4|reel|reels|story|stories)\b", delivery_text, re.I))
@@ -701,8 +714,8 @@ class ChatTurnActor:
 
         try:
             with turn_context_scope(ctx), turn_citations_scope():
-                prior_history = db_rows_to_llm_messages(self.db.get_messages(session_id, active_only=True))
-                pre_llm_context = await self._collect_pre_llm_context(
+                prior_history = self._llm_messages(self.db.get_messages(session_id, active_only=True))
+                pre_llm_context = "" if self.shared_chat else await self._collect_pre_llm_context(
                     msg.text, session_id, prior_history[:-1] if prior_history else [], internal=msg.internal,
                 )
                 for _ in range(self.max_iterations):
@@ -710,10 +723,11 @@ class ChatTurnActor:
                     self._phase = "llm"
                     self._touch_activity()
                     session = self.db.get_session(session_id) or session
-                    llm_msgs = db_rows_to_llm_messages(self.db.get_messages(session_id, active_only=True))
+                    llm_msgs = self._llm_messages(self.db.get_messages(session_id, active_only=True))
                     sys_prompt = self.assembler.assemble(
                         session_id=session_id, chat_id=self.chat_id, db=self.db,
                         home=self.home, summary_checkpoint=session.get("summary_checkpoint"),
+                        shared=self.shared_chat,
                     )
                     llm_msgs = self.compactor.tier1_prune(llm_msgs, system_prompt=sys_prompt).messages
                     t2 = await self.compactor.tier2_compact(
@@ -727,6 +741,7 @@ class ChatTurnActor:
                         sys_prompt = self.assembler.assemble(
                             session_id=session_id, chat_id=self.chat_id, db=self.db,
                             home=self.home, summary_checkpoint=t2.summary_checkpoint,
+                            shared=self.shared_chat,
                         )
                     wire_msgs = self._inject_pre_llm_context(llm_msgs, pre_llm_context, target_msg_id=user_msg_id)
 
@@ -811,14 +826,22 @@ class ChatTurnActor:
                             if files_b:
                                 clarify_files_b.extend(files_b)
                             turn_closed_by_clarify, ctx.turn_id = False, current_turn_id
-                            streamer = self._streamer = DraftSegmentStreamer(self.sink, self.chat_id, current_turn_id)
+                            streamer = self._streamer = DraftSegmentStreamer(
+                                self.sink, self.chat_id, current_turn_id, shared=self.shared_chat,
+                            )
                             continue
                         self._touch_activity()
-                        res = (
-                            await self.execute_tool(tc, ctx)
-                            if self.execute_tool is not None
-                            else json.dumps({"error": "No tool executor configured"})
-                        )
+                        if self.shared_chat:
+                            res = json.dumps(
+                                {"error": "Ferramentas pessoais estão desativadas neste espaço compartilhado."},
+                                ensure_ascii=False,
+                            )
+                        else:
+                            res = (
+                                await self.execute_tool(tc, ctx)
+                                if self.execute_tool is not None
+                                else json.dumps({"error": "No tool executor configured"})
+                            )
                         self._touch_activity()
                         content = res if isinstance(res, str) else json.dumps(res, ensure_ascii=False)
                         if tc_name in {"write_file", "patch"}:
@@ -854,8 +877,8 @@ class ChatTurnActor:
                         )
                     if clarify_answer_b is not None:
                         user_msg_id = None
-                        cur_hist = db_rows_to_llm_messages(self.db.get_messages(session_id, active_only=True))
-                        pre_llm_context = await self._collect_pre_llm_context(
+                        cur_hist = self._llm_messages(self.db.get_messages(session_id, active_only=True))
+                        pre_llm_context = "" if self.shared_chat else await self._collect_pre_llm_context(
                             clarify_answer_b, session_id, cur_hist[:-1] if cur_hist else [], internal=False,
                         )
                     if self._steer_queue:

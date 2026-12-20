@@ -10,12 +10,14 @@ export function SpecialistSheet({
   current,
   onSelect,
   onOpenStatus,
+  onOpenPoinds,
 }: {
   open: boolean;
   onClose: () => void;
   current: string;
   onSelect: (id: string) => void;
   onOpenStatus: () => void;
+  onOpenPoinds: () => void;
 }) {
   return (
     <JhowSheet open={open} onClose={onClose} title="Personalidade do JHOW">
@@ -58,9 +60,12 @@ export function SpecialistSheet({
           );
         })}
       </div>
-      <div className="border-t border-om-border px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-om-border px-5 py-3">
         <button type="button" onClick={onOpenStatus} className="c-muted text-[13px] font-medium">
           Ver status, memória e aprovações
+        </button>
+        <button type="button" onClick={onOpenPoinds} className="rounded-full bg-om-surface px-3 py-1.5 text-[13px] font-medium">
+          Poinds
         </button>
       </div>
     </JhowSheet>

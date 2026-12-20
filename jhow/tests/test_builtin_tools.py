@@ -138,7 +138,7 @@ class ToolRegistryAndOverflowTest(unittest.TestCase):
                 "session_search",
                 "skills",
                 "terminal",
-                "remote",
+                "desktop",
                 "team",
                 "tool_search",
                 "tts",

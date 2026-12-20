@@ -395,7 +395,7 @@ describe("Wave 7 Bug 1: No duplicate orange cat in empty chat & semantic icons i
     expect(screen.getByTestId("helper-custom-face")).toBeInTheDocument();
   });
 
-  it("renders only the single header pet in an empty CompanionScreen on narrow viewports", async () => {
+  it("renders the new Jhow mascot in an empty CompanionScreen without legacy pet duplicates", async () => {
     stubViewportMedia({ width1024: false, width1280: false, coarse: true });
     const { container } = renderWithClient(
       <CompanionScreen
@@ -409,7 +409,8 @@ describe("Wave 7 Bug 1: No duplicate orange cat in empty chat & semantic icons i
     );
     const emptyThread = await screen.findByTestId("empty-thread");
     expect(emptyThread.querySelectorAll('[data-pet-view="true"], .jhow-rig')).toHaveLength(0);
-    expect(container.querySelectorAll('[data-pet-view="true"], .jhow-rig')).toHaveLength(1);
+    expect(emptyThread.querySelectorAll("video")).toHaveLength(1);
+    expect(container.querySelectorAll(".jhow-rig")).toHaveLength(0);
   });
 
   it("replaces duplicate CompanionPet with semantic icons in Creations, KnowledgeVault, Connections, and Ideas empty states", async () => {

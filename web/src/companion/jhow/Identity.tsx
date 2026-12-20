@@ -26,6 +26,7 @@ import {
   type MemoryItem,
 } from "../companion-api";
 import { dayLabel } from "../presentation";
+import { PoindsSheet } from "../PoindsSheet";
 import { JhowSheet } from "./Sheet";
 
 /** 名字与形象, at the top of 身份与记忆: who it is, next to what it is like (SOUL.md) and remembers. */
@@ -40,8 +41,10 @@ export function NameLookRow({
   onChangeLook: () => void;
 }) {
   const [sheet, setSheet] = useState<"name" | null>(null);
+  const [poindsOpen, setPoindsOpen] = useState(false);
   return (
-    <div className="mb-3 flex items-center gap-2 rounded-2xl bg-om-surface-2 px-3.5 py-2.5">
+    <>
+    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-om-surface-2 px-3.5 py-2.5">
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] text-om-muted">Nome e aparência</span>
         <span className="block truncate text-[16px] font-semibold">{companion.name}</span>
@@ -49,11 +52,21 @@ export function NameLookRow({
       <button type="button" onClick={() => setSheet("name")} className="rounded-full bg-om-surface px-3 py-1.5 text-[13.5px] font-medium">
         Mudar nome
       </button>
+      <button type="button" onClick={() => setPoindsOpen(true)} className="rounded-full bg-om-surface px-3 py-1.5 text-[13.5px] font-medium">
+        Poinds
+      </button>
       <button type="button" onClick={onChangeLook} className="rounded-full bg-om-surface px-3 py-1.5 text-[13.5px] font-medium">
         Trocar aparência
       </button>
       <RenameSheet open={sheet === "name"} name={companion.name} onClose={() => setSheet(null)} onSave={(name) => onUpdate({ name })} />
     </div>
+    <PoindsSheet
+      open={poindsOpen}
+      onClose={() => setPoindsOpen(false)}
+      selected={companion.poind ?? "jhow"}
+      onSelect={(id) => onUpdate({ poind: id, avatar: "pet:orange-cat" })}
+    />
+    </>
   );
 }
 

@@ -206,6 +206,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: {
           companion: path.resolve(__dirname, "companion.html"),
+          home: path.resolve(__dirname, "home.html"),
         },
         output: {
           manualChunks: webuiManualChunk,

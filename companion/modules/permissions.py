@@ -25,6 +25,7 @@ LEVELS = (DENY, ASK, ALLOW)
 # key, label, what it covers, default, the levels offered
 KINDS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
     ("browse", "Abrir e navegar em páginas", "Abrir páginas no navegador, ver conteúdo, clicar em links e botões comuns", ALLOW, LEVELS),
+    ("desktop", "Usar arquivos e tela do computador", "Ler, procurar, gravar arquivos e capturar a tela do computador conectado pelo Jhow Desktop Bridge", ASK, LEVELS),
     ("browser_submit", "Enviar em páginas", "Enviar formulários, confirmar, cadastrar, publicar, reservar — ações que têm efeito", ASK, LEVELS),
     ("payment", "Pagar e fazer pedidos", "Pagar, fazer pedidos, transferir em páginas", ASK, (DENY, ASK)),
     ("browser_upload", "Enviar arquivos para páginas", "Enviar arquivos do computador para sites", ASK, LEVELS),
@@ -118,6 +119,17 @@ def kind_of(tool_name: str, args: Any, action: Optional[str], is_browser: bool) 
     if action in _ACTION_KIND:
         return _ACTION_KIND[action]
     if is_browser:
+        return "browse"
+    if name == "desktop":
+        action = str((args if isinstance(args, dict) else {}).get("action") or "").strip().lower()
+        if action in {"machines", "info"}:
+            return None
+        if action == "run_command":
+            return "run_command"
+        if action.startswith("browser_"):
+            return "browse"
+        return "desktop"
+    if name == "local_browser":
         return "browse"
     if name == "remote_browser":
         # Abre uma página e captura a tela numa máquina remota: é navegar, não executar comando.

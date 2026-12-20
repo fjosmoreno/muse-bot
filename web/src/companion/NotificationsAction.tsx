@@ -27,7 +27,13 @@ function applicationServerKey(base64: string): Uint8Array<ArrayBuffer> {
 
 function unsupportedReason(): string | null {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  const standalone = window.matchMedia?.("(display-mode: standalone)").matches;
+  // iOS installed PWAs expose navigator.standalone; some WebKit versions do not report
+  // display-mode: standalone even inside the installed app.
+  const standalone = Boolean(
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+      window.matchMedia?.("(display-mode: fullscreen)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone,
+  );
   if (androidShell() && !androidShell()?.remindersEnabled) return "O app Android ainda não consegue enviar notificações nesta versão";
   if (!window.isSecureContext) return "É preciso abrir via HTTPS para ativar as notificações";
   if (ios && !standalone) return "Primeiro adicione à tela de início no Safari, abra pela tela de início e depois ative";

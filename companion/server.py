@@ -11,15 +11,17 @@ import contextlib
 from pathlib import Path
 import ipaddress
 import json
+import tempfile
 import re
+import time
 import uuid
 import logging
 from typing import TYPE_CHECKING, Any, Awaitable, Callable, Optional
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from starlette.applications import Starlette
 from starlette.requests import HTTPConnection, Request
-from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
@@ -27,7 +29,7 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 from .modules import chat_branch
 from .modules import chat_export as chat_export_module
 from .modules import chat_search as chat_search_module
-from .modules import automations, avatars, bookmarks, chat_context, companion_state, computer, connections, creations, feed, followups, helpers, ideas, knowledge, memory, memory_learn, model_catalog, models, oauth_login, permissions, plans, profile_backup, push, routines, skills_page, snippets, stt_sensevoice, triggers, tts_api, vault, widgets
+from .modules import automations, avatars, bookmarks, chat_context, companion_state, computer, connections, creations, feed, followups, helpers, ideas, knowledge, memory, memory_learn, model_catalog, models, oauth_login, permissions, plans, profile_backup, push, routines, skills_page, snippets, stt_sensevoice, team_spaces, team_web, triggers, tts_api, vault, widgets
 from .approvals import SCOPES as APPROVAL_SCOPES
 from .media import child_file
 from .store import chat_id_of
@@ -773,8 +775,8 @@ async def _push_unsubscribe(adapter: "CompanionAdapter", payload: dict[str, Any]
 
 
 async def _push_test(adapter: "CompanionAdapter", payload: dict[str, Any]) -> Any:
-    name = companion_state.read_companion_state().get("name") or "伙伴"
-    return {"sent": await push.send_push(name, "通知已经开好了，有事我会在这里告诉你。", tag="test")}
+    name = companion_state.read_companion_state().get("name") or "Jhow"
+    return {"sent": await push.send_push(name, "Notificações ativadas. Quando houver algo novo, eu aviso por aqui.", tag="test")}
 
 
 def _connection_action(action: str) -> Mutation:
@@ -850,10 +852,30 @@ async def _cleanup_deleted_chats(adapter: "CompanionAdapter", chat_ids: list[str
         if callable(del_chat_fn):
             await del_chat_fn(cid)
     if cleaned:
+        # A deleted chat must not leave an active guest link behind.
+        with contextlib.suppress(Exception):
+            root = (
+                getattr(adapter, "webui_dir", None)
+                or getattr(getattr(adapter, "store", None), "root", None)
+                or getattr(adapter, "home", None)
+            )
+            if root:
+                store = team_spaces.TeamSpaces(Path(root) / team_spaces.FILE_NAME)
+                for cid in chat_ids:
+                    if cid:
+                        await asyncio.to_thread(store.delete_for_chat, cid)
         prune_fn = getattr(getattr(adapter, "media", None), "prune_unreferenced", None)
         if callable(prune_fn):
             with contextlib.suppress(Exception):
                 await asyncio.to_thread(prune_fn, adapter.store)
+        # Stopping an active turn can emit a final `turn_end` after the caller
+        # removed the chat from the index. Apply the deletion last so those
+        # late events cannot resurrect a chat the user deleted.
+        store_delete = getattr(getattr(adapter, "store", None), "delete", None)
+        if callable(store_delete):
+            for cid in chat_ids:
+                if cid:
+                    await asyncio.to_thread(store_delete, cid)
 
 
 async def _helpers_change(adapter: "CompanionAdapter", payload: dict[str, Any]) -> Any:
@@ -1397,10 +1419,24 @@ async def _connection_custom(adapter: "CompanionAdapter", payload: dict[str, Any
     except Exception as exc:
         logger.exception("companion: MCP reload failed")
         reload = {"ok": False, "failed": [name], "message": str(exc)}
-    result = await asyncio.to_thread(connections.presets_payload, last)
     failed = name in reload.get("failed", [])
-    result["hot_reload"] = {**reload, "ok": not failed,
-                            "message": f"{name} 没连上，检查一下地址或命令" if failed else ""}
+    if failed:
+        # Don't leave a broken service saved: it would block retrying with the same name.
+        with contextlib.suppress(Exception):
+            await asyncio.to_thread(connections.remove_custom, name)
+        with contextlib.suppress(Exception):
+            await connections.apply_live_async(
+                engine=getattr(adapter, "engine", None),
+                runner=getattr(adapter, "gateway_runner", None),
+            )
+        raise ApiError(
+            400,
+            "Não foi possível conectar a esse servidor MCP. Confira se a URL é de um servidor MCP "
+            "(normalmente termina em /mcp ou /sse), se está online e se a chave está correta. "
+            "Se for uma API de modelo (OpenAI compatível), use Configurações → Modelos → Adicionar modelo.",
+        )
+    result = await asyncio.to_thread(connections.presets_payload, last)
+    result["hot_reload"] = {**reload, "ok": True, "message": ""}
     return result
 
 
@@ -1479,6 +1515,285 @@ class _WebApp(StaticFiles):
 def build_app(adapter: "CompanionAdapter") -> "_Compressed":
     def authorized(request: Request) -> bool:
         return adapter.tokens.valid(_bearer(request))
+
+    # -- team spaces (one shared side chat per invitation) ------------------------------------
+    _team_rate: dict[str, list[float]] = {}
+    _TEAM_TENANT_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+    _team_root = (
+        getattr(adapter, "webui_dir", None)
+        or getattr(getattr(adapter, "store", None), "root", None)
+        or getattr(adapter, "home", None)
+    )
+    team_store = team_spaces.TeamSpaces(Path(_team_root) / team_spaces.FILE_NAME) if _team_root else team_spaces.get_store()
+
+    def team_view() -> dict[str, Any]:
+        view = team_store.owner_view()
+        for row in view.get("spaces") or []:
+            with contextlib.suppress(Exception):
+                meta = adapter.store.meta(row["chat_id"])
+                if meta.get("title"):
+                    row["title"] = str(meta["title"])
+        return view
+
+    def team_chat_shareable(chat_id: str) -> bool:
+        if not chat_id:
+            return False
+        try:
+            if not adapter.store.exists(chat_id):
+                return False
+            main_id = str(companion_state.read_companion_state().get("chat_id") or "")
+            if main_id and chat_id == main_id:
+                return False
+            meta = adapter.store.meta(chat_id)
+            return not (
+                meta.get("helper") or meta.get("group") or meta.get("desk") or meta.get("cron")
+                or chat_id.startswith("cron:")
+            )
+        except Exception:
+            return False
+
+    def team_refresh(chat_id: str) -> None:
+        fn = getattr(getattr(adapter, "engine", None), "refresh_team_policy", None)
+        if callable(fn):
+            with contextlib.suppress(Exception):
+                fn(chat_id)
+
+    def team_owner_error(exc: "team_spaces.TeamError") -> JSONResponse:
+        status = 409 if exc.code == "already_member" else 404 if exc.code in {"not_found", "invalid_chat"} else 400
+        return JSONResponse({"ok": False, "error": exc.code, "message": exc.message}, status_code=status, headers=NO_STORE)
+
+    def team_guest_error(exc: "team_spaces.TeamError") -> JSONResponse:
+        status = 410 if exc.code == "invite_expired" else 404 if exc.code in {"invite_invalid", "not_found"} else 400
+        return JSONResponse({"ok": False, "error": exc.code, "message": exc.message}, status_code=status, headers=NO_STORE)
+
+    def team_invite_url(request: Request, token: str) -> str:
+        url = f"{_public_base(request).rstrip('/')}/equipe/convite/{token}"
+        tenant = (request.headers.get("x-jhow-tenant") or "").strip()
+        if _TEAM_TENANT_RE.fullmatch(tenant):
+            url += "?t=" + quote(tenant, safe="")
+        return url
+
+    async def team_api(request: Request) -> Response:
+        """Owner-only: GET the shared spaces; POST share/revoke.  Never available to a guest."""
+        if not authorized(request):
+            return JSONResponse({"error": "unauthorized"}, status_code=401, headers=NO_STORE)
+        if request.method == "GET":
+            return JSONResponse(team_view(), headers=NO_STORE)
+        if not _origin_allowed(request):
+            return JSONResponse({"ok": False, "error": "forbidden_origin"}, status_code=403, headers=NO_STORE)
+        raw = await _read_body_bounded(request, 16 * 1024)
+        if raw is None:
+            return JSONResponse({"ok": False, "error": "too_large"}, status_code=413, headers=NO_STORE)
+        try:
+            body = json.loads(raw.decode("utf-8")) if raw else {}
+        except (UnicodeDecodeError, ValueError):
+            body = {}
+        if not isinstance(body, dict):
+            body = {}
+        action = str(body.get("action") or "")
+        try:
+            if action == "share":
+                chat_id = str(body.get("chat_id") or "").strip()
+                if not team_chat_shareable(chat_id):
+                    return JSONResponse(
+                        {"ok": False, "error": "chat_not_shareable",
+                         "message": "Este chat não pode ser compartilhado. Use um dos seus espaços (não o chat principal)."},
+                        status_code=400, headers=NO_STORE,
+                    )
+                meta = await asyncio.to_thread(adapter.store.meta, chat_id)
+                title = str(meta.get("title") or "Espaço").strip() or "Espaço"
+                inviter = str(companion_state.read_companion_state().get("name") or "Jhow").strip() or "Jhow"
+                created = await asyncio.to_thread(
+                    team_store.share, chat_id, body.get("email"), title=title, inviter=inviter,
+                )
+                team_refresh(chat_id)
+                url = team_invite_url(request, created["invite_token"])
+                subject = f"{inviter} compartilhou o espaço «{title}» com você no Jhow"
+                mail_body = (
+                    f"Olá,\n\n{inviter} compartilhou o espaço «{title}» com você no Jhow.\n\n"
+                    "Para aceitar o convite, abra este link:\n"
+                    f"{url}\n\n"
+                    "Você entra apenas neste espaço compartilhado; as outras conversas continuam privadas.\n"
+                    "O convite vale por 7 dias. Se você não reconhece este envio, ignore esta mensagem.\n"
+                )
+                mail = await team_spaces.send_invite_email(adapter, created["email"], subject, mail_body)
+                return JSONResponse({
+                    "ok": True,
+                    "invite_url": url,
+                    "email_sent": bool(mail.get("sent")),
+                    "email_error": str(mail.get("error") or ""),
+                    "spaces": team_view().get("spaces") or [],
+                }, headers=NO_STORE)
+            if action == "revoke":
+                chat_id = str(body.get("chat_id") or "").strip()
+                grant_id = str(body.get("grant_id") or body.get("id") or "").strip()
+                await asyncio.to_thread(team_store.revoke, chat_id, grant_id)
+                team_refresh(chat_id)
+                return JSONResponse({"ok": True, "spaces": team_view().get("spaces") or []}, headers=NO_STORE)
+            return JSONResponse({"ok": False, "error": "unsupported", "message": "Ação desconhecida."}, status_code=400, headers=NO_STORE)
+        except team_spaces.TeamError as exc:
+            return team_owner_error(exc)
+
+    async def team_page(_request: Request) -> Response:
+        return HTMLResponse(
+            team_web.TEAM_PAGE_HTML,
+            headers={
+                **NO_STORE,
+                "Content-Security-Policy": (
+                    "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+                    "connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; "
+                    "frame-ancestors 'none'"
+                ),
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "no-referrer",
+            },
+        )
+
+    async def team_invite_info(request: Request) -> Response:
+        token = str(request.path_params.get("token") or "")
+        try:
+            info = await asyncio.to_thread(team_store.invite_info, token)
+        except team_spaces.TeamError as exc:
+            return team_guest_error(exc)
+        return JSONResponse({"ok": True, **info}, headers=NO_STORE)
+
+    async def team_accept(request: Request) -> Response:
+        if not _origin_allowed(request):
+            return JSONResponse({"ok": False, "error": "forbidden_origin"}, status_code=403, headers=NO_STORE)
+        raw = await _read_body_bounded(request, 16 * 1024)
+        if raw is None:
+            return JSONResponse({"ok": False, "error": "too_large"}, status_code=413, headers=NO_STORE)
+        try:
+            body = json.loads(raw.decode("utf-8")) if raw else {}
+        except (UnicodeDecodeError, ValueError):
+            body = {}
+        if not isinstance(body, dict):
+            body = {}
+        try:
+            accepted = await asyncio.to_thread(
+                team_store.accept, str(body.get("token") or ""), body.get("email"),
+            )
+        except team_spaces.TeamError as exc:
+            return team_guest_error(exc)
+        if not await asyncio.to_thread(adapter.store.exists, accepted["chat_id"]):
+            await asyncio.to_thread(team_store.delete_for_chat, accepted["chat_id"])
+            return JSONResponse(
+                {"ok": False, "error": "space_unavailable", "message": "Este espaço não está mais disponível."},
+                status_code=404, headers=NO_STORE,
+            )
+        return JSONResponse({"ok": True, **accepted}, headers=NO_STORE)
+
+    def team_guest_auth(request: Request) -> Optional[dict[str, Any]]:
+        token = _bearer(request) or ""
+        space_id = str(request.path_params.get("space_id") or "")
+        grant = team_store.validate_guest(space_id, token)
+        if grant:
+            return grant
+        # The portal sets this header from its authenticated session and strips any
+        # client-supplied copy.  Only the loopback portal process may assert it.
+        host = request.client.host if request.client else ""
+        email = str(request.headers.get("x-jhow-portal-email") or "").strip()
+        if email and host in ("127.0.0.1", "::1"):
+            return team_store.validate_guest_email(space_id, email)
+        return None
+
+    async def team_thread(request: Request) -> Response:
+        grant = await asyncio.to_thread(team_guest_auth, request)
+        if not grant:
+            return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401, headers=NO_STORE)
+        chat_id = grant["chat_id"]
+        if not await asyncio.to_thread(adapter.store.exists, chat_id):
+            return JSONResponse({"ok": False, "error": "space_unavailable"}, status_code=404, headers=NO_STORE)
+        raw_events = await asyncio.to_thread(adapter.store.events, chat_id)
+        messages: list[dict[str, Any]] = []
+        for index, event in enumerate(raw_events):
+            if not isinstance(event, dict):
+                continue
+            kind = event.get("event")
+            if kind == "user_message":
+                text = str(event.get("text") or "").strip()
+                if not text:
+                    continue
+                sender = event.get("sender") if isinstance(event.get("sender"), dict) else None
+                author = "guest" if sender and sender.get("kind") == "team_guest" else "owner"
+                messages.append({
+                    "id": f"{chat_id}:{index}", "author": author, "text": text,
+                    "at": event.get("created_at_ms") or event.get("created_at"),
+                })
+            elif kind == "message":
+                if event.get("kind") == "tool_hint" or event.get("turn_phase") != "answer":
+                    continue
+                if (event.get("source") or {}).get("kind") == "notice":
+                    continue
+                text = str(event.get("text") or "").strip()
+                if not text:
+                    continue
+                messages.append({
+                    "id": f"{chat_id}:{index}", "author": "assistant", "text": text,
+                    "at": event.get("created_at_ms") or event.get("created_at"),
+                })
+        messages = messages[-500:]
+        meta = await asyncio.to_thread(adapter.store.meta, chat_id)
+        title = str(meta.get("title") or grant.get("title") or "Espaço").strip() or "Espaço"
+        _companion_state = companion_state.read_companion_state()
+        owner_label = str(_companion_state.get("user_name") or "").strip() or "Anfitrião"
+        active = bool(getattr(adapter, "get_active_turn", lambda _c: None)(chat_id))
+        last_at = raw_events[-1].get("created_at_ms") if raw_events and isinstance(raw_events[-1], dict) else 0
+        return JSONResponse({
+            "ok": True,
+            "space_id": grant["space_id"],
+            "title": title,
+            "owner_label": owner_label,
+            "messages": messages,
+            "active": active,
+            "revision": f"{len(raw_events)}:{last_at}",
+        }, headers=NO_STORE)
+
+    async def team_message(request: Request) -> Response:
+        if not _origin_allowed(request):
+            return JSONResponse({"ok": False, "error": "forbidden_origin"}, status_code=403, headers=NO_STORE)
+        grant = await asyncio.to_thread(team_guest_auth, request)
+        if not grant:
+            return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401, headers=NO_STORE)
+        raw = await _read_body_bounded(request, 24 * 1024)
+        if raw is None:
+            return JSONResponse({"ok": False, "error": "too_large"}, status_code=413, headers=NO_STORE)
+        try:
+            body = json.loads(raw.decode("utf-8")) if raw else {}
+        except (UnicodeDecodeError, ValueError):
+            body = {}
+        if not isinstance(body, dict):
+            body = {}
+        text = str(body.get("text") or "").strip()
+        if not text:
+            return JSONResponse({"ok": False, "error": "empty", "message": "Mensagem vazia."}, status_code=400, headers=NO_STORE)
+        if len(text) > 4000:
+            return JSONResponse({"ok": False, "error": "too_long", "message": "Mensagem muito longa."}, status_code=413, headers=NO_STORE)
+        if text.startswith("/"):
+            return JSONResponse(
+                {"ok": False, "error": "slash_not_allowed",
+                 "message": "Mensagens que começam com / não são executadas neste espaço."},
+                status_code=400, headers=NO_STORE,
+            )
+        chat_id = grant["chat_id"]
+        if not await asyncio.to_thread(adapter.store.exists, chat_id):
+            return JSONResponse({"ok": False, "error": "space_unavailable"}, status_code=404, headers=NO_STORE)
+        now = time.monotonic()
+        key = str(grant.get("grant_id") or grant["space_id"])
+        recent = [t for t in _team_rate.get(key, []) if now - t < 60]
+        if len(recent) >= 20:
+            return JSONResponse(
+                {"ok": False, "error": "rate_limited", "message": "Muitas mensagens em pouco tempo. Aguarde um instante."},
+                status_code=429, headers=NO_STORE,
+            )
+        recent.append(now)
+        _team_rate[key] = recent[-20:]
+        turn_id = uuid.uuid4().hex
+        await adapter.submit(
+            chat_id, text, turn_id, None,
+            sender={"kind": "team_guest", "email": grant.get("email") or ""},
+        )
+        return JSONResponse({"ok": True, "accepted": True, "turn_id": turn_id}, headers=NO_STORE)
 
     async def bootstrap(request: Request) -> Response:
         if not _origin_allowed(request):
@@ -2183,12 +2498,22 @@ def build_app(adapter: "CompanionAdapter") -> "_Compressed":
         Route(widgets.PREFIX + "/{sig}/{payload}", widget_page),
         Route("/api/media/{sig}/{payload}", media),
         Route("/api/attachments", attachment, methods=["POST"]),
+        Route("/api/webui/team", team_api, methods=["GET", "POST"]),
+        Route("/equipe", team_page),
+        Route("/equipe/convite/{token}", team_page),
+        Route("/equipe/espaco/{space_id}", team_page),
+        Route("/equipe/api/invite/{token}", team_invite_info),
+        Route("/equipe/api/accept", team_accept, methods=["POST"]),
+        Route("/equipe/api/space/{space_id}/thread", team_thread),
+        Route("/equipe/api/space/{space_id}/message", team_message, methods=["POST"]),
         WebSocketRoute(WS_PATH, websocket),
     ]
     if adapter.web_dist.is_dir():
         routes.append(Mount("/", app=_WebApp(directory=str(adapter.web_dist), html=True), name="web"))
     else:
         logger.warning("Companion: web app folder not found: %s", adapter.web_dist)
+    with contextlib.suppress(Exception):
+        routines.sync_current_routines()
     return _Compressed(Starlette(routes=routes))
 
 

@@ -856,9 +856,9 @@ describe("Wave 5.5: ProactivePanel quiet hours/timezone, ManageConnectionSheet, 
     renderWithClient(
       <MoreServicesSheet open presets={[]} onClose={vi.fn()} onConnect={vi.fn()} onChanged={onChanged} />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar um você mesmo" }));
-    fireEvent.change(screen.getByPlaceholderText("Por exemplo: notes"), { target: { value: "notes" } });
-    fireEvent.change(screen.getByPlaceholderText("https://example.com/mcp"), { target: { value: "https://example.com/mcp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar um servidor MCP" }));
+    fireEvent.change(screen.getByPlaceholderText("Por exemplo: speek"), { target: { value: "notes" } });
+    fireEvent.change(screen.getByPlaceholderText("https://servidor.exemplo.com/mcp"), { target: { value: "https://servidor.exemplo.com/mcp" } });
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Adicionado, mas 需稍后重连");
     expect(onChanged).toHaveBeenCalledTimes(1);

@@ -863,6 +863,7 @@ export function projectThreadEvent(
       ...(event.provenance?.session_message
         ? { sessionMessage: event.provenance.session_message }
         : {}),
+      ...(event.sender && typeof event.sender === "object" ? { sender: event.sender } : {}),
     };
     if (media?.length && media.every((item) => item.kind === "image")) {
       row.images = media.map(({ url, name }) => ({ url, name }));

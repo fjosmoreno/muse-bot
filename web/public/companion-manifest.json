@@ -11,6 +11,11 @@
   "orientation": "portrait",
   "icons": [
     {
+      "src": "/brand/companion_icon_1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    },
+    {
       "src": "/brand/companion_apple_touch.png",
       "sizes": "180x180",
       "type": "image/png"

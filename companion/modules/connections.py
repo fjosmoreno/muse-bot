@@ -184,7 +184,7 @@ def _materialize(preset: dict[str, Any], values: dict[str, str], existing: Optio
                  save_secret: Callable[[str, str], None]) -> dict[str, Any]:
     server = preset.get("server")
     if not server or not preset.get("install_supported"):
-        raise ConnectionError_(f"{preset['display_name']} 暂时还不能连接", 409)
+        raise ConnectionError_(f"{preset['display_name']} ainda não pode ser conectado", 409)
     if existing:
         cfg = json.loads(json.dumps(existing))
     else:
@@ -355,7 +355,7 @@ def presets_payload(last_action: Optional[dict[str, Any]] = None) -> dict[str, A
                       "lazy": "connected"}.get(str(run.get("status") or ""))
         include = (cfg.get("tools") or {}).get("include")
         items.append({
-            "name": name, "display_name": name, "category": "custom", "description": "你自己添加的服务",
+            "name": name, "display_name": name, "category": "custom", "description": "Serviço adicionado por você",
             "docs_url": "", "transport": "streamableHttp" if cfg.get("url") else "stdio", "auth": None,
             "requires": "", "note": "", "install_supported": True, "installed": True, "configured": True,
             "enabled": enabled, "available": enabled and cmd_ok, "status": status,
@@ -377,7 +377,7 @@ def presets_payload(last_action: Optional[dict[str, Any]] = None) -> dict[str, A
 
 def _message(action: str, preset: dict[str, Any], ok: bool = True) -> dict[str, Any]:
     words = {"enable": "Conectado", "disable": "Pausado", "remove": "Desconectado", "tools": "Ferramentas atualizadas"}
-    return {"ok": ok, "message": f"{preset['display_name']} {words.get(action, '已更新')}"}
+    return {"ok": ok, "message": f"{preset['display_name']} {words.get(action, 'Atualizado')}"}
 
 
 def run_action(action: str, name: str, values: dict[str, Any]) -> dict[str, Any]:
@@ -390,7 +390,7 @@ def run_action(action: str, name: str, values: dict[str, Any]) -> dict[str, Any]
         existing = servers.get(name) if isinstance(servers.get(name), dict) else None
         if preset is None:
             if existing is None:
-                raise ConnectionError_("没有这个服务", 404)
+                raise ConnectionError_("Serviço não encontrado", 404)
             # One the user added themselves: no catalog entry, nothing to fill in again.
             preset = {"name": name, "display_name": name, "fields": [], "server": None}
             if action == "enable":
@@ -402,7 +402,7 @@ def run_action(action: str, name: str, values: dict[str, Any]) -> dict[str, Any]
             servers[name] = _materialize(preset, text_values, existing, save_env_value)
         elif action == "disable":
             if existing is None:
-                raise ConnectionError_("还没有连接", 404)
+                raise ConnectionError_("Ainda não conectado", 404)
             servers[name] = {**existing, "enabled": False}
         elif action == "remove":
             servers.pop(name, None)
@@ -415,16 +415,16 @@ def run_action(action: str, name: str, values: dict[str, Any]) -> dict[str, Any]
             _last_checks.pop(name, None)
         elif action == "tools":
             if existing is None:
-                raise ConnectionError_("还没有连接", 404)
+                raise ConnectionError_("Ainda não conectado", 404)
             tools = values.get("enabled_tools")
             if not isinstance(tools, list) or not all(isinstance(t, str) for t in tools) or not tools:
-                raise ConnectionError_("enabled_tools must be a non-empty list")
+                raise ConnectionError_("Selecione pelo menos uma ferramenta.")
             updated = {k: v for k, v in existing.items() if k != "tools"}
             if tools != ["*"]:
                 updated["tools"] = {"include": tools}
             servers[name] = updated
         else:
-            raise ConnectionError_(f"unknown action: {action}", 404)
+            raise ConnectionError_(f"Ação desconhecida: {action}", 404)
         _save_servers(servers)
     return _message(action, preset)
 
@@ -432,22 +432,35 @@ def run_action(action: str, name: str, values: dict[str, Any]) -> dict[str, Any]
 _SERVER_NAME = re.compile(r"^[a-z][a-z0-9-]{0,30}$")
 
 
+def _normalize_custom_url(raw: Any) -> str:
+    """Accept the URL people actually type: Http://, a bare domain, or a full https address."""
+    url = str(raw or "").strip()
+    if not url:
+        raise ConnectionError_("Informe a URL do servidor.")
+    if "://" not in url:
+        if re.match(r"^[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?::\d+)?(?:/.*)?$", url):
+            url = "https://" + url
+    parts = urllib.parse.urlsplit(url)
+    scheme = parts.scheme.lower()
+    if scheme not in ("http", "https") or not parts.hostname:
+        raise ConnectionError_("A URL precisa começar com http:// ou https:// e ter um endereço válido.")
+    return urllib.parse.urlunsplit((scheme, parts.netloc, parts.path or "", parts.query, parts.fragment))
+
+
 def add_custom(values: dict[str, Any]) -> dict[str, Any]:
     """A service the user adds themselves: a web address (optionally with a key, sent as a
     Bearer token) or a command that starts it (optionally with KEY=VALUE settings)."""
     from jhow.config_store import save_env_value
 
-    name = str(values.get("name") or "").strip().lower()
+    name = re.sub(r"[^a-z0-9]+", "-", str(values.get("name") or "").strip().lower()).strip("-")[:31]
     kind = values.get("kind")
     if not _SERVER_NAME.match(name):
-        raise ConnectionError_("名称用小写英文字母、数字和横线，以字母开头")
+        raise ConnectionError_("O nome deve usar letras minúsculas, números e hífen, começando por uma letra.")
     if name in {p["name"] for p in catalog()}:
-        raise ConnectionError_("这个名字和已有的服务重了，换一个")
+        raise ConnectionError_("Já existe um serviço com esse nome. Escolha outro.")
     cfg: dict[str, Any]
     if kind == "url":
-        url = str(values.get("url") or "").strip()
-        if not re.match(r"^https?://\S+$", url):
-            raise ConnectionError_("网址要以 http:// 或 https:// 开头")
+        url = _normalize_custom_url(values.get("url"))
         cfg = {"url": url}
         token = str(values.get("token") or "").strip()
         if token:
@@ -457,24 +470,30 @@ def add_custom(values: dict[str, Any]) -> dict[str, Any]:
     elif kind == "command":
         import shlex
 
+        raw_command = str(values.get("command") or "").strip()
+        if re.match(r"^https?://", raw_command, re.I):
+            raise ConnectionError_("Isso é uma URL. Use a aba URL para um servidor MCP remoto.")
         is_posix = sys.platform != "win32"
         try:
-            parts = shlex.split(str(values.get("command") or ""), posix=is_posix)
+            parts = shlex.split(raw_command, posix=is_posix)
         except ValueError:
-            raise ConnectionError_("启动命令写得不对") from None
+            raise ConnectionError_("O comando de inicialização está inválido.") from None
         if not is_posix:
             parts = [_strip_matching_quotes(p) for p in parts]
         if not parts or not parts[0]:
-            raise ConnectionError_("请填写启动命令")
+            raise ConnectionError_("Informe o comando de inicialização.")
         cfg = {"command": parts[0], "args": parts[1:]}
         env: dict[str, str] = {}
-        for line in str(values.get("env") or "").splitlines():
-            if not line.strip():
-                continue
+        raw_lines = [line for line in str(values.get("env") or "").splitlines() if line.strip()]
+        # A single bare value in the settings box is almost always an API key.
+        # Accepting it avoids the "name=value" trap.
+        if len(raw_lines) == 1 and "=" not in raw_lines[0]:
+            raw_lines = [f"API_KEY={raw_lines[0].strip()}"]
+        for line in raw_lines:
             key, sep, value = line.partition("=")
             key = key.strip()
             if not sep or not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", key):
-                raise ConnectionError_(f"设置要写成 名字=值：{line.strip()[:30]}")
+                raise ConnectionError_(f"Use NOME=valor nas configurações (uma por linha). Valor recebido: {line.strip()[:40]}")
             var = _env_name(name, key)
             save_env_value(var, value.strip())
             env[key] = f"${{{var}}}"
@@ -485,14 +504,14 @@ def add_custom(values: dict[str, Any]) -> dict[str, Any]:
         cfg["cwd"] = str(cwd)
         cfg["connect_timeout"] = 120
     else:
-        raise ConnectionError_("请选择网址或命令")
+        raise ConnectionError_("Escolha URL ou comando.")
     with _LOCK:
         servers = _servers()
         if name in servers:
-            raise ConnectionError_("已经有叫这个名字的服务了")
+            raise ConnectionError_("Já existe um serviço com esse nome.")
         servers[name] = cfg
         _save_servers(servers)
-    return {"ok": True, "message": f"{name} 已添加"}
+    return {"ok": True, "message": f"{name} adicionado"}
 
 
 def remove_custom_secrets(name: str) -> None:
@@ -504,6 +523,15 @@ def remove_custom_secrets(name: str) -> None:
     }
     for var in sorted(seen):
         remove_env_value(var)
+
+
+def remove_custom(name: str) -> None:
+    """Remove a user-added service and its saved secrets (used to roll back a failed test)."""
+    with _LOCK:
+        servers = _servers()
+        if servers.pop(name, None) is not None:
+            _save_servers(servers)
+    remove_custom_secrets(name)
 
 
 def _run_coro_sync(coro: Any) -> Any:
@@ -541,7 +569,7 @@ async def test_server_async(name: str) -> dict[str, Any]:
     cfg = load_mcp_servers().get(name)
     checked_at = datetime.now().astimezone().isoformat(timespec="seconds")
     if not cfg:
-        raise ConnectionError_("还没有连接", 404)
+        raise ConnectionError_("Ainda não conectado", 404)
 
     error: Optional[str] = None
     try:
@@ -564,7 +592,7 @@ async def test_server_async(name: str) -> dict[str, Any]:
         }
         return {
             "ok": False,
-            "message": f"{preset['display_name']} 连不上",
+            "message": f"{preset['display_name']} não conectou",
             "tool_count": 0,
             "tool_names": [],
             "checked_at": checked_at,
@@ -589,7 +617,7 @@ async def test_server_async(name: str) -> dict[str, Any]:
     ok = error is None
     return {
         "ok": ok,
-        "message": f"{preset['display_name']} {'可以用' if ok else '连不上'}",
+        "message": f"{preset['display_name']} {'conectado' if ok else 'não conectou'}",
         "tool_count": len(tools),
         "tool_names": tools,
         "checked_at": checked_at,
@@ -615,10 +643,10 @@ def _handle_connect_request(args: dict[str, Any], **_: Any) -> str:
     preset = _find_preset(str(args.get("service") or ""))
     if preset is None or preset["name"] == BROWSER_PRESET:
         names = [f"{p['name']}（{p['display_name']}）" for p in catalog() if p.get("install_supported")][:80]
-        return json.dumps({"success": False, "error": "没有这个服务", "available": names}, ensure_ascii=False)
+        return json.dumps({"success": False, "error": "Serviço não encontrado", "available": names}, ensure_ascii=False)
     if _status(preset, _servers().get(preset["name"])) == "configured":
         return json.dumps({"success": True, "connected": True,
-                           "note": f"{preset['display_name']} 已经连上了，直接用它的工具"}, ensure_ascii=False)
+                           "note": f"{preset['display_name']} já está conectado; use as ferramentas dele diretamente"}, ensure_ascii=False)
     reason = " ".join(str(args.get("reason") or "").split())[:40]
     card = json.dumps({"type": "connect", "service": preset["name"], **({"reason": reason} if reason else {})},
                       ensure_ascii=False)

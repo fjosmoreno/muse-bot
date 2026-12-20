@@ -5,9 +5,13 @@
  * the chat, or pulling the panel down, closes it.
  */
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 import { setPetSize, setThemeMode, usePetSize, useThemeMode, type PetSize, type ThemeMode } from "./appearance";
+import { JhowMascot } from "./Mascot";
+import { PoindsSheet } from "./PoindsSheet";
+import { poindById } from "./poinds";
+import type { CompanionChanges, CompanionState } from "./companion-api";
 import { useBackKey, useDialogFocus } from "./Screen";
 import { useSheetDrag } from "./sheetDrag";
 
@@ -93,9 +97,19 @@ function DockRadioGroup<T extends string>({
   );
 }
 
-export function AppearanceDock({ onDone }: { onDone: () => void }) {
+export function AppearanceDock({
+  onDone,
+  companion,
+  onUpdateCompanion,
+}: {
+  onDone: () => void;
+  companion?: CompanionState | null;
+  onUpdateCompanion?: (changes: CompanionChanges) => Promise<void>;
+}) {
   const mode = useThemeMode();
   const size = usePetSize();
+  const [poindsOpen, setPoindsOpen] = useState(false);
+  const selectedPoind = poindById(companion?.poind);
   const panel = useRef<HTMLDivElement>(null);
   useBackKey(onDone);
   useDialogFocus(panel);
@@ -123,6 +137,28 @@ export function AppearanceDock({ onDone }: { onDone: () => void }) {
               Concluir
             </button>
           </div>
+          {companion && onUpdateCompanion && (
+            <div
+              className="flex items-center gap-3 rounded-2xl p-2"
+              style={{ background: "var(--c-surface-2)", boxShadow: "inset 0 0 0 1px var(--c-border)" }}
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-[14px]" style={{ background: "var(--c-surface)" }}>
+                <JhowMascot poind={selectedPoind} size={44} label={selectedPoind.name} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="c-muted block text-[12px]">Poind</span>
+                <span className="block truncate text-[14px] font-semibold">{selectedPoind.name}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setPoindsOpen(true)}
+                className="min-h-9 rounded-full px-3 text-[13px] font-medium"
+                style={{ background: "var(--c-fill)", color: "var(--c-text)" }}
+              >
+                Trocar
+              </button>
+            </div>
+          )}
           <DockRadioGroup
             label={"Modo"}
             value={mode}
@@ -145,6 +181,14 @@ export function AppearanceDock({ onDone }: { onDone: () => void }) {
           <p className="c-muted text-[12px] leading-snug">O chat principal acima é a prévia: escolha e veja o efeito na hora.</p>
         </div>
       </div>
+      {companion && onUpdateCompanion && (
+        <PoindsSheet
+          open={poindsOpen}
+          onClose={() => setPoindsOpen(false)}
+          selected={companion.poind ?? "jhow"}
+          onSelect={(id) => onUpdateCompanion({ poind: id, avatar: "pet:orange-cat" })}
+        />
+      )}
     </>
   );
 }

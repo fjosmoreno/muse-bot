@@ -405,14 +405,14 @@ def _skill_matches_expected_hash(target: Path, expected_hash: str) -> bool:
     if target.is_dir() and len(expected) == 32:
         files = sorted(p for p in target.rglob("*") if p.is_file())
         for sep in ("/", "\\"):
-            md5 = hashlib.md5()
+            md5 = hashlib.md5(usedforsecurity=False)
             for fpath in files:
                 rel = fpath.relative_to(target).as_posix()
                 md5.update((rel if sep == "/" else rel.replace("/", "\\")).encode("utf-8"))
                 md5.update(fpath.read_bytes())
             if md5.hexdigest() == expected:
                 return True
-    if len(expected) == 32 and hashlib.md5(skill_file.read_bytes()).hexdigest() == expected:
+    if len(expected) == 32 and hashlib.md5(skill_file.read_bytes(), usedforsecurity=False).hexdigest() == expected:
         return True
     return False
 

@@ -18,6 +18,9 @@ modelos usam **a sua** chave de API ou assinatura.
   e-mail, pagar e enviar formulário sempre pedem um cartão de confirmação.
 - **Lembra de você**: memória de longo prazo (visível e apagável), mensagens proativas (resumo da
   manhã, lembretes), metas e planos com `/goal`, e ajudantes com papéis diferentes.
+- **Trabalho em equipe**: compartilhe um espaço por e-mail; a pessoa recebe o convite pelo seu
+  e-mail conectado, aceita e passa a usar só aquele espaço. Dentro dele o Jhow responde em modo
+  equipe, sem usar sua memória pessoal nem ferramentas.
 - **Seus modelos, seus dados**: qualquer serviço compatível com OpenAI, Responses ou Anthropic
   (DeepSeek, NVIDIA, Gemini, OpenAI, Claude, Groq, OpenRouter…), além de login por assinatura
   ChatGPT Plus/Pro (Codex) e SuperGrok. Tudo fica no seu servidor.

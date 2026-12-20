@@ -285,6 +285,28 @@ class ChatTurnEngine(AgentEngine):
 
             chat_vision = _resolve_chat_vision(cand, runtime, cfg)
             prepared = await describe_images_if_blind(messages, chat_vision=chat_vision, config=cfg)
+            # The persona used to answer "which API?" from a hardcoded SOUL example.
+            # Give each turn the model actually chosen for it, so the answer follows the UI.
+            active_preset = str(cand.get("preset") or runtime.get("model") or "").strip()
+            active_model = str(runtime.get("model") or "").strip()
+            active_provider = str(runtime.get("provider") or "").strip()
+            if active_preset or active_model:
+                runtime_note = {
+                    "role": "system",
+                    "content": (
+                        "## Runtime desta resposta\n"
+                        f"Modelo ativo: {active_preset or active_model}"
+                        + (f" (id: {active_model})" if active_model and active_model != active_preset else "")
+                        + (f"; provedor: {active_provider}" if active_provider else "")
+                        + ". Se o usuário perguntar que modelo ou API está usando, responda com esse nome, "
+                        "de forma simples. Não afirme OmniRoute, DeepSeek ou outro provedor a menos que seja "
+                        "o modelo ativo acima; ignore respostas antigas que digam outra coisa."
+                    ),
+                }
+                insert_at = 0
+                while insert_at < len(prepared) and isinstance(prepared[insert_at], dict) and prepared[insert_at].get("role") == "system":
+                    insert_at += 1
+                prepared = [*prepared[:insert_at], runtime_note, *prepared[insert_at:]]
             effort = cand.get("reasoning_effort") if "reasoning_effort" in cand and cand.get("reasoning_effort") is not None else runtime.get("reasoning_effort")
             reasoning_config = _build_reasoning_config(effort)
             if actor is not None:

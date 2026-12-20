@@ -11,7 +11,7 @@ import { androidShell } from "./android-shell";
 import { CompanionShell } from "./CompanionShell";
 import { setCurrentDevice } from "./DevicesPanel";
 import { clearDeviceToken, consumePairCode, loadDeviceToken, pairDevice, PairError, saveDeviceToken } from "./device";
-import { lastLook, NO_LOOK, PetView } from "./Pet";
+import { JhowMascot } from "./Mascot";
 
 type BootState =
   | { status: "loading" }
@@ -322,7 +322,7 @@ function CenteredMessage({ text, busy = false, children }: { text: string; busy?
   return (
     <main className="companion flex h-full flex-col items-center justify-center px-8 text-center">
       {/* Its own look if this phone remembers it; never another one meanwhile. */}
-      <PetView value={lastLook() ?? NO_LOOK} animation={busy ? "running" : "idle"} size={72} />
+      <JhowMascot size={72} className={busy ? "c-mascot-busy" : undefined} label="Jhow" />
       <p className="c-muted mt-4 text-[15px]">{text}</p>
       {children}
     </main>
@@ -372,7 +372,7 @@ function Pairing({ initialCode, removed, onPaired }: { initialCode: string; remo
   return (
     <main className="companion flex h-full flex-col items-center justify-center px-6">
       <form onSubmit={submit} className="c-rise flex w-full max-w-sm flex-col items-center">
-        <PetView value={lastLook()} animation="waving" size={96} />
+        <JhowMascot size={112} className="c-float" label="Jhow" />
         <h1 className="mt-5 text-center text-[26px] font-bold leading-tight">Conecte seu parceiro</h1>
         <p className="c-muted mt-2 text-center text-[14px] leading-relaxed">
           {removed ? "Este dispositivo já foi desconectado," : ""}

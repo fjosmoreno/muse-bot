@@ -17,7 +17,6 @@ import asyncio
 import hashlib
 import json
 import logging
-import os
 import re
 import threading
 import time
@@ -73,7 +72,7 @@ def _read_meta() -> dict[str, Any]:
 
 
 def entry_key(entry: str) -> str:
-    return hashlib.sha1(" ".join(entry.split()).encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha1(" ".join(entry.split()).encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
 
 
 def mark_seen(meta: dict[str, Any], entries: Any, at: float) -> None:

@@ -101,7 +101,7 @@ def stage(source: Path) -> Optional[str]:
         return None
     if not source.is_file() or source.suffix.lower() not in (".html", ".htm") or stat.st_size > _MAX_BYTES:
         return None
-    key = hashlib.sha1(f"{source.resolve()}|{stat.st_mtime_ns}|{stat.st_size}".encode()).hexdigest()[:20]
+    key = hashlib.sha1(f"{source.resolve()}|{stat.st_mtime_ns}|{stat.st_size}".encode(), usedforsecurity=False).hexdigest()[:20]
     target = _served_root() / f"{key}.html"
     if not target.exists():
         target.parent.mkdir(parents=True, exist_ok=True)

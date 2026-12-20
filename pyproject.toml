@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "jhow-bot"
-version = "2.0.0.dev0"
+version = "2.0.0"
 description = "JHOW BOT — parceiro de IA auto-hospedado, movido pelo runtime nativo assíncrono do próprio projeto."
 readme = "README.md"
 license = { file = "LICENSE" }

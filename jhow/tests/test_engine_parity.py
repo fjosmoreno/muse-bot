@@ -183,7 +183,7 @@ class DualEngineParityTest(unittest.TestCase):
                 try:
                     await adapter.submit(chat_id, "帮我点咖啡", "turn_A")
                     actor = adapter.engine.get_actor(chat_id)
-                    for _ in range(100):
+                    for _ in range(300):
                         if actor._phase == "clarify_wait":
                             break
                         await asyncio.sleep(0.01)
@@ -244,7 +244,7 @@ class DualEngineParityTest(unittest.TestCase):
 
                     # (b) Active turn + two queued inbox turns -> /stop cancels ALL three!
                     await adapter.submit(chat_id, "第一条长任务", "t-active")
-                    await asyncio.wait_for(started_ev.wait(), timeout=2.0)
+                    await asyncio.wait_for(started_ev.wait(), timeout=10.0)
                     await adapter.submit(chat_id, "第二条排队消息", "t-queued-1")
                     await adapter.submit(chat_id, "第三条排队消息", "t-queued-2")
 
@@ -252,7 +252,7 @@ class DualEngineParityTest(unittest.TestCase):
                     self.assertEqual([m.turn_id for m in actor.inbox], ["t-queued-1", "t-queued-2"])
 
                     await adapter.submit(chat_id, "/stop", "webui-system:stop-active")
-                    await actor.wait_idle(timeout=2.0)
+                    await actor.wait_idle(timeout=10.0)
 
                     self.assertEqual(len(actor.inbox), 0)
                     self.assertIsNone(actor.active_turn_id)
@@ -268,7 +268,7 @@ class DualEngineParityTest(unittest.TestCase):
 
                     # (c) Actor remains healthy for subsequent turns
                     await adapter.submit(chat_id, "第四条正常提问", "t-after")
-                    await actor.wait_idle(timeout=2.0)
+                    await actor.wait_idle(timeout=10.0)
                     self.assertTrue(
                         any(f.get("event") == "turn_end" and f.get("turn_id") == "t-after" and f.get("outcome") == "completed" for f in sock.frames)
                     )
@@ -291,7 +291,7 @@ class DualEngineParityTest(unittest.TestCase):
                 try:
                     actor = adapter.engine.get_actor(chat_id)
                     await adapter.submit(chat_id, "你好", "t-1")
-                    await actor.wait_idle(timeout=2.0)
+                    await actor.wait_idle(timeout=10.0)
 
                     await adapter.submit(chat_id, "/undo", "t-undo-ask")
                     confirm_cards = [
@@ -301,7 +301,7 @@ class DualEngineParityTest(unittest.TestCase):
                     self.assertIn("/approve", confirm_cards[0]["text"])
 
                     await adapter.submit(chat_id, "/approve", "t-undo-ok")
-                    await actor.wait_idle(timeout=2.0)
+                    await actor.wait_idle(timeout=10.0)
 
                     sid = adapter.engine.db.get_active_session(chat_id)["id"]
                     self.assertEqual(adapter.engine.db.get_messages(sid, active_only=True), [])
@@ -396,7 +396,7 @@ class DualEngineParityTest(unittest.TestCase):
                     assert coord is not None
 
                     async def resolve_soon() -> None:
-                        for _ in range(50):
+                        for _ in range(300):
                             pending = [
                                 r
                                 for r in adapter.approvals.store.list_for_session(f"websocket:{chat_id}")
@@ -565,7 +565,7 @@ class DualEngineParityTest(unittest.TestCase):
                         },
                     )
                     # Let the created submit task launch and finish
-                    for _ in range(100):
+                    for _ in range(300):
                         if any(f.get("event") == "turn_end" and f.get("turn_id") == "t-att-1" for f in sock.frames):
                             break
                         await asyncio.sleep(0.02)

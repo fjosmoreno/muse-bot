@@ -20,7 +20,7 @@ import re
 import threading
 import time
 import uuid
-from typing import Any, Optional
+from typing import Any
 
 from .paths import get_webui_dir
 

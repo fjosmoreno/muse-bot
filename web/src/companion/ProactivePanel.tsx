@@ -71,7 +71,7 @@ export function RoutineFields({
           <div className="min-w-0 flex-1">
             <p className="text-[16px] font-semibold">Cuidado proativo</p>
             <p className="c-muted mt-0.5 text-[13px] leading-snug">
-              Durante o dia, aproximadamente a cada {intervalH} horas, verifique o que ele lembra e as conversas recentes; só entre em contato se houver algo que valha a pena mencionar (aniversários, compromissos, coisas a acompanhar);{formatHourLabel(quietStart)} até {formatHourLabel(quietEnd)} Não perturbe. Cada vez consumirá um pouco da cota do modelo.
+              Durante o dia, aproximadamente a cada {intervalH} horas, o Jhow confere seus projetos, compromissos e o que lembra. Ele pode investigar páginas, preços, entregas, e-mails e agenda para perceber mudanças e só entra em contato se houver algo novo e importante. Período de não perturbe: {formatHourLabel(quietStart)} até {formatHourLabel(quietEnd)}. Cada checagem consome um pouco da cota do modelo.
             </p>
           </div>
           <Switch

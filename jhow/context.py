@@ -264,7 +264,6 @@ COMPANION_DELIVERY_GUIDANCE = (
     "path as plain text expecting the user to open it — they are on their phone."
 )
 
-
 class PromptAssembler:
     """Assembles deterministic system prompts with per-session frozen `SOUL.md` snapshots."""
 
@@ -272,18 +271,26 @@ class PromptAssembler:
         self._soul_snapshots: dict[str, str] = {}
 
     def get_soul_snapshot(self, session_id: str, *, db: Any = None, home: Optional[Path] = None) -> str:
-        if session_id and session_id in self._soul_snapshots:
-            return self._soul_snapshots[session_id]
         session_meta: dict[str, Any] = {}
+        frozen: Optional[str] = None
         if session_id and db is not None and callable(getattr(db, "get_session", None)):
             if isinstance(row := db.get_session(session_id), dict):
                 session_meta = dict(row.get("metadata") or {})
-                if isinstance(frozen := session_meta.get("soul_snapshot"), str):
-                    self._soul_snapshots[session_id] = frozen
-                    return frozen
+                if isinstance(value := session_meta.get("soul_snapshot"), str):
+                    frozen = value
         root = Path(home) if home is not None else get_jhow_home()
         soul = _read_text_safe(root / "SOUL.md").strip()
+        if not soul:
+            soul = frozen or ""
+        # A SOUL edit must reach existing chats too: when the file changed, replace the
+        # frozen snapshot. Otherwise a stale "I run on OmniRoute" instruction kept
+        # answering for every new model selected. The snapshot still stays frozen
+        # while the file is unchanged.
+        changed = frozen is not None and soul and soul != frozen
         if session_id:
+            if frozen is not None and not changed:
+                self._soul_snapshots[session_id] = frozen
+                return frozen
             self._soul_snapshots[session_id] = soul
             if db is not None and callable(getattr(db, "update_session", None)):
                 session_meta["soul_snapshot"] = soul
@@ -298,28 +305,39 @@ class PromptAssembler:
         self, *, session_id: str, chat_id: str = "", db: Any = None, home: Optional[Path] = None,
         goal_state: Optional[dict[str, Any]] = None, plan_context: Optional[str] = None,
         summary_checkpoint: Optional[str] = None, extra_sections: Sequence[str] = (),
+        shared: bool = False,
     ) -> str:
         sections: list[str] = []
-        if soul := self.get_soul_snapshot(session_id, db=db, home=home):
+        if shared:
+            with contextlib.suppress(Exception):
+                from companion.modules.team_spaces import shared_persona
+
+                if shared_soul := shared_persona():
+                    sections.append(shared_soul)
+        elif soul := self.get_soul_snapshot(session_id, db=db, home=home):
             sections.append(soul)
-        sections.append(COMPANION_DELIVERY_GUIDANCE)
+        from companion.modules.shared_delivery import SHARED_DELIVERY_GUIDANCE
+        sections.append(SHARED_DELIVERY_GUIDANCE if shared else COMPANION_DELIVERY_GUIDANCE)
         # A specialist chosen in the app changes the method for every chat of this account.
         with contextlib.suppress(Exception):
             from companion.modules import specialists
 
             if specialist_section := specialists.prompt_section(chat_id):
                 sections.append(specialist_section)
-        user_mem, notes_mem = load_memory_entries(home=home)
-        if user_mem or notes_mem:
-            blocks = ["## Long-Term Memory"]
-            if user_mem:
-                blocks.append("### User Profile (USER.md)\n" + MEMORY_DELIMITER.join(user_mem))
-            if notes_mem:
-                blocks.append("### Notes (MEMORY.md)\n" + MEMORY_DELIMITER.join(notes_mem))
-            sections.append("\n\n".join(blocks))
-        if skills := load_skill_index(home=home):
-            header = "## Available Skills (use `skill_view` for full instructions)"
-            sections.append("\n".join([header, *(f"- `{n}`: {d}" if d else f"- `{n}`" for n, d in skills)]))
+        # A shared space is used by more than one person: long-term memory and the
+        # owner's skill list must never be injected into that conversation.
+        if not shared:
+            user_mem, notes_mem = load_memory_entries(home=home)
+            if user_mem or notes_mem:
+                blocks = ["## Long-Term Memory"]
+                if user_mem:
+                    blocks.append("### User Profile (USER.md)\n" + MEMORY_DELIMITER.join(user_mem))
+                if notes_mem:
+                    blocks.append("### Notes (MEMORY.md)\n" + MEMORY_DELIMITER.join(notes_mem))
+                sections.append("\n\n".join(blocks))
+            if skills := load_skill_index(home=home):
+                header = "## Available Skills (use `skill_view` for full instructions)"
+                sections.append("\n".join([header, *(f"- `{n}`: {d}" if d else f"- `{n}`" for n, d in skills)]))
         resolved_goal = goal_state
         if resolved_goal is None and chat_id and db is not None:
             if callable(getattr(db, "get_goal_banner_state", None)):

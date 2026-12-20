@@ -11,6 +11,8 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, Optional
 
+from companion.modules.shared_delivery import clean_shared_reply, strip_textual_tool_calls
+
 from .notices import render_notice
 from .security.log_privacy import scrub_text_secrets
 from .tools.citations import get_turn_citations
@@ -248,8 +250,12 @@ class ChatSink:
 class DraftSegmentStreamer:
     """Streams segmented replies with fence/MEDIA holdback and zero-duplicate `.jsonl` persistence."""
 
-    def __init__(self, sink: ChatSink, chat_id: str, turn_id: str, *, start_draft_id: int = 1) -> None:
+    def __init__(
+        self, sink: ChatSink, chat_id: str, turn_id: str, *, start_draft_id: int = 1,
+        shared: bool = False,
+    ) -> None:
         self.sink, self.chat_id, self.turn_id, self.draft_id = sink, chat_id, turn_id, start_draft_id
+        self.shared = bool(shared)
         self.stream_id: Optional[str] = None
         self.reasoning_stream_id: Optional[str] = None
         self.raw_text = ""
@@ -262,6 +268,8 @@ class DraftSegmentStreamer:
 
     def _filter_live(self, raw_content: str) -> str:
         cleaned = _hold_back_media_tag(_without_provisional_fence(raw_content.lstrip()))
+        if self.shared:
+            cleaned = strip_textual_tool_calls(cleaned)
         return _hold_back_open_card(self.sink.transform_cards(self.chat_id, cleaned, include_pick_card=False))
 
     async def _ws_emit(self, event: str, **fields: Any) -> None:
@@ -325,7 +333,11 @@ class DraftSegmentStreamer:
     ) -> tuple[str, list[str]]:
         """Close draft: WS `stream_end` (`persist=False`) + `append_store()` ONLY (no duplicate WS `message`)."""
         await self.close_reasoning()
-        clean, media_paths = extract_media_lines(self.raw_text if final_raw is None else final_raw)
+        raw_source = self.raw_text if final_raw is None else final_raw
+        clean, media_paths = extract_media_lines(raw_source)
+        if self.shared:
+            clean = clean_shared_reply(clean, raw_source)
+            media_paths = []
         final_text = self.sink.transform_cards(self.chat_id, clean, include_pick_card=not for_tools).strip()
         stream_id, emitted = self.stream_id, self.emitted_text
         self.stream_id, self.raw_text, self.emitted_text = None, "", ""

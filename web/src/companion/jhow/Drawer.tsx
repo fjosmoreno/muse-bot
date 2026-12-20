@@ -29,7 +29,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormE
 
 import type { ChatFolder, ChatFolderColor, ChatSummary } from "@/lib/types";
 
-import { CHAT_FOLDER_COLORS, type BulkChatOp, type ChatSearchHit } from "../companion-api";
+import { CHAT_FOLDER_COLORS, type BulkChatOp, type ChatSearchHit, type SharedWithMeSpace } from "../companion-api";
 import { useDraftChatIds } from "../draftStore";
 import type { ExportFormat } from "../exportThread";
 import { useBackKey } from "../Screen";
@@ -189,6 +189,7 @@ export function SwipeRow({
   className = "min-h-12 flex-col justify-center rounded-[22px] px-3 py-1.5",
   rounded = "rounded-[22px]",
   active = false,
+  shared = false,
   swiped,
   onSwipe,
   onOpen,
@@ -202,6 +203,8 @@ export function SwipeRow({
   /** Corners of the row and of 删除. */
   rounded?: string;
   active?: boolean;
+  /** A shared space gets the team accent and a distinct surface. */
+  shared?: boolean;
   swiped: boolean;
   onSwipe: (open: boolean) => void;
   onOpen: () => void;
@@ -307,8 +310,10 @@ export function SwipeRow({
           onEdit();
         }}
         className={`relative flex w-full select-none text-left ${className}`}
+        data-shared={shared ? "true" : undefined}
         style={{
-          background: active ? "var(--c-fill)" : undefined,
+          background: shared ? "var(--c-team-soft)" : active ? "var(--c-fill)" : undefined,
+          boxShadow: shared ? "inset 3px 0 0 var(--c-team), inset 0 0 0 1px var(--c-team-border)" : undefined,
           paddingRight: swiped ? REVEAL_PX + 8 : undefined,
           touchAction: "pan-y",
           WebkitTouchCallout: "none",
@@ -347,6 +352,9 @@ export function JhowDrawer({
   onReorder,
   onTab,
   sideChats,
+  sharedChatIds,
+  sharedWithMe = [],
+  onOpenSharedSpace,
   folders = [],
   onOpenChat,
   onNewChat,
@@ -378,6 +386,12 @@ export function JhowDrawer({
   onReorder: (order: JhowTab[]) => void;
   onTab: (tab: JhowTab) => void;
   sideChats: ChatSummary[];
+  /** Side chats that have at least one invitation (pending or accepted). */
+  sharedChatIds?: ReadonlySet<string>;
+  /** Accepted spaces from other accounts that this portal user may enter. */
+  sharedWithMe?: SharedWithMeSpace[];
+  /** Open a guest space inside the app; without it the link is the fallback. */
+  onOpenSharedSpace?: (space: SharedWithMeSpace) => void;
   /** Optional color-coded folders for organizing side chats. */
   folders?: ChatFolder[];
   onOpenChat: (chatId: string) => void;
@@ -681,6 +695,7 @@ export function JhowDrawer({
   const renderChatRow = (chat: ChatSummary, archivedRow = false) => {
     const hasChatDraft = draftChatIds.has(chat.chatId);
     const isChecked = selectedIds.has(chat.chatId);
+    const isShared = sharedChatIds?.has(chat.chatId) ?? false;
 
     if (bulkMode) {
       return (
@@ -725,6 +740,7 @@ export function JhowDrawer({
         className="min-h-10 flex-col justify-center rounded-2xl px-3 py-2"
         rounded="rounded-2xl"
         active={activeChatId === chat.chatId}
+        shared={isShared}
         swiped={swiped === chat.chatId}
         onSwipe={(isOpen) => setSwiped(isOpen ? chat.chatId : null)}
         onOpen={() => {
@@ -796,6 +812,19 @@ export function JhowDrawer({
             <span className={`min-w-0 truncate ${archivedRow ? "text-[13.5px]" : "text-[14.5px]"} leading-snug`}>
               {label(chat)}
             </span>
+            {isShared && (
+              <span
+                title="Espaço compartilhado"
+                className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none"
+                style={{
+                  background: "var(--c-team-soft)",
+                  color: "var(--c-team)",
+                  border: "1px solid var(--c-team-border)",
+                }}
+              >
+                Equipe
+              </span>
+            )}
             {mainChatId === chat.chatId && (
               <span
                 className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
@@ -919,6 +948,60 @@ export function JhowDrawer({
             </button>
           )}
           <div className="c-divider mx-2 my-3 border-t" />
+          {!bulkMode && sharedWithMe.length > 0 && (
+            <>
+              <div className="flex flex-col gap-0.5" data-testid="drawer-shared-with-me">
+                <p className="c-muted px-3 pb-1.5 text-[12px] font-semibold tracking-wide">
+                  Compartilhados comigo
+                </p>
+                <ul className="flex flex-col gap-0.5" aria-label="Espaços compartilhados comigo">
+                  {sharedWithMe.map((space) => {
+                    const href = `/equipe/espaco/${encodeURIComponent(space.space_id)}?t=${encodeURIComponent(space.tenant)}`;
+                    return (
+                      <li key={`${space.tenant}:${space.space_id}`}>
+                        <a
+                          href={href}
+                          data-testid="drawer-shared-with-me-item"
+                          title={space.owner_email ? `Compartilhado por ${space.owner_email}` : "Espaço compartilhado"}
+                          onClick={(event) => {
+                            if (onOpenSharedSpace) {
+                              event.preventDefault();
+                              onOpenSharedSpace(space);
+                              onClose();
+                            }
+                          }}
+                          className="c-pressable flex min-h-10 w-full items-center gap-2 rounded-2xl px-3 py-2 text-left text-[13.5px] no-underline"
+                          style={{
+                            background: "var(--c-team-soft)",
+                            color: "var(--c-team)",
+                            boxShadow: "inset 3px 0 0 var(--c-team), inset 0 0 0 1px var(--c-team-border)",
+                          }}
+                        >
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <span className="truncate font-medium">{space.title || "Espaço compartilhado"}</span>
+                            {space.owner_email && (
+                              <span className="c-muted truncate text-[11px]">de {space.owner_email}</span>
+                            )}
+                          </span>
+                          <span
+                            className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none"
+                            style={{
+                              background: "var(--c-team-soft)",
+                              color: "var(--c-team)",
+                              border: "1px solid var(--c-team-border)",
+                            }}
+                          >
+                            Equipe
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <div className="c-divider mx-2 my-3 border-t" />
+            </>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-1.5 px-2 pb-1.5">
             <p className="c-muted text-[12px] font-semibold tracking-wide">
               {bulkMode ? `Selecionados ${selectedIds.size} espaços` : "Espaços"}

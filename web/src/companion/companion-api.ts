@@ -15,6 +15,12 @@ export interface CompanionState {
   chat_id: string | null;
   /** Active specialist personality (`jhow` when none). */
   specialist?: string | null;
+  /** Selected Poind (the Jhow creature) and its finish. */
+  poind?: string | null;
+  poind_color?: string | null;
+  poind_eye_color?: string | null;
+  poind_depth?: number | null;
+  poind_material?: "flat" | "glass" | "fluffy" | null;
   tone: CompanionTone;
   /** What it calls the user; ``null`` means no particular name. */
   user_name: string | null;
@@ -2389,4 +2395,181 @@ export function applyProfileImport(
     },
     60_000,
   );
+}
+
+/** One person with access to a shared space (never carries tokens or password hashes). */
+export interface TeamPerson {
+  id: string;
+  email: string;
+  status: "pending" | "accepted" | "revoked" | "expired" | string;
+  created_at?: number | null;
+  expires_at?: number | null;
+  accepted_at?: number | null;
+}
+
+/** A side chat currently shared with one or more people. */
+export interface TeamSpace {
+  space_id: string;
+  chat_id: string;
+  title: string;
+  created_at?: number | null;
+  people: TeamPerson[];
+}
+
+export interface TeamSpacesPayload {
+  spaces: TeamSpace[];
+}
+
+export interface TeamShareResult extends TeamSpacesPayload {
+  ok: true;
+  invite_url: string;
+  email_sent: boolean;
+  email_error?: string;
+}
+
+/** Verified connection state of the owner's Google mailbox (from the portal). */
+export interface MailConnectionStatus {
+  connected: boolean;
+  email?: string;
+  reason?: string;
+  message?: string;
+  reconnect_url?: string;
+}
+
+/** A space another account shared with the signed-in portal user. */
+export interface SharedWithMeSpace {
+  tenant: string;
+  space_id: string;
+  title: string;
+  owner_email?: string;
+}
+
+export interface SharedSpaceMessage {
+  id: string;
+  author: "owner" | "guest" | "assistant";
+  text: string;
+  at?: number;
+}
+
+export interface SharedSpaceThread {
+  ok?: boolean;
+  title?: string;
+  owner_label?: string;
+  messages: SharedSpaceMessage[];
+  active?: boolean;
+  revision?: string;
+}
+
+async function readTeamError(res: Response, fallback: string): Promise<string> {
+  const detail = (await res.text()).trim();
+  if (detail.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(detail) as { message?: unknown; error?: unknown };
+      if (typeof parsed.message === "string" && parsed.message.trim()) return parsed.message.trim();
+      if (typeof parsed.error === "string" && parsed.error.trim()) return parsed.error.trim();
+    } catch {
+      // Fall through.
+    }
+  }
+  return detail || `${fallback}: HTTP ${res.status}`;
+}
+
+/** Shared spaces and their active people, for the owner's "Compartilhar espaço" sheet. */
+export async function fetchTeamSpaces(token: string): Promise<TeamSpacesPayload> {
+  const res = await fetchWithTimeout(
+    "/api/webui/team",
+    { headers: { Authorization: `Bearer ${token}` }, credentials: "same-origin" },
+    20_000,
+  );
+  if (!res.ok) throw new Error(await readTeamError(res, "team fetch failed"));
+  return (await res.json()) as TeamSpacesPayload;
+}
+
+/**
+ * Invite an e-mail address to one side chat. The server sends the message with the
+ * owner's already-connected mailbox (the same one Jhow uses for ordinary e-mail).
+ */
+export async function shareTeamSpace(token: string, chatId: string, email: string): Promise<TeamShareResult> {
+  const res = await fetchWithTimeout(
+    "/api/webui/team",
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ action: "share", chat_id: chatId, email }),
+    },
+    60_000,
+  );
+  if (!res.ok) throw new Error(await readTeamError(res, "team share failed"));
+  return (await res.json()) as TeamShareResult;
+}
+
+/** Remove one person's access immediately (revokes pending or accepted links). */
+export async function revokeTeamAccess(token: string, chatId: string, grantId: string): Promise<TeamSpacesPayload> {
+  const res = await fetchWithTimeout(
+    "/api/webui/team",
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ action: "revoke", chat_id: chatId, grant_id: grantId }),
+    },
+    20_000,
+  );
+  if (!res.ok) throw new Error(await readTeamError(res, "team revoke failed"));
+  return (await res.json()) as TeamSpacesPayload;
+}
+
+/** Spaces accepted by the signed-in portal e-mail in other tenants. */
+export async function fetchSharedWithMe(): Promise<SharedWithMeSpace[]> {
+  const res = await fetchWithTimeout(
+    "/api/portal/shared-with-me",
+    { credentials: "same-origin" },
+    20_000,
+  );
+  if (!res.ok) throw new Error(await readTeamError(res, "shared spaces fetch failed"));
+  const payload = (await res.json()) as { spaces?: SharedWithMeSpace[] };
+  return Array.isArray(payload.spaces) ? payload.spaces : [];
+}
+
+function sharedSpacePath(space: SharedWithMeSpace, action: "thread" | "message"): string {
+  const tenant = encodeURIComponent(space.tenant);
+  return `/equipe/api/space/${encodeURIComponent(space.space_id)}/${action}?t=${tenant}`;
+}
+
+/** Existing conversation in a shared space (authenticated by the portal session). */
+export async function fetchSharedSpaceThread(space: SharedWithMeSpace): Promise<SharedSpaceThread> {
+  const res = await fetchWithTimeout(
+    sharedSpacePath(space, "thread"),
+    { credentials: "same-origin" },
+    25_000,
+  );
+  if (!res.ok) throw new Error(await readTeamError(res, "shared space fetch failed"));
+  return (await res.json()) as SharedSpaceThread;
+}
+
+/** Send a guest message to the shared space's Jhow. */
+export async function sendSharedSpaceMessage(space: SharedWithMeSpace, text: string): Promise<void> {
+  const res = await fetchWithTimeout(
+    sharedSpacePath(space, "message"),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ text }),
+    },
+    30_000,
+  );
+  if (!res.ok) throw new Error(await readTeamError(res, "shared space send failed"));
+}
+
+/** Check the portal-verified Google connection used by the invite e-mail. */
+export async function fetchMailConnection(): Promise<MailConnectionStatus> {
+  const res = await fetchWithTimeout(
+    "/api/portal/google-status",
+    { credentials: "same-origin" },
+    25_000,
+  );
+  if (!res.ok) throw new Error(await readTeamError(res, "mail status failed"));
+  return (await res.json()) as MailConnectionStatus;
 }

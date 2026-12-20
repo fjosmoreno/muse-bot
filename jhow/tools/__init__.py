@@ -5,6 +5,7 @@ from __future__ import annotations
 from jhow.tools.clarify_tool import register_clarify_tools
 from jhow.tools.files import register_file_tools
 from jhow.tools.local_browser import register_local_browser
+from jhow.tools.desktop_bridge import register_desktop_bridge
 from jhow.tools.motion_library import register_motion_library
 from jhow.tools.knowledge import register_knowledge_tools
 from jhow.tools.memory_store import (
@@ -64,11 +65,17 @@ def register_builtin_tools(registry: ToolRegistry) -> ToolRegistry:
     """Register all native built-in toolsets onto `registry`."""
     register_machine_tools(registry)
     register_team_tools(registry)
-    register_remote_shell(registry)
-    register_remote_browser(registry)
+    # The old SSH/CDP remote tools are legacy. The Desktop Bridge is the
+    # per-user, cross-platform path; the legacy tools stay available only when
+    # explicitly enabled for a special deployment.
+    import os as _os
+    if _os.environ.get("JHOW_ENABLE_LEGACY_REMOTE_TOOLS", "").strip() == "1":
+        register_remote_shell(registry)
+        register_remote_browser(registry)
     register_terminal_tools(registry)
     register_file_tools(registry)
     register_local_browser(registry)
+    register_desktop_bridge(registry)
     register_motion_library(registry)
     register_web_tools(registry)
     register_memory_tools(registry)
@@ -113,6 +120,7 @@ __all__ = [
     "register_cron_tools",
     "register_file_tools",
     "register_local_browser",
+    "register_desktop_bridge",
     "register_motion_library",
     "register_knowledge_tools",
     "register_media_tools",

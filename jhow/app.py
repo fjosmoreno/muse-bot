@@ -485,6 +485,8 @@ class NativeCompanionAdapter(ChatSink):
         text: str,
         turn_id: Optional[str] = None,
         attachments: Optional[list[Any]] = None,
+        *,
+        sender: Optional[dict[str, Any]] = None,
     ) -> None:
         from companion.modules import router
 
@@ -528,7 +530,12 @@ class NativeCompanionAdapter(ChatSink):
         # 工具阶段插话：同步入队并把 user_message 绑定到进行中的 turn（starts_turn=False, steered_from=新 id）
         actors = getattr(self._engine, "_actors", None)
         actor = actors.get(chat_id) if isinstance(actors, dict) else None
-        steer_into = actor.try_steer(text, resolved_turn_id, files) if callable(getattr(actor, "try_steer", None)) else None
+        is_team_guest = bool(sender and str(sender.get("kind") or "") == "team_guest")
+        steer_into = (
+            None
+            if is_team_guest
+            else (actor.try_steer(text, resolved_turn_id, files) if callable(getattr(actor, "try_steer", None)) else None)
+        )
         user_ev: dict[str, Any] = {
             "event": "user_message",
             "text": text,
@@ -536,6 +543,7 @@ class NativeCompanionAdapter(ChatSink):
             "starts_turn": not steer_into,
             "turn_phase": "user",
             **({"steered_from": resolved_turn_id} if steer_into else {}),
+            **({"sender": dict(sender)} if sender else {}),
         }
         if shown:
             user_ev["media_urls"] = shown

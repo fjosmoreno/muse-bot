@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { normalizeServiceUrl } from "@/lib/service-url";
 import { useClient } from "@/providers/ClientProvider";
 
 import {
@@ -22,6 +23,7 @@ import {
   fetchVendorModels,
   importLogin,
   loginStatus,
+  removeModel,
   startLogin,
   testModelKey,
   type KeyTest,
@@ -46,6 +48,31 @@ const GROUP_LABELS: Record<ModelVendor["group"], string> = {
   cn: "Nacional",
   global: "Internacional",
   hub: "Plataforma agregadora",
+};
+
+/** A colada key identifies most providers; sk- is OpenAI or DeepSeek. */
+function detectKeyProvider(key: string): string | "ambiguous" | "speek" | null {
+  const value = key.trim();
+  if (!value) return null;
+  if (value.startsWith("spk_live_")) return "speek";
+  if (value.startsWith("sk-ant-")) return "anthropic";
+  if (value.startsWith("sk-or-")) return "openrouter";
+  if (value.startsWith("sk-proj-") || value.startsWith("sk-svcacct-")) return "openai";
+  if (value.startsWith("AIza")) return "google";
+  if (value.startsWith("gsk_")) return "groq";
+  if (value.startsWith("xai-")) return "xai";
+  if (value.startsWith("sk-")) return "ambiguous";
+  return null;
+}
+
+const QUICK_PROVIDER_NAMES: Record<string, string> = {
+  openai: "OpenAI",
+  deepseek: "DeepSeek",
+  anthropic: "Claude",
+  google: "Gemini",
+  groq: "Groq",
+  openrouter: "OpenRouter",
+  xai: "xAI",
 };
 const ACCOUNT: Record<string, string> = { chatgpt: "ChatGPT", grok: "Grok" };
 const COLLAPSED = 6;
@@ -377,6 +404,10 @@ export function AddModelSheet({
   const [ownId, setOwnId] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
+  const [quickKey, setQuickKey] = useState("");
+  const [quickBusy, setQuickBusy] = useState(false);
+  const [quickError, setQuickError] = useState<string | null>(null);
+  const [quickVendor, setQuickVendor] = useState<string | "ambiguous" | "speek" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Testar: one minimal call with the key that was just typed, before the model is saved.
@@ -406,6 +437,10 @@ export function AddModelSheet({
     setError(null);
     setTest(null);
     setTesting(false);
+    setQuickKey("");
+    setQuickError(null);
+    setQuickVendor(null);
+    setQuickBusy(false);
     if (!open) return;
     loadCatalog();
   }, [open, loadCatalog]);
@@ -489,7 +524,7 @@ export function AddModelSheet({
     !!vendor &&
     !!modelId &&
     (vendor.has_key || (!subscription && !!apiKey.trim())) &&
-    (!custom || /^https?:\/\/\S+$/.test(baseUrl.trim()));
+    (!custom || /^https?:\/\/\S+$/i.test(normalizeServiceUrl(baseUrl)));
   // Signed in: the plan's models can be listed now (ChatGPT's come from the account).
   const signedIn = useCallback(() => {
     if (!vendor) return;
@@ -510,7 +545,7 @@ export function AddModelSheet({
         vendor: vendor.id,
         model: modelId,
         api_key: apiKey.trim(),
-        ...(custom ? { base_url: baseUrl.trim() } : {}),
+        ...(custom ? { base_url: normalizeServiceUrl(baseUrl) } : {}),
       });
       const health = payload.added
         ? payload.health?.[payload.added]
@@ -529,14 +564,14 @@ export function AddModelSheet({
     }
   };
 
-  const canTest = !!vendor && !!modelId && !!apiKey.trim() && (!custom || /^https?:\/\/\S+$/.test(baseUrl.trim()));
+  const canTest = !!vendor && !!modelId && !!apiKey.trim() && (!custom || /^https?:\/\/\S+$/i.test(normalizeServiceUrl(baseUrl)));
   const testKey = () => {
     if (!vendor || !canTest || testing) return;
     setTesting(true);
     setTest(null);
     testModelKey(client, {
       vendor: vendor.id,
-      ...(custom ? { base_url: baseUrl.trim() } : {}),
+      ...(custom ? { base_url: normalizeServiceUrl(baseUrl) } : {}),
       model: modelId,
       api_key: apiKey.trim(),
     })
@@ -559,6 +594,49 @@ export function AddModelSheet({
   useEffect(() => {
     setTest(null);
   }, [apiKey, modelId, baseUrl, vendor?.id]);
+
+  const quickConnect = async (providerId: string, pastedKey?: string) => {
+    const key = (pastedKey ?? quickKey).trim();
+    if (!key || quickBusy) return;
+    setQuickBusy(true);
+    setQuickError(null);
+    try {
+      const body = await fetchVendorModels(client, providerId, kind);
+      const modelId = body.models.find((m) => m.recommended)?.id ?? body.models[0]?.id;
+      if (!modelId) throw new Error("Não encontrei um modelo disponível para essa chave.");
+      const payload = await addModel(client, { kind, vendor: providerId, model: modelId, api_key: key });
+      const health = payload.added ? payload.health?.[payload.added] : undefined;
+      if (health && !health.ok) {
+        // A bad key should not leave a broken model saved: let the user paste the right key.
+        await removeModel(client, payload.added!).catch(() => undefined);
+        setQuickError(`A chave não funcionou: ${health.error ?? "verifique a chave e tente novamente"}`);
+        return;
+      }
+      onAdded(payload);
+      onClose();
+    } catch (e) {
+      setQuickError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setQuickBusy(false);
+    }
+  };
+
+  const onQuickKey = (raw: string) => {
+    setQuickKey(raw);
+    setQuickError(null);
+    setQuickVendor(detectKeyProvider(raw));
+  };
+
+  const onQuickPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const text = event.clipboardData.getData("text").trim();
+    if (!text) return;
+    event.preventDefault();
+    onQuickKey(text);
+    const detected = detectKeyProvider(text);
+    if (detected && detected !== "ambiguous" && detected !== "speek") {
+      void quickConnect(detected, text);
+    }
+  };
 
   const listed = models ?? [];
   const recommended = listed.filter((m) => m.recommended);
@@ -612,6 +690,64 @@ export function AddModelSheet({
     >
       {!vendor ? (
         <div className="pb-2">
+          <div className="mb-4 rounded-2xl border border-om-border bg-om-surface-2 p-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[13.5px] font-semibold">Colar chave de API</span>
+              <input
+                type="password"
+                value={quickKey}
+                onChange={(e) => onQuickKey(e.target.value)}
+                onPaste={onQuickPaste}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="sk-...  AIza...  gsk_...  spk_live_..."
+                className={`${FIELD} min-h-11`}
+              />
+            </label>
+            <p className="c-muted mt-2 text-[12px] leading-relaxed">
+              Cole a chave: detecto o provedor e escolho um modelo sozinho — sem preencher endereço.
+            </p>
+            {quickVendor && quickVendor !== "ambiguous" && quickVendor !== "speek" && (
+              <button
+                type="button"
+                disabled={quickBusy}
+                onClick={() => void quickConnect(quickVendor)}
+                className="c-primary mt-2 min-h-10 w-full rounded-full text-[13.5px] font-semibold disabled:opacity-50"
+              >
+                {quickBusy ? "Conectando…" : `Conectar ${QUICK_PROVIDER_NAMES[quickVendor] ?? quickVendor}`}
+              </button>
+            )}
+            {quickVendor === "ambiguous" && (
+              <div className="mt-2 flex gap-2">
+                {(["openai", "deepseek"] as const).map((providerId) => (
+                  <button
+                    key={providerId}
+                    type="button"
+                    disabled={quickBusy}
+                    onClick={() => void quickConnect(providerId)}
+                    className="c-primary min-h-10 flex-1 rounded-full text-[13px] font-semibold disabled:opacity-50"
+                  >
+                    {QUICK_PROVIDER_NAMES[providerId]}
+                  </button>
+                ))}
+              </div>
+            )}
+            {quickVendor === "speek" && (
+              <p className="c-muted mt-2 text-[12.5px] leading-relaxed">
+                Essa é uma chave do Speek. Feche esta tela e use <strong>Conectar → Seus apps → Speek</strong>.
+              </p>
+            )}
+            {quickVendor === null && quickKey.trim() && (
+              <p className="c-muted mt-2 text-[12.5px] leading-relaxed">
+                Não reconheci o provedor dessa chave. Escolha o provedor abaixo.
+              </p>
+            )}
+            {quickError && (
+              <p className="mt-2 text-[12.5px] text-om-danger" role="alert">
+                {quickError}
+              </p>
+            )}
+          </div>
           <p className="c-muted mb-3 text-[13.5px] leading-relaxed">
             {kind === "text"
               ? "Entre com uma conta de membro, ou escolha um provedor, insira a API key e selecione um modelo."
@@ -707,6 +843,7 @@ export function AddModelSheet({
               <input
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
+                onBlur={() => setBaseUrl((value) => normalizeServiceUrl(value))}
                 placeholder="https://api.example.com/v1"
                 inputMode="url"
                 autoComplete="off"

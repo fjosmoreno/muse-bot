@@ -58,8 +58,16 @@ def build_chat_extra_sections(
 ) -> list[str]:
     """Build per-chat ``system_instructions`` and ``pinned_knowledge_ids`` prompt sections."""
     meta = _read_chat_meta(chat_id, home=home, store=store)
+    # A shared space belongs to more than one person: never inherit the owner's
+    # main-chat instructions into it, and tell the model which boundary applies.
+    shared = bool(meta.get("shared"))
+    with contextlib.suppress(Exception):
+        from . import team_spaces
+
+        root = (Path(home).expanduser() / "companion") if home is not None else getattr(store, "root", None)
+        shared = shared or team_spaces.is_chat_shared(chat_id, root=root)
     sys_inst = str(meta.get("system_instructions") or "").strip()
-    if not sys_inst and chat_id:
+    if not sys_inst and chat_id and not shared:
         # A new chat inherits the instructions the user set in the main chat, so they
         # don't have to teach the same preferences again in every conversation.
         with contextlib.suppress(Exception):
@@ -72,9 +80,14 @@ def build_chat_extra_sections(
                 if sys_inst:
                     meta = dict(meta)
                     meta["system_instructions"] = sys_inst
-    if not meta and not sys_inst:
+    if not meta and not sys_inst and not shared:
         return []
     sections: list[str] = []
+    if shared:
+        with contextlib.suppress(Exception):
+            from . import team_spaces
+
+            sections.append(team_spaces.shared_prompt_section())
     if sys_inst:
         sections.append(f"## Session Custom Instructions\n{sys_inst}")
 

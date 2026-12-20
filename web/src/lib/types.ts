@@ -197,6 +197,8 @@ export interface UIMessage {
   deliveryStatus?: MessageDeliveryStatus;
   /** Structured rejection reason shown with a failed optimistic message. */
   deliveryErrorKind?: MessageDeliveryErrorKind;
+  /** A guest speaking in a shared space; ordinary messages have no sender. */
+  sender?: { kind?: string; email?: string };
 }
 
 export interface UICliAppAttachment {
@@ -1559,6 +1561,8 @@ export type InboundEvent =
       mcp_presets?: UIMcpPresetAttachment[];
       session_mentions?: SessionMention[];
       provenance?: { session_message?: UISessionMessage };
+      /** A guest speaking in a shared space; ordinary messages omit this. */
+      sender?: { kind?: string; email?: string };
     }
   | ({
       event: "message";

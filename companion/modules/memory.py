@@ -144,7 +144,7 @@ def _entries(store: Any, target: str) -> list[str]:
 
 
 def _item_id(file: str, entry: str) -> str:
-    return hashlib.sha1(f"{file}\n{entry}".encode()).hexdigest()[:12]
+    return hashlib.sha1(f"{file}\n{entry}".encode(), usedforsecurity=False).hexdigest()[:12]
 
 
 def read_memory() -> dict[str, Any]:

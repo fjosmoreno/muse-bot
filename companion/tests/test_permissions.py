@@ -27,6 +27,18 @@ class PermissionsTest(unittest.TestCase):
         self.assertEqual(kind("cronjob", {}, None, False), "schedule")
         self.assertIsNone(kind("web_search", {"query": "天气"}, None, False))
 
+    def test_desktop_bridge_actions_have_the_right_permission_kind(self):
+        kind = self.permissions.kind_of
+        self.assertIsNone(kind("desktop", {"action": "machines"}, None, False))
+        self.assertIsNone(kind("desktop", {"action": "info"}, None, False))
+        self.assertEqual(kind("desktop", {"action": "list_dir"}, None, False), "desktop")
+        self.assertEqual(kind("desktop", {"action": "search_files"}, None, False), "desktop")
+        self.assertEqual(kind("desktop", {"action": "write_file"}, None, False), "desktop")
+        self.assertEqual(kind("desktop", {"action": "run_command", "command": "echo oi"}, None, False), "run_command")
+        self.assertEqual(kind("desktop", {"action": "browser_open"}, None, False), "browse")
+        self.assertEqual(kind("local_browser", {"action": "open"}, None, False), "browse")
+        self.assertEqual(self.permissions.level_of("desktop"), "ask")
+
     def test_remote_tools_have_a_kind_and_do_not_ask_by_default(self):
         kind = self.permissions.kind_of
         self.assertEqual(kind("remote_browser", {"url": "https://example.invalid"}, None, False), "browse")

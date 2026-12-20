@@ -23,7 +23,18 @@ def _bridge_url() -> str:
 
 
 def _bridge_key() -> str:
-    return os.environ.get("JHOW_AGENT_BRIDGE_KEY", "").strip()
+    key = os.environ.get("JHOW_AGENT_BRIDGE_KEY", "").strip()
+    if key:
+        return key
+    try:
+        from companion.modules.paths import get_webui_dir
+
+        path = get_webui_dir() / "agent_bridge.key"
+        if path.is_file():
+            return path.read_text(encoding="utf-8").strip()
+    except Exception:
+        pass
+    return ""
 
 
 def _media_dir() -> Path:

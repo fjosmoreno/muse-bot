@@ -21,6 +21,7 @@ const NETWORK_FIRST_STATIC_PATHS = new Set([
   "/brand/companion_favicon_64.png",
   "/brand/companion_icon_192.png",
   "/brand/companion_icon_512.png",
+  "/brand/companion_icon_1024.png",
   "/brand/companion_icon_maskable.png",
   "/brand/companion_mark.svg",
   // The built-in companion pet (webui/src/companion/Pet.tsx, BUILTIN_PETS).

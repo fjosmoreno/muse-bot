@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any, Optional
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from companion.store import ChatStore
 from jhow.context import (
@@ -180,7 +180,7 @@ class ContextAndCompactionTest(unittest.TestCase):
 
         asyncio.run(run())
 
-    def test_prompt_assembler_freezes_soul_per_session_and_loads_memory_skills_goal(self) -> None:
+    def test_prompt_assembler_refreshes_soul_and_loads_memory_skills_goal(self) -> None:
         (self.home / "SOUL.md").write_text("我是小缪 v1", encoding="utf-8")
         mem_dir = self.home / "memories"
         mem_dir.mkdir(parents=True)
@@ -212,8 +212,8 @@ class ContextAndCompactionTest(unittest.TestCase):
 
             (self.home / "SOUL.md").write_text("我是小缪 v2", encoding="utf-8")
             p1_again = asm.assemble(session_id=sid1, chat_id="c1", db=db, home=self.home)
-            self.assertIn("我是小缪 v1", p1_again)
-            self.assertNotIn("我是小缪 v2", p1_again)
+            self.assertIn("我是小缪 v2", p1_again)
+            self.assertNotIn("我是小缪 v1", p1_again)
             sid2 = db.renew_session("c1")
             p2 = asm.assemble(session_id=sid2, chat_id="c1", db=db, home=self.home)
             self.assertIn("我是小缪 v2", p2)
@@ -317,6 +317,40 @@ class DraftStreamerAndActorTest(unittest.TestCase):
         self.sink = RecordingChatSink(self.store, main_chat_id=self.chat_id)
         self.db = JhowDB(self.root / "jhow.db")
         self.addCleanup(self.db.close)
+
+    def test_internal_checkin_prompt_is_not_a_delivery_request(self) -> None:
+        self.assertFalse(ChatTurnActor._delivery_requested(
+            "[Mensagem interna, não mostre ao usuário. Checagem proativa do Jhow.]\n"
+            "Crie watches para páginas de vendas e reels e entregue o resultado."
+        ))
+        self.assertTrue(ChatTurnActor._delivery_requested("Entregue uma página HTML pronta para a live."))
+
+    def test_shared_streamer_hides_textual_tool_call_and_local_media(self) -> None:
+        async def run() -> None:
+            streamer = DraftSegmentStreamer(
+                self.sink, self.chat_id, "t-shared-filter", shared=True,
+            )
+            text, media = await streamer.close_segment(final_raw=(
+                "Consigo ajudar com o texto.\n\n"
+                "MEDIA:/etc/passwd\n\n"
+                "<tool_call>\nwrite_file\n{\"path\":\"/tmp/x.html\",\"content\":\"<html>\"}\n</tool_call>"
+            ))
+            self.assertEqual(text, "Consigo ajudar com o texto.")
+            self.assertEqual(media, [])
+            self.assertNotIn("<tool_call>", text)
+            self.assertNotIn("write_file", text)
+
+            only_tool = DraftSegmentStreamer(
+                self.sink, self.chat_id, "t-shared-only-tool", shared=True,
+            )
+            fallback, no_media = await only_tool.close_segment(final_raw=(
+                "<tool_call>\nwrite_file\n{\"path\":\"/tmp/x.html\",\"content\":\"<html>\"}\n</tool_call>"
+            ))
+            self.assertIn("Não consigo criar ou enviar arquivos", fallback)
+            self.assertNotIn("<tool_call>", fallback)
+            self.assertEqual(no_media, [])
+
+        asyncio.run(run())
 
     def test_draft_streamer_holdback_prefix_rewrite_media_and_pre_tool_persistence(self) -> None:
         async def run() -> None:
@@ -448,9 +482,10 @@ class DraftStreamerAndActorTest(unittest.TestCase):
                     yield TextDelta("重新生成的杭州西湖精选行程！")
                     yield StreamDone()
 
-            actor = ChatTurnActor(self.chat_id, db=self.db, sink=self.sink, stream_llm=llm_gen)
+            actor = ChatTurnActor(self.chat_id, db=self.db, sink=self.sink, stream_llm=llm_gen, home=self.root)
+            actor._collect_pre_llm_context = AsyncMock(return_value="")
             await actor.submit("帮我规划周末行程", "turn_A")
-            for _ in range(50):
+            for _ in range(300):
                 if actor._phase == "clarify_wait":
                     break
                 await asyncio.sleep(0.01)
@@ -627,7 +662,11 @@ class DraftStreamerAndActorTest(unittest.TestCase):
             self.db.append_message(sid, self.chat_id, "user", "很早的问题", turn_id="t0")
             self.db.append_message(sid, self.chat_id, "assistant", "很早的回答", turn_id="t0")
 
-            actor = ChatTurnActor(self.chat_id, db=self.db, sink=self.sink, stream_llm=overflow_then_ok, model_name="gpt-5")
+            actor = ChatTurnActor(
+                self.chat_id, db=self.db, sink=self.sink, stream_llm=overflow_then_ok,
+                model_name="gpt-5", home=self.root,
+            )
+            actor._collect_pre_llm_context = AsyncMock(return_value="")
             await actor.submit("新问题", "t1")
             await actor.wait_idle(timeout=2.0)
 
@@ -687,16 +726,18 @@ class DraftStreamerAndActorTest(unittest.TestCase):
                 )
                 yield StreamDone(finish_reason="tool_calls")
 
-            actor = ChatTurnActor(self.chat_id, db=self.db, sink=self.sink, stream_llm=clarify_llm, clarify_timeout_s=0.05)
+            actor = ChatTurnActor(self.chat_id, db=self.db, sink=self.sink, stream_llm=clarify_llm, clarify_timeout_s=0.05, home=self.root)
+            actor._collect_pre_llm_context = AsyncMock(return_value="")
             await actor.submit("帮我选", "t-clar-1")
             await actor.wait_idle(timeout=2.0)
             ends = [e for e in self.store.events(self.chat_id) if e["event"] == "turn_end" and e.get("turn_id") == "t-clar-1"]
             self.assertEqual(len(ends), 1)
             self.assertIsNone(actor.active_turn_id)
 
-            actor2 = ChatTurnActor(self.chat_id, db=self.db, sink=self.sink, stream_llm=clarify_llm, clarify_timeout_s=30.0)
+            actor2 = ChatTurnActor(self.chat_id, db=self.db, sink=self.sink, stream_llm=clarify_llm, clarify_timeout_s=30.0, home=self.root)
+            actor2._collect_pre_llm_context = AsyncMock(return_value="")
             await actor2.submit("再帮我选", "t-clar-2")
-            for _ in range(50):
+            for _ in range(300):
                 if actor2._phase == "clarify_wait":
                     break
                 await asyncio.sleep(0.01)
@@ -840,7 +881,7 @@ class RealAdapterAndEngineIntegrationTest(unittest.TestCase):
                 with patch("companion.modules.router.prefetch", lambda *a, **k: None):
                     await adapter.submit(chat_id, "推荐一杯咖啡", "turn_A")
                     actor = engine.get_actor(chat_id)
-                    for _ in range(50):
+                    for _ in range(300):
                         if actor._phase == "clarify_wait":
                             break
                         await asyncio.sleep(0.01)

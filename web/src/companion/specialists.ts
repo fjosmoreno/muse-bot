@@ -14,11 +14,11 @@ export const SPECIALISTS: Specialist[] = [
   {
     id: "jhow",
     name: "Jhow",
-    emoji: "🤖",
+    emoji: "✨",
     color: "#8e8e93",
     short: "O assistente completo",
     description: "Sem especialidade fixa: usa o melhor método para cada pedido.",
-    image: "/brand/jhow-head-chat.webp",
+    image: "/mascot/jhow-principal.webp",
   },
   {
     id: "marketing",
@@ -26,7 +26,7 @@ export const SPECIALISTS: Specialist[] = [
     emoji: "📈",
     color: "#ff6a1a",
     short: "Ofertas, copy e aquisição",
-    image: "/specialists/marketing.webp",
+    image: "/mascot/jhow-pointing.webp",
     description: "Resposta direta e ofertas no estilo Alex Hormozi: valor, preço, copy, funil e métricas.",
   },
   {
@@ -35,7 +35,7 @@ export const SPECIALISTS: Specialist[] = [
     emoji: "💻",
     color: "#4c8dff",
     short: "Código, debug e arquitetura",
-    image: "/specialists/desenvolvedor.webp",
+    image: "/mascot/jhow-dev.webp",
     description: "Engenharia sênior: causa raiz, patch mínimo, testes, segurança e performance.",
   },
   {
@@ -44,7 +44,7 @@ export const SPECIALISTS: Specialist[] = [
     emoji: "🚀",
     color: "#b06cff",
     short: "Produto, lançamento e venda",
-    image: "/specialists/infoprodutor.webp",
+    image: "/mascot/jhow-tablet.webp",
     description: "Cria oferta, estrutura, preço e lançamento de cursos, mentorias e comunidades.",
   },
   {
@@ -53,7 +53,7 @@ export const SPECIALISTS: Specialist[] = [
     emoji: "🎨",
     color: "#ff4f9a",
     short: "Marca, UI e direção de arte",
-    image: "/specialists/designer.webp",
+    image: "/mascot/jhow-surf.webp",
     description: "Identidade, interfaces e peças com specs concretas, acessibilidade e acabamento.",
   },
 ];

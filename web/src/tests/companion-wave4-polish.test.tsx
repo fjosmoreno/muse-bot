@@ -1293,8 +1293,8 @@ describe("Wave 4.5: All 6 Frontend Detail Bug Groups Regressions", () => {
       <MoreServicesSheet open presets={[preset]} onClose={vi.fn()} onConnect={vi.fn()} onChanged={vi.fn()} />,
     );
     fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar serviços" }), { target: { value: "notion" } });
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar um você mesmo" }));
-    expect(screen.getByText("Adicionar um serviço você mesmo")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar um servidor MCP" }));
+    expect(screen.getByText("Adicionar um servidor MCP")).toBeInTheDocument();
 
     rerender(
       <ClientProvider client={mockClient} token="tok-w4">

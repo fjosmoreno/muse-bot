@@ -37,7 +37,9 @@ import { CardPlaceholder, CardView } from "./Cards";
 import type { ApprovalRecord, ApprovalScope, RoutingDecision } from "./companion-api";
 import { goalText, isGoalMessage } from "./GoalBanner";
 import { PetStage, PetView } from "./Pet";
-import { JhowRig, isJhowAvatar } from "./JhowRig";
+import { isJhowAvatar } from "./JhowRig";
+import { JhowMascot } from "./Mascot";
+import type { Poind } from "./poinds";
 import type { PetAnimation } from "./petAnimations";
 import { elapsedWords, isProactive, replyRoute, toolActivity, type ChatItem, type ReplyBlock, type ReplyRoute, type TurnTask } from "./presentation";
 import { useOpenViewer, type ViewerItem } from "./Viewer";
@@ -317,6 +319,9 @@ function UserTurn({
       {message.sessionMessage && !relay && (
         // Work another chat handed this helper.
         <span className="c-muted px-1 text-xs">De{message.sessionMessage.session.name}</span>
+      )}
+      {message.sender?.kind === "team_guest" && (
+        <span className="c-muted px-1 text-xs" title={message.sender.email || undefined}>Convidado</span>
       )}
       {media.length > 0 && <MediaCards media={media} align="end" />}
       {parsed.quotedContext && (
@@ -964,14 +969,16 @@ export interface WorkingPet {
   label: string | null;
   /** Someone else working (a helper in its own chat): its face instead of the pet. */
   face?: ReactNode;
+  /** The selected Poind, when the main Jhow is working. */
+  poind?: Poind;
 }
 
-function WorkingRow({ avatar, animation, loop, onDone, label, face }: WorkingPet) {
+function WorkingRow({ avatar, animation, loop, onDone, label, face, poind }: WorkingPet) {
   const petPx = usePetScale();
   return (
     <div className="c-rise flex items-end gap-2" role="status" aria-label={label ?? "Digitando"}>
       {face ?? (isJhowAvatar(avatar)
-        ? <JhowRig size={petPx(72)} busy />
+        ? <JhowMascot poind={poind} size={petPx(72)} label={poind?.name} />
         : <PetView value={avatar} animation={animation} loop={loop} onDone={onDone} size={petPx(72)} />)}
       <div className={`c-bubble-agent flex min-h-10 items-center gap-1 rounded-[20px] px-4 py-2 text-[14px] ${face ? "self-start rounded-tl-[6px]" : "mb-2"}`}>
         {label ?? (

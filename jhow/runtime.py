@@ -163,6 +163,7 @@ _COMPANION_TOOL_MODULES = (
     "vault",
     "avatar_make",
     "avatar_motion",
+    "proactive",
 )
 
 
@@ -386,6 +387,10 @@ class NativeAgentEngine(ChatTurnEngine):
             else ()
         )
         cron_chat = f"cron:{job_id}"
+        if "checagem proativa do jhow" in prompt.lower():
+            actor = self.get_actor(cron_chat)
+            if callable(getattr(actor, "renew_session", None)):
+                await actor.renew_session(silent=True)
         turn_id = f"cron-{job_id}-{uuid.uuid4().hex[:6]}"
         store = getattr(self._sink, "store", None)
         if store is not None and callable(getattr(store, "ensure", None)) and callable(getattr(store, "update_meta", None)):
@@ -425,7 +430,33 @@ class NativeAgentEngine(ChatTurnEngine):
         actor = super().get_actor(chat_id)
         if self._home is not None and getattr(actor, "home", None) is None:
             actor.home = self._home
+        self._apply_team_policy(actor, chat_id)
         return actor
+
+    def _chat_is_shared(self, chat_id: str) -> bool:
+        try:
+            from companion.modules import team_spaces
+
+            adapter = self._adapter
+            root = (
+                getattr(adapter, "webui_dir", None)
+                or getattr(getattr(adapter, "store", None), "root", None)
+                or getattr(adapter, "home", None)
+            )
+            return team_spaces.is_chat_shared(chat_id, root=root)
+        except Exception:
+            return False
+
+    def _apply_team_policy(self, actor: Any, chat_id: str) -> None:
+        setter = getattr(actor, "set_shared_mode", None)
+        if callable(setter):
+            setter(self._chat_is_shared(chat_id))
+
+    def refresh_team_policy(self, chat_id: str) -> None:
+        """Re-apply the shared-chat policy after an invitation/revocation change."""
+        actor = self._actors.get(chat_id)
+        if actor is not None:
+            self._apply_team_policy(actor, chat_id)
 
     async def start(self) -> None:
         if self._started:

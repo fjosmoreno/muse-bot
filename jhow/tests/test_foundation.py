@@ -32,7 +32,7 @@ class TempDirMixin:
 
 class PathsFoundationTest(TempDirMixin, unittest.TestCase):
     def test_version_and_repo_root(self):
-        self.assertEqual(jhow.__version__, "2.0.0-dev")
+        self.assertEqual(jhow.__version__, "2.0.0")
         root = paths.get_repo_root()
         self.assertEqual(root, REPO_ROOT)
         self.assertTrue((root / "jhow" / "__init__.py").is_file())

@@ -3948,5 +3948,40 @@
     ],
     "requires": "Node.js (npx) e uma instância n8n com a API pública ativada",
     "note": "Ative a API em n8n → Settings → n8n API e copie a chave. O JHOW pode criar e testar workflows por você."
+  },
+  {
+    "name": "speek",
+    "display_name": "Speek",
+    "category": "work",
+    "description": "Acesse sua conta Speek: perfil, gravações e conversas.",
+    "docs_url": "https://www.spekee.com.br",
+    "transport": "stdio",
+    "install_supported": true,
+    "brand_domain": "spekee.com.br",
+    "brand_color": "#7C3AED",
+    "server": {
+      "type": "stdio",
+      "command": "/opt/jhow/venv/bin/python",
+      "args": [
+        "-m",
+        "companion.modules.speek_mcp"
+      ],
+      "tool_timeout": 60
+    },
+    "fields": [
+      {
+        "name": "speek_api_key",
+        "label": "Chave da API do Speek",
+        "target": [
+          "env",
+          "SPEEK_API_KEY"
+        ],
+        "env_var": "SPEEK_API_KEY",
+        "placeholder": "spk_live_...",
+        "required": true
+      }
+    ],
+    "requires": "Chave da API do Speek (spk_live_...)",
+    "note": "A API padrão é a do app em www.spekee.com.br. Conecte com a chave criada em Speek → API keys."
   }
 ]

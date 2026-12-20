@@ -7,6 +7,7 @@ export default {
   darkMode: ["class"],
   content: [
     "./index.html",
+    "./home.html",
     "./src/**/*.{ts,tsx}",
     ...(process.env.NODE_ENV === "production" ? ["!./src/dev/**"] : []),
     "../nanobot/channels/*/webui/**/*.{ts,tsx}",

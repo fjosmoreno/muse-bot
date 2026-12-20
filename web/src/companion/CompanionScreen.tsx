@@ -59,7 +59,10 @@ import { JhowTabBar, StatusSheet, type JhowTab } from "./jhow/Shell";
 import { SpecialistSheet } from "./SpecialistSheet";
 import { specialistById } from "./specialists";
 import { PetView } from "./Pet";
-import { JhowRig, isJhowAvatar } from "./JhowRig";
+import { isJhowAvatar } from "./JhowRig";
+import { JhowMascot, MascotVideo } from "./Mascot";
+import { PoindsSheet } from "./PoindsSheet";
+import { DEFAULT_POIND, poindById } from "./poinds";
 import { approvalCallIds, awaitingReply, chatItems, currentActivity } from "./presentation";
 import { IdeasView } from "./TabViews";
 import { usePetMood } from "./usePetMood";
@@ -998,6 +1001,9 @@ export function LiveScreen({
     return null;
   }, [isStreaming, items, typing]);
 
+  const selectedPoind = poindById(companion.poind);
+  const [poindsOpen, setPoindsOpen] = useState(false);
+
   /* 教它做: the browser opened to record a task (from 设置 → 技能), then the steps to review. */
   const [teaching, setTeaching] = useState(false);
   const [taught, setTaught] = useState<TaughtStep[] | null>(null);
@@ -1259,7 +1265,15 @@ export function LiveScreen({
           ) : items.length === 0 && !typing ? (
             <EmptyThread
               avatar={companion.avatar}
-              face={sideFace}
+              face={sideFace ?? (!side ? (
+                <div className="w-full max-w-[430px]">
+                  <MascotVideo
+                    poind={selectedPoind.principal ? selectedPoind : DEFAULT_POIND}
+                    className="aspect-video w-full rounded-[28px] object-cover shadow-[0_18px_50px_rgba(16,24,40,0.16)]"
+                    label={selectedPoind.name}
+                  />
+                </div>
+              ) : undefined)}
               hasHeaderPet={!sideFace}
               hint={side?.startsWith("群聊") ? "Diga uma tarefa e todos fazem juntos. Marque @ alguém para delegar a essa pessoa; sem @, eu distribuo." : undefined}
               starters={!side ? HOME_STARTERS : undefined}
@@ -1299,6 +1313,7 @@ export function LiveScreen({
                   onDone: pet.onDone,
                   label: activity ? `${activity.label}…` : null,
                   face: chatApp?.workingFace ?? sideFace,
+                  poind: selectedPoind,
                 }}
                 messenger={chatApp ? { speaker: chatApp.speaker, me: chatApp.me, relay: chatApp.relay } : undefined}
               />
@@ -1398,7 +1413,7 @@ export function LiveScreen({
         face={sideFace ?? (
           <span
             className="jhow-face jhow-face-ring relative inline-flex overflow-hidden rounded-[22px] ring-2 shadow-[0_10px_30px_rgba(16,24,40,0.14)]"
-            style={{ borderColor: specialist.id === "jhow" ? "rgba(255,255,255,0.9)" : specialist.color, boxShadow: specialist.id !== "jhow" ? `0 0 0 3px ${specialist.color}55` : undefined }}
+            style={{ width: petPx(72), height: petPx(72), borderColor: specialist.id === "jhow" ? "rgba(255,255,255,0.9)" : specialist.color, boxShadow: specialist.id !== "jhow" ? `0 0 0 3px ${specialist.color}55` : undefined }}
           >
             {specialist.id !== "jhow" ? (
               <img
@@ -1410,7 +1425,7 @@ export function LiveScreen({
                 draggable={false}
               />
             ) : isJhowAvatar(companion.avatar) ? (
-              <JhowRig size={petPx(72)} busy={isStreaming} />
+              <JhowMascot poind={selectedPoind} animated size={petPx(72)} label={selectedPoind.name} />
             ) : (
               <PetView value={companion.avatar} animation={pet.animation} loop={pet.loop} onDone={pet.onDone} size={petPx(72)} />
             )}
@@ -1692,6 +1707,17 @@ export function LiveScreen({
           setStatusInitialPane(undefined);
           setStatusOpen(true);
         }}
+        onOpenPoinds={() => {
+          setSpecialistOpen(false);
+          setPoindsOpen(true);
+        }}
+      />
+
+      <PoindsSheet
+        open={poindsOpen}
+        onClose={() => setPoindsOpen(false)}
+        selected={companion.poind ?? "jhow"}
+        onSelect={(id) => onUpdateCompanion({ poind: id, avatar: "pet:orange-cat" })}
       />
 
       <StatusSheet
@@ -1702,7 +1728,7 @@ export function LiveScreen({
           setStatusInitialPane(undefined);
         }}
         face={isJhowAvatar(companion.avatar)
-          ? <JhowRig size={72} busy={isStreaming} />
+          ? <JhowMascot poind={selectedPoind} size={72} label={selectedPoind.name} />
           : <PetView value={companion.avatar} animation={pet.animation} loop={pet.loop} onDone={pet.onDone} size={72} />}
         name={companion.name}
         statusLine={status}

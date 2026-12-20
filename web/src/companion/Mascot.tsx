@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { DEFAULT_POIND, type Poind } from "./poinds";
 
 /** Illustration palettes for the companion character (light → shade). */
 export const MOCHI_VARIANTS = {
@@ -11,16 +12,6 @@ export const MOCHI_VARIANTS = {
 } as const;
 
 export type MochiVariant = keyof typeof MOCHI_VARIANTS;
-
-export type AvatarValue = { type: "mochi"; variant: MochiVariant } | { type: "emoji"; value: string };
-
-/** Avatars are stored as ``mochi:<variant>`` or an emoji; the old 🐱 default maps to the character. */
-export function resolveAvatar(value: string | null | undefined): AvatarValue {
-  const variant = value?.startsWith("mochi:") ? value.slice(6) : null;
-  if (variant && variant in MOCHI_VARIANTS) return { type: "mochi", variant: variant as MochiVariant };
-  if (!value || value === "🐱") return { type: "mochi", variant: "cream" };
-  return { type: "emoji", value };
-}
 
 export function Mascot({ variant, size, busy = false }: { variant: MochiVariant; size: number; busy?: boolean }) {
   const id = useId();
@@ -54,16 +45,77 @@ export function Mascot({ variant, size, busy = false }: { variant: MochiVariant;
   );
 }
 
-export function Avatar({ value, size, busy = false }: { value: string | null | undefined; size: number; busy?: boolean }) {
-  const avatar = resolveAvatar(value);
-  if (avatar.type === "mochi") return <Mascot variant={avatar.variant} size={size} busy={busy} />;
+/** The new JHOW mascot as a still image. */
+export function MascotImage({
+  poind = DEFAULT_POIND,
+  size,
+  className = "",
+  label,
+}: {
+  poind?: Poind;
+  size?: number;
+  className?: string;
+  label?: string;
+}) {
+  const p = poind ?? DEFAULT_POIND;
   return (
-    <span
-      aria-hidden="true"
-      className={`grid place-items-center rounded-full c-float ${busy ? "c-mascot-busy" : ""}`}
-      style={{ width: size, height: size, fontSize: size * 0.55 }}
-    >
-      {avatar.value}
-    </span>
+    <img
+      src={p.image}
+      alt={label ?? p.name}
+      width={size}
+      height={size}
+      style={size ? { width: size, height: size } : undefined}
+      draggable={false}
+      className={`block object-contain ${className}`}
+    />
   );
+}
+
+/** The new JHOW mascot in motion, with its poster as fallback. */
+export function MascotVideo({
+  poind = DEFAULT_POIND,
+  size,
+  className = "",
+  label,
+}: {
+  poind?: Poind;
+  size?: number;
+  className?: string;
+  label?: string;
+}) {
+  const p = poind ?? DEFAULT_POIND;
+  if (!p.video) return <MascotImage poind={p} size={size} className={className} label={label} />;
+  return (
+    <video
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="metadata"
+      poster={p.poster}
+      aria-label={label ?? p.name}
+      className={`block object-cover ${className}`}
+      width={size}
+      height={size}
+      style={size ? { width: size, height: size } : undefined}
+    >
+      <source src={p.video} type="video/mp4" />
+      <img src={p.image} alt={label ?? p.name} className="h-full w-full object-contain" />
+    </video>
+  );
+}
+
+/** Static image by default; pass `animated` to play the principal mascot video. */
+export function JhowMascot({
+  poind = DEFAULT_POIND,
+  animated = false,
+  ...props
+}: {
+  poind?: Poind;
+  animated?: boolean;
+  size?: number;
+  className?: string;
+  label?: string;
+}) {
+  return animated ? <MascotVideo poind={poind} {...props} /> : <MascotImage poind={poind} {...props} />;
 }

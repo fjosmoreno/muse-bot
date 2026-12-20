@@ -13,7 +13,7 @@ O JHOW já tem a porta de entrada em **jhowbot.com.br**: `deploy/jhow-portal/por
 | Google | OAuth com Gmail, Agenda, Drive, Sheets e Tasks; token gravado no MCP do tenant; **a conta conectada é fixada** (o modelo não escolhe e-mail) e o status aparece no painel |
 | Chaves de IA | `/keys`: o cliente traz a própria chave (BYOK), catálogo de modelos e teste da chave antes de salvar |
 | Celular | código de pareamento entregue no login |
-| Agente Windows | `/agent` + `deploy/jhow-agent/agent.js`: navegador do PC do cliente via bridge |
+| Jhow Desktop Bridge | `/agent` + `deploy/jhow-agent/agent.js`: arquivos, comandos, tela e navegador do computador do cliente via bridge outbound, um por usuário, multi-máquina |
 | Extras | `deploy/jhow-groq/proxy.py` (proxy de modelo) e `deploy/jhow-portal/manage.py` (reset de senha, link mágico, listar) |
 
 ## O que realmente falta (e é onde eu vou trabalhar)

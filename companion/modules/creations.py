@@ -26,7 +26,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Optional
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlparse
 
 from .paths import get_webui_dir
 
@@ -684,7 +684,7 @@ def thumbnail(path: Path) -> Path:
     import hashlib
 
     stat = path.stat()
-    key = hashlib.sha1(f"{path}|{stat.st_size}|{stat.st_mtime_ns}".encode("utf-8")).hexdigest()[:24]
+    key = hashlib.sha1(f"{path}|{stat.st_size}|{stat.st_mtime_ns}".encode("utf-8"), usedforsecurity=False).hexdigest()[:24]
     target = get_webui_dir() / "thumbs" / f"{key}.webp"
     if target.is_file():
         return target

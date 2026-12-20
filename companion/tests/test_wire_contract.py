@@ -1,7 +1,7 @@
 """Golden wire-protocol and import-seam contracts for Web PWA, iPhone, and Android clients.
 
 Locks down:
-1. Exact HTTP & WebSocket route table on ``companion/server.py`` (45 HTTP routes + 2 WS routes,
+1. Exact HTTP & WebSocket route table on ``companion/server.py`` (53 HTTP routes + 2 WS routes,
    plus static root mount when ``web/dist`` exists) and the 5 signed-URL path prefixes.
 2. Exact ``MUTATIONS`` action table for ``webui_request`` frames (51 mutations).
 3. ``/webui/bootstrap`` local 200 payload and ``ETag`` / ``304 Not Modified`` thread-sync wire contract.
@@ -80,6 +80,15 @@ EXPECTED_HTTP_AND_WS_ROUTES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("/api/webui/companion/widgets/{sig}/{payload}", ("GET",)),
     ("/api/media/{sig}/{payload}", ("GET",)),
     ("/api/attachments", ("POST",)),
+    # Trabalho em equipe: convite/aceite do espaço e chat restrito do convidado.
+    ("/api/webui/team", ("GET", "POST")),
+    ("/equipe", ("GET",)),
+    ("/equipe/convite/{token}", ("GET",)),
+    ("/equipe/espaco/{space_id}", ("GET",)),
+    ("/equipe/api/invite/{token}", ("GET",)),
+    ("/equipe/api/accept", ("POST",)),
+    ("/equipe/api/space/{space_id}/thread", ("GET",)),
+    ("/equipe/api/space/{space_id}/message", ("POST",)),
     ("/ws", ("WS",)),
 )
 

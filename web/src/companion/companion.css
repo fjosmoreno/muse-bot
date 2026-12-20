@@ -49,6 +49,9 @@
   /* The companion's own color, for small touches (online dot ring, highlights). */
   --c-accent: #8BFF3C;
   --c-accent-soft: #dfffd0;
+  --c-team: #0b5fbf;
+  --c-team-soft: #e3efff;
+  --c-team-border: #a9c9f5;
   /* Secondary buttons, icon chips, inset tracks. */
   --c-fill: #efe7e0;
   --c-tab-selected: #eee6df;
@@ -115,6 +118,9 @@
   --c-primary-text: #07120a;
   --c-accent: #A5FF6A;
   --c-accent-soft: #16330f;
+  --c-team: #8fc8ff;
+  --c-team-soft: #12263d;
+  --c-team-border: #2d537d;
   --c-fill: #2e2622;
   --c-tab-selected: #2f2723;
   --c-segment: #0d0806;
@@ -671,19 +677,6 @@
   .jhow-face, .jhow-face-ring { animation: none; }
 }
 
-
-/* Chat agent rig: the layered JHOW face, blinking and looking around. */
-.jhow-rig { position: relative; display: block; flex: none; overflow: visible; contain: layout paint; transform: translateZ(0); }
-.jhow-rig-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center 45%; pointer-events: none; user-select: none; backface-visibility: hidden; }
-.jhow-rig-head-group { position: absolute; inset: 0; transform-origin: 50% 53%; will-change: transform; }
-.jhow-rig-arm-left { transform-origin: 27.9% 56.7%; will-change: transform; }
-.jhow-rig-arm-right { transform-origin: 72.1% 56.7%; will-change: transform; }
-.jhow-rig-eyes { transform-origin: 50% 50%; }
-.jhow-rig-lids { transform: scaleY(0); transform-origin: 50% 0%; }
-@media (prefers-reduced-motion: reduce) {
-  .jhow-rig-head-group, .jhow-rig-arm-left, .jhow-rig-arm-right, .jhow-rig-eyes { transform: none !important; }
-  .jhow-rig-lids { transform: scaleY(0) !important; }
-}
 
 /* Home connections: two slow marquee rows of service logos. */
 .jhow-connections{width:100%;max-width:900px;margin-top:26px;padding:16px 0 2px;text-align:left}

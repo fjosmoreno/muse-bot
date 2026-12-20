@@ -13,6 +13,8 @@ import {
   deleteChatFolder,
   fetchCompanionState,
   fetchHelpers,
+  fetchSharedWithMe,
+  fetchTeamSpaces,
   forkSideChat,
   moveChatsToFolder,
   pinChat,
@@ -26,11 +28,14 @@ import {
   type CompanionState,
   type FeedPost,
   type Helper,
+  type SharedWithMeSpace,
+  type TeamSpace,
 } from "./companion-api";
 import { CompanionScreen } from "./CompanionScreen";
 import { CompanionTheme } from "./CompanionTheme";
 import { exportThread, type ExportFormat } from "./exportThread";
 import { JhowDrawer } from "./jhow/Drawer";
+import { SharedSpaceChat } from "./jhow/SharedSpaceChat";
 import { Avatar, GroupFace, markSeen } from "./jhow/helperPrimitives";
 import { MeFace, type ChatApp } from "./jhow/Messenger";
 import { androidShell } from "./android-shell";
@@ -79,6 +84,9 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
   const chatMutationRef = useRef(false);
   // The sidebar; the tab showing; the side chat (旁聊) open instead of the tabs, if any.
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sharedChatIds, setSharedChatIds] = useState<Set<string>>(() => new Set());
+  const [sharedWithMe, setSharedWithMe] = useState<SharedWithMeSpace[]>([]);
+  const [sharedSpace, setSharedSpace] = useState<SharedWithMeSpace | null>(null);
   const [tab, setTab] = useState<JhowTab>("chat");
   const [sideChatId, setSideChatId] = useState<string | null>(null);
   // The side chat whose settings (name, delete) are open.
@@ -105,6 +113,32 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
   } | null>(null);
   // 外观 → 跟随系统: switch along with the phone while the app is open.
   useEffect(followSystemTheme, []);
+  // Refresh which spaces are shared whenever the sidebar opens; the share sheet
+  // also reports changes immediately through handleTeamChanged.
+  useEffect(() => {
+    if (!token) {
+      setSharedChatIds(new Set());
+      return;
+    }
+    if (!drawerOpen) return;
+    let cancelled = false;
+    void fetchTeamSpaces(token)
+      .then((data) => {
+        if (!cancelled) setSharedChatIds(new Set(data.spaces.map((space) => space.chat_id)));
+      })
+      .catch(() => undefined);
+    void fetchSharedWithMe()
+      .then((spaces) => {
+        if (!cancelled) setSharedWithMe(spaces);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [drawerOpen, token]);
+  const handleTeamChanged = useCallback((spaces: TeamSpace[]) => {
+    setSharedChatIds(new Set(spaces.map((space) => space.chat_id)));
+  }, []);
   // A swipe in from the left edge opens the side menu (swiped back, it closes); inside a page over
   // the main screen, the same swipe goes back instead.
   useEdgeSwipe(() => setDrawerOpen(true), !drawerOpen && !appearance);
@@ -198,6 +232,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
   }, [client, refresh, sideChatId]);
   // A tab, from the bar or the sidebar: leaves a side chat for it (主要聊天 is the main chat).
   const openTab = useCallback((next: JhowTab) => {
+    setSharedSpace(null);
     setSideChatId(null);
     setTab(next);
   }, []);
@@ -621,6 +656,20 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         </div>
       )}
 
+      {sharedSpace && (
+        <div
+          className="fixed inset-0 z-40 flex min-h-0 flex-col"
+          style={{ background: "var(--c-bg)" }}
+          data-testid="shared-space-overlay"
+        >
+          <SharedSpaceChat
+            key={`${sharedSpace.tenant}:${sharedSpace.space_id}`}
+            space={sharedSpace}
+            onClose={() => setSharedSpace(null)}
+            onOpenMenu={() => setDrawerOpen(true)}
+          />
+        </div>
+      )}
       {companion && chatId && (
         <JhowDrawer
           open={drawerOpen}
@@ -633,8 +682,16 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
           onReorder={setOrder}
           onTab={openTab}
           sideChats={sideChats}
+          sharedChatIds={sharedChatIds}
+          sharedWithMe={sharedWithMe}
           folders={folders}
-          onOpenChat={setSideChatId}
+          onOpenSharedSpace={(space) => {
+            setSharedSpace(space);
+          }}
+          onOpenChat={(id) => {
+            setSharedSpace(null);
+            setSideChatId(id);
+          }}
           onNewChat={() => void newSideChat()}
           onOpenSettings={() => {
             setDrawerOpen(false);
@@ -706,7 +763,9 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
         <LazyBoundary onClose={() => setEditingChat(null)}>
           <SideChatSheet
             chat={editingChat}
+            onTeamChanged={handleTeamChanged}
             folders={folders}
+            apiToken={token}
             onClose={() => setEditingChat(null)}
             onRename={(id, title) => void handleRenameChat(id, title)}
             onPin={handlePinChat}
@@ -766,7 +825,7 @@ export function CompanionShell({ onLogout }: { onLogout: () => void }) {
       )}
       {appearance && (
         <LazyBoundary onClose={() => setAppearance(false)}>
-          <AppearanceDock onDone={() => setAppearance(false)} />
+          <AppearanceDock onDone={() => setAppearance(false)} companion={companion} onUpdateCompanion={saveIdentity} />
         </LazyBoundary>
       )}
       {paletteOpen && companion && chatId && companion.onboarded && (
