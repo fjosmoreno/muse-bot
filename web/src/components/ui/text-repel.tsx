@@ -208,8 +208,8 @@ export function TextRepel({
             }}
             onTouchEnd={resetPointer}
             onTouchCancel={resetPointer}
-            aria-label={text}
         >
+            <span className="sr-only">{text}</span>
             {text.split("").map((letter, i) => (
                 <RepelLetter
                     key={i}

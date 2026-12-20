@@ -208,7 +208,7 @@ export function OrbitCardStack({
         onMouseLeave={close}
         onBlur={leaveFocus}
         role="list"
-        aria-label="Profile card stack"
+        aria-label="Personagens do Jhow"
       >
         {cards.map((item, index) => {
           const position = open ? layouts[index]!.open : layouts[index]!.closed;
@@ -222,7 +222,7 @@ export function OrbitCardStack({
           };
 
           return (
-            <article
+            <div
               key={`${item.name}-${index}`}
               role="listitem"
               tabIndex={0}
@@ -275,7 +275,7 @@ export function OrbitCardStack({
                   {item.stat ?? "Profile"}
                 </div>
               </div>
-            </article>
+            </div>
           );
         })}
       </div>
