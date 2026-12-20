@@ -1076,6 +1076,387 @@ async def keys_models(request: Request) -> Response:
     return JSONResponse({"models": [{"id": m.get("id"), "name": m.get("name") or m.get("id"), "recommended": bool(m.get("recommended"))} for m in models]})
 
 
+_PORTAL_CSS = r"""
+:root {
+  --ink: #071b35;
+  --ink-2: #0d2d52;
+  --blue: #2f7df6;
+  --paper: #f8fcff;
+  --muted: #526b84;
+  --line: rgba(7, 27, 53, .11);
+  --line-strong: rgba(7, 27, 53, .17);
+  --font: "Manrope", "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--ink);
+  font-family: var(--font);
+  background:
+    radial-gradient(1000px 580px at 86% -150px, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0) 65%),
+    radial-gradient(900px 620px at -8% 0%, rgba(47, 125, 246, .15), transparent 64%),
+    linear-gradient(180deg, #dff4ff 0%, #eaf8ff 36%, #f8fcff 70%, #f8fcff 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--blue); text-underline-offset: 3px; }
+a:hover { color: #1c5ed0; }
+::selection { background: #c8ff3d; color: var(--ink); }
+h1, h2, h3, p { margin-top: 0; }
+:focus-visible { outline: 3px solid rgba(47, 125, 246, .5); outline-offset: 3px; }
+.site-nav {
+  position: sticky;
+  top: 14px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: calc(100% - 36px);
+  max-width: 1120px;
+  margin: 14px auto 0;
+  padding: 8px 11px 8px 13px;
+  border: 1px solid rgba(255, 255, 255, .82);
+  border-radius: 999px;
+  background: rgba(248, 252, 255, .76);
+  box-shadow: 0 12px 38px rgba(14, 57, 108, .12);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink); text-decoration: none; }
+.brand:hover { color: var(--ink); }
+.brand-badge {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  overflow: hidden;
+  border: 1px solid rgba(7, 27, 53, .08);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .86);
+  box-shadow: 0 6px 18px rgba(22, 70, 130, .16);
+}
+.brand-badge img { width: 44px; height: 44px; object-fit: contain; transform: translateY(2px); }
+.brand-word { display: flex; align-items: baseline; gap: 5px; font-size: 18px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
+.brand-word small { font-size: 9px; font-weight: 800; letter-spacing: .2em; color: var(--muted); }
+.nav-spacer { flex: 1 1 auto; }
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(7, 27, 53, .2);
+  transition: transform .2s ease, box-shadow .2s ease;
+  white-space: nowrap;
+}
+.nav-cta span { transition: transform .2s ease; }
+.nav-cta:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 16px 30px rgba(7, 27, 53, .27); }
+.nav-cta:hover span { transform: translateX(3px); }
+.portal-main { width: 100%; max-width: 1120px; margin: 0 auto; padding: 54px 24px 42px; }
+.portal-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 34px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.portal-footer a { color: var(--muted); }
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 13px 16px;
+  border: 1px solid;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 600;
+}
+.notice-ok { color: #0c6435; background: #effcf4; border-color: #b9e7cb; }
+.notice-err { color: #982e22; background: #fff1ef; border-color: #f3c0b7; }
+.hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { color: var(--ink-2); font-size: 12px; font-weight: 800; }
+.field input, .field select {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--ink);
+  background: rgba(248, 252, 255, .85);
+  box-shadow: inset 0 1px 2px rgba(7, 27, 53, .03);
+  font: inherit;
+  font-size: 14px;
+}
+.field input::placeholder { color: #7d92a7; }
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--blue);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(47, 125, 246, .13);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 17px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-blue { color: #fff; background: linear-gradient(135deg, var(--blue), #236be6); box-shadow: 0 12px 24px rgba(47, 125, 246, .24); }
+.btn-blue:hover { color: #fff; box-shadow: 0 16px 28px rgba(47, 125, 246, .3); }
+.btn-ghost { color: var(--ink); background: #fff; border: 1px solid rgba(7, 27, 53, .1); box-shadow: 0 10px 22px rgba(14, 57, 108, .08); }
+.btn-ghost:hover { color: var(--ink); border-color: rgba(47, 125, 246, .34); box-shadow: 0 14px 26px rgba(14, 57, 108, .12); }
+.btn-dark { color: #fff; background: var(--ink); box-shadow: 0 10px 24px rgba(7, 27, 53, .2); }
+.btn-dark:hover { color: #fff; }
+@media (max-width: 640px) {
+  body { background-attachment: scroll; }
+  .site-nav { top: 8px; width: calc(100% - 20px); margin-top: 8px; padding: 7px 8px 7px 10px; gap: 10px; }
+  .brand-badge { width: 34px; height: 34px; flex-basis: 34px; }
+  .brand-word { font-size: 16px; }
+  .brand-word small { font-size: 8px; }
+  .nav-cta { padding: 10px 13px; font-size: 12px; }
+  .portal-main { padding: 38px 16px 32px; }
+  .portal-footer { padding: 0 18px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+"""
+
+
+_KEYS_CSS = r"""
+.keys-hero { max-width: 900px; margin: 0 0 30px; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(7, 27, 53, .08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .64);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px rgba(47, 125, 246, .12); }
+.keys-hero h1 { margin: 18px 0; font-size: clamp(42px, 6.3vw, 74px); font-weight: 800; line-height: .95; letter-spacing: -.055em; }
+.keys-hero h1 span { color: var(--blue); }
+.lede { max-width: 760px; margin: 0 0 20px; color: var(--muted); font-size: 18px; line-height: 1.65; font-weight: 500; }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid rgba(7, 27, 53, .08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .56);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.chip svg { width: 14px; height: 14px; flex: 0 0 14px; }
+.stack { display: flex; flex-direction: column; gap: 20px; }
+.connection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card {
+  position: relative;
+  padding: 27px;
+  border: 1px solid rgba(255, 255, 255, .92);
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .91), rgba(255, 255, 255, .74));
+  box-shadow: 0 18px 50px rgba(14, 57, 108, .1);
+  backdrop-filter: blur(14px);
+}
+.connection-card { display: flex; flex-direction: column; min-height: 310px; }
+.card-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+.icon-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(47, 125, 246, .16);
+  border-radius: 15px;
+  color: var(--blue);
+  background: linear-gradient(145deg, #eef7ff, #fff);
+  box-shadow: 0 8px 20px rgba(20, 92, 180, .08);
+}
+.icon-tile svg { width: 24px; height: 24px; }
+.card-kicker { margin: 0 0 3px; color: var(--blue); font-size: 10px; font-weight: 800; line-height: 1.3; letter-spacing: .15em; text-transform: uppercase; }
+.card h2 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -.03em; }
+.card-desc { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+.status-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 15%, transparent); }
+.status-good { color: #09643a; background: #e9fbf0; }
+.status-warn { color: #8a4a00; background: #fff4d7; }
+.status-bad { color: #a02c20; background: #fff1ef; }
+.status-neutral { color: var(--muted); background: rgba(7, 27, 53, .055); }
+.connected-mail { margin: 0 0 12px; color: var(--muted); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.connected-mail strong { color: var(--ink); }
+.tag-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 18px; padding: 0; list-style: none; }
+.tag-list li { padding: 6px 10px; border-radius: 999px; background: rgba(47, 125, 246, .065); color: var(--ink-2); font-size: 11px; font-weight: 700; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 5px; }
+.count { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 9px; border-radius: 999px; color: var(--blue); background: rgba(47, 125, 246, .09); font-size: 12px; font-weight: 800; }
+.list-head { align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.key-list { display: flex; flex-direction: column; }
+.key-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.35fr) auto auto; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.key-row:first-child { border-top: 0; }
+.key-main { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.key-mark { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 12px; color: var(--blue); background: #e9f5ff; font-size: 14px; font-weight: 800; }
+.key-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.key-name { font-size: 14px; font-weight: 800; overflow-wrap: anywhere; }
+.key-provider { color: var(--muted); font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+.key-model { min-width: 0; }
+.mini-label { display: block; margin: 0 0 4px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.key-model code { display: inline-block; max-width: 100%; padding: 4px 8px; border-radius: 8px; color: var(--ink-2); background: rgba(7, 27, 53, .045); font: 600 12px/1.5 var(--mono); overflow-wrap: anywhere; word-break: break-word; }
+.priority-chip { display: inline-flex; padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.priority-free { color: #0b6a3d; background: #e9fbf0; }
+.priority-paid { color: #7c4c06; background: #fff3d5; }
+.btn-remove { min-height: 36px; padding: 8px 13px; border: 1px solid rgba(180, 35, 24, .18); border-radius: 999px; color: #9f2d22; background: transparent; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.btn-remove:hover { background: #fff1ef; border-color: rgba(180, 35, 24, .28); }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 34px 18px 24px; text-align: center; color: var(--muted); }
+.empty-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 16px; color: var(--blue); background: #eaf5ff; }
+.empty-icon svg { width: 22px; height: 22px; }
+.empty-state strong { color: var(--ink); font-size: 15px; }
+.empty-state p { margin: 0; font-size: 13px; line-height: 1.55; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+.field-full { grid-column: 1 / -1; }
+.field .hint { margin-top: 4px; }
+.form-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.form-footer .hint { max-width: 560px; }
+.form-footer .btn { flex: 0 0 auto; }
+.end-cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 24px 28px; border-radius: 28px; color: #fff; background: linear-gradient(115deg, rgba(7, 27, 53, .96), rgba(13, 45, 82, .92)); box-shadow: 0 22px 50px rgba(7, 27, 53, .16); }
+.end-cta strong { display: block; margin-bottom: 4px; font-size: 18px; letter-spacing: -.02em; }
+.end-cta span { color: rgba(235, 247, 255, .72); font-size: 13px; }
+.end-cta .btn { flex: 0 0 auto; }
+@media (max-width: 860px) {
+  .connection-grid { grid-template-columns: 1fr; }
+  .connection-card { min-height: 0; }
+  .key-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .key-model, .key-prio { grid-column: 1; padding-left: 45px; margin-top: -8px; }
+  .key-row form { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+}
+@media (max-width: 640px) {
+  .keys-hero h1 { margin-top: 16px; }
+  .lede { font-size: 16px; }
+  .card { padding: 21px; border-radius: 23px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-footer { align-items: stretch; }
+  .form-footer .btn { width: 100%; }
+  .end-cta { padding: 22px; }
+  .end-cta .btn { width: 100%; }
+  .key-row { gap: 9px 12px; padding: 15px 0; }
+  .field input, .field select { font-size: 16px; }
+  .chip { font-size: 11px; }
+  .btn { min-height: 44px; }
+}
+"""
+
+
+_AUTH_CSS = r"""
+.auth-main { display: grid; place-items: center; min-height: calc(100svh - 170px); padding: 42px 20px 50px; }
+.auth-card {
+  width: min(500px, 100%);
+  padding: 34px;
+  border: 1px solid rgba(255, 255, 255, .92);
+  border-radius: 32px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .94), rgba(255, 255, 255, .77));
+  box-shadow: 0 28px 70px rgba(14, 57, 108, .15);
+  backdrop-filter: blur(16px);
+}
+.auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.auth-brand img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  border: 1px solid rgba(7, 27, 53, .07);
+  border-radius: 19px;
+  background: rgba(255, 255, 255, .8);
+  box-shadow: 0 8px 20px rgba(22, 70, 130, .12);
+}
+.auth-brand-text { display: flex; flex-direction: column; gap: 2px; }
+.auth-brand-text strong { font-size: 17px; font-weight: 800; letter-spacing: .06em; }
+.auth-brand-text span { color: var(--muted); font-size: 12px; font-weight: 600; }
+.auth-eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.auth-card h1 { margin: 0 0 14px; font-size: clamp(40px, 9vw, 58px); font-weight: 800; line-height: .96; letter-spacing: -.055em; }
+.auth-card h1 span { color: var(--blue); }
+.auth-lede { margin: 0 0 22px; color: var(--muted); font-size: 15px; line-height: 1.65; font-weight: 500; }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-form .field { gap: 7px; }
+.auth-form .field input { min-height: 48px; font-size: 16px; }
+.auth-submit { width: 100%; min-height: 50px; margin-top: 6px; font-size: 15px; }
+.auth-divider { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.8; }
+.auth-divider a { font-weight: 800; }
+.field-note { color: var(--muted); font-size: 11px; font-weight: 600; }
+@media (max-width: 640px) {
+  .auth-main { min-height: 0; padding: 32px 16px 42px; }
+  .auth-card { padding: 25px 22px; border-radius: 26px; }
+  .auth-brand { margin-bottom: 20px; }
+  .auth-brand img { width: 52px; height: 52px; border-radius: 17px; }
+}
+"""
+
+
+def _portal_nav(action_href: str = "/companion.html", action_label: str = "Voltar ao JHOW") -> str:
+    safe_href = html.escape(action_href, quote=True)
+    return (
+        '<header class="site-nav">'
+        '<a class="brand" href="/home.html" aria-label="JHOW BOT — página inicial">'
+        '<span class="brand-badge"><img src="/mascot/jhow-principal.webp" width="44" height="44" alt=""></span>'
+        '<span class="brand-word">JHOW <small>BOT</small></span>'
+        '</a><span class="nav-spacer"></span>'
+        f'<a class="nav-cta" href="{safe_href}">{html.escape(action_label)} <span aria-hidden="true">→</span></a>'
+        '</header>'
+    )
+
+
+def _portal_footer() -> str:
+    return (
+        '<footer class="portal-footer">'
+        '<span>JHOW BOT · Trabalhe leve. Voe mais longe.</span>'
+        '<span><a href="/legal/privacidade.html">Privacidade</a> · '
+        '<a href="/legal/termos.html">Termos</a></span>'
+        '</footer>'
+    )
+
+
 def keys_page(request: Request, error: str = "", ok: str = "") -> HTMLResponse:
     user = session_user(request)
     if user is None:
@@ -1089,72 +1470,143 @@ def keys_page(request: Request, error: str = "", ok: str = "") -> HTMLResponse:
     except Exception as exc:
         return HTMLResponse(f"<h1>Não consegui ler a configuração.</h1><p>{html.escape(str(exc))}</p>", status_code=500)
     rows = _key_rows(cfg)
-    table = "".join(
-        f"<tr><td>{html.escape(str(k.get('label') or k.get('provider') or ''))}</td>"
-        f"<td>{html.escape(str(k.get('model') or ''))}</td>"
-        f"<td>{html.escape(str(k.get('priority') or 'free'))}</td>"
-        f"<td><form method='post' action='/keys/delete'><input type='hidden' name='env' value='{html.escape(str(k.get('key_env') or ''))}'><button class='mini'>Remover</button></form></td></tr>"
-        for k in rows
-    )
+    if rows:
+        items = []
+        for k in rows:
+            label = str(k.get("label") or k.get("provider") or "Chave")
+            provider = str(k.get("provider") or "")
+            provider_label = POOL_PROVIDERS.get(provider, provider)
+            model = str(k.get("model") or "—")
+            priority = "paid" if str(k.get("priority") or "free") == "paid" else "free"
+            priority_text = "Paga · reserva" if priority == "paid" else "Free primeiro"
+            initial = label.strip()[:1].upper() or "K"
+            provider_html = f'<span class="key-provider">{html.escape(provider_label)}</span>' if provider_label else ""
+            items.append(
+                '<div class="key-row">'
+                '<div class="key-main">'
+                f'<span class="key-mark" aria-hidden="true">{html.escape(initial)}</span>'
+                f'<span class="key-id"><span class="key-name">{html.escape(label)}</span>{provider_html}</span>'
+                '</div>'
+                f'<div class="key-model"><span class="mini-label">Modelo</span><code>{html.escape(model)}</code></div>'
+                f'<div class="key-prio"><span class="mini-label">Prioridade</span><span class="priority-chip priority-{priority}">{priority_text}</span></div>'
+                f'<form method="post" action="/keys/delete" onsubmit="return confirm(\'Remover esta chave? O JHow será reiniciado para aplicar a mudança.\')">'
+                f'<input type="hidden" name="env" value="{html.escape(str(k.get("key_env") or ""), quote=True)}">'
+                f'<button class="btn-remove" type="submit" aria-label="Remover chave {html.escape(label, quote=True)}">Remover</button></form>'
+                '</div>'
+            )
+        key_list_html = '<div class="key-list">' + "".join(items) + "</div>"
+    else:
+        key_list_html = (
+            '<div class="empty-state">'
+            '<span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="15.5" r="4.5"/><path d="m11.8 12.2 8.2-8.2M16 8l2 2M14 10l2 2"/></svg></span>'
+            '<strong>Nenhuma chave ainda</strong>'
+            '<p>Adicione a primeira chave abaixo para começar a conversar com o Jhow.</p>'
+            '</div>'
+        )
     initial = _catalog_models("google")
     initial_rec = next((m.get("id") for m in initial if m.get("recommended")), initial[0].get("id") if initial else "")
     options = "".join(f'<option value="{html.escape(str(m.get("id")))}">{html.escape(str(m.get("name") or m.get("id")))}</option>' for m in initial)
-    err = f'<p class="err">{html.escape(error)}</p>' if error else ""
-    okmsg = '<p class="ok">Chave validada e salva. O roteador já vai usá-la na ordem abaixo.</p>' if ok else ""
+    err = f'<div class="notice notice-err" role="alert">{html.escape(error)}</div>' if error else ""
+    okmsg = '<div class="notice notice-ok" role="status">Chave validada e salva. O roteador já vai usá-la na ordem abaixo.</div>' if ok else ""
     gstate = google_connection_status(user)
     gmail = str(gstate.get("email") or "")
     gquery = request.query_params.get("google", "")
     gnotice = ""
     if gquery == "ok":
-        gnotice = '<p class="ok">Google conectado com sucesso.</p>'
+        gnotice = '<div class="notice notice-ok" role="status">Google conectado com sucesso.</div>'
     elif gquery == "error":
-        gnotice = '<p class="err">Não consegui concluir o login do Google. Tente novamente.</p>'
+        gnotice = '<div class="notice notice-err" role="alert">Não consegui concluir o login do Google. Tente novamente.</div>'
     if gstate.get("connected"):
         google_state_html = (
-            f'<p class="ok">Conexão Google verificada</p>'
-            f'<p><strong>Conectado como {html.escape(gmail)}</strong></p>'
+            '<div class="status-row"><span class="status-badge status-good">Conexão Google verificada</span></div>'
+            f'<p class="connected-mail">Conectado como <strong>{html.escape(gmail)}</strong></p>'
         )
         google_action = "Reconectar Google"
     elif gmail:
         google_state_html = (
-            '<p class="err">Conexão Google expirada</p>'
-            f'<p class="muted">{html.escape(str(gstate.get("message") or "Reconecte o Google."))}</p>'
+            '<div class="status-row"><span class="status-badge status-bad">Conexão Google expirada</span></div>'
+            f'<p class="hint">{html.escape(str(gstate.get("message") or "Reconecte o Google."))}</p>'
         )
         google_action = "Reconectar Google"
     else:
-        google_state_html = '<p class="muted">Nenhum Gmail conectado.</p>'
+        google_state_html = '<div class="status-row"><span class="status-badge status-neutral">Nenhum Gmail conectado.</span></div>'
         google_action = "Conectar Google"
-    google_box = (
-        f'<div class="box"><h2>Google</h2><p class="muted">Gmail, Agenda, Drive, Planilhas e Tasks em um único login. A integração Google Workspace está em verificação; o acesso pode ficar restrito a contas de teste até a aprovação.</p>'
-        + gnotice
-        + google_state_html
-        + f'<a class="btn" href="/auth/google/start">{google_action}</a>'
-        + '</div>'
-    )
+    google_box = f"""
+    <section class="card connection-card" aria-labelledby="google-title">
+      <div class="card-head">
+        <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>
+        <div><p class="card-kicker">Integração</p><h2 id="google-title">Google</h2></div>
+      </div>
+      <p class="card-desc">Gmail, Agenda, Drive, Planilhas e Tasks em um único login.</p>
+      {google_state_html}
+      {gnotice}
+      <p class="hint">A integração Google Workspace está em verificação; o acesso pode ficar restrito a contas de teste até a aprovação.</p>
+      <div class="card-actions"><a class="btn btn-blue" href="/auth/google/start">{google_action} <span aria-hidden="true">→</span></a></div>
+    </section>
+    """
     vendors = "".join(f'<option value="{html.escape(k)}">{html.escape(v)}</option>' for k, v in POOL_PROVIDERS.items())
     body = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chaves de API — JHOW</title><style>
-body{{margin:0;background:#f4eee3;color:#0b0b0b;font-family:system-ui,sans-serif}}.wrap{{max-width:800px;margin:0 auto;padding:22px}}
-h1{{font-size:32px}}.box{{background:#fff;border:3px solid #0b0b0b;border-radius:16px;padding:20px;box-shadow:7px 7px 0 #0b0b0b;margin-top:18px}}
-label{{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}}input,select{{width:100%;box-sizing:border-box;padding:11px;border:2px solid #0b0b0b;border-radius:9px;font:inherit;background:#f4eee3}}
-button{{margin-top:12px;padding:12px 16px;border:3px solid #0b0b0b;border-radius:10px;background:#c8ff3d;font-weight:700;font-size:15px;cursor:pointer}}
-.mini{{margin:0;padding:4px 7px;font-size:11px;background:#fff;border-width:2px;box-shadow:none}}.btn{{display:inline-block;margin-top:8px;padding:12px 18px;border:3px solid #0b0b0b;border-radius:10px;background:#c8ff3d;font-weight:700;text-decoration:none}}table{{width:100%;border-collapse:collapse;font-size:13px}}td,th{{text-align:left;padding:9px;border-bottom:1px solid #ddd}}
-.err{{color:#b42318;font-weight:700}}.ok{{color:#166534;font-weight:700}}.muted{{color:#5b554b;font-size:13px}}a{{color:#0b0b0b}}.hint{{font-size:12px;color:#5b554b;margin-top:4px}}
-</style></head><body><div class="wrap"><p><a href="/companion.html">← Voltar ao JHOW</a></p><h1>Suas chaves de API</h1>
-<p class="muted">Cada conta usa somente as próprias chaves. A lista de modelos vem do catálogo atual do JHOW (models.dev), não de nomes fixos. O JHOW tenta free primeiro e paga depois; se uma chave falhar ou der 429, passa para a próxima.</p>{err}{okmsg}
-{google_box}
-<div class="box"><h2>Seu computador</h2><p class="muted">Instale o Jhow Desktop Bridge para o seu JHOW acessar arquivos, comandos, tela e o navegador do seu próprio computador.</p><a class="btn" href="/agent">Instalar Desktop Bridge</a></div>
-<div class="box"><h2>Chaves cadastradas</h2><table><tr><th>Nome</th><th>Modelo</th><th>Prioridade</th><th></th></tr>{table or '<tr><td colspan="4">Nenhuma chave ainda.</td></tr>'}</table></div>
-<div class="box"><h2>Adicionar chave</h2><form method="post" action="/keys/add">
-<label>Provedor</label><select name="vendor" id="vendor" onchange="syncModels()" required>{vendors}</select>
-<label>Nome para identificar</label><input name="label" placeholder="Ex.: Gemini grátis">
-<label>Chave de API</label><input name="key" type="password" required autocomplete="off" spellcheck="false">
-<label>Modelo</label><input name="model" id="model" list="model-options" value="{html.escape(str(initial_rec))}" required><datalist id="model-options">{options}</datalist>
-<p class="hint" id="model-hint">Modelos atuais do catálogo. Você também pode digitar um ID.</p>
-<div id="custom-url" style="display:none"><label>URL OpenAI-compatible</label><input name="base_url" placeholder="https://api.exemplo.com/v1"></div>
-<label>Prioridade</label><select name="priority"><option value="free">Free (primeiro)</option><option value="paid">Paga (fallback)</option></select>
-<button type="submit">Validar e salvar chave</button></form></div>
-<div class="box" style="text-align:center"><a class="btn" href="/companion.html">Ir para o JHOW</a></div>
+<meta name="theme-color" content="#e5f5ff"><title>Chaves de API — JHOW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>{_PORTAL_CSS}{_KEYS_CSS}</style></head><body>
+{_portal_nav()}
+<main class="portal-main">
+  <section class="keys-hero">
+    <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Conta e integrações</div>
+    <h1>Suas chaves de <span>API</span></h1>
+    <p class="lede">Cada conta usa somente as próprias chaves. O JHOW tenta as opções gratuitas primeiro e troca de modelo automaticamente se uma chave falhar ou atingir o limite.</p>
+    <div class="hero-chips">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.6-3.5 3.1-5.5 6.5-5.5s5.9 2 6.5 5.5"/></svg>{html.escape(str(user["email"]))}</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.7 8.5 7 10 4.3-1.5 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>Suas chaves ficam só no seu Jhow</span>
+    </div>
+  </section>
+  <div class="stack">
+    {err}{okmsg}
+    <div class="connection-grid">
+      {google_box}
+      <section class="card connection-card" aria-labelledby="computer-title">
+        <div class="card-head">
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+          <div><p class="card-kicker">Acesso local</p><h2 id="computer-title">Seu computador</h2></div>
+        </div>
+        <p class="card-desc">Instale o Jhow Desktop Bridge para o seu JHOW acessar arquivos, comandos, tela e o navegador do seu próprio computador.</p>
+        <ul class="tag-list" aria-label="O que o Desktop Bridge permite"><li>Arquivos e pastas</li><li>Comandos e terminal</li><li>Tela e navegador</li></ul>
+        <div class="card-actions"><a class="btn btn-ghost" href="/agent">Instalar Desktop Bridge</a></div>
+      </section>
+    </div>
+    <section class="card" aria-labelledby="keys-title">
+      <div class="card-head list-head">
+        <div><p class="card-kicker">Modelos de conversa</p><h2 id="keys-title">Chaves cadastradas</h2></div>
+        <span class="count" aria-label="{len(rows)} chaves cadastradas">{len(rows)}</span>
+      </div>
+      {key_list_html}
+    </section>
+    <section class="card" id="adicionar" aria-labelledby="add-title">
+      <div class="card-head"><div><p class="card-kicker">Novo provedor</p><h2 id="add-title">Adicionar chave</h2></div></div>
+      <p class="card-desc">A lista de modelos vem do catálogo atual do JHOW (models.dev), não de nomes fixos. As chaves free ficam primeiro; se uma falhar ou der 429, o JHow passa para a próxima.</p>
+      <form method="post" action="/keys/add">
+        <div class="form-grid">
+          <div class="field"><label for="vendor">Provedor</label><select name="vendor" id="vendor" onchange="syncModels()" required>{vendors}</select></div>
+          <div class="field"><label for="label">Nome para identificar</label><input id="label" name="label" placeholder="Ex.: Gemini grátis"></div>
+          <div class="field field-full"><label for="key">Chave de API</label><input id="key" name="key" type="password" placeholder="Cole a chave aqui" required autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="model">Modelo</label><input name="model" id="model" list="model-options" value="{html.escape(str(initial_rec))}" required autocomplete="off" aria-describedby="model-hint"><datalist id="model-options">{options}</datalist><p class="hint" id="model-hint">Modelos atuais do catálogo. Você também pode digitar um ID.</p></div>
+          <div class="field"><label for="priority">Prioridade</label><select name="priority" id="priority"><option value="free">Free (primeiro)</option><option value="paid">Paga (fallback)</option></select></div>
+          <div class="field field-full" id="custom-url" style="display:none"><label for="base-url">URL OpenAI-compatible</label><input id="base-url" name="base_url" placeholder="https://api.exemplo.com/v1"></div>
+        </div>
+        <div class="form-footer">
+          <p class="hint">A chave é validada antes de salvar e nunca é exibida depois. O JHOW reinicia para aplicar a nova configuração.</p>
+          <button class="btn btn-blue" type="submit">Validar e salvar chave</button>
+        </div>
+      </form>
+    </section>
+    <div class="end-cta">
+      <div><strong>Pronto por aqui?</strong><span>Volte para o seu Jhow e continue a conversa.</span></div>
+      <a class="btn btn-dark" href="/companion.html">Ir para o JHOW <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</main>
+{_portal_footer()}
 <script>
 async function syncModels() {{
   const vendor = document.getElementById('vendor').value;
@@ -1172,9 +1624,9 @@ async function syncModels() {{
     const chosen = list.find(function(m) {{ return m.recommended; }}) || list[0];
     if (chosen) model.value = chosen.id;
     document.getElementById('model-hint').textContent = list.length ? (list.length + ' modelos atuais do catálogo.') : 'Não consegui carregar o catálogo; digite o ID do modelo.';
-  }} catch (e) {{ document.getElementById('model-hint').textContent = 'Não consegui carregar o catálogo; digite o ID do modelo.'; }}
+}} catch (e) {{ document.getElementById('model-hint').textContent = 'Não consegui carregar o catálogo; digite o ID do modelo.'; }}
 }}
-</script></div></body></html>"""
+</script></body></html>"""
     return HTMLResponse(body)
 
 
@@ -1310,20 +1762,31 @@ async def admin_create_invite(request: Request) -> Response:
 
 
 def invite_page(inv: sqlite3.Row, error: str = "") -> HTMLResponse:
-    err = f'<p class="err">{html.escape(error)}</p>' if error else ""
+    err = f'<div class="notice notice-err" role="alert">{html.escape(error)}</div>' if error else ""
     body = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Convite JHOW</title><style>
-body{{margin:0;background:#f4eee3;color:#0b0b0b;font-family:system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}}
-.card{{width:min(430px,100%);background:#fff;border:3px solid #0b0b0b;border-radius:20px;box-shadow:10px 10px 0 #0b0b0b;padding:28px}}
-h1{{font-size:38px;margin:0 0 8px}}p{{color:#5b554b;line-height:1.5}}label{{display:block;margin:14px 0 5px;font-size:13px;font-weight:700}}
-input{{width:100%;padding:12px;border:2px solid #0b0b0b;border-radius:9px;font:inherit;box-sizing:border-box;background:#f4eee3}}
-button{{width:100%;margin-top:16px;padding:13px;border:3px solid #0b0b0b;border-radius:10px;background:#c8ff3d;font-weight:700;font-size:16px;cursor:pointer}}
-.err{{color:#b42318;font-weight:700}}</style></head><body><main class="card"><h1>Você foi convidado.</h1>
-<p>Defina sua senha para entrar no seu JHOW privado. Cada convite cria um espaço separado.</p>{err}
-<form method="post"><label>E-mail</label><input name="email" type="email" value="{html.escape(inv['email'])}" required>
-<label>Senha (mínimo 8 caracteres)</label><input name="password" type="password" minlength="8" required>
-<label>Confirmar senha</label><input name="password2" type="password" minlength="8" required>
-<button type="submit">Criar minha conta</button></form></main></body></html>"""
+<meta name="theme-color" content="#e5f5ff"><title>Convite — JHOW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>{_PORTAL_CSS}{_AUTH_CSS}</style></head><body>
+{_portal_nav("/entrar", "Já tenho conta")}
+<main class="auth-main">
+  <section class="auth-card" aria-labelledby="invite-title">
+    <div class="auth-brand"><img src="/mascot/jhow-principal.webp" alt=""><div class="auth-brand-text"><strong>JHOW BOT</strong><span>Seu parceiro pessoal</span></div></div>
+    <p class="auth-eyebrow">Convite do JHOW</p>
+    <h1 id="invite-title">Você foi <span>convidado.</span></h1>
+    <p class="auth-lede">Defina sua senha para entrar no seu JHOW privado. Cada convite cria um espaço separado.</p>
+    {err}
+    <form class="auth-form" method="post">
+      <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" value="{html.escape(inv['email'], quote=True)}" required></div>
+      <div class="field"><label for="password">Senha <span class="field-note">(mínimo 8 caracteres)</span></label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+      <div class="field"><label for="password2">Confirmar senha</label><input id="password2" name="password2" type="password" minlength="8" autocomplete="new-password" required></div>
+      <button class="btn btn-blue auth-submit" type="submit">Criar minha conta <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-divider">O convite é de uso único. Ao aceitar, você entra apenas no seu próprio JHOW privado.</p>
+  </section>
+</main>
+{_portal_footer()}
+</body></html>"""
     return HTMLResponse(body)
 
 
@@ -1431,33 +1894,32 @@ def _login_clear(key: str) -> None:
 
 
 def login_page(error: str = "", next_path: str = "/companion.html", status_code: int = 200) -> HTMLResponse:
-    err = f'<p class="err">{html.escape(error)}</p>' if error else ""
+    err = f'<div class="notice notice-err" role="alert">{html.escape(error)}</div>' if error else ""
     body = f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Entrar no JHOW</title>
+<meta name="theme-color" content="#e5f5ff"><title>Entrar no JHOW</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{{--paper:#f4eee3;--ink:#0b0b0b;--lime:#c8ff3d;--orange:#ff6a1a;--muted:#5b554b}}
-*{{box-sizing:border-box}}body{{margin:0;background:var(--paper);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}}
-.card{{width:min(420px,100%);background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:10px 10px 0 var(--ink);padding:28px}}
-.brand{{display:flex;align-items:center;gap:12px;font-weight:700;margin-bottom:18px}}.brand img{{width:48px;height:48px;border:3px solid var(--ink);border-radius:50%;background:var(--lime)}}
-h1{{font-family:Anton,Impact,sans-serif;font-size:44px;line-height:.95;text-transform:uppercase;margin:0 0 10px}}h1 span{{color:var(--orange)}}
-p{{line-height:1.5;color:var(--muted)}}label{{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}}
-input{{width:100%;border:2px solid var(--ink);border-radius:10px;padding:13px;font:inherit;background:var(--paper);color:var(--ink)}}
-button{{width:100%;margin-top:18px;border:3px solid var(--ink);border-radius:12px;padding:14px;background:var(--lime);font:700 16px "Space Grotesk",sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}}
-button:active{{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}}.err{{color:#b42318;font-weight:600;background:#fff1f0;border:2px solid #b42318;border-radius:8px;padding:9px}}small{{display:block;margin-top:16px;color:var(--muted);font-size:12px}}
-</style></head><body><main class="card">
-<div class="brand"><img src="/brand/jhow-mascot.webp" alt="">JHOW BOT</div>
-<h1>Entrar no <span>Jhow</span>.</h1>
-<p>Beta privado. Cada conta acessa o próprio parceiro, com seus dados separados.</p>{err}
-<form method="post" action="/auth/login">
-<input type="hidden" name="next" value="{html.escape(next_path)}">
-<label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username" required>
-<label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required>
-<button type="submit">Entrar</button></form>
-<small>Acesso por convite. Se você não recebeu uma conta, fale com o administrador do beta.<br><a href="/keys">Configurar minhas chaves de API</a><br><a href="/legal/privacidade.html">Privacidade</a> · <a href="/legal/termos.html">Termos</a></small>
-</main></body></html>"""
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>{_PORTAL_CSS}{_AUTH_CSS}</style></head><body>
+{_portal_nav("/home.html", "Conhecer o JHOW")}
+<main class="auth-main">
+  <section class="auth-card" aria-labelledby="login-title">
+    <div class="auth-brand"><img src="/mascot/jhow-principal.webp" alt=""><div class="auth-brand-text"><strong>JHOW BOT</strong><span>Seu parceiro pessoal</span></div></div>
+    <p class="auth-eyebrow">Beta privado</p>
+    <h1 id="login-title">Entrar no <span>Jhow.</span></h1>
+    <p class="auth-lede">Cada conta acessa o próprio parceiro, com seus dados separados.</p>
+    {err}
+    <form class="auth-form" method="post" action="/auth/login">
+      <input type="hidden" name="next" value="{html.escape(next_path, quote=True)}">
+      <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-blue auth-submit" type="submit">Entrar <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-divider">Acesso por convite. Se você não recebeu uma conta, fale com o administrador do beta.<br><a href="/keys">Configurar minhas chaves de API</a></p>
+  </section>
+</main>
+{_portal_footer()}
+</body></html>"""
     return HTMLResponse(body, status_code=status_code)
 
 
