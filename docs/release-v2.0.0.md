@@ -2,9 +2,31 @@
 
 - **Data:** 2026-12-20 (America/Sao_Paulo)
 - **Branch:** `feature/team-spaces`
-- **Tag:** `v2.0.0` (anotada, local; ainda não enviada ao remoto)
+- **Tag:** `v2.0.0` (anotada) → `a8ad061fbe8e8fbe25190998d93c92f3e7a926c4`
 - **Commit anterior:** `755ae145a67f551e27e7ef821455a2faa7bfb4c4`
-- **Estado:** versão fechada; este procedimento não fez deploy nem push.
+- **Release:** https://github.com/fjosmoreno/muse-bot/releases/tag/v2.0.0
+- **Estado:** publicada no fork `fjosmoreno/muse-bot` e implantada na VPS em
+  2026-12-20T13:06:23-03:00.
+
+## Publicação e deploy
+
+- Branch `feature/team-spaces` enviada ao fork `fjosmoreno/muse-bot`; o remoto
+  original `0216zerotwo/muse-bot` ficou preservado como `upstream`.
+- Workflow **Release** (run `50645968795`) concluído com sucesso: todos os gates,
+  pack, check-bundle, tamanho e publicação no GitHub Releases.
+- Asset oficial: `jhow-server.tar.gz` (6.081.348 bytes), SHA-256
+  `54b6f75da37282e1a69c83f8c0d909ade559eef50f2edbc925b2a46840c893f4`; os 617
+  arquivos internos são idênticos ao bundle construído localmente.
+- Deploy na VPS a partir do asset oficial e do archive-fonte da tag, sem tocar em
+  `muse-home`, portal, STT ou dados. Registro:
+  `/opt/jhow/releases/v2.0.0/DEPLOYED.json`. Os seis serviços ficaram ativos, as
+  páginas públicas responderam 200 e o `google-check.py` do owner renovou o token.
+- O primeiro envio da tag aponteu para `28665ee`, cujo bundle tinha 12.996.836
+  bytes e foi barrado pelo gate de 6 MB. O commit `a8ad061` reencodou os vídeos e
+  converteu três ícones PWA para WebP; o bundle local passou a 6.031.713 bytes e o
+  asset oficial ficou em 6.081.348 bytes (< 6.291.456). A tag `v2.0.0` foi então
+  atualizada explicitamente com `--force-with-lease` antes de qualquer release
+  bem-sucedido.
 
 ## O que entra
 
