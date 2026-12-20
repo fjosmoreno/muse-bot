@@ -103,8 +103,10 @@ def web(image) -> None:
     image.resize((180, 180), Image.LANCZOS).save(WEB / "companion_apple_touch.png", optimize=True)
     rounded(image, 64).save(WEB / "companion_favicon_64.png", optimize=True)
     rounded(image, 192).save(WEB / "companion_icon_192.png", optimize=True)
-    rounded(image, 512).save(WEB / "companion_icon_512.png", optimize=True)
-    image.resize((512, 512), Image.LANCZOS).save(WEB / "companion_icon_maskable.png", optimize=True)
+    rounded(image, 512).save(WEB / "companion_icon_512.webp", "WEBP", quality=85, method=6)
+    image.resize((512, 512), Image.LANCZOS).save(
+        WEB / "companion_icon_maskable.webp", "WEBP", quality=85, method=6
+    )
     data = io.BytesIO()
     rounded(image, 128).save(data, "PNG", optimize=True)
     encoded = base64.b64encode(data.getvalue()).decode()

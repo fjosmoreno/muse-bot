@@ -11,9 +11,9 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/brand/companion_icon_1024.png",
+      "src": "/brand/companion_icon_1024.webp",
       "sizes": "1024x1024",
-      "type": "image/png"
+      "type": "image/webp"
     },
     {
       "src": "/brand/companion_apple_touch.png",
@@ -26,14 +26,14 @@
       "type": "image/png"
     },
     {
-      "src": "/brand/companion_icon_512.png",
+      "src": "/brand/companion_icon_512.webp",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/webp"
     },
     {
-      "src": "/brand/companion_icon_maskable.png",
+      "src": "/brand/companion_icon_maskable.webp",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/webp",
       "purpose": "maskable"
     }
   ]
