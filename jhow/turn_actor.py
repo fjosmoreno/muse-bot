@@ -29,6 +29,7 @@ from .streaming import (
 from .tools.citations import get_turn_citations, turn_citations_scope
 from companion.modules.team_spaces import set_actor_shared_mode as _shared_set_mode
 from companion.modules.team_spaces import shared_chat_llm_messages as _shared_llm_messages
+from companion.modules import language_guard as _language_guard
 from .turn import helpers as _th
 from .turn.helpers import (
     CANCELLED_TOOL_RESULT, CLARIFY_PLACEHOLDER, CLARIFY_TIMEOUT_S, SLASH_CONFIRM_TIMEOUT_S,
@@ -36,48 +37,6 @@ from .turn.helpers import (
 )
 
 logger = logging.getLogger(__name__)
-CJK_RE = re.compile(r"[\u4e00-\u9fff]")
-
-# Guarda de idioma: o JHOW responde em português do Brasil. Em vez de descartar a resposta
-# (o que apagava traduções e nomes próprios em chinês pedidos pelo usuário), pedimos UMA nova
-# resposta e só então entregamos o que veio.
-_LANGUAGE_GUARD_MESSAGE = (
-    "IDIOMA: a resposta anterior não estava em português do Brasil. "
-    "Responda de novo, agora em português do Brasil, sem repetir trechos em outro idioma."
-)
-# Quando o próprio pedido é sobre outro idioma, a resposta nesse idioma é o resultado correto.
-_CJK_REQUEST_RE = re.compile(
-    r"(chin[eê]s|mandarim|cantonês|japon[eê]s|coreano|[中汉语語日本韩国]|tradu[zç]|tradução)", re.I
-)
-
-
-def _cjk_dominant(text: str) -> bool:
-    """True when the answer is mostly Chinese: a stray quoted term does not count."""
-    text = text or ""
-    cjk = len(CJK_RE.findall(text))
-    if cjk < 6:
-        return False
-    letters = sum(1 for ch in text if ch.isalpha())
-    return bool(letters) and cjk / letters >= 0.25
-
-
-def _strip_cjk_from_prose(text: str) -> str:
-    """Remove leaked Chinese prose without corrupting MEDIA paths or inline paths.
-
-    The workspace uses Chinese folder names (``创意/文档``); stripping every CJK
-    character from a MEDIA line turned ``companion/创意/文档`` into ``companion///``
-    and every attachment failed as "file not found".
-    """
-    lines: list[str] = []
-    for line in (text or "").splitlines():
-        if line.lstrip().startswith("MEDIA:") or "/" in line or "`" in line:
-            lines.append(line)
-        else:
-            lines.append(CJK_RE.sub("", line))
-    cleaned = "\n".join(lines)
-    return re.sub(r"[ \t]{2,}", " ", cleaned).strip()
-
-
 
 STOP_COMMAND = "/stop"
 RETRY_COMMAND = "/retry"
@@ -107,6 +66,7 @@ class ChatTurnActor:
         clarify_timeout_s: float = CLARIFY_TIMEOUT_S,
         slash_confirm_timeout_s: float = SLASH_CONFIRM_TIMEOUT_S,
         home: Optional[Path] = None, model_name: str = "", provider_name: str = "", base_url: str = "",
+        language_guard: bool = False,
     ) -> None:
         is_cron = actor_kind == "cron" or str(chat_id).startswith("cron:")
         self.chat_id = chat_id
@@ -124,6 +84,7 @@ class ChatTurnActor:
         self.goal_controller = goal_controller
         self._close_browser_fn = close_browser_fn
         self.context_window, self.max_iterations = context_window, max_iterations
+        self.language_guard = bool(language_guard)
         self.clarify_timeout_s, self.slash_confirm_timeout_s = clarify_timeout_s, slash_confirm_timeout_s
         self.home, self.model_name, self.provider_name, self.base_url = home, model_name, provider_name, base_url
 
@@ -690,6 +651,7 @@ class ChatTurnActor:
         )
         streamer = self._streamer = DraftSegmentStreamer(
             self.sink, self.chat_id, current_turn_id, shared=self.shared_chat,
+            defer_text=self.language_guard,
         )
         turn_closed_by_clarify = False
         deferred_approval_hit = False
@@ -702,6 +664,7 @@ class ChatTurnActor:
         delivery_media = bool(re.search(r"\b(v[ií]deo|video|mp4|reel|reels|story|stories)\b", delivery_text, re.I))
         delivery_html = bool(re.search(r"\bhtml\b", delivery_text, re.I))
         lang_guarded = False
+        english_guard_retried = False
 
         def _artifact_ok(path: str) -> bool:
             suffix = Path(path).suffix.lower()
@@ -753,27 +716,49 @@ class ChatTurnActor:
                     turn_sources = get_turn_citations() if not tool_calls else []
                     if turn_sources:
                         msg_extra = {**msg_extra, "sources": turn_sources}
+                    if (
+                        self.language_guard
+                        and raw_text
+                        and not _language_guard.foreign_language_requested(delivery_text)
+                        and _language_guard.english_dominant(raw_text)
+                    ):
+                        if tool_calls:
+                            # The preamble is optional. Drop it instead of showing/saving English;
+                            # the tool still runs and the final answer is checked below.
+                            await streamer.close_segment(final_raw="", for_tools=True)
+                            raw_text = ""
+                        elif not english_guard_retried:
+                            english_guard_retried = True
+                            self._flush_deferred_proactive(session_id)
+                            await streamer.close_segment(final_raw="", for_tools=False)
+                            self.db.append_message(
+                                session_id, self.chat_id, "system", _language_guard.LANGUAGE_GUARD_MESSAGE,
+                                turn_id=current_turn_id, extra={"language_guard": True},
+                            )
+                            continue
+                        else:
+                            raw_text = _language_guard.LANGUAGE_FALLBACK_MESSAGE
                     if not tool_calls:
                         if (
                             not lang_guarded
                             and str(self.actor_kind or "user") in ("user", "")
                             and not getattr(msg, "internal", False)
-                            and _cjk_dominant(raw_text or "")
-                            and not _CJK_REQUEST_RE.search(getattr(msg, "text", "") or "")
+                            and _language_guard.cjk_dominant(raw_text or "")
+                            and not _language_guard.CJK_REQUEST_RE.search(getattr(msg, "text", "") or "")
                             and not delivery_artifact_path
                         ):
                             # Uma segunda chance: pede de novo em português em vez de jogar a resposta fora.
                             lang_guarded = True
                             self._flush_deferred_proactive(session_id)
                             self.db.append_message(
-                                session_id, self.chat_id, "system", _LANGUAGE_GUARD_MESSAGE,
+                                session_id, self.chat_id, "system", _language_guard.LANGUAGE_GUARD_MESSAGE,
                                 turn_id=current_turn_id, extra={"language_guard": True},
                             )
                             continue
-                        if delivery_artifact_path and CJK_RE.search(raw_text or ""):
+                        if delivery_artifact_path and _language_guard.CJK_RE.search(raw_text or ""):
                             # Strip leaked Chinese prose only. MEDIA lines and paths are preserved:
                             # the workspace has Chinese folder names and stripping them broke delivery.
-                            cleaned = _strip_cjk_from_prose(raw_text or "")
+                            cleaned = _language_guard.strip_cjk_from_prose(raw_text or "")
                             raw_text = cleaned or "Entrega concluída."
                         self._flush_deferred_proactive(session_id)
                         if delivery_artifact_path and "MEDIA:" not in raw_text:
@@ -782,6 +767,9 @@ class ChatTurnActor:
                         session_id, self.chat_id, "assistant", raw_text,
                         turn_id=current_turn_id, tool_calls=tool_calls or None, extra=msg_extra or None,
                     )
+                    if streamer.defer_text and raw_text:
+                        # The text passed the guard: now give the UI its (validated) stream.
+                        await streamer.push_full(raw_text)
 
                     if not tool_calls:
                         if delivery_required and not delivery_nudged and not delivery_artifact_path:
@@ -828,6 +816,7 @@ class ChatTurnActor:
                             turn_closed_by_clarify, ctx.turn_id = False, current_turn_id
                             streamer = self._streamer = DraftSegmentStreamer(
                                 self.sink, self.chat_id, current_turn_id, shared=self.shared_chat,
+                                defer_text=self.language_guard,
                             )
                             continue
                         self._touch_activity()

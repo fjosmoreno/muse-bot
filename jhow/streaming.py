@@ -252,10 +252,13 @@ class DraftSegmentStreamer:
 
     def __init__(
         self, sink: ChatSink, chat_id: str, turn_id: str, *, start_draft_id: int = 1,
-        shared: bool = False,
+        shared: bool = False, defer_text: bool = False,
     ) -> None:
         self.sink, self.chat_id, self.turn_id, self.draft_id = sink, chat_id, turn_id, start_draft_id
         self.shared = bool(shared)
+        # When defer_text is set, raw text is held until the caller validates it. This keeps
+        # a provider's English preamble from reaching the user before a language check.
+        self.defer_text = bool(defer_text)
         self.stream_id: Optional[str] = None
         self.reasoning_stream_id: Optional[str] = None
         self.raw_text = ""
@@ -303,7 +306,8 @@ class DraftSegmentStreamer:
     async def push_delta(self, chunk: str) -> None:
         if chunk:
             self.raw_text += chunk
-            await self.push_full(self.raw_text)
+            if not self.defer_text:
+                await self.push_full(self.raw_text)
 
     async def push_full(self, raw_content: str) -> None:
         self.raw_text = raw_content

@@ -547,6 +547,7 @@ class ChatTurnEngine(AgentEngine):
                 goal_controller=self.goal_controller,
                 close_browser_fn=close_browser_fn,
                 max_iterations=self._configured_max_turns(),
+                language_guard=default_kind in ("companion", "cron", "desk"),
             )
             if helper_row is not None:
                 self._apply_model_override(actor, resolve_helper_model_override(helper_row))

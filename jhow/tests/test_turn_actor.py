@@ -52,6 +52,8 @@ from jhow.turn_actor import (
     format_clarify_card,
     translate_retry_status,
 )
+from companion.modules.language_guard import LANGUAGE_FALLBACK_MESSAGE as _LANGUAGE_FALLBACK_MESSAGE
+from companion.modules.language_guard import english_dominant as _english_dominant
 
 HISTORY_ID_RE = re.compile(r"^history-[0-9a-f]{20}$")
 
@@ -820,6 +822,130 @@ class DraftStreamerAndActorTest(unittest.TestCase):
 
         asyncio.run(run())
 
+    def test_english_guard_detects_english_but_not_portuguese_code_or_media(self) -> None:
+        self.assertTrue(_english_dominant("I'll take a look at your Gmail to see what's going on."))
+        self.assertTrue(_english_dominant("Let me check your Gmail for you."))
+        self.assertTrue(_english_dominant("Vou verificar isso. I'll take a look at your Gmail to see what's going on."))
+        self.assertFalse(_english_dominant("Vou dar uma olhada no seu Gmail para ver o que está acontecendo."))
+        self.assertFalse(_english_dominant("Claro! Vou olhar sua caixa de entrada."))
+        self.assertFalse(_english_dominant("Veja o trecho `I will check your Gmail` e me diga o que significa."))
+        self.assertFalse(_english_dominant("MEDIA:/tmp/My English Title.png"))
+        self.assertFalse(_english_dominant("A expressão 'I'll take a look' está correta?"))
+
+    def test_english_tool_preamble_is_never_visible_or_persisted(self) -> None:
+        async def run() -> None:
+            calls = 0
+            tools: list[str] = []
+
+            async def llm_gen(**_: Any):
+                nonlocal calls
+                calls += 1
+                if calls == 1:
+                    yield TextDelta("I'll take a look at your Gmail to see what's going on.")
+                    yield ToolCallComplete(id="guard-tc-1", name="google_workspace", arguments="{}")
+                    yield StreamDone(finish_reason="tool_calls")
+                else:
+                    yield TextDelta("Olhei sua caixa de entrada: há três mensagens importantes.")
+                    yield StreamDone()
+
+            async def exec_tool(tc: dict[str, Any], ctx: TurnExecutionContext) -> str:
+                del ctx
+                tools.append(str((tc.get("function") or {}).get("name") or ""))
+                return '{"ok": true}'
+
+            actor = ChatTurnActor(
+                self.chat_id, db=self.db, sink=self.sink, stream_llm=llm_gen,
+                execute_tool=exec_tool, home=self.root, language_guard=True,
+            )
+            await actor.submit("Dá uma olhada no meu Gmail", "t-guard-tool")
+            await actor.wait_idle(timeout=2.0)
+
+            rendered = json.dumps(self.store.events(self.chat_id), ensure_ascii=False)
+            rendered += json.dumps(self.sink.ws_frames, ensure_ascii=False)
+            sid = self.db.get_active_session(self.chat_id)["id"]
+            stored = "\n".join(str(m.get("content") or "") for m in self.db.get_messages(sid, active_only=True))
+            self.assertEqual(calls, 2)
+            self.assertEqual(tools, ["google_workspace"])
+            self.assertNotIn("I'll take", rendered + stored)
+            self.assertIn("Olhei sua caixa de entrada", rendered)
+            self.assertIn("Olhei sua caixa de entrada", stored)
+
+        asyncio.run(run())
+
+    def test_english_final_is_retried_in_portuguese_before_anything_is_emitted(self) -> None:
+        async def run() -> None:
+            calls = 0
+            seen_prompts: list[list[dict[str, Any]]] = []
+
+            async def llm_gen(messages: list[dict[str, Any]], **_: Any):
+                nonlocal calls
+                calls += 1
+                seen_prompts.append([dict(m) for m in messages])
+                if calls == 1:
+                    yield TextDelta("I'll take a look at your Gmail to see what's going on.")
+                else:
+                    yield TextDelta("Claro! Vou verificar seu Gmail agora.")
+                yield StreamDone()
+
+            actor = ChatTurnActor(
+                self.chat_id, db=self.db, sink=self.sink, stream_llm=llm_gen,
+                home=self.root, language_guard=True,
+            )
+            await actor.submit("Vê meu Gmail", "t-guard-final")
+            await actor.wait_idle(timeout=2.0)
+
+            rendered = json.dumps(self.store.events(self.chat_id), ensure_ascii=False)
+            rendered += json.dumps(self.sink.ws_frames, ensure_ascii=False)
+            self.assertEqual(calls, 2)
+            self.assertNotIn("I'll take", rendered)
+            self.assertIn("Claro! Vou verificar seu Gmail agora.", rendered)
+            self.assertIn("IDIOMA: a resposta anterior", json.dumps(seen_prompts[1], ensure_ascii=False))
+
+        asyncio.run(run())
+
+    def test_repeated_english_final_never_leaks_and_falls_back_to_portuguese(self) -> None:
+        async def run() -> None:
+            calls = 0
+
+            async def llm_gen(**_: Any):
+                nonlocal calls
+                calls += 1
+                yield TextDelta("Let me check your Gmail for you.")
+                yield StreamDone()
+
+            actor = ChatTurnActor(
+                self.chat_id, db=self.db, sink=self.sink, stream_llm=llm_gen,
+                home=self.root, language_guard=True,
+            )
+            await actor.submit("Vê meu Gmail", "t-guard-repeat")
+            await actor.wait_idle(timeout=2.0)
+
+            rendered = json.dumps(self.store.events(self.chat_id), ensure_ascii=False)
+            rendered += json.dumps(self.sink.ws_frames, ensure_ascii=False)
+            self.assertEqual(calls, 2)
+            self.assertNotIn("Let me check", rendered)
+            self.assertIn(_LANGUAGE_FALLBACK_MESSAGE, rendered)
+
+        asyncio.run(run())
+
+    def test_explicit_english_request_is_allowed_through_the_guard(self) -> None:
+        async def run() -> None:
+            async def llm_gen(**_: Any):
+                yield TextDelta("Here is the English summary you requested.")
+                yield StreamDone()
+
+            actor = ChatTurnActor(
+                self.chat_id, db=self.db, sink=self.sink, stream_llm=llm_gen,
+                home=self.root, language_guard=True,
+            )
+            await actor.submit("Responda em inglês: summarize my day", "t-guard-allow")
+            await actor.wait_idle(timeout=2.0)
+
+            rendered = json.dumps(self.store.events(self.chat_id), ensure_ascii=False)
+            self.assertIn("Here is the English summary you requested.", rendered)
+
+        asyncio.run(run())
+
 
 class RealAdapterAndEngineIntegrationTest(unittest.TestCase):
     """End-to-end integration tests wiring real `CompanionAdapter` (`ChatSink`), `ChatTurnEngine`, `JhowDB`, and `jhow.llm`."""
@@ -881,6 +1007,7 @@ class RealAdapterAndEngineIntegrationTest(unittest.TestCase):
                 with patch("companion.modules.router.prefetch", lambda *a, **k: None):
                     await adapter.submit(chat_id, "推荐一杯咖啡", "turn_A")
                     actor = engine.get_actor(chat_id)
+                    self.assertTrue(actor.language_guard)
                     for _ in range(300):
                         if actor._phase == "clarify_wait":
                             break
